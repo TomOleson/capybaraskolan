@@ -24,6 +24,11 @@ st.textContent=`
 .kb button.hit{background:var(--ok);color:#fff;opacity:.9}
 .kb button.miss{background:var(--bad);color:#fff;opacity:.45}
 .tag{display:inline-block;background:var(--soft);color:var(--acc);border-radius:12px;padding:3px 10px;font-size:14px;font-weight:600;margin-bottom:4px}
+.tg-pad{background:var(--sun);color:#4a3600;font-size:20px;font-weight:600;border-radius:18px;padding:14px 10px;box-shadow:0 4px 0 #c98a00;width:100%;margin:5px 0}
+.tg-pad.done{background:var(--ok);color:#fff;box-shadow:0 4px 0 #1f6e3f}
+.tg-pair{background:var(--soft);border:2.5px solid var(--acc);border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:21px;font-weight:600}
+.tg-pair.r{background:var(--ok);color:#fff;border-color:var(--ok)}
+.tg-pair.w{background:var(--bad);color:#fff;border-color:var(--bad)}
 `;
 document.head.appendChild(st);
 })();
@@ -36,10 +41,11 @@ GAMES.push(
  {k:'scratch',t:'🎟️ Skrapkortet',fn:'startScratch()'},
  {k:'mem',t:'🃏 Memory',fn:'startMem()'},
  {k:'pop',t:'🎈 Panga ballonger',fn:'startPop()'},
- {k:'word',t:'🧩 Ordpussel',fn:'startWord()'}
+ {k:'word',t:'🧩 Ordpussel',fn:'startWord()'},
+ {k:'tongue',t:'🏍️ Tunggympa',fn:'startTongue()'}
 );
 
-let D=null,T=null,Z=null,B=null,SC=null,ME=null,PO=null,WO=null;
+let D=null,T=null,Z=null,B=null,SC=null,ME=null,PO=null,WO=null,TG=null;
 let ZT,MT,WT,TA,CV,cx,pen=false,fp=null;
 const TS=320;
 
@@ -120,20 +126,33 @@ function dot(i){if(!D||D.done)return false;const nx=D.k+1,N=D.P.length;
   render();return true}
  D.bad=i;beep(0);D.msg=nx<N?`Leta efter ${D.lbls[nx]}!`:`Dra eller tryck på ${D.lbls[0]} igen!`;render();return false;
 }
-function svgPt(e){const svg=$('#dsvg');if(!svg)return null;const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]}
+function svgPt(e,id,w,h){const svg=$(id);if(!svg)return null;const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]}
 function initDots(){const svg=$('#dsvg');if(!svg||!D||D.done)return;
- svg.onpointerdown=e=>{e.preventDefault();const p=svgPt(e);if(!p)return;
+ svg.onpointerdown=e=>{e.preventDefault();const p=svgPt(e,'#dsvg',300,300);if(!p)return;
   const N=D.P.length,nx=(D.k+1)%N;
   if(Math.hypot(p[0]-D.P[nx][0],p[1]-D.P[nx][1])<=26){D.dragging=true;D.drag=p;dot(nx);return}
   if(D.k>=0&&Math.hypot(p[0]-D.P[D.k][0],p[1]-D.P[D.k][1])<=26){D.dragging=true;D.drag=p;render();return}
   let nearI=-1,bd=26;D.P.forEach((pt,idx)=>{const d=Math.hypot(p[0]-pt[0],p[1]-pt[1]);if(d<bd){bd=d;nearI=idx}});
   if(nearI>=0)dot(nearI)};
 }
-document.addEventListener('pointermove',e=>{if(view!=='dots'||!D||!D.dragging||D.done)return;const p=svgPt(e);if(!p)return;
- D.drag=p;const N=D.P.length,nx=(D.k+1)%N;
- if(Math.hypot(p[0]-D.P[nx][0],p[1]-D.P[nx][1])<=22){dot(nx);return}
- const ln=$('#dprev');if(ln){ln.setAttribute('x2',p[0]);ln.setAttribute('y2',p[1])}});
-document.addEventListener('pointerup',()=>{if(view==='dots'&&D&&D.dragging){D.dragging=false;D.drag=null;render()}});
+document.addEventListener('pointermove',e=>{
+ if(view==='dots'&&D&&D.dragging&&!D.done){const p=svgPt(e,'#dsvg',300,300);if(!p)return;
+  D.drag=p;const N=D.P.length,nx=(D.k+1)%N;
+  if(Math.hypot(p[0]-D.P[nx][0],p[1]-D.P[nx][1])<=22){dot(nx);return}
+  const ln=$('#dprev');if(ln){ln.setAttribute('x2',p[0]);ln.setAttribute('y2',p[1])}}
+ if(view==='tongue'&&TG&&TG.dragging&&!TG.trackDone){const p=svgPt(e,'#tgsvg',300,170);if(!p)return;
+  const veh=$('#tg-veh');if(veh)veh.setAttribute('transform',`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`);
+  const tr=TG_TRACKS[TG.ti],nx=TG.prog+1;
+  if(nx<tr.pts.length&&Math.hypot(p[0]-tr.pts[nx][0],p[1]-tr.pts[nx][1])<=28){
+   TG.prog=nx;
+   if(TG.prog>=tr.pts.length-1){TG.trackDone=true;TG.dragging=false;beep(1)}
+   render();
+  }}
+});
+document.addEventListener('pointerup',()=>{
+ if(view==='dots'&&D&&D.dragging){D.dragging=false;D.drag=null;render()}
+ if(view==='tongue'&&TG&&TG.dragging){TG.dragging=false;render()}
+});
 function dotsView(){const{P,k,done,sh,lbls,lpos,si,mi,drag,sparks,bad}=D,pts=P.slice(0,k+1).map(p=>p[0]+','+p[1]).join(' '),dark=sh.bg==='sky';
  const so=DOT_SHAPES.map((x,i)=>`<option value='${i}' ${i===si?'selected':''}>${x.n}</option>`).join('');
  const mo=DOT_MODES.map((x,i)=>`<option value='${i}' ${i===mi?'selected':''}>${x.n}</option>`).join('');
@@ -392,6 +411,10 @@ const WORD_BANK=[
   v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><rect x='42' y='24' width='116' height='44' rx='10' fill='#facc15' stroke='#ca8a04' stroke-width='2'/><rect x='52' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='80' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='108' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='136' y='32' width='14' height='24' rx='3' fill='#bae6fd'/><circle cx='68' cy='70' r='10' fill='#1e293b'/><circle cx='132' cy='70' r='10' fill='#1e293b'/></svg>`},
  {w:'TRÄD',cat:'🌿 Natur & NO',hint:'Har rötter i jorden, stam och gröna löv i kronan.',
   v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><rect x='92' y='52' width='16' height='30' fill='#784b22'/><circle cx='82' cy='44' r='18' fill='#2e9e5b'/><circle cx='118' cy='44' r='18' fill='#2e9e5b'/><circle cx='100' cy='30' r='22' fill='#4caf7a'/></svg>`},
+ {w:'DRAKE',cat:'📖 Sagor & Ord',hint:'Sprutar eld och flyger med stora gröna vingar.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><polygon points='84,42 52,18 64,52' fill='#2e9e5b'/><ellipse cx='104' cy='54' rx='28' ry='18' fill='#4caf7a' stroke='#1b5e36' stroke-width='2'/><circle cx='132' cy='40' r='15' fill='#4caf7a' stroke='#1b5e36' stroke-width='2'/><circle cx='136' cy='36' r='3' fill='#222'/><polygon points='148,40 174,32 164,42 176,48 148,46' fill='#ff9f1c'/><polygon points='148,41 164,38 160,44' fill='#ffd166'/></svg>`},
+ {w:'BRÖD',cat:'📖 Vardag',hint:'Nybakat i ugnen som man brer smör och ost på.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef9c3'/><path d='M52 54 A48 28 0 0 1 148 54 V70 H52 Z' fill='#d97706' stroke='#78350f' stroke-width='2'/><path d='M78 36 L86 46 M100 33 L106 44 M120 36 L126 46' stroke='#fef3c7' stroke-width='3' stroke-linecap='round'/></svg>`},
  {w:'SVAMP',cat:'🌿 Natur & NO',hint:'Växer i skogen på hösten, den röda med vita prickar är giftig.',
   v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><rect x='90' y='46' width='20' height='32' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='2'/><path d='M62 48 A38 32 0 0 1 138 48 Z' fill='#dc2626'/><circle cx='84' cy='34' r='4.5' fill='#fff'/><circle cx='104' cy='26' r='5' fill='#fff'/><circle cx='118' cy='38' r='4' fill='#fff'/></svg>`},
  {w:'BOK',cat:'📖 Vardag',hint:'Man läser i den för att upptäcka sagor och fakta.',
@@ -706,3 +729,136 @@ function wordView(){
  </div>`;
 }
 CUSTOM_VIEWS.word={render:wordView};
+
+/* --- 9. CAPYS TUNGGYMPA & MOTORBANA (Talpedagogik för rullande R) --- */
+const TG_TRACKS=[
+ {id:'moto',n:'🏍️ Motorcykel',bg:'#eaf8f5',road:'#64748b',pts:[[32,130],[64,76],[104,132],[146,56],[186,128],[226,64],[268,118]]},
+ {id:'rocket',n:'🚀 Raketbana',bg:'#1b2a4a',road:'#94a3b8',pts:[[34,142],[56,82],[108,42],[166,54],[144,108],[196,136],[252,82],[268,36]]},
+ {id:'car',n:'🏎️ Racerbil',bg:'#fef3c7',road:'#475569',pts:[[32,48],[88,48],[124,116],[176,116],[208,52],[268,52]]}
+];
+
+const TG_PAIRS=[
+ {q:'Vilket ord börjar på R?',a:'RÄV',w:'VÄV',hint:'Räven har yvig orange svans och bor i skogen.',
+  va:`<svg viewBox='0 0 110 68' width='96'><polygon points='34,32 38,10 50,24' fill='#e66c2c'/><polygon points='76,32 72,10 60,24' fill='#e66c2c'/><polygon points='30,34 55,60 80,34 68,22 42,22' fill='#e66c2c'/><polygon points='30,34 55,60 44,38' fill='#fff'/><polygon points='80,34 55,60 66,38' fill='#fff'/><circle cx='46' cy='34' r='2.5' fill='#222'/><circle cx='64' cy='34' r='2.5' fill='#222'/></svg>`,
+  vw:`<svg viewBox='0 0 110 68' width='96'><rect x='26' y='12' width='58' height='44' rx='6' fill='#fff' stroke='#2f8f83' stroke-width='2.5'/><path d='M26 24 H84 M26 36 H84 M26 48 H84' stroke='#ef6f9a' stroke-width='4'/><path d='M40 12 V56 M55 12 V56 M70 12 V56' stroke='#ffd166' stroke-width='3' opacity='.8'/></svg>`},
+ {q:'Vilket ord börjar på R?',a:'ROS',w:'LÅS',hint:'En röd blomma med gröna blad.',
+  va:`<svg viewBox='0 0 110 68' width='96'><line x1='55' y1='34' x2='55' y2='62' stroke='#2e9e5b' stroke-width='4' stroke-linecap='round'/><ellipse cx='65' cy='48' rx='9' ry='4.5' transform='rotate(-25 65 48)' fill='#2e9e5b'/><circle cx='55' cy='24' r='15' fill='#e11d48'/><path d='M47 22 Q55 14 63 22 Q58 30 50 26' stroke='#fda4af' stroke-width='2.2' fill='none' stroke-linecap='round'/></svg>`,
+  vw:`<svg viewBox='0 0 110 68' width='96'><path d='M43 30 V20 A12 12 0 0 1 67 20 V30' fill='none' stroke='#64748b' stroke-width='5'/><rect x='37' y='28' width='36' height='28' rx='6' fill='#ffd166' stroke='#c98a00' stroke-width='2'/><circle cx='55' cy='40' r='3.5' fill='#4a3600'/><rect x='53.5' y='41' width='3' height='7' fill='#4a3600'/></svg>`},
+ {q:'Vilket ord börjar på R?',a:'RIS',w:'VIS',hint:'Små vita gryn som man kokar i en kastrull.',
+  va:`<svg viewBox='0 0 110 68' width='96'><path d='M30 34 H80 A25 22 0 0 1 30 34 Z' fill='#2f8f83'/><path d='M34 34 Q55 18 76 34 Z' fill='#fff'/><ellipse cx='48' cy='28' rx='3' ry='1.5' fill='#cbd5e1'/><ellipse cx='58' cy='26' rx='3' ry='1.5' fill='#cbd5e1'/><ellipse cx='64' cy='30' rx='3' ry='1.5' fill='#cbd5e1'/></svg>`,
+  vw:`<svg viewBox='0 0 110 68' width='96'><circle cx='55' cy='36' r='22' fill='#ffd166' stroke='#c98a00' stroke-width='2'/><circle cx='48' cy='32' r='2.5' fill='#222'/><circle cx='62' cy='32' r='2.5' fill='#222'/><path d='M47 42 Q55 49 63 42' stroke='#222' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>`}
+];
+
+const TG_SPRING=[
+ {w:'TRÄD',say:'t-d-räd, träd',tip:'Säg ett snabbt D precis före R: t-d-räd!'},
+ {w:'DRAKE',say:'d-d-rake, drake',tip:'Studsa lätt på D:et: d-d-rake!'},
+ {w:'GRODA',say:'g-d-roda, groda',tip:'Låt tungan studsa uppe bakom framtänderna: g-d-roda!'},
+ {w:'BRÖD',say:'b-d-röd, bröd',tip:'Mjukt B och ett snabbt D: b-d-röd!'}
+];
+
+function startTongue(ti){
+ ti=ti!==undefined?ti:(S.tgTi||0);
+ S.tgTi=ti;save();
+ TG={step:0,ti,pads:[0,0,0],prog:0,trackDone:false,dragging:false,pair:TG_PAIRS[rnd(TG_PAIRS.length)],pairPick:null,spring:TG_SPRING[rnd(TG_SPRING.length)],done:0};
+ view='tongue';render();
+}
+
+function mouthGuideSvg(){
+ return`<svg viewBox='0 0 240 118' width='220' role='img' aria-label='Tungans plats bakom framtänderna'>
+  <rect width='240' height='118' rx='18' fill='var(--soft)'/>
+  <path d='M48 58 Q48 20 120 20 Q192 20 192 58 Q192 98 120 98 Q48 98 48 58 Z' fill='#f47280' stroke='#be123c' stroke-width='3'/>
+  <path d='M62 56 Q120 34 178 56 Q172 90 120 90 Q68 90 62 56 Z' fill='#881337'/>
+  <rect x='96' y='28' width='22' height='18' rx='4' fill='#fff' stroke='#cbd5e1' stroke-width='1.5'/>
+  <rect x='122' y='28' width='22' height='18' rx='4' fill='#fff' stroke='#cbd5e1' stroke-width='1.5'/>
+  <circle cx='120' cy='50' r='8' fill='#ffd166' stroke='#c98a00' stroke-width='2'/>
+  <path d='M86 86 Q120 62 154 86' fill='#fb7185' stroke='#e11d48' stroke-width='2.5'/>
+  <path d='M120 74 V56' stroke='#ffd166' stroke-width='3.5' stroke-linecap='round'/>
+  <polygon points='120,51 115,59 125,59' fill='#ffd166'/>
+ </svg>`;
+}
+
+function initTongue(){
+ const svg=$('#tgsvg');if(!svg||!TG||TG.step!==2||TG.trackDone)return;
+ svg.onpointerdown=e=>{e.preventDefault();const p=svgPt(e,'#tgsvg',300,170);if(!p)return;
+  const tr=TG_TRACKS[TG.ti],cur=tr.pts[TG.prog];
+  if(Math.hypot(p[0]-cur[0],p[1]-cur[1])<=36){TG.dragging=true;return}
+  const nx=TG.prog+1;
+  if(nx<tr.pts.length&&Math.hypot(p[0]-tr.pts[nx][0],p[1]-tr.pts[nx][1])<=32){
+   TG.dragging=true;TG.prog=nx;
+   if(TG.prog>=tr.pts.length-1){TG.trackDone=true;TG.dragging=false;beep(1)}
+   render();
+  }
+ };
+}
+
+function tongueView(){
+ const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
+ if(TG.done)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(190,'ok')}</div><h2>Grymt bra tunggympa! +2 ⭐</h2>${TG.sum||''}<p class='small'>Varje gång du leker med tungspetsen blir den starkare och smidigare!</p><button class='big' onclick='startTongue(${(TG.ti+1)%TG_TRACKS.length})'>Kör en runda till</button></div>`;
+ const pct=(TG.step/4)*100;
+ if(TG.step===0){
+  return b+`<div class='bar'><i style='width:${pct}%'></i></div><div class='card' style='text-align:center'>
+   <div class='tag'>Steg 1 av 4 • Uppvärmning</div>
+   <div class='q'>🐴 Hästsmack &amp; Trollpunkten</div>
+   <div class='qtools'><button onclick="say('Klicka med tungan som en häst: smack, smack, smack! Känn var tungspetsen nuddar bakom framtänderna.')">🔊 Läs upp</button></div>
+   <div style='margin:8px 0'>${mouthGuideSvg()}</div>
+   <p style='font-size:18px;margin:6px 0'>Klicka med tungan som en häst: <b>smack, smack, smack!</b><br>Känn den gula punkten precis bakom övre framtänderna – där bor R-ljudet.</p>
+   <button class='big' style='width:100%;margin-top:8px' onclick='TG.step=1;beep(1);render()'>✅ Vi gjorde hästsmack! →</button>
+  </div>`;
+ }
+ if(TG.step===1){
+  const labels=['tda – tda – tda','bda – bda – bda','pda – pda – pda'];
+  const allTried=TG.pads.every(Boolean);
+  return b+`<div class='bar'><i style='width:${pct}%'></i></div><div class='card' style='text-align:center'>
+   <div class='tag'>Steg 2 av 4 • Startmotorn</div>
+   <div class='q'>🥁 Studsa igång tungspetsen!</div>
+   <div class='qtools'><button onclick="say('Tryck på en knapp och säg ljudet snabbt tre gånger med en mjuk tunga!')">🔊 Läs upp</button></div>
+   <p class='small' style='margin:6px 0'>Tryck på knapparna och säg ljudet snabbt 3 gånger. Ett snabbt D hjälper tungan att börja darra!</p>
+   ${labels.map((lbl,i)=>`<button class='tg-pad ${TG.pads[i]?'done':''}' onclick='TG.pads[${i}]=1;beep(1);render()'>${TG.pads[i]?'✅':'🥁'} ${lbl}</button>`).join('')}
+   <button class='big' style='width:100%;margin-top:10px;${allTried?'':'opacity:.85'}' onclick='TG.step=2;beep(1);render()'>${allTried?'🏍️ Motorn är varm! Till banan →':'Hoppa vidare till motorbanan →'}</button>
+  </div>`;
+ }
+ if(TG.step===2){
+  const tr=TG_TRACKS[TG.ti],pts=tr.pts,donePts=pts.slice(0,TG.prog+1).map(p=>p[0]+','+p[1]).join(' '),allPts=pts.map(p=>p[0]+','+p[1]).join(' ');
+  const cur=pts[Math.min(TG.prog,pts.length-1)],fin=pts[pts.length-1],dark=tr.id==='rocket';
+  return b+`<div class='bar'><i style='width:${pct}%'></i></div><div class='card' style='text-align:center'>
+   <div class='tag'>Steg 3 av 4 • Motorbanan</div>
+   <div class='q'>Brumma ”rrrrr” hela vägen i mål!</div>
+   <div class='row' style='margin:6px 0'>${TG_TRACKS.map((x,i)=>`<button style='padding:6px 4px;min-height:38px;font-size:15px;${TG.ti===i?'background:var(--acc);color:#fff':''}' onclick='TG.ti=${i};TG.prog=0;TG.trackDone=false;render()'>${x.n}</button>`).join('')}</div>
+   <div class='sketch' style='max-width:330px'><svg id='tgsvg' viewBox='0 0 300 170' width='100%' style='display:block;touch-action:none;user-select:none'>
+    <rect width='300' height='170' rx='16' fill='${tr.bg}'/>
+    <polyline points='${allPts}' fill='none' stroke='${tr.road}' stroke-width='18' stroke-linecap='round' stroke-linejoin='round' opacity='.35'/>
+    <polyline points='${allPts}' fill='none' stroke='#fff' stroke-width='2.5' stroke-dasharray='7 6' stroke-linecap='round' stroke-linejoin='round'/>
+    ${TG.prog>0?`<polyline points='${donePts}' fill='none' stroke='#ef6f9a' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/>`:''}
+    ${pts.map((p,i)=>i===pts.length-1?`<text x='${p[0]}' y='${p[1]+7}' font-size='22' text-anchor='middle'>🏁</text>`:`<circle cx='${p[0]}' cy='${p[1]}' r='6' fill='${i<=TG.prog?'#2e9e5b':'#ffd166'}' stroke='#fff' stroke-width='1.5'/>`).join('')}
+    <g id='tg-veh' transform='translate(${cur[0]},${cur[1]})'>
+     <circle r='18' fill='#ffd166' stroke='#fff' stroke-width='2.5'/>
+     <text y='7' font-size='21' text-anchor='middle'>${tr.icon}</text>
+    </g>
+   </svg></div>
+   <p class='small' style='margin:4px 0;color:${dark?'inherit':'inherit'}'>${TG.trackDone?'🎉 I mål! Vilket härligt motorljud!':'Sätt fingret på '+tr.icon+' och dra längs banan medan du låter som en motor!'}</p>
+   <div class='row' style='margin-top:8px'>
+    <button onclick='TG.prog=0;TG.trackDone=false;render()'>🔄 Kör igen</button>
+    <button class='big' onclick='TG.step=3;beep(1);render()'>Sista steget →</button>
+   </div>
+  </div>`;
+ }
+ const p=TG.pair,sp=TG.spring,opts=shuf([{w:p.a,v:p.va},{w:p.w,v:p.vw}]);
+ if(!TG.pairOpts)TG.pairOpts=opts;
+ return b+`<div class='bar'><i style='width:75%'></i></div><div class='card' style='text-align:center'>
+  <div class='tag'>Steg 4 av 4 • Ljud-detektiven</div>
+  <div class='q'>${p.q}</div>
+  <div class='qtools'><button onclick="say('${p.a.toLowerCase()} , eller , ${p.w.toLowerCase()} . ${p.q}')">🔊 Lyssna</button></div>
+  <div class='opts' style='margin-top:8px'>${TG.pairOpts.map(o=>{
+   const cls=TG.pairPick?(o.w===p.a?'r':TG.pairPick===o.w?'w':''):'';
+   return`<button class='tg-pair ${cls}' onclick='TG.pairPick="${o.w}";beep(${o.w===p.a?1:0});render()'>${o.v}<span>${o.w}</span></button>`;
+  }).join('')}</div>
+  <div class='how' style='margin-top:12px'>
+   <p style='margin:2px 0'><b>🗣️ Språngbräde-ordet:</b> Prova att säga</p>
+   <div style='font-size:30px;font-weight:600;color:var(--acc);margin:4px 0'>${sp.w}</div>
+   <p class='small' style='margin:4px 0'>${sp.tip}</p>
+   <button class='small' style='padding:6px 12px;min-height:38px;background:var(--card)' onclick="speak('${sp.say}',1.05,.85)">🔊 Lyssna på studsen</button>
+  </div>
+  <button class='big' style='width:100%;margin-top:10px' onclick='TG.done=1;S.stars+=2;TG.sum=dayInc()+weekInc("tongue");save();if(typeof burst==="function")burst();beep(1);render()'>⭐ Klart! Vi övade tillsammans!</button>
+ </div>`;
+}
+CUSTOM_VIEWS.tongue={render:tongueView,init:initTongue};
