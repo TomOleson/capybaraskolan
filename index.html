@@ -4,32 +4,37 @@
 <title>Capybaraskolan</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#d9f1ec;--card:#fff;--ink:#23403b;--acc:#2f8f83;--sun:#ffd166;--pink:#ef6f9a;--ok:#2e9e5b;--bad:#d8574f;--soft:#eaf8f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14302c;--card:#1f4540;--ink:#e6f6f2;--acc:#5cc8b9;--soft:#27524c}}
-:root[data-theme="dark"]{--bg:#14302c;--card:#1f4540;--ink:#e6f6f2;--acc:#5cc8b9;--soft:#27524c}
+:root{--bg:#d9f1ec;--card:#fff;--ink:#23403b;--acc:#2f8f83;--acc2:#226e64;--sun:#ffd166;--pink:#ef6f9a;--ok:#2e9e5b;--bad:#d8574f;--soft:#eaf8f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14302c;--card:#1f4540;--ink:#e6f6f2;--acc:#5cc8b9;--acc2:#3a998c;--soft:#27524c}}
+:root[data-theme="dark"]{--bg:#14302c;--card:#1f4540;--ink:#e6f6f2;--acc:#5cc8b9;--acc2:#3a998c;--soft:#27524c}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif}
-#app{max-width:520px;margin:0 auto;padding:12px 14px 40px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.stars{background:var(--sun);color:#4a3600;border-radius:20px;padding:4px 14px;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;padding:12px 14px 44px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0}
+.stars{background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;border-radius:20px;padding:5px 14px;font-weight:600;box-shadow:0 3px 0 #d4a024}
 .nav{display:flex;gap:8px;margin:10px 0}
-button{font:inherit;color:inherit;border:0;border-radius:16px;padding:12px 14px;background:var(--card);cursor:pointer;min-height:48px}
+button{font:inherit;color:inherit;border:0;border-radius:16px;padding:12px 14px;background:var(--card);cursor:pointer;min-height:48px;box-shadow:0 3px 0 rgba(35,64,59,.14);transition:transform .1s ease,box-shadow .1s ease,background .15s}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(35,64,59,.14)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.nav button{flex:1;padding:8px}
-.nav .on{background:var(--acc);color:#fff}
-.stage{background:var(--soft);border-radius:28px 28px 28px 8px;text-align:center;padding:8px;margin:8px 0;position:relative}
+.nav button{flex:1;padding:8px;font-weight:600}
+.nav .on{background:linear-gradient(180deg,#39a396 0%,var(--acc) 100%);color:#fff;box-shadow:0 3px 0 var(--acc2)}
+.stage{background:var(--soft);border:3px solid rgba(47,143,131,.24);border-radius:26px;text-align:center;padding:8px;margin:8px 0;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(20,48,44,.08),inset 0 2px 8px rgba(255,255,255,.55)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.big{background:var(--acc);color:#fff;font-weight:600;border-radius:20px;padding:16px 8px}
-.card{background:var(--card);border-radius:20px;padding:14px;margin:10px 0}
+.big{background:linear-gradient(180deg,#39a396 0%,var(--acc) 100%);color:#fff;font-weight:600;border-radius:20px;padding:15px 10px;box-shadow:0 4px 0 var(--acc2)}
+.big:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--acc2)}
+.card{background:var(--card);border-radius:22px;padding:14px;margin:10px 0;box-shadow:0 5px 16px rgba(20,48,44,.07)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.opts button{background:var(--soft);font-size:20px;font-weight:600}
-.opts .r{background:var(--ok);color:#fff}.opts .w{background:var(--bad);color:#fff}
+.opts button{background:var(--soft);font-size:20px;font-weight:600;box-shadow:0 3px 0 rgba(47,143,131,.25)}
+.opts .r{background:var(--ok);color:#fff;box-shadow:0 3px 0 #1f6e3f}.opts .w{background:var(--bad);color:#fff;box-shadow:0 3px 0 #9c3832}
 .q{font-size:24px;text-align:center;font-weight:600}
 .item{display:flex;align-items:center;gap:10px;margin:10px 0}
 .item span{flex:1}
-input,select{font:inherit;color:inherit;background:var(--soft);border:2px solid var(--acc);border-radius:12px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
+input,select{font:inherit;color:inherit;background:var(--soft);border:2px solid var(--acc);border-radius:14px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:60px}
-.bar{height:12px;background:var(--soft);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink);transition:width .3s}
+.sc-bar{display:flex;gap:6px;margin:6px 0 8px}
+.sc-pill{flex:1;padding:6px 4px;min-height:38px;font-size:14px;font-weight:600;border-radius:13px;background:var(--card)}
+.sc-pill.on{background:var(--pink);color:#fff;box-shadow:0 3px 0 #b83b66}
+.bar{height:12px;background:var(--soft);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),#ff9ebb);transition:width .3s}
 h2{margin:6px 0;font-size:22px}
 .small{font-size:15px;opacity:.85}
 .how{background:var(--soft);border:2px dashed var(--acc);border-radius:18px;padding:12px;margin-top:12px;text-align:center}
@@ -41,10 +46,9 @@ h2{margin:6px 0;font-size:22px}
 .curtain{background:var(--soft);border:3px dashed var(--acc);border-radius:20px;padding:24px 12px;text-align:center;margin:8px 0}
 .pin{text-align:center;font-size:26px;letter-spacing:8px;font-weight:600}
 .wgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.wchip{padding:5px 9px;min-height:34px;border-radius:12px;font-size:14px;background:var(--soft);border:1.5px dashed var(--acc);opacity:.85}
+.wchip{padding:5px 9px;min-height:34px;border-radius:12px;font-size:14px;background:var(--soft);border:1.5px dashed var(--acc);opacity:.85;box-shadow:none}
 .wchip.ok{background:var(--ok);color:#fff;border:1.5px solid var(--ok);opacity:1;font-weight:600}
 .wbtn{background:var(--sun);color:#4a3600;font-weight:600;font-size:20px;border-radius:16px;box-shadow:0 3px 0 #c98a00}
-.wbtn:active{transform:translateY(2px);box-shadow:none}
 .eqbox{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:var(--soft);border-radius:16px;padding:10px;margin:8px 0;font-size:21px;font-weight:600}
 .eqsign{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--sun);color:#4a3600;font-size:22px}
 .eqsign.ok{background:var(--ok);color:#fff}
@@ -57,7 +61,8 @@ h2{margin:6px 0;font-size:22px}
 .mem-card{aspect-ratio:1/1;border-radius:16px;font-size:21px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;background:var(--acc);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .2s,background .2s}
 .mem-card.open{background:var(--soft);color:var(--ink);border:2.5px solid var(--acc);transform:scale(1.02)}
 .mem-card.ok{background:var(--ok);color:#fff;border:2.5px solid var(--ok)}
-.av-box{display:inline-block;cursor:pointer;position:relative;user-select:none;-webkit-tap-highlight-color:transparent}
+.av-box{display:inline-block;cursor:pointer;position:relative;user-select:none;-webkit-tap-highlight-color:transparent;max-width:100%}
+.av-box svg{max-width:100%;height:auto;display:block;border-radius:18px}
 .av-body{transform-box:fill-box;transform-origin:50% 85%;animation:avBreathe 3.2s ease-in-out infinite}
 .av-head{transform-box:fill-box;transform-origin:50% 80%;animation:avHead 4.2s ease-in-out infinite}
 .av-tail{transform-box:fill-box;transform-origin:85% 25%;animation:avTail 2.4s ease-in-out infinite}
@@ -67,7 +72,7 @@ h2{margin:6px 0;font-size:22px}
 .av-jump .av-tail{animation-duration:.35s}
 .av-nod .av-head{animation:avNod .65s ease-in-out}
 .av-pet .av-box{animation:avPet .55s ease-out}
-.hearts{position:absolute;top:8px;left:50%;transform:translateX(-50%);pointer-events:none;font-size:22px;animation:floatUp .9s ease-out forwards}
+.hearts{position:absolute;top:12px;left:50%;transform:translateX(-50%);pointer-events:none;font-size:24px;animation:floatUp .9s ease-out forwards;z-index:4}
 .sketch{background:var(--card);border:3px solid var(--acc);border-radius:22px;padding:6px;box-shadow:0 6px 16px rgba(0,0,0,.08);margin:8px auto;max-width:348px}
 .dot-pulse{transform-box:fill-box;transform-origin:50% 50%;animation:dotPulse 1.4s ease-in-out infinite}
 .dot-bad{transform-box:fill-box;transform-origin:50% 50%;animation:dotShake .35s ease-in-out}
@@ -75,6 +80,9 @@ h2{margin:6px 0;font-size:22px}
 .dot-rock{transform-box:fill-box;transform-origin:50% 75%;animation:shipRock 2.6s ease-in-out infinite}
 .dot-flame{transform-box:fill-box;transform-origin:50% 0%;animation:flameFlicker .3s ease-in-out infinite}
 .dot-pop{transform-box:fill-box;transform-origin:50% 50%;animation:avPet .55s ease-out}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:999}
+.cf-p{position:absolute;top:-24px;font-size:20px;animation:cfFall var(--d,1.8s) cubic-bezier(.25,.6,.45,1) forwards}
+@keyframes cfFall{0%{transform:translateY(0) rotate(0deg) scale(.7);opacity:1}80%{opacity:1}100%{transform:translateY(105vh) rotate(540deg) scale(1.15);opacity:0}}
 @keyframes avBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.03) translateY(-1px)}}
 @keyframes avHead{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.6deg) translateY(-1px)}}
 @keyframes avTail{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(8deg)}}
@@ -92,7 +100,7 @@ h2{margin:6px 0;font-size:22px}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),PIN='70283';
-let S={stars:0,owned:[],worn:{},av:'capy',custom:[],mstrat:'all'};
+let S={stars:0,owned:[],worn:{},av:'capy',scene:'winter',custom:[],mstrat:'all'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cs')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cs',JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -101,8 +109,13 @@ const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ'.split(''),CF={b:'d',d:'b',p:'q',q:'p',m:'n',n:'m',g:'q',i:'j',j:'i'};
 const PR=['Rätt!','Snyggt!','Wow, vad bra!','Du är grym!','Fantastiskt!','Så duktig du är när du övar!'];
 let PT,PX='';
+function burst(){let box=$('#confetti');if(!box){box=document.createElement('div');box.id='confetti';document.body.appendChild(box)}
+ const icons=['⭐','✨','💖','🎉','🌟','🎈'];
+ for(let i=0;i<24;i++){const el=document.createElement('div');el.className='cf-p';el.textContent=icons[rnd(icons.length)];
+  el.style.left=(4+rnd(92))+'%';el.style.animationDelay=(rnd(35)*10)+'ms';el.style.setProperty('--d',(1.4+rnd(9)*0.12)+'s');
+  box.appendChild(el);setTimeout(()=>el.remove(),2600)}}
 const today=()=>new Date().toLocaleDateString('sv-SE');
-function dayInc(){const t=today();if(!S.day||S.day.d!==t)S.day={d:t,n:0,b:0};S.day.n++;let m='';if(S.day.n>=3&&!S.day.b){S.day.b=1;S.stars+=3;m='<p>🎯 Dagens mål klart! +3 ⭐</p>'}save();return m}
+function dayInc(){const t=today();if(!S.day||S.day.d!==t)S.day={d:t,n:0,b:0};S.day.n++;let m='';if(S.day.n>=3&&!S.day.b){S.day.b=1;S.stars+=3;burst();m='<p>🎯 Dagens mål klart! +3 ⭐</p>'}save();return m}
 function dayBar(){const n=(S.day&&S.day.d===today())?S.day.n:0;return`<div class="card"><b>🎯 Dagens mål:</b> ${Math.min(n,3)} av 3 omgångar<div class="bar"><i style="width:${Math.min(100,n/3*100)}%"></i></div>${n>=3?'<p>🦫 Wow, du klarade dagens mål!</p>':''}</div>`}
 const SUBJ=[['klockan','🕒 Klockan'],['matte','➕ Matte'],['svenska','📖 Svenska'],['engelska','🇬🇧 Engelska'],['mult','✖️ Gångertabellen'],['alpha','🔤 Alfabetet'],['no','🌿 NO'],['so','🌍 SO'],['mix','🎲 Blandat'],['plan','📚 Skolplan åk 1–3']];
 const GAMES=[],CUSTOM_VIEWS={},CLEANUPS=[];
@@ -111,7 +124,7 @@ const NUM_SV=['noll','en','två','tre','fyra','fem','sex','sju','åtta','nio','t
 function weekKey(){const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+Math.ceil((((t-y)/86400000)+1)/7)}
 function weekData(){const w=weekKey();if(!S.wk||S.wk.w!==w)S.wk={w,done:{},b:0};return S.wk}
 function weekInc(k){const wl=allWList(),wk=weekData();if(!wl.some(x=>x[0]===k)||wk.done[k])return'';wk.done[k]=1;const rem=wl.length-Object.keys(wk.done).length;let m='';
- if(rem===0&&!wk.b){wk.b=1;S.kp=(S.kp||0)+5;m='<p style="font-size:22px">🏆 Veckouppdraget klart! +5 🍬</p>'}
+ if(rem===0&&!wk.b){wk.b=1;S.kp=(S.kp||0)+5;burst();m='<p style="font-size:22px">🏆 Veckouppdraget klart! +5 🍬</p>'}
  else if(rem>0)m=`<p>🗓️ Veckouppdraget: <b>bara ${NUM_SV[rem]||rem} kvar!</b></p>`;
  save();return m}
 function weekBar(){const wl=allWList(),wk=weekData(),done=Object.keys(wk.done).length,tot=wl.length,rem=tot-done;
@@ -144,7 +157,7 @@ function sug(){const H=S.h||{},x=[];for(const [k,t] of SUBJ.concat([['custom','�
  const w=(S.al&&S.al.cur&&!S.al.cur.rd&&S.al.cur.wrong)||[];if(w.length)x.push({s:(29-w.length)/29,t:`🔤 Alfabetet: ${w.join(' ')}`,a:`start('alphap')`});
  x.sort((a,b)=>a.s-b.s);return x.length?`<div class="card"><h2>Det här kan du öva på</h2>${x.slice(0,3).map(r=>`<div class="item"><span>${r.t}</span><button onclick="${r.a}">Öva</button></div>`).join('')}<p class="small">Övar du extra och blir bättre får du kioskpoäng 🍬</p></div>`:''}
 function rwd(){const L=S.rw||[];if(!L.length)return'';const k=S.kp||0;return`<div class="card"><h2>🍬 Kiosken</h2><p class="small">Du har ${k} kioskpoäng.</p>${L.map((r,i)=>`<div class="item"><span>${esc(r.n)}<div class="bar"><i style="width:${Math.min(100,k/r.c*100)}%"></i></div></span><button ${k<r.c?'disabled style="opacity:.5"':''} onclick="claim(${i})">🍬 ${r.c}</button></div>`).join('')}${(S.cl||[]).length?`<p class="small">Inlöst senast: ${esc(S.cl[S.cl.length-1].n)}</p>`:''}</div>`}
-function claim(i){const r=S.rw[i];if((S.kp||0)<r.c)return;S.kp-=r.c;(S.cl=S.cl||[]).push({n:r.n,d:new Date().toLocaleDateString('sv-SE')});save();render()}
+function claim(i){const r=S.rw[i];if((S.kp||0)<r.c)return;S.kp-=r.c;(S.cl=S.cl||[]).push({n:r.n,d:new Date().toLocaleDateString('sv-SE')});save();burst();render()}
 function rwForm(){return`<div class="card"><h2>Kiosk-belöningar</h2><p class="small">Kioskpoäng får hon när hon övar extra på det hon missat och när hon blir bättre än förra gången.</p><input id="rn" placeholder="Belöning, t.ex. Lördagsgodis"><input id="rc" type="number" min="1" placeholder="Kostar så många kioskpoäng"><button class="big" style="width:100%" onclick="addR()">Lägg till belöning</button>${(S.rw||[]).map((r,i)=>`<div class="item"><span>${esc(r.n)} (${r.c} 🍬)</span><button onclick="delR(${i})" aria-label="Ta bort">✕</button></div>`).join('')}${(S.cl||[]).length?'<h2>Inlösta</h2>'+S.cl.slice(-8).map(c=>`<div class="small">${c.d}: ${esc(c.n)}</div>`).join(''):''}</div>`}
 function addR(){const n=$('#rn').value.trim(),c=parseInt($('#rc').value);if(!n||!(c>0))return;(S.rw=S.rw||[]).push({n,c});save();render()}
 function delR(i){S.rw.splice(i,1);save();render()}
@@ -161,20 +174,22 @@ function start(k){if(k.startsWith('alpha'))return startA(k);
  else R={k,qs:Array.from({length:5},()=>GEN[k]()),i:0,right:0};
  view='quiz';lock=false;render()}
 function nextQ(){R.i++;R.fb=null;R.pick=null;R.showHow=false;lock=false;
- if(R.i>=R.qs.length){R.k.startsWith('alpha')?sumA():sumG();R.sum=(R.sum||'')+dayInc()+weekInc(R.k==='alphap'?'alpha':R.k)+(S.day.n%2===0?'<p><button onclick="pause()">🤸 Ta en 2 minuters paus</button></p>':'');if(R.right===R.qs.length&&!R.rep&&R.k!=='alphap'){S.stars+=2;save();R.bonus=1}}
+ if(R.i>=R.qs.length){R.k.startsWith('alpha')?sumA():sumG();R.sum=(R.sum||'')+dayInc()+weekInc(R.k==='alphap'?'alpha':R.k)+(S.day.n%2===0?'<p><button onclick="pause()">🤸 Ta en 2 minuters paus</button></p>':'');if(R.right===R.qs.length&&!R.rep&&R.k!=='alphap'){S.stars+=2;save();R.bonus=1;burst()}}
  render()}
 function ans(v){if(lock)return;lock=true;const q=R.qs[R.i],ok=String(v).trim().toLowerCase()===String(q.a).trim().toLowerCase();
  if(ok){R.right++;if(!R.k.startsWith('alpha')&&!R.rep){S.stars++;save()}}else if(R.k.startsWith('alpha'))(R.wrong=R.wrong||[]).push(q.l);else(R.wq=R.wq||[]).push(q);
  R.fb=ok?'✅ '+PR[rnd(PR.length)]:`💛 Nästan! Svaret är ${q.a}`;R.pick=v;if(!ok&&q.how)R.showHow=true;if(!cvoice(clean(R.fb)))beep(ok);render();
  if(ok||!q.how)setTimeout(nextQ,ok?850:1800)}
-function buy(id){const i=ITEMS.find(x=>x.id===id);if(S.stars<i.c)return;S.stars-=i.c;S.owned.push(id);S.worn[i.slot]=id;save();setAvAnim('jump',750);render()}
+function buy(id){const i=ITEMS.find(x=>x.id===id);if(S.stars<i.c)return;S.stars-=i.c;S.owned.push(id);S.worn[i.slot]=id;save();setAvAnim('jump',750);burst();render()}
 function wear(id){const i=ITEMS.find(x=>x.id===id);S.worn[i.slot]=S.worn[i.slot]===id?null:id;save();if(S.worn[i.slot])setAvAnim('pet',600);render()}
 function setAv(a){S.av=a;save();setAvAnim('jump',700);render()}
+function setScene(sc){S.scene=sc;save();render()}
 function addQ(){const s=$('#ps').value,q=$('#pq').value.trim(),a=$('#pa').value.trim();if(!q||!a)return;S.custom.push({s,q:`${s}: ${q}`,a,t:1});save();render()}
 function delQ(i){S.custom.splice(i,1);save();render()}
 function render(){
  let h=`<div class="top"><h2>🦫 Capybaraskolan</h2><div class="stars" aria-label="Poäng">⭐ ${S.stars} &nbsp; 🍬 ${S.kp||0}</div></div>`;
- if(view==='home'){const wk=weekData().done;h+=nav()+`<div class="stage">${avStage(240,'',1)}</div>
+ if(view==='home'){const wk=weekData().done,sc=S.scene||'winter';h+=nav()+`<div class="stage">${avStage(300,'',1)}</div>
+ <div class="sc-bar">${[['winter','❄️ Vinter'],['meadow','🌲 Glänta'],['beach','🏝️ Strand'],['space','🌌 Natt']].map(([k,t])=>`<button class="sc-pill ${sc===k?'on':''}" onclick="setScene('${k}')">${t}</button>`).join('')}</div>
  <div class="row"><button style="${S.av==='capy'?'background:var(--acc);color:#fff':''}" onclick="setAv('capy')">🦫 Capy</button><button style="${S.av==='paquito'?'background:var(--acc);color:#fff':''}" onclick="setAv('paquito')">🐶 Paquito</button><button style="${S.av==='horse'?'background:var(--acc);color:#fff':''}" onclick="setAv('horse')">🐴 Häst</button><button onclick="S.mute=!S.mute;save();render()" aria-label="Ljud">${S.mute?'🔇':'🔊'}</button></div>
  <h2>Vad vill du öva på?</h2><div class="grid">${SUBJ.map(([k,t])=>`<button class="big" onclick="start('${k}')">${t}${wk[k]?' ✓':''}</button>`).join('')}${S.custom.length?`<button class="big" style="grid-column:1/-1;background:var(--pink)" onclick="start('custom')">📝 Mina läxor (${S.custom.length})</button>`:''}</div>
  ${GAMES.length?`<div class="grid" style="margin-top:10px">${GAMES.map(g=>`<button class="big" onclick="${g.fn}">${g.t}${wk[g.k]?' ✓':''}</button>`).join('')}</div>`:''}${dayBar()}${weekBar()}${sug()}${prog()}${rwd()}
@@ -182,14 +197,14 @@ function render(){
  <p class="small" style="margin:10px 0 6px"><b>Strategi i Matte:</b></p><div class="row">${[['all','Blandat'],['ten','Tiokompisar'],['dbl','Dubblor'],['over','Över 10']].map(([k,t])=>`<button style="font-size:15px;padding:8px 6px;${(S.mstrat||'all')===k?'background:var(--acc);color:#fff':''}" onclick="S.mstrat='${k}';save();render()">${t}</button>`).join('')}</div></div>
  <p class="small">Rätt svar ger 1 ⭐. Alla rätt i en omgång ger 2 extra!</p>`}
  else if(view==='quiz'){const q=R.qs[R.i];h+=`<div class="nav"><button onclick="go('home')">← Tillbaka</button></div>`;
-  if(!q)h+=`<div class="card" style="text-align:center"><div class="stage">${avStage(200,'ok')}</div><h2>${R.right} av ${R.qs.length} rätt!</h2>${R.sum||''}${R.bonus?'<p>🎉 Alla rätt! +2 extra ⭐</p>':''}<button class="big" onclick="start('${R.k}')">Kör igen</button> <button onclick="go('shop')">Till affären</button></div>`;
+  if(!q)h+=`<div class="card" style="text-align:center"><div class="stage">${avStage(240,'ok')}</div><h2>${R.right} av ${R.qs.length} rätt!</h2>${R.sum||''}${R.bonus?'<p>🎉 Alla rätt! +2 extra ⭐</p>':''}<button class="big" onclick="start('${R.k}')">Kör igen</button> <button onclick="go('shop')">Till affären</button></div>`;
   else{h+=`<div class="bar" aria-hidden="true"><i style="width:${R.i/R.qs.length*100}%"></i></div><div class="card" style="text-align:center">${q.badge?`<div class="pirate">${q.badge}</div>`:''}<div class="q">${esc(q.q)}</div><div class="qtools"><button aria-label="Läs upp" onclick="say(R.qs[R.i].q+' . '+(R.qs[R.i].o||[]).join(' , '))">🔊 Läs upp</button>${q.how?`<button onclick="R.showHow=!R.showHow;render()">💡 ${R.showHow?'Dölj hur':'Visa hur'}</button>`:''}</div>${q.v?`<div style="text-align:center;margin-top:8px">${q.v}</div>`:''}`;
    if(q.t)h+=`<input id="ans" placeholder="Skriv ditt svar" autocomplete="off"><button class="big" style="width:100%" onclick="ans($('#ans').value)">Svara</button>`;
    else h+=`<div class="opts">${q.o.map(o=>`<button class="${R.fb&&o===q.a?'r':R.pick===o&&R.fb?'w':''}" onclick="ans(this.textContent)">${esc(o)}</button>`).join('')}</div>`;
    h+=`${R.fb?`<div style="display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px">${avStage(82,R.pick===q.a?'ok':'bad')}<p class="q" aria-live="polite" style="margin:0">${R.fb}</p></div>`:'<p class="q" aria-live="polite"></p>'}${R.showHow&&q.how?howBox(q,!!R.fb):''}${R.fb&&R.pick!==q.a&&q.how?`<button class="big" style="width:100%;margin-top:10px" onclick="nextQ()">Nästa fråga →</button>`:''}</div>`}}
  else if(view==='pause')h+=pauseView();
  else if(CUSTOM_VIEWS[view])h+=CUSTOM_VIEWS[view].render();
- else if(view==='shop'){h+=nav()+`<div class="stage">${avStage(220,'',1)}<p class="small" style="margin:4px 0">Samla stjärnor i övningarna för att köpa kläder och accessoarer!</p></div>`;
+ else if(view==='shop'){h+=nav()+`<div class="stage">${avStage(280,'',1)}<p class="small" style="margin:6px 0 2px">Samla stjärnor i övningarna för att köpa kläder och accessoarer!</p></div>`;
   for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Mantlar'],['shoes','👟 Skor'],['acc','✨ Accessoarer']]){h+=`<div class="card"><h2>${t}</h2>`+ITEMS.filter(i=>i.slot===sl).map(i=>{const own=S.owned.includes(i.id),pct=Math.min(100,S.stars/i.c*100);
    return`<div class="item">${itemThumbSvg(i)}<span><b>${i.n}</b>${!own?`<div class="bar" style="margin-top:4px"><i style="width:${pct}%"></i></div>`:''}</span>${own?`<button style="${S.worn[sl]===i.id?'background:var(--acc);color:#fff':''}" onclick="wear('${i.id}')">${S.worn[sl]===i.id?'Ta av':'Ta på'}</button>`:`<button ${S.stars<i.c?'disabled style="opacity:.55"':''} onclick="buy('${i.id}')">⭐ ${i.c} Köp</button>`}</div>`}).join('')+`</div>`}}
  else{h+=nav();
@@ -202,7 +217,7 @@ function render(){
  if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
 }
 </script>
-<script src="avatar.js?v=3"></script>
+<script src="avatar.js?v=4"></script>
 <script src="amnen.js?v=1"></script>
 <script src="spel.js?v=2"></script>
 <script>render();</script>
