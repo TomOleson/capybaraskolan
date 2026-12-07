@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .opts button{background:var(--soft);font-size:22px;font-weight:600}
 .opts .r{background:var(--ok);color:#fff}.opts .w{background:var(--bad);color:#fff}
 .q{font-size:24px;text-align:center;font-weight:600}
-.item{display:flex;align-items:center;gap:10px;margin:8px 0}
+.item{display:flex;align-items:center;gap:10px;margin:10px 0}
 .item span{flex:1}
 input,select{font:inherit;color:inherit;background:var(--soft);border:2px solid var(--acc);border-radius:12px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:60px}
@@ -50,15 +50,28 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const rnd=n=>Math.floor(Math.random()*n);
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const ITEMS=[
-{id:'bow',slot:'hat',n:'Rosett',e:'🎀',c:3,col:'#ef6f9a'},
-{id:'straw',slot:'hat',n:'Solhatt',e:'👒',c:5,col:'#f2c94c'},
-{id:'top',slot:'hat',n:'Hög hatt',e:'🎩',c:8,col:'#333'},
-{id:'pshoe',slot:'shoes',n:'Rosa skor',e:'👟',c:4,col:'#ff8fb8'},
-{id:'bshoe',slot:'shoes',n:'Blå skor',e:'👟',c:4,col:'#4a90e2'},
-{id:'boot',slot:'shoes',n:'Gummistövlar',e:'🥾',c:6,col:'#e5645a'},
-{id:'pskirt',slot:'skirt',n:'Lila kjol',e:'👗',c:5,col:'#a066d3'},
-{id:'gskirt',slot:'skirt',n:'Grön kjol',e:'👗',c:5,col:'#4caf7a'},
-{id:'sskirt',slot:'skirt',n:'Stjärnkjol',e:'✨',c:8,col:'#2b3a8c'}];
+{id:'bow',slot:'hat',n:'Rosett',e:'🎀',c:12,col:'#ef6f9a'},
+{id:'straw',slot:'hat',n:'Solhatt',e:'👒',c:18,col:'#f2c94c'},
+{id:'wizard',slot:'hat',n:'Trollkarlshatt',e:'🧙',c:25,col:'#6c4ab6'},
+{id:'top',slot:'hat',n:'Hög hatt',e:'🎩',c:30,col:'#2b2d42'},
+{id:'unicorn',slot:'hat',n:'Enhörningshorn',e:'🦄',c:40,col:'#ffd166'},
+{id:'crown',slot:'hat',n:'Guldkrona',e:'👑',c:55,col:'#f4b400'},
+{id:'pskirt',slot:'skirt',n:'Lila kjol',e:'👗',c:15,col:'#a066d3'},
+{id:'gskirt',slot:'skirt',n:'Grön kjol',e:'👗',c:15,col:'#4caf7a'},
+{id:'cape',slot:'skirt',n:'Superhjältemantel',e:'🦸',c:28,col:'#e63946'},
+{id:'sskirt',slot:'skirt',n:'Stjärnkjol',e:'✨',c:35,col:'#2b3a8c'},
+{id:'rbow',slot:'skirt',n:'Regnbågsklänning',e:'🌈',c:45,col:'#ff7b54'},
+{id:'royal',slot:'skirt',n:'Kunglig mantel',e:'🧥',c:60,col:'#9b1d48'},
+{id:'pshoe',slot:'shoes',n:'Rosa skor',e:'👟',c:12,col:'#ff8fb8'},
+{id:'bshoe',slot:'shoes',n:'Blå skor',e:'👟',c:12,col:'#4a90e2'},
+{id:'boot',slot:'shoes',n:'Gummistövlar',e:'🥾',c:20,col:'#e5645a'},
+{id:'glitter',slot:'shoes',n:'Glitterskor',e:'👠',c:30,col:'#f77fbe'},
+{id:'skate',slot:'shoes',n:'Rullskridskor',e:'🛼',c:42,col:'#4ecdc4'},
+{id:'scarf',slot:'acc',n:'Randig halsduk',e:'🧣',c:14,col:'#ef6f9a'},
+{id:'shades',slot:'acc',n:'Stjärnglasögon',e:'😎',c:22,col:'#ff6b9d'},
+{id:'neck',slot:'acc',n:'Pärlhalsband',e:'📿',c:28,col:'#fff5e4'},
+{id:'wand',slot:'acc',n:'Trollspö',e:'🪄',c:38,col:'#ffd166'},
+{id:'wing',slot:'acc',n:'Älvavingar',e:'🧚',c:50,col:'#b8f2e6'}];
 const OBJ={
  coin:{n:'guldmynt',sg:'guldmynt'},
  apple:{n:'äpplen',sg:'äpple'},
@@ -100,23 +113,39 @@ function nearDblSvg(m){const box=(ox)=>{let s=`<rect x='${ox}' y='4' width='104'
 function clockSvg(h,m){const L=(d,l,w)=>`<line x1="50" y1="50" x2="${50+l*Math.sin(d*Math.PI/180)}" y2="${50-l*Math.cos(d*Math.PI/180)}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/>`;let t='';
  for(let i=1;i<=12;i++){const d=i*30*Math.PI/180;t+=`<text x="${50+37*Math.sin(d)}" y="${54-37*Math.cos(d)}" font-size="9" text-anchor="middle" fill="currentColor">${i}</text>`}
  return`<svg viewBox="0 0 100 100" width="170" role="img" aria-label="Analog klocka"><circle cx="50" cy="50" r="47" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${t}${L((h%12+m/60)*30,22,4)}${L(m*6,34,2.5)}</svg>`}
-function hatSvg(h){if(!h)return'';const c=h.col;
- if(h.id==='bow')return`<circle cx='122' cy='30' r='5' fill='${c}'/><path d='M122 30 l-14-8 v16z M122 30 l14-8 v16z' fill='${c}'/>`;
- if(h.id==='straw')return`<ellipse cx='100' cy='32' rx='42' ry='7' fill='${c}'/><path d='M76 32 q24-30 48 0z' fill='${c}'/><rect x='77' y='25' width='46' height='5' fill='#ef6f9a'/>`;
- return`<rect x='86' y='2' width='28' height='26' rx='3' fill='${c}'/><rect x='74' y='26' width='52' height='6' rx='3' fill='${c}'/>`}
+function hatSvg(h,H){if(!h)return H?'':`<circle cx='110' cy='27' r='9' fill='#ff9f1c'/><ellipse cx='113' cy='18' rx='5' ry='2.5' transform='rotate(-25 113 18)' fill='#2ec4b6'/>`;
+ const c=h.col,y=H?30:33;
+ if(h.id==='bow')return`<g transform='translate(24,${y-30})'><circle cx='110' cy='30' r='5.5' fill='${c}'/><path d='M110 30 l-15-9 v18z M110 30 l15-9 v18z' fill='${c}'/></g>`;
+ if(h.id==='straw')return`<ellipse cx='110' cy='${y+3}' rx='44' ry='7' fill='${c}'/><path d='M84 ${y+3} q26-30 52 0z' fill='${c}'/><rect x='85' y='${y-4}' width='50' height='5' fill='#ef6f9a'/>`;
+ if(h.id==='wizard')return`<ellipse cx='110' cy='${y+3}' rx='42' ry='6' fill='${c}'/><polygon points='84,${y+3} 136,${y+3} 114,${y-31}' fill='${c}'/><circle cx='106' cy='${y-10}' r='2.5' fill='#ffd166'/><circle cx='116' cy='${y-18}' r='2' fill='#ffd166'/><circle cx='114' cy='${y-4}' r='2' fill='#ffd166'/>`;
+ if(h.id==='unicorn')return`<polygon points='103,${y+1} 117,${y+1} 110,${y-31}' fill='#ffd166' stroke='#e09f3e' stroke-width='1.5'/><line x1='105' y1='${y-7}' x2='115' y2='${y-10}' stroke='#ef6f9a' stroke-width='2'/><line x1='107' y1='${y-16}' x2='113' y2='${y-19}' stroke='#4ecdc4' stroke-width='2'/><circle cx='96' cy='${y+2}' r='5' fill='#ef6f9a'/><circle cx='110' cy='${y+3}' r='5' fill='#ffd166'/><circle cx='124' cy='${y+2}' r='5' fill='#a066d3'/>`;
+ if(h.id==='crown')return`<polygon points='86,${y+3} 86,${y-15} 98,${y-5} 110,${y-20} 122,${y-5} 134,${y-15} 134,${y+3}' fill='${c}' stroke='#c98a00' stroke-width='1.5'/><circle cx='98' cy='${y-2}' r='2.5' fill='#e63946'/><circle cx='110' cy='${y-4}' r='3' fill='#4a90e2'/><circle cx='122' cy='${y-2}' r='2.5' fill='#2e9e5b'/>`;
+ return`<rect x='94' y='${y-26}' width='32' height='28' rx='3' fill='${c}'/><rect x='82' y='${y}' width='56' height='6' rx='3' fill='${c}'/><rect x='94' y='${y-5}' width='32' height='4' fill='#ffd166'/>`}
 function avSvg(w=240){
- const it=k=>ITEMS.find(i=>i.id===S.worn[k]),sk=it('skirt'),sh=it('shoes'),ha=it('hat');
- const H=S.av==='horse',B=H?'#e9b98a':'#c99a62',L=H?'#f6d9bd':'#e6c597',D=H?'#8c4f8a':'#6b4428',F=H?'#d9a574':'#b3824c',ey=H?68:62;
- let s=`<svg viewBox='0 0 200 160' width='${w}' role='img' aria-label='Din figur'>`;
- s+=[72,128].map(x=>`<ellipse cx='${x}' cy='146' rx='12' ry='8' fill='${F}'/>`).join('');
- if(H)s+=`<path d='M146 120 Q178 116 170 146 Q166 130 142 132Z' fill='${D}'/>`;
- s+=`<ellipse cx='100' cy='108' rx='52' ry='40' fill='${B}'/><ellipse cx='100' cy='118' rx='34' ry='24' fill='${L}'/>`;
- if(sk){s+=`<path d='M58 112 H142 L152 138 H48Z' fill='${sk.col}'/>`;if(sk.id==='sskirt')s+=[[70,128],[96,120],[122,130],[140,124]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='3' fill='#ffd166'/>`).join('')}
- if(H)s+=`<path d='M62 44 Q46 74 60 104' stroke='${D}' stroke-width='12' fill='none' stroke-linecap='round'/><path d='M138 44 Q154 74 140 104' stroke='${D}' stroke-width='12' fill='none' stroke-linecap='round'/><polygon points='68,36 70,8 92,26' fill='${B}'/><polygon points='132,36 130,8 108,26' fill='${B}'/><polygon points='72,30 73,16 85,26' fill='#f4a6a0'/><polygon points='128,30 127,16 115,26' fill='#f4a6a0'/><ellipse cx='100' cy='68' rx='38' ry='42' fill='${B}'/><ellipse cx='100' cy='90' rx='22' ry='15' fill='${L}'/><circle cx='92' cy='92' r='2.5' fill='${D}'/><circle cx='108' cy='92' r='2.5' fill='${D}'/><path d='M94 99 q6 5 12 0' stroke='${D}' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M82 30 Q100 56 118 30 Q100 20 82 30Z' fill='${D}'/>`;
- else s+=`<circle cx='66' cy='38' r='10' fill='${B}'/><circle cx='134' cy='38' r='10' fill='${B}'/><circle cx='66' cy='38' r='5' fill='#e6a98f'/><circle cx='134' cy='38' r='5' fill='#e6a98f'/><ellipse cx='100' cy='66' rx='46' ry='38' fill='${B}'/><ellipse cx='100' cy='80' rx='24' ry='16' fill='${L}'/><ellipse cx='100' cy='72' rx='9' ry='6' fill='${D}'/><path d='M93 83 q7 6 14 0' stroke='${D}' stroke-width='2.5' fill='none' stroke-linecap='round'/>`;
- s+=[76,124].map(x=>`<ellipse cx='${x}' cy='${ey}' rx='6' ry='7.5' fill='#2b1d12'/><circle cx='${x+2}' cy='${ey-3}' r='2.4' fill='#fff'/>`).join('')+[62,138].map(x=>`<ellipse cx='${x}' cy='${ey+14}' rx='8' ry='5' fill='#f4a6a0' opacity='.75'/>`).join('');
- if(sh)s+=[72,128].map(x=>`<ellipse cx='${x}' cy='146' rx='13' ry='8' fill='${sh.col}'/>`).join('');
- return s+hatSvg(ha)+'</svg>'}
+ const it=k=>ITEMS.find(i=>i.id===S.worn[k]),sk=it('skirt'),sh=it('shoes'),ha=it('hat'),ac=it('acc');
+ const H=S.av==='horse',B=H?'#eab988':'#c69359',L=H?'#f8dec4':'#e6c597',D=H?'#7b3f8c':'#7a4e2d',F=H?'#d49b6a':'#9e6d3b',ey=H?68:64;
+ let s=`<svg viewBox='0 0 220 175' width='${w}' role='img' aria-label='Din figur'>`;
+ if(ac&&ac.id==='wing')s+=`<path d='M72 104 Q24 68 38 112 Q24 134 68 128 Z' fill='#b8f2e6' stroke='#5cc8b9' stroke-width='2' opacity='.9'/><path d='M148 104 Q196 68 182 112 Q196 134 152 128 Z' fill='#b8f2e6' stroke='#5cc8b9' stroke-width='2' opacity='.9'/>`;
+ if(sk&&(sk.id==='cape'||sk.id==='royal'))s+=`<path d='M64 98 L44 154 H176 L156 98 Z' fill='${sk.col}'/>${sk.id==='royal'?`<path d='M44 146 H176 V154 H44 Z' fill='#fff'/><circle cx='60' cy='150' r='2' fill='#222'/><circle cx='110' cy='150' r='2' fill='#222'/><circle cx='160' cy='150' r='2' fill='#222'/>`:''}`;
+ s+=[82,138].map(x=>`<ellipse cx='${x}' cy='155' rx='13' ry='8' fill='${F}'/>`).join('');
+ if(H)s+=`<path d='M154 124 Q192 114 184 152 Q176 134 150 138Z' fill='${D}'/>`;
+ s+=`<ellipse cx='110' cy='115' rx='52' ry='40' fill='${B}'/><ellipse cx='110' cy='125' rx='33' ry='24' fill='${L}'/>`;
+ if(sk&&sk.id!=='cape'&&sk.id!=='royal'){
+  if(sk.id==='rbow'){const cols=['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'];
+   cols.forEach((c,idx)=>{const y1=114+idx*5.2;s+=`<rect x='${64-idx*1.5}' y='${y1}' width='${92+idx*3}' height='5.5' rx='2' fill='${c}'/>`})}
+  else{s+=`<path d='M66 116 H154 L164 144 H56 Z' fill='${sk.col}'/>`;if(sk.id==='sskirt')s+=[[78,132],[104,124],[130,134],[148,128]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='3.2' fill='#ffd166'/>`).join('')}}
+ if(ac&&ac.id==='scarf')s+=`<rect x='74' y='94' width='72' height='12' rx='6' fill='#ef6f9a'/><rect x='124' y='102' width='14' height='26' rx='4' fill='#ef6f9a'/><line x1='124' y1='110' x2='138' y2='110' stroke='#ffd166' stroke-width='3'/><line x1='124' y1='119' x2='138' y2='119' stroke='#ffd166' stroke-width='3'/>`;
+ if(ac&&ac.id==='neck')s+=[84,92,101,110,119,128,136].map((x,i)=>`<circle cx='${x}' cy='${98+Math.sin(i/6*Math.PI)*8}' r='3.5' fill='#fff8e7' stroke='#e0c097' stroke-width='1'/>`).join('')+`<circle cx='110' cy='111' r='5' fill='#ffd166'/>`;
+ if(H)s+=`<path d='M72 46 Q54 78 68 108' stroke='${D}' stroke-width='13' fill='none' stroke-linecap='round'/><path d='M148 46 Q166 78 152 108' stroke='${D}' stroke-width='13' fill='none' stroke-linecap='round'/><polygon points='76,38 78,10 100,28' fill='${B}'/><polygon points='144,38 142,10 120,28' fill='${B}'/><polygon points='80,32 81,17 93,28' fill='#f4a6a0'/><polygon points='140,32 139,17 127,28' fill='#f4a6a0'/><ellipse cx='110' cy='72' rx='38' ry='42' fill='${B}'/><path d='M110 38 L105 64 L110 72 L115 64 Z' fill='#fff' opacity='.85'/><ellipse cx='110' cy='94' rx='23' ry='16' fill='${L}'/><circle cx='101' cy='95' r='2.6' fill='${D}'/><circle cx='119' cy='95' r='2.6' fill='${D}'/><path d='M103 103 q7 5 14 0' stroke='${D}' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M90 32 Q110 58 130 32 Q110 21 90 32Z' fill='${D}'/>`;
+ else s+=`<ellipse cx='72' cy='40' rx='10' ry='9' fill='${D}'/><ellipse cx='148' cy='40' rx='10' ry='9' fill='${D}'/><circle cx='73' cy='41' r='5' fill='#b3824c'/><circle cx='147' cy='41' r='5' fill='#b3824c'/><rect x='62' y='34' width='96' height='72' rx='38' fill='${B}'/><ellipse cx='110' cy='83' rx='28' ry='18' fill='${F}'/><ellipse cx='100' cy='76' rx='3.2' ry='2.3' fill='#3b2313'/><ellipse cx='120' cy='76' rx='3.2' ry='2.3' fill='#3b2313'/><path d='M110 81 V89 M101 94 Q110 89 119 94' stroke='#3b2313' stroke-width='2.5' fill='none' stroke-linecap='round'/>`;
+ const ex=H?[88,132]:[84,136];
+ s+=ex.map(x=>`<ellipse cx='${x}' cy='${ey}' rx='6' ry='7.5' fill='#2b1d12'/><circle cx='${x+2}' cy='${ey-3}' r='2.4' fill='#fff'/>`).join('')+(H?[74,146]:[68,152]).map(x=>`<ellipse cx='${x}' cy='${ey+14}' rx='8' ry='5' fill='#f4a6a0' opacity='.75'/>`).join('');
+ if(ac&&ac.id==='shades')s+=`<rect x='${ex[0]-13}' y='${ey-9}' width='26' height='18' rx='7' fill='#2b2d42' stroke='#ff6b9d' stroke-width='2.5'/><rect x='${ex[1]-13}' y='${ey-9}' width='26' height='18' rx='7' fill='#2b2d42' stroke='#ff6b9d' stroke-width='2.5'/><line x1='${ex[0]+13}' y1='${ey-2}' x2='${ex[1]-13}' y2='${ey-2}' stroke='#ff6b9d' stroke-width='3'/>`;
+ if(ac&&ac.id==='wand')s+=`<line x1='174' y1='144' x2='194' y2='86' stroke='#8a5a2e' stroke-width='5' stroke-linecap='round'/><polygon points='194,72 198,82 208,82 200,88 203,98 194,92 185,98 188,88 180,82 190,82' fill='#ffd166' stroke='#e09f3e' stroke-width='1.5'/>`;
+ if(sh){s+=[82,138].map(x=>`<ellipse cx='${x}' cy='155' rx='14' ry='8.5' fill='${sh.col}'/>`).join('');
+  if(sh.id==='skate')s+=[75,89,131,145].map(x=>`<circle cx='${x}' cy='165' r='4' fill='#ef6f9a' stroke='#222' stroke-width='1.5'/>`).join('');
+  if(sh.id==='glitter')s+=[82,138].map(x=>`<circle cx='${x}' cy='153' r='2.5' fill='#fff'/>`).join('')}
+ return s+hatSvg(ha,H)+'</svg>'}
 function tfSvg(a,b,mv){const frame=(ox,n1,n2,dash)=>{let s=`<rect x='${ox}' y='4' width='132' height='54' rx='8' fill='var(--card)' stroke='var(--acc)' stroke-width='2'/>`;
  for(let i=0;i<10;i++){const c=i%5,r=Math.floor(i/5),cx=ox+15+c*25,cy=18+r*26;
   s+=`<circle cx='${cx}' cy='${cy}' r='9' fill='${i<n1?'var(--acc)':i<n1+n2?'var(--pink)':'none'}' stroke='${i<n1?'var(--acc)':i<n1+n2?'var(--pink)':'currentColor'}' stroke-width='1.5' ${i>=n1&&i<n1+n2&&dash?"stroke-dasharray='3 2'":i>=n1+n2?"opacity='.25'":''}/>`}
@@ -344,9 +373,9 @@ function render(){
    if(q.t)h+=`<input id="ans" placeholder="Skriv ditt svar" autocomplete="off"><button class="big" style="width:100%" onclick="ans($('#ans').value)">Svara</button>`;
    else h+=`<div class="opts">${q.o.map(o=>`<button class="${R.fb&&o===q.a?'r':R.pick===o&&R.fb?'w':''}" onclick="ans(this.textContent)">${esc(o)}</button>`).join('')}</div>`;
    h+=`${R.fb?`<div style="display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px">${avSvg(80)}<p class="q" aria-live="polite" style="margin:0">${R.fb}</p></div>`:'<p class="q" aria-live="polite"></p>'}${R.showHow&&q.how?howBox(q,!!R.fb):''}${R.fb&&R.pick!==q.a&&q.how?`<button class="big" style="width:100%;margin-top:10px" onclick="nextQ()">Nästa fråga →</button>`:''}</div>`}}
- else if(view==='pause')h+=pauseView();else if(view==='dots')h+=dotsView();else if(view==='trace')h+=traceView();else if(view==='sub')h+=subView();else if(view==='shop'){h+=nav()+`<div class="stage">${avSvg(200)}</div>`;
-  for(const [sl,t] of [['hat','Hattar'],['shoes','Skor'],['skirt','Kjolar']]){h+=`<div class="card"><h2>${t}</h2>`+ITEMS.filter(i=>i.slot===sl).map(i=>{const own=S.owned.includes(i.id);
-   return`<div class="item"><b>${i.e}</b><span>${i.n}</span>${own?`<button onclick="wear('${i.id}')">${S.worn[sl]===i.id?'Ta av':'Ta på'}</button>`:`<button ${S.stars<i.c?'disabled style="opacity:.5"':''} onclick="buy('${i.id}')">⭐ ${i.c} Köp</button>`}</div>`}).join('')+`</div>`}}
+ else if(view==='pause')h+=pauseView();else if(view==='dots')h+=dotsView();else if(view==='trace')h+=traceView();else if(view==='sub')h+=subView();else if(view==='shop'){h+=nav()+`<div class="stage">${avSvg(210)}<p class="small" style="margin:4px 0">Samla stjärnor i övningarna för att köpa kläder och accessoarer!</p></div>`;
+  for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Mantlar'],['shoes','👟 Skor'],['acc','✨ Accessoarer']]){h+=`<div class="card"><h2>${t}</h2>`+ITEMS.filter(i=>i.slot===sl).map(i=>{const own=S.owned.includes(i.id),pct=Math.min(100,S.stars/i.c*100);
+   return`<div class="item"><b>${i.e}</b><span>${i.n}${!own?`<div class="bar" style="margin-top:4px"><i style="width:${pct}%"></i></div>`:''}</span>${own?`<button style="${S.worn[sl]===i.id?'background:var(--acc);color:#fff':''}" onclick="wear('${i.id}')">${S.worn[sl]===i.id?'Ta av':'Ta på'}</button>`:`<button ${S.stars<i.c?'disabled style="opacity:.55"':''} onclick="buy('${i.id}')">⭐ ${i.c} Köp</button>`}</div>`}).join('')+`</div>`}}
  else{h+=nav();
   if(!unlocked){
    if(!S.pin)h+=`<div class="card" style="text-align:center"><h2>🔒 Välj en vuxenkod</h2><p class="small">Skapa en fyrsiffrig kod så att bara ni vuxna kan öppna Läxor och Kiosken.</p><input id="npin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1234" onkeydown="if(event.key==='Enter')setPin()">${pinErr?`<p class="small" style="color:var(--bad)">${pinErr}</p>`:''}<button class="big" style="width:100%" onclick="setPin()">Spara kod & öppna</button></div>`;
