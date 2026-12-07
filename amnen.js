@@ -40,9 +40,22 @@ function nearDblSvg(m){const box=(ox)=>{let s=`<rect x='${ox}' y='4' width='104'
  return`<svg viewBox='0 0 264 62' width='254' role='img' aria-label='Nära dubblor'>${box(4)}${box(116)}<circle cx='242' cy='31' r='13' fill='var(--sun)' stroke='currentColor' stroke-width='1.5'/><text x='242' y='36' font-size='13' font-weight='600' text-anchor='middle' fill='#4a3600'>+1</text></svg>`;
 }
 
-function clockSvg(h,m){const L=(d,l,w)=>`<line x1="50" y1="50" x2="${50+l*Math.sin(d*Math.PI/180)}" y2="${50-l*Math.cos(d*Math.PI/180)}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/>`;let t='';
- for(let i=1;i<=12;i++){const d=i*30*Math.PI/180;t+=`<text x="${50+37*Math.sin(d)}" y="${54-37*Math.cos(d)}" font-size="9" text-anchor="middle" fill="currentColor">${i}</text>`}
- return`<svg viewBox="0 0 100 100" width="170" role="img" aria-label="Analog klocka"><circle cx="50" cy="50" r="47" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${t}${L((h%12+m/60)*30,22,4)}${L(m*6,34,2.5)}</svg>`;
+function clockSvg(h24,m){
+ const h=h24%12||12,day=h24>=6&&h24<18;
+ const L=(d,l,w)=>`<line x1="52" y1="52" x2="${52+l*Math.sin(d*Math.PI/180)}" y2="${52-l*Math.cos(d*Math.PI/180)}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/>`;
+ let t='';
+ for(let i=1;i<=12;i++){const d=i*30*Math.PI/180;t+=`<text x="${52+36*Math.sin(d)}" y="${55.5-36*Math.cos(d)}" font-size="9" font-weight="600" text-anchor="middle" fill="currentColor">${i}</text>`}
+ const sky=day
+  ?`<rect x="108" y="10" width="72" height="84" rx="16" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>
+    <circle cx="144" cy="42" r="14" fill="#fbbf24"/>
+    ${[0,45,90,135,180,225,270,315].map(deg=>{const r=deg*Math.PI/180;return`<line x1="${144+18*Math.cos(r)}" y1="${42+18*Math.sin(r)}" x2="${144+23*Math.cos(r)}" y2="${42+23*Math.sin(r)}" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>`}).join('')}
+    <text x="144" y="81" font-size="13" font-weight="600" text-anchor="middle" fill="#0369a1">Dag</text>`
+  :`<rect x="108" y="10" width="72" height="84" rx="16" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+    <circle cx="142" cy="42" r="14" fill="#fde047"/>
+    <circle cx="149" cy="37" r="12" fill="#1e293b"/>
+    <circle cx="163" cy="27" r="1.8" fill="#fff"/><circle cx="123" cy="30" r="1.5" fill="#fff"/><circle cx="161" cy="54" r="1.5" fill="#fff"/>
+    <text x="144" y="81" font-size="13" font-weight="600" text-anchor="middle" fill="#fde047">Natt</text>`;
+ return`<svg viewBox="0 0 188 104" width="276" role="img" aria-label="Analog klocka, ${day?'dag':'natt'}"><circle cx="52" cy="52" r="46" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${t}${L((h%12+m/60)*30,21,4)}${L(m*6,33,2.5)}<circle cx="52" cy="52" r="3" fill="currentColor"/>${sky}</svg>`;
 }
 
 function tfSvg(a,b,mv){const frame=(ox,n1,n2,dash)=>{let s=`<rect x='${ox}' y='4' width='132' height='54' rx='8' fill='var(--card)' stroke='var(--acc)' stroke-width='2'/>`;
@@ -101,7 +114,17 @@ function howBox(q,done){const w=q.how;if(!w)return'';let v='',tx='',tip='';
  else if(w.t==='frac'){tx=`Cirkeln är delad i <b>${w.p}</b> lika stora delar och <b>${w.s}</b> av dem är färgade → <b>${done?w.a:'?'}</b>.`;tip=`Räkna först hur många delar hela cirkeln är delad i, och sedan hur många som är färgade.`}
  else if(w.t==='seq'){tx=`Varje steg ${w.dn?'minskar':'ökar'} med <b>${w.d}</b>. ${w.f2} ${w.dn?'−':'+'} ${w.d} = <b>${done?w.f3:'?'}</b>.`;tip=`Fråga: "Hur mycket hoppar vi mellan ${w.f0} och ${w.f1}?"`}
  else if(w.t==='open'){const kn=w.w===0?w.b:w.a,ans=w.w===0?w.a:w.b;tx=`Helheten är <b>${w.c}</b> och den ena delen är <b>${kn}</b>. Det som fattas upp till ${w.c} är <b>${done?ans:'?'}</b>.`;tip=`Tänk delar och helhet: vad fattas för att nå upp till ${w.c}?`}
- else if(w.t==='clock'){tx=`Korta visaren pekar på <b>${w.h}</b> och långa visaren pekar rakt ${w.m===0?'upp på <b>12</b> (hel timme)':'ner på <b>6</b> (halv, 30 minuter)'} → <b>${done?w.a:'?'}</b>.`;tip=`Titta på den korta timvisaren först, och kolla sedan om långa visaren står på hel (12) eller halv (6).`}
+ else if(w.t==='clock'){
+  const h12=w.h%12||12,res=done?w.a:'?',hh=String(w.h).padStart(2,'0');
+  let rule='';
+  if(w.h>=13&&w.h<=17)rule=`<b>Solen (☀️ Dag)</b> visar att det är eftermiddag. Då lägger vi till 12: <b>12 + ${h12} = ${hh}</b>`;
+  else if(w.h>=6&&w.h<=12)rule=`<b>Solen (☀️ Dag)</b> visar att det är förmiddag eller mitt på dagen, så timmen heter <b>${hh}</b>`;
+  else if(w.h>=18&&w.h<=23)rule=`<b>Månen (🌙 Natt)</b> visar att det är kväll. Då lägger vi till 12: <b>12 + ${h12} = ${hh}</b>`;
+  else if(w.h===0)rule=`<b>Månen (🌙 Natt)</b> visar att det är midnatt, då börjar dygnet om på <b>00</b>`;
+  else rule=`<b>Månen (🌙 Natt)</b> visar att det är mitt i natten, så vi skriver <b>${hh}</b>`;
+  tx=`Korta visaren pekar på <b>${h12}</b> och långa visaren pekar rakt ${w.m===0?'upp på <b>12</b> (hel timme, :00)':'ner på <b>6</b> (halv, :30)'}. ${rule} → <b>${res}</b>.`;
+  tip=`Använd knepet "+ 12" när visaren passerat lunch (13–17 på dagen) och på kvällen (18–23 med måne)!`;
+ }
  else if(w.t==='subi'){v=w.vis;tx=w.tx;tip=`Uppmuntra henne att se grupperna (t.ex. en hel rad med 5, eller par om 2) i stället för att räkna ett föremål i taget.`}
  else if(w.t==='fact'){tx=done?`💡 <b>Visste du att:</b> ${w.tx}`:`🔎 <b>Ledtråd:</b> ${w.hint}`;tip=w.tip}
  const plain=tx.replace(/<[^>]+>/g,'').replace(/\?/g,'vad');
@@ -238,7 +261,12 @@ function pickFact(k,bank){if(!DECK[k]||!DECK[k].length)DECK[k]=shuf(bank.slice()
 }
 const near=(a)=>{const o=new Set([a]);for(const d of shuf([1,-1,2,-2,3,10,-10]))if(o.size<4&&a+d>=0)o.add(a+d);return shuf([...o])};
 const GEN={
- klockan(){const f=(h,m)=>h+':'+(m?'30':'00'),h=1+rnd(12),m=[0,30][rnd(2)],a=f(h,m),o=new Set([a]);while(o.size<4)o.add(f(1+rnd(12),[0,30][rnd(2)]));return{q:'Vad är klockan?',v:clockSvg(h,m),o:shuf([...o]),a,how:{t:'clock',h,m,a}}},
+ klockan(){
+  const f=(h,m)=>String(h).padStart(2,'0')+':'+(m?'30':'00'),h=rnd(24),m=[0,30][rnd(2)],a=f(h,m);
+  const o=new Set([a,f((h+12)%24,m)]);
+  while(o.size<4)o.add(f(rnd(24),[0,30][rnd(2)]));
+  return{q:'Vad är klockan? (24-timmarsklocka)',v:clockSvg(h,m),o:shuf([...o]),a,how:{t:'clock',h,m,a}};
+ },
  matte(){const st=S.mstrat||'all',obj=OBJK[rnd(OBJK.length)],story=rnd(2);
   if(st==='ten'){if(rnd(2)){const x=1+rnd(9),y=10-x;return{q:story?`Du har ${x} ${OBJ[obj].n}. Hur många fler behövs för att få 10?`:`${x} + ? = 10`,v:story?objGridSvg(obj,x):'',o:near(y).map(String),a:String(y),how:{t:'add',x,y}}}
    const y=1+rnd(9),a=10-y;return{q:`10 − ${y} = ?`,o:near(a).map(String),a:String(a),how:{t:'sub',x:10,y}}}
