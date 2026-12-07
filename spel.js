@@ -1,11 +1,11 @@
 (function(){
 const st=document.createElement('style');
 st.textContent=`
-.sc-wrap{position:relative;width:240px;height:240px;margin:10px auto;border-radius:22px;background:var(--soft);border:3px solid var(--acc);overflow:hidden;touch-action:none;user-select:none}
-.sc-secret{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:108px;font-weight:600;color:var(--ink)}
-.sc-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:3px}
-.sc-cell{background:linear-gradient(135deg,#ffd166,#f4a261);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#7a4e00;cursor:pointer;transition:transform .2s,opacity .25s;box-shadow:inset 0 2px 4px rgba(255,255,255,.6)}
-.sc-cell.open{opacity:0;transform:scale(.6);pointer-events:none}
+.sc-wrap{position:relative;width:244px;height:244px;margin:10px auto;border-radius:22px;background:var(--soft);border:3px solid var(--acc);overflow:hidden;touch-action:none;user-select:none}
+.sc-secret{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.sc-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:2px;padding:3px}
+.sc-cell{background:linear-gradient(135deg,#ffd166,#f4a261);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#7a4e00;cursor:pointer;transition:transform .2s,opacity .22s;box-shadow:inset 0 2px 3px rgba(255,255,255,.65)}
+.sc-cell.open{opacity:0;transform:scale(.55);pointer-events:none}
 .mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .mem-card{aspect-ratio:1/1;border-radius:16px;font-size:21px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;background:var(--acc);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .2s,background .2s}
 .mem-card.open{background:var(--soft);color:var(--ink);border:2.5px solid var(--acc);transform:scale(1.02)}
@@ -366,20 +366,66 @@ function balView(){const b=`<div class='nav'><button onclick='home()'>← Tillba
 }
 CUSTOM_VIEWS.bal={render:balView};
 
-/* --- 5. SKRAPKORTET --- */
-function mkScratchQ(){
- const isNum=rnd(2);
- if(isNum){
-  const n=1+rnd(20),a=String(n),o=new Set([a]);
-  while(o.size<4){const d=1+rnd(20);o.add(String(d))}
-  return{a,o:shuf([...o]),hint:n<10?'Det är ett ensiffrigt tal (under 10).':`Det är ett tvåsiffrigt tal som börjar på ${a[0]}.`,kind:'talet'};
+/* --- GEMENSAM ORDBANK MED BILDSTÖD --- */
+const WORD_BANK=[
+ {w:'SOL',cat:'🌿 Natur & NO',hint:'Lyser och värmer jorden på dagen.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><circle cx='100' cy='46' r='22' fill='#ffd166' stroke='#f59e0b' stroke-width='2.5'/>${[0,45,90,135,180,225,270,315].map(d=>{const r=d*Math.PI/180;return`<line x1='${100+28*Math.cos(r)}' y1='${46+28*Math.sin(r)}' x2='${100+38*Math.cos(r)}' y2='${46+38*Math.sin(r)}' stroke='#f59e0b' stroke-width='3.5' stroke-linecap='round'/>`}).join('')}</svg>`},
+ {w:'MÅNE',cat:'🌿 Natur & NO',hint:'Lyser på natthimlen tillsammans med stjärnorna.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#1b2a4a'/><circle cx='104' cy='46' r='24' fill='#ffd166'/><circle cx='116' cy='40' r='21' fill='#1b2a4a'/><circle cx='56' cy='26' r='2.5' fill='#fff'/><circle cx='152' cy='24' r='2' fill='#fff'/><circle cx='146' cy='68' r='2.5' fill='#fff'/></svg>`},
+ {w:'RÄV',cat:'🌿 Natur & NO',hint:'Ett orange skogsdjur med spetsiga öron och yvig svans.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><polygon points='72,44 76,16 94,34' fill='#e66c2c'/><polygon points='128,44 124,16 106,34' fill='#e66c2c'/><polygon points='68,46 100,80 132,46 116,30 84,30' fill='#e66c2c'/><polygon points='68,46 100,80 86,52' fill='#fff'/><polygon points='132,46 100,80 114,52' fill='#fff'/><circle cx='88' cy='46' r='3' fill='#222'/><circle cx='112' cy='46' r='3' fill='#222'/><circle cx='100' cy='77' r='4.5' fill='#222'/></svg>`},
+ {w:'FISK',cat:'🐾 Djur',hint:'Simmar i vattnet och viftar på fenorna.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><polygon points='132,46 164,26 164,66' fill='#ff9f1c'/><ellipse cx='96' cy='46' rx='42' ry='22' fill='#ff9f1c' stroke='#c96b00' stroke-width='2'/><circle cx='72' cy='41' r='4' fill='#222'/><circle cx='73.5' cy='39.5' r='1.5' fill='#fff'/><path d='M96 34 Q106 46 96 58' stroke='#fff' stroke-width='2.5' fill='none'/><circle cx='42' cy='32' r='4' fill='none' stroke='#3b82f6' stroke-width='2'/><circle cx='34' cy='20' r='3' fill='none' stroke='#3b82f6' stroke-width='2'/></svg>`},
+ {w:'BÅT',cat:'🌍 Samhälle & SO',hint:'Seglar fram på sjön och havet.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><polygon points='100,14 100,56 64,56' fill='#fff' stroke='#cbd5e1' stroke-width='1.5'/><polygon points='104,20 104,56 132,56' fill='#ffd166'/><path d='M54 60 H146 L134 76 H66 Z' fill='#dc2626'/><path d='M0 76 Q50 68 100 76 T200 76 V92 H0 Z' fill='#3b82f6'/></svg>`},
+ {w:'ÄPPLE',cat:'🌿 Natur & NO',hint:'En rund, krispig frukt som växer på träd.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><path d='M100 28 V16' stroke='#6b4428' stroke-width='4' stroke-linecap='round'/><ellipse cx='112' cy='18' rx='11' ry='5' transform='rotate(-20 112 18)' fill='#2e9e5b'/><circle cx='90' cy='52' r='24' fill='#ef4444'/><circle cx='110' cy='52' r='24' fill='#ef4444'/><ellipse cx='82' cy='43' rx='5' ry='9' transform='rotate(-20 82 43)' fill='#fca5a5' opacity='.7'/></svg>`},
+ {w:'KATT',cat:'🐾 Djur',hint:'Säger mjau, har morrhår och gillar att jaga garnnystan.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><polygon points='72,38 74,14 92,30' fill='#64748b'/><polygon points='128,38 126,14 108,30' fill='#64748b'/><circle cx='100' cy='52' r='28' fill='#64748b'/><circle cx='90' cy='47' r='3.5' fill='#222'/><circle cx='110' cy='47' r='3.5' fill='#222'/><polygon points='96,55 104,55 100,60' fill='#f4a6a0'/><path d='M60 52 H80 M60 58 H80 M120 52 H140 M120 58 H140' stroke='#fff' stroke-width='2' stroke-linecap='round'/></svg>`},
+ {w:'HUND',cat:'🐾 Djur',hint:'Viftar på svansen och säger vov.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><ellipse cx='70' cy='48' rx='11' ry='22' transform='rotate(15 70 48)' fill='#784b22'/><ellipse cx='130' cy='48' rx='11' ry='22' transform='rotate(-15 130 48)' fill='#784b22'/><circle cx='100' cy='48' r='27' fill='#c69359'/><ellipse cx='100' cy='58' rx='15' ry='11' fill='#f7dfc2'/><circle cx='90' cy='42' r='3.5' fill='#222'/><circle cx='110' cy='42' r='3.5' fill='#222'/><ellipse cx='100' cy='54' rx='5' ry='3.5' fill='#222'/></svg>`},
+ {w:'GRODA',cat:'🌿 Natur & NO',hint:'Grön hoppare vid dammen som börjar livet som grodyngel.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dcfce7'/><circle cx='82' cy='30' r='11' fill='#2e9e5b'/><circle cx='118' cy='30' r='11' fill='#2e9e5b'/><circle cx='82' cy='30' r='5' fill='#fff'/><circle cx='118' cy='30' r='5' fill='#fff'/><circle cx='82' cy='30' r='2.5' fill='#222'/><circle cx='118' cy='30' r='2.5' fill='#222'/><ellipse cx='100' cy='54' rx='34' ry='22' fill='#2e9e5b'/><path d='M82 58 Q100 70 118 58' stroke='#14302c' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>`},
+ {w:'MOLN',cat:'🌿 Natur & NO',hint:'Svävar vitt på himlen och kan ge regn.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#bae6fd'/><circle cx='78' cy='52' r='18' fill='#fff'/><circle cx='100' cy='42' r='22' fill='#fff'/><circle cx='124' cy='52' r='18' fill='#fff'/><rect x='76' y='50' width='50' height='20' fill='#fff'/></svg>`},
+ {w:'BUSS',cat:'🌍 Samhälle & SO',hint:'Ett stort fordon där många passagerare kan åka tillsammans.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><rect x='42' y='24' width='116' height='44' rx='10' fill='#facc15' stroke='#ca8a04' stroke-width='2'/><rect x='52' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='80' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='108' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='136' y='32' width='14' height='24' rx='3' fill='#bae6fd'/><circle cx='68' cy='70' r='10' fill='#1e293b'/><circle cx='132' cy='70' r='10' fill='#1e293b'/></svg>`},
+ {w:'TRÄD',cat:'🌿 Natur & NO',hint:'Har rötter i jorden, stam och gröna löv i kronan.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><rect x='92' y='52' width='16' height='30' fill='#784b22'/><circle cx='82' cy='44' r='18' fill='#2e9e5b'/><circle cx='118' cy='44' r='18' fill='#2e9e5b'/><circle cx='100' cy='30' r='22' fill='#4caf7a'/></svg>`},
+ {w:'SVAMP',cat:'🌿 Natur & NO',hint:'Växer i skogen på hösten, den röda med vita prickar är giftig.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><rect x='90' y='46' width='20' height='32' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='2'/><path d='M62 48 A38 32 0 0 1 138 48 Z' fill='#dc2626'/><circle cx='84' cy='34' r='4.5' fill='#fff'/><circle cx='104' cy='26' r='5' fill='#fff'/><circle cx='118' cy='38' r='4' fill='#fff'/></svg>`},
+ {w:'BOK',cat:'📖 Vardag',hint:'Man läser i den för att upptäcka sagor och fakta.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><path d='M54 24 Q77 20 100 28 V72 Q77 64 54 68 Z' fill='#fff' stroke='#2f8f83' stroke-width='2.5'/><path d='M146 24 Q123 20 100 28 V72 Q123 64 146 68 Z' fill='#fff' stroke='#2f8f83' stroke-width='2.5'/><line x1='64' y1='38' x2='90' y2='40' stroke='#94a3b8' stroke-width='2.5'/><line x1='64' y1='48' x2='90' y2='50' stroke='#94a3b8' stroke-width='2.5'/><line x1='110' y1='40' x2='136' y2='38' stroke='#94a3b8' stroke-width='2.5'/><line x1='110' y1='50' x2='136' y2='48' stroke='#94a3b8' stroke-width='2.5'/></svg>`},
+ {w:'HJUL',cat:'🌍 Samhälle & SO',hint:'Runt och snurrar på cyklar, bilar och vagnar.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><circle cx='100' cy='46' r='30' fill='none' stroke='#1e293b' stroke-width='7'/><circle cx='100' cy='46' r='6' fill='#ef6f9a'/>${[0,45,90,135].map(d=>{const r=d*Math.PI/180;return`<line x1='${100-26*Math.cos(r)}' y1='${46-26*Math.sin(r)}' x2='${100+26*Math.cos(r)}' y2='${46+26*Math.sin(r)}' stroke='#64748b' stroke-width='2'/>`}).join('')}</svg>`},
+ {w:'POLIS',cat:'🌍 Samhälle & SO',hint:'Hjälper till i samhället och ser till att lagar och trafikregler följs.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><path d='M100 14 L128 26 V48 C128 66 100 78 100 78 C100 78 72 66 72 48 V26 Z' fill='#1d4ed8' stroke='#ffd166' stroke-width='3'/><polygon points='100,30 104,41 116,41 106,48 110,59 100,52 90,59 94,48 84,41 96,41' fill='#ffd166'/></svg>`}
+];
+
+/* --- 5. SKRAPKORTET (Bild & Ord + Utspridda Skatter i 4x4) --- */
+function mkScratchQ(type){
+ if(type==='word'){
+  const item=WORD_BANK[rnd(WORD_BANK.length)];
+  const wrong=shuf(WORD_BANK.filter(x=>x.w!==item.w)).slice(0,3).map(x=>x.w);
+  const vis=`<div style='width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box'>${item.v.replace("width='190'","width='222'")}</div>`;
+  return{q:'Vilket ord gömmer sig på bilden?',vis,a:item.w,o:shuf([item.w,...wrong]),hint:`${item.hint} Ordet har ${item.w.length} bokstäver och börjar på ${item.w[0]}.`,kind:'ordet'};
  }
- const l=AL[rnd(AL.length)],up=rnd(2),a=up?l:l.toLowerCase(),o=new Set([a]);
- while(o.size<4){const x=AL[rnd(AL.length)];o.add(up?x:x.toLowerCase())}
- return{a,o:shuf([...o]),hint:`Det är en ${up?'stor':'liten'} bokstav i alfabetet.`,kind:'bokstaven'};
+ const t=OBJK[rnd(OBJK.length)],target=5+rnd(7),pts=[];
+ let guard=0;
+ while(pts.length<target&&guard<400){
+  guard++;
+  const x=30+rnd(180),y=30+rnd(180);
+  if(pts.every(([px,py])=>Math.hypot(x-px,y-py)>=38))pts.push([x,y]);
+ }
+ const cnt=pts.length;
+ let svg=`<svg viewBox='0 0 240 240' width='236' height='236' role='img' aria-label='Skrapkort med ${cnt} ${OBJ[t].n}'><rect width='240' height='240' rx='18' fill='var(--soft)'/>`;
+ pts.forEach(([x,y])=>{svg+=itemIcon(t,x,y,15)});
+ svg+='</svg>';
+ return{q:`Hur många ${OBJ[t].n} gömmer sig under kortet?`,vis:svg,a:String(cnt),o:near(cnt).map(String),hint:`Skrapa alla hörn noga! Det är mellan ${Math.max(1,cnt-2)} och ${cnt+2} ${OBJ[t].n} utspridda över kortet.`,kind:'svaret'};
 }
 function startScratch(){
- SC={qs:Array.from({length:5},mkScratchQ),k:0,stars:0,open:Array(9).fill(false),done:0,pick:null,fb:null,showHow:false};
+ const types=shuf(['word','word','count','count',rnd(2)?'word':'count']);
+ SC={qs:types.map(mkScratchQ),k:0,stars:0,open:Array(16).fill(false),done:0,pick:null,fb:null,showHow:false};
  view='scratch';render();
 }
 function scratchCell(idx){
@@ -387,48 +433,49 @@ function scratchCell(idx){
  SC.open[idx]=true;beep(1);
  const el=document.querySelector(`.sc-cell[data-sc="${idx}"]`);
  if(el)el.classList.add('open');
- const cnt=SC.open.filter(Boolean).length,pot=cnt<=3?3:cnt<=6?2:1;
+ const cnt=SC.open.filter(Boolean).length,pot=cnt<=4?3:cnt<=9?2:1;
  const m=$('#sc-meter');
- if(m)m.innerHTML=`Skrapade rutor: <b>${cnt} av 9</b> &nbsp;•&nbsp; Vinst just nu: <b>${pot} ⭐</b>`;
+ if(m)m.innerHTML=`Skrapade rutor: <b>${cnt} av 16</b> &nbsp;•&nbsp; Vinst just nu: <b>${pot} ⭐</b>`;
 }
 function ansScratch(v){
  if(!SC||SC.done)return;
- const q=SC.qs[SC.k],cnt=SC.open.filter(Boolean).length,pot=cnt<=3?3:cnt<=6?2:1,ok=v===q.a;
- SC.done=1;SC.pick=v;SC.open=Array(9).fill(true);
+ const q=SC.qs[SC.k],cnt=SC.open.filter(Boolean).length,pot=cnt<=4?3:cnt<=9?2:1,ok=v===q.a;
+ SC.done=1;SC.pick=v;SC.open=Array(16).fill(true);
  if(ok){SC.stars+=pot;S.stars+=pot;save();SC.fb=`✅ ${PR[rnd(PR.length)]} +${pot} ⭐`}
- else{SC.fb=`💛 Nästan! Det gömde sig ${q.kind} ${q.a}`}
+ else{SC.fb=`💛 Nästan! Rätt svar var ${q.a}`}
  if(!cvoice(clean(SC.fb)))beep(ok);
  render();
 }
 function nextScratch(){
- SC.k++;SC.open=Array(9).fill(false);SC.done=0;SC.pick=null;SC.fb=null;SC.showHow=false;
+ SC.k++;SC.open=Array(16).fill(false);SC.done=0;SC.pick=null;SC.fb=null;SC.showHow=false;
  if(SC.k>=SC.qs.length)SC.sum=dayInc()+weekInc('scratch');
  render();
 }
 function initScratch(){
  const box=$('#sc-box');if(!box||!SC||SC.done)return;
  let down=false;
- const hit=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.dataset&&el.dataset.sc!==undefined)scratchCell(+el.dataset.sc)};
- box.onpointerdown=e=>{e.preventDefault();down=true;hit(e)};
- box.onpointermove=e=>{if(down)hit(e)};
+ const hit=(x,y)=>{const el=document.elementFromPoint(x,y);if(el&&el.dataset&&el.dataset.sc!==undefined)scratchCell(+el.dataset.sc)};
+ box.onpointerdown=e=>{e.preventDefault();down=true;hit(e.clientX,e.clientY)};
+ box.onpointermove=e=>{if(down){e.preventDefault();hit(e.clientX,e.clientY)}};
  box.onpointerup=box.onpointercancel=()=>{down=false};
+ box.ontouchmove=e=>{if(e.touches&&e.touches[0]){e.preventDefault();hit(e.touches[0].clientX,e.touches[0].clientY)}};
 }
 function scratchView(){
  const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
  if(SC.k>=SC.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Klart! Du samlade ${SC.stars} ⭐</h2>${SC.sum||''}<button class='big' onclick='startScratch()'>Skrapa fler</button></div>`;
- const q=SC.qs[SC.k],cnt=SC.open.filter(Boolean).length,pot=cnt<=3?3:cnt<=6?2:1;
+ const q=SC.qs[SC.k],cnt=SC.open.filter(Boolean).length,pot=cnt<=4?3:cnt<=9?2:1;
  return b+`<div class='bar'><i style='width:${SC.k/SC.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
-  <div class='q'>Vad gömmer sig under rutorna?</div>
+  <div class='q'>${q.q}</div>
   <div class='qtools'><button onclick='SC.showHow=!SC.showHow;render()'>💡 ${SC.showHow?'Dölj ledtråd':'Ledtråd'}</button></div>
-  <p id='sc-meter' class='small' style='margin:6px 0'>Skrapade rutor: <b>${cnt} av 9</b> &nbsp;•&nbsp; Vinst just nu: <b>${pot} ⭐</b></p>
+  <p id='sc-meter' class='small' style='margin:6px 0'>Skrapade rutor: <b>${cnt} av 16</b> &nbsp;•&nbsp; Vinst just nu: <b>${pot} ⭐</b></p>
   <div class='sc-wrap' id='sc-box'>
-   <div class='sc-secret'>${esc(q.a)}</div>
+   <div class='sc-secret'>${q.vis}</div>
    <div class='sc-grid'>${SC.open.map((o,i)=>`<div class='sc-cell ${o?'open':''}' data-sc='${i}' onclick='scratchCell(${i})'>✨</div>`).join('')}</div>
   </div>
   <div class='opts'>${q.o.map(o=>`<button class='${SC.done&&o===q.a?'r':SC.pick===o&&SC.done?'w':''}' onclick='ansScratch(this.textContent)'>${esc(o)}</button>`).join('')}</div>
   ${SC.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px'>${avStage(76,SC.pick===q.a?'ok':'bad')}<p class='q' style='margin:0'>${SC.fb}</p></div>`:''}
   ${SC.showHow?`<div class='how'><p>🔎 <b>Ledtråd:</b> ${q.hint}</p></div>`:''}
-  ${SC.done?`<button class='big' style='width:100%;margin-top:10px' onclick='nextScratch()'>Nästa kort →</button>`:'<p class="small">Skrapa några rutor med fingret och gissa tidigt för fler stjärnor!</p>'}
+  ${SC.done?`<button class='big' style='width:100%;margin-top:10px' onclick='nextScratch()'>Nästa kort →</button>`:'<p class="small">Dra med fingret över guldrutorna för att skrapa fram bilden!</p>'}
  </div>`;
 }
 CUSTOM_VIEWS.scratch={render:scratchView,init:initScratch};
@@ -491,42 +538,6 @@ function memView(){
  </div>`;
 }
 CUSTOM_VIEWS.mem={render:memView};
-
-/* --- GEMENSAM ORDBANK MED BILDSTÖD (Panga ballonger & Ordpussel) --- */
-const WORD_BANK=[
- {w:'SOL',cat:'🌿 Natur & NO',hint:'Lyser och värmer jorden på dagen.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><circle cx='100' cy='46' r='22' fill='#ffd166' stroke='#f59e0b' stroke-width='2.5'/>${[0,45,90,135,180,225,270,315].map(d=>{const r=d*Math.PI/180;return`<line x1='${100+28*Math.cos(r)}' y1='${46+28*Math.sin(r)}' x2='${100+38*Math.cos(r)}' y2='${46+38*Math.sin(r)}' stroke='#f59e0b' stroke-width='3.5' stroke-linecap='round'/>`}).join('')}</svg>`},
- {w:'MÅNE',cat:'🌿 Natur & NO',hint:'Lyser på natthimlen tillsammans med stjärnorna.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#1b2a4a'/><circle cx='104' cy='46' r='24' fill='#ffd166'/><circle cx='116' cy='40' r='21' fill='#1b2a4a'/><circle cx='56' cy='26' r='2.5' fill='#fff'/><circle cx='152' cy='24' r='2' fill='#fff'/><circle cx='146' cy='68' r='2.5' fill='#fff'/></svg>`},
- {w:'RÄV',cat:'🌿 Natur & NO',hint:'Ett orange skogsdjur med spetsiga öron och yvig svans.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><polygon points='72,44 76,16 94,34' fill='#e66c2c'/><polygon points='128,44 124,16 106,34' fill='#e66c2c'/><polygon points='68,46 100,80 132,46 116,30 84,30' fill='#e66c2c'/><polygon points='68,46 100,80 86,52' fill='#fff'/><polygon points='132,46 100,80 114,52' fill='#fff'/><circle cx='88' cy='46' r='3' fill='#222'/><circle cx='112' cy='46' r='3' fill='#222'/><circle cx='100' cy='77' r='4.5' fill='#222'/></svg>`},
- {w:'FISK',cat:'🐾 Djur',hint:'Simmar i vattnet och viftar på fenorna.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><polygon points='132,46 164,26 164,66' fill='#ff9f1c'/><ellipse cx='96' cy='46' rx='42' ry='22' fill='#ff9f1c' stroke='#c96b00' stroke-width='2'/><circle cx='72' cy='41' r='4' fill='#222'/><circle cx='73.5' cy='39.5' r='1.5' fill='#fff'/><path d='M96 34 Q106 46 96 58' stroke='#fff' stroke-width='2.5' fill='none'/><circle cx='42' cy='32' r='4' fill='none' stroke='#3b82f6' stroke-width='2'/><circle cx='34' cy='20' r='3' fill='none' stroke='#3b82f6' stroke-width='2'/></svg>`},
- {w:'BÅT',cat:'🌍 Samhälle & SO',hint:'Seglar fram på sjön och havet.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><polygon points='100,14 100,56 64,56' fill='#fff' stroke='#cbd5e1' stroke-width='1.5'/><polygon points='104,20 104,56 132,56' fill='#ffd166'/><path d='M54 60 H146 L134 76 H66 Z' fill='#dc2626'/><path d='M0 76 Q50 68 100 76 T200 76 V92 H0 Z' fill='#3b82f6'/></svg>`},
- {w:'ÄPPLE',cat:'🌿 Natur & NO',hint:'En rund, krispig frukt som växer på träd.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><path d='M100 28 V16' stroke='#6b4428' stroke-width='4' stroke-linecap='round'/><ellipse cx='112' cy='18' rx='11' ry='5' transform='rotate(-20 112 18)' fill='#2e9e5b'/><circle cx='90' cy='52' r='24' fill='#ef4444'/><circle cx='110' cy='52' r='24' fill='#ef4444'/><ellipse cx='82' cy='43' rx='5' ry='9' transform='rotate(-20 82 43)' fill='#fca5a5' opacity='.7'/></svg>`},
- {w:'KATT',cat:'🐾 Djur',hint:'Säger mjau, har morrhår och gillar att jaga garnnystan.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><polygon points='72,38 74,14 92,30' fill='#64748b'/><polygon points='128,38 126,14 108,30' fill='#64748b'/><circle cx='100' cy='52' r='28' fill='#64748b'/><circle cx='90' cy='47' r='3.5' fill='#222'/><circle cx='110' cy='47' r='3.5' fill='#222'/><polygon points='96,55 104,55 100,60' fill='#f4a6a0'/><path d='M60 52 H80 M60 58 H80 M120 52 H140 M120 58 H140' stroke='#fff' stroke-width='2' stroke-linecap='round'/></svg>`},
- {w:'HUND',cat:'🐾 Djur',hint:'Viftar på svansen och säger vov.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><ellipse cx='70' cy='48' rx='11' ry='22' transform='rotate(15 70 48)' fill='#784b22'/><ellipse cx='130' cy='48' rx='11' ry='22' transform='rotate(-15 130 48)' fill='#784b22'/><circle cx='100' cy='48' r='27' fill='#c69359'/><ellipse cx='100' cy='58' rx='15' ry='11' fill='#f7dfc2'/><circle cx='90' cy='42' r='3.5' fill='#222'/><circle cx='110' cy='42' r='3.5' fill='#222'/><ellipse cx='100' cy='54' rx='5' ry='3.5' fill='#222'/></svg>`},
- {w:'GRODA',cat:'🌿 Natur & NO',hint:'Grön hoppare vid dammen som börjar livet som grodyngel.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dcfce7'/><circle cx='82' cy='30' r='11' fill='#2e9e5b'/><circle cx='118' cy='30' r='11' fill='#2e9e5b'/><circle cx='82' cy='30' r='5' fill='#fff'/><circle cx='118' cy='30' r='5' fill='#fff'/><circle cx='82' cy='30' r='2.5' fill='#222'/><circle cx='118' cy='30' r='2.5' fill='#222'/><ellipse cx='100' cy='54' rx='34' ry='22' fill='#2e9e5b'/><path d='M82 58 Q100 70 118 58' stroke='#14302c' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>`},
- {w:'MOLN',cat:'🌿 Natur & NO',hint:'Svävar vitt på himlen och kan ge regn.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#bae6fd'/><circle cx='78' cy='52' r='18' fill='#fff'/><circle cx='100' cy='42' r='22' fill='#fff'/><circle cx='124' cy='52' r='18' fill='#fff'/><rect x='76' y='50' width='50' height='20' fill='#fff'/></svg>`},
- {w:'BUSS',cat:'🌍 Samhälle & SO',hint:'Ett stort fordon där många passagerare kan åka tillsammans.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><rect x='42' y='24' width='116' height='44' rx='10' fill='#facc15' stroke='#ca8a04' stroke-width='2'/><rect x='52' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='80' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='108' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='136' y='32' width='14' height='24' rx='3' fill='#bae6fd'/><circle cx='68' cy='70' r='10' fill='#1e293b'/><circle cx='132' cy='70' r='10' fill='#1e293b'/></svg>`},
- {w:'TRÄD',cat:'🌿 Natur & NO',hint:'Har rötter i jorden, stam och gröna löv i kronan.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><rect x='92' y='52' width='16' height='30' fill='#784b22'/><circle cx='82' cy='44' r='18' fill='#2e9e5b'/><circle cx='118' cy='44' r='18' fill='#2e9e5b'/><circle cx='100' cy='30' r='22' fill='#4caf7a'/></svg>`},
- {w:'SVAMP',cat:'🌿 Natur & NO',hint:'Växer i skogen på hösten, den röda med vita prickar är giftig.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><rect x='90' y='46' width='20' height='32' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='2'/><path d='M62 48 A38 32 0 0 1 138 48 Z' fill='#dc2626'/><circle cx='84' cy='34' r='4.5' fill='#fff'/><circle cx='104' cy='26' r='5' fill='#fff'/><circle cx='118' cy='38' r='4' fill='#fff'/></svg>`},
- {w:'BOK',cat:'📖 Vardag',hint:'Man läser i den för att upptäcka sagor och fakta.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><path d='M54 24 Q77 20 100 28 V72 Q77 64 54 68 Z' fill='#fff' stroke='#2f8f83' stroke-width='2.5'/><path d='M146 24 Q123 20 100 28 V72 Q123 64 146 68 Z' fill='#fff' stroke='#2f8f83' stroke-width='2.5'/><line x1='64' y1='38' x2='90' y2='40' stroke='#94a3b8' stroke-width='2.5'/><line x1='64' y1='48' x2='90' y2='50' stroke='#94a3b8' stroke-width='2.5'/><line x1='110' y1='40' x2='136' y2='38' stroke='#94a3b8' stroke-width='2.5'/><line x1='110' y1='50' x2='136' y2='48' stroke='#94a3b8' stroke-width='2.5'/></svg>`},
- {w:'HJUL',cat:'🌍 Samhälle & SO',hint:'Runt och snurrar på cyklar, bilar och vagnar.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><circle cx='100' cy='46' r='30' fill='none' stroke='#1e293b' stroke-width='7'/><circle cx='100' cy='46' r='6' fill='#ef6f9a'/>${[0,45,90,135].map(d=>{const r=d*Math.PI/180;return`<line x1='${100-26*Math.cos(r)}' y1='${46-26*Math.sin(r)}' x2='${100+26*Math.cos(r)}' y2='${46+26*Math.sin(r)}' stroke='#64748b' stroke-width='2'/>`}).join('')}</svg>`},
- {w:'POLIS',cat:'🌍 Samhälle & SO',hint:'Hjälper till i samhället och ser till att lagar och trafikregler följs.',
-  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><path d='M100 14 L128 26 V48 C128 66 100 78 100 78 C100 78 72 66 72 48 V26 Z' fill='#1d4ed8' stroke='#ffd166' stroke-width='3'/><polygon points='100,30 104,41 116,41 106,48 110,59 100,52 90,59 94,48 84,41 96,41' fill='#ffd166'/></svg>`}
-];
 
 /* --- 7. PANGA BALLONGER --- */
 function balloonsSvg(left){
@@ -677,7 +688,7 @@ function wordView(){
  return b+`<div class='bar'><i style='width:${WO.k/WO.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
   <div class='tag'>${q.cat}</div>
   <div class='q'>Bygg ordet som bilden visar!</div>
-  <div class='qtools'><button onclick="speak('${q.w.toLowerCase()}',1.05,.88)">🔊 Lyssna på ordet</button><button onclick='q=WO.qs[WO.k];q.showHow=!q.showHow;render()'>💡 ${q.showHow?'Dölj ledtråd':'Ledtråd'}</button></div>
+  <div class='qtools'><button onclick="speak('${q.w.toLowerCase()}',1.05,.88)">🔊 Lyssna på ordet</button><button onclick='WO.qs[WO.k].showHow=!WO.qs[WO.k].showHow;render()'>💡 ${q.showHow?'Dölj ledtråd':'Ledtråd'}</button></div>
   <div style='margin:8px 0'>${q.v}</div>
   <div class='wslots'>${q.slots.map((tIdx,sIdx)=>{
    const ch=tIdx!==null?q.tiles[tIdx]:'';
