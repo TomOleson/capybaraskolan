@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.4 Fredoka,"Trebu
 .nav{display:flex;gap:8px;margin:10px 0}
 button{font:inherit;color:inherit;border:0;border-radius:16px;padding:12px 14px;background:var(--card);cursor:pointer;min-height:48px;box-shadow:0 3px 0 rgba(35,64,59,.14);transition:transform .1s ease,box-shadow .1s ease,background .15s}
 button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(35,64,59,.14)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .nav button{flex:1;padding:8px;font-weight:600}
 .nav .on{background:linear-gradient(180deg,#39a396 0%,var(--acc) 100%);color:#fff;box-shadow:0 3px 0 var(--acc2)}
 .stage{background:var(--soft);border:3px solid rgba(47,143,131,.24);border-radius:26px;text-align:center;padding:8px;margin:8px 0;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(20,48,44,.08),inset 0 2px 8px rgba(255,255,255,.55)}
@@ -29,7 +29,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .q{font-size:24px;text-align:center;font-weight:600}
 .item{display:flex;align-items:center;gap:10px;margin:10px 0}
 .item span{flex:1}
-input,select{font:inherit;color:inherit;background:var(--soft);border:2px solid var(--acc);border-radius:14px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
+input,select,textarea{font:inherit;color:inherit;background:var(--soft);border:2px solid var(--acc);border-radius:14px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
+textarea{font-size:15px;line-height:1.35;resize:vertical}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:60px}
 .sc-bar{display:flex;gap:6px;margin:6px 0 8px}
 .sc-pill{flex:1;padding:6px 4px;min-height:38px;font-size:14px;font-weight:600;border-radius:13px;background:var(--card)}
@@ -164,12 +165,12 @@ function delR(i){S.rw.splice(i,1);save();render()}
 function prog(){const H=S.h||{},r=[];for(const [k,t] of SUBJ.concat([['custom','📝 Mina läxor']])){const e=H[k];if(e&&e.prev&&e.prev.n===e.cur.n)r.push(`<div>${t}: ${e.prev.r} → <b>${e.cur.r}</b> av ${e.cur.n} ${e.cur.r>e.prev.r?'📈':''}</div>`)}
  if(S.al&&S.al.prev)r.push(`<div>🔤 Alfabetet: ${S.al.prev.wrong.length} fel → <b>${S.al.cur.wrong.length}</b> fel ${S.al.cur.wrong.length<S.al.prev.wrong.length?'📈':''}</div>`);
  return r.length?`<div class="card"><h2>Din utveckling</h2>${r.join('')}</div>`:''}
-let view='home',R=null,lock=false,unlocked=false,pinErr='';
+let view='home',R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',confirmClear=false;
 function nav(){return`<div class="nav">${[['home','Hem'],['shop','Affär'],['parent','🔒 Läxor']].map(([v,t])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${t}</button>`).join('')}</div>`}
-function go(v){clearInterval(PT);CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});if(v!=='parent')unlocked=false;pinErr='';avAnim='';view=v;R=null;render()}
+function go(v){clearInterval(PT);CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});if(v!=='parent'){unlocked=false;impMsg='';readMsg='';confirmClear=false}pinErr='';avAnim='';view=v;R=null;render()}
 function checkPin(){const p=($('#epin').value||'').trim();if(p===PIN){unlocked=true;pinErr='';render()}else{pinErr='Fel kod, försök igen.';render()}}
 function start(k){if(k.startsWith('alpha'))return startA(k);
- if(k==='custom'){const qs=shuf(S.custom).slice(0,5);R={k,qs,i:0,right:0}}
+ if(k==='custom'){const qs=shuf(S.custom).slice(0,8);R={k,qs,i:0,right:0}}
  else if(k==='mix'){const ks=shuf(['klockan','matte','svenska','engelska','mult','no','so']).slice(0,6);R={k,qs:ks.map(x=>GEN[x]()),i:0,right:0}}
  else R={k,qs:Array.from({length:5},()=>GEN[k]()),i:0,right:0};
  view='quiz';lock=false;render()}
@@ -184,8 +185,57 @@ function buy(id){const i=ITEMS.find(x=>x.id===id);if(S.stars<i.c)return;S.stars-
 function wear(id){const i=ITEMS.find(x=>x.id===id);S.worn[i.slot]=S.worn[i.slot]===id?null:id;save();if(S.worn[i.slot])setAvAnim('pet',600);render()}
 function setAv(a){S.av=a;save();setAvAnim('jump',700);render()}
 function setScene(sc){S.scene=sc;save();render()}
-function addQ(){const s=$('#ps').value,q=$('#pq').value.trim(),a=$('#pa').value.trim();if(!q||!a)return;S.custom.push({s,q:`${s}: ${q}`,a,t:1});save();render()}
-function delQ(i){S.custom.splice(i,1);save();render()}
+function addQ(){const s=$('#ps').value,q=$('#pq').value.trim(),a=$('#pa').value.trim();if(!q||!a)return;S.custom.push({s,q:`${s}: ${q}`,a,t:1});confirmClear=false;save();render()}
+function importQ(){
+ const raw=($('#pbulk').value||'').trim();
+ if(!raw){impMsg='Klistra in frågorna i rutan först.';render();return}
+ let added=0;
+ if(raw.startsWith('[')){
+  try{
+   const arr=JSON.parse(raw);
+   if(Array.isArray(arr))arr.forEach(x=>{
+    if(x&&x.q&&x.a){
+     const item={s:x.s||'Läxa',q:String(x.q),a:String(x.a)};
+     if(Array.isArray(x.o)&&x.o.length>=2)item.o=x.o.map(String);else item.t=1;
+     if(x.how)item.how=x.how;
+     S.custom.push(item);added++;
+    }
+   });
+  }catch(e){impMsg='Kunde inte läsa texten. Kontrollera formatet.';render();return}
+ }else{
+  raw.split(/\r?\n/).forEach(line=>{
+   const cleanLine=line.replace(/^[-*•]\s*/,'').trim();
+   if(!cleanLine)return;
+   const p=cleanLine.split('|').map(x=>x.trim());
+   if(p.length<2)return;
+   let s='Läxa',q='',a='',opts='',hint='';
+   if(p.length===2){[q,a]=p}
+   else{[s,q,a,opts='',hint='']=p}
+   if(!q||!a)return;
+   const fullQ=q.includes(':')?q:`${s}: ${q}`;
+   const item={s,q:fullQ,a};
+   if(opts){
+    const arr=opts.split(',').map(x=>x.trim()).filter(Boolean);
+    if(!arr.some(x=>x.toLowerCase()===a.toLowerCase()))arr.push(a);
+    if(arr.length>=2)item.o=shuf([...new Set(arr)]);else item.t=1;
+   }else item.t=1;
+   if(hint)item.how={t:'fact',hint,tx:hint,tip:'Prata tillsammans om hur ni tänkte!'};
+   S.custom.push(item);added++;
+  });
+ }
+ if(!added){impMsg='Hittade inga giltiga rader. Klistra in blocket från chatten och försök igen.';render();return}
+ confirmClear=false;impMsg=`✅ Lade till ${added} frågor i Mina läxor!`;save();render();
+}
+function clearCustom(){
+ if(!confirmClear){confirmClear=true;render();return}
+ S.custom=[];confirmClear=false;impMsg='🗑️ Alla sparade läxor är rensade.';save();render();
+}
+function readDone(){
+ S.stars+=3;S.kp=(S.kp||0)+2;S.readCnt=(S.readCnt||0)+1;
+ readMsg=`🎉 Härligt! +3 ⭐ och +2 🍬 utdelade (totalt ${S.readCnt} lästa kapitel).`;
+ save();burst();beep(1);render();
+}
+function delQ(i){S.custom.splice(i,1);confirmClear=false;save();render()}
 function render(){
  let h=`<div class="top"><h2>🦫 Capybaraskolan</h2><div class="stars" aria-label="Poäng">⭐ ${S.stars} &nbsp; 🍬 ${S.kp||0}</div></div>`;
  if(view==='home'){const wk=weekData().done,sc=S.scene||'winter';h+=nav()+`<div class="stage">${avStage(300,'',1)}</div>
@@ -209,10 +259,12 @@ function render(){
    return`<div class="item">${itemThumbSvg(i)}<span><b>${i.n}</b>${!own?`<div class="bar" style="margin-top:4px"><i style="width:${pct}%"></i></div>`:''}</span>${own?`<button style="${S.worn[sl]===i.id?'background:var(--acc);color:#fff':''}" onclick="wear('${i.id}')">${S.worn[sl]===i.id?'Ta av':'Ta på'}</button>`:`<button ${S.stars<i.c?'disabled style="opacity:.55"':''} onclick="buy('${i.id}')">⭐ ${i.c} Köp</button>`}</div>`}).join('')+`</div>`}}
  else{h+=nav();
   if(!unlocked)h+=`<div class="card" style="text-align:center"><h2>🔒 Låst för vuxna</h2><p class="small">Skriv in föräldrakoden för att öppna Läxor och Kiosken.</p><input id="epin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="•••••" oninput="if(this.value.length===5)checkPin()" onkeydown="if(event.key==='Enter')checkPin()">${pinErr?`<p class="small" style="color:var(--bad)">${pinErr}</p>`:''}<button class="big" style="width:100%" onclick="checkPin()">Lås upp</button></div>`;
-  else h+=`<div class="card"><h2>Lägg in en läxa</h2><p class="small">Skriv en fråga och rätt svar. Hon svarar genom att skriva.</p>
+  else h+=`<div class="card"><h2>📖 Läsläxa</h2><p class="small">Har hon läst sitt kapitel i läsläxan? Ge henne stjärnor och kioskpoäng direkt!</p><button class="big" style="width:100%;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="readDone()">📖 Läsläxa läst! Ge +3 ⭐ &amp; +2 🍬</button>${readMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${readMsg}</p>`:''}</div>
+   <div class="card"><h2>📋 Snabb-import av veckans läxa</h2><p class="small">Fota matteläxan eller skriv om läsläxan i chatten, kopiera svarslistan och klistra in den här:</p><textarea id="pbulk" rows="5" placeholder="Matte | Vad är 7 + 8? | 15 | 13, 14, 15, 16 | Tänk tiokompisar!"></textarea><button class="big" style="width:100%" onclick="importQ()">Importera frågor</button>${impMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${impMsg}</p>`:''}</div>
+   <div class="card"><h2>Lägg in en enstaka läxa</h2><p class="small">Skriv en fråga och rätt svar.</p>
    <select id="ps">${['Matte','Svenska','Engelska','NO','SO','Teknik'].map(s=>`<option>${s}</option>`).join('')}</select>
    <input id="pq" placeholder="Fråga, t.ex. Vad är 7 + 8?"><input id="pa" placeholder="Rätt svar"><button class="big" style="width:100%" onclick="addQ()">Lägg till</button></div>
-   <div class="card"><h2>Sparade läxor</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join(''):'<p class="small">Inga läxor ännu.</p>'}</div>${rwForm()}`}
+   <div class="card"><h2>Sparade läxor (${S.custom.length})</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join('')+`<button style="width:100%;margin-top:8px;background:var(--soft);color:var(--bad);font-weight:600" onclick="clearCustom()">${confirmClear?`⚠️ Tryck igen för att radera alla ${S.custom.length}`:`🗑️ Rensa veckans läxa (${S.custom.length})`}</button>`:'<p class="small">Inga läxor ännu.</p>'}</div>${rwForm()}`}
  $('#app').innerHTML=h;
  if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
 }
