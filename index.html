@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .big{background:var(--acc);color:#fff;font-weight:600;border-radius:20px;padding:16px 8px}
 .card{background:var(--card);border-radius:20px;padding:14px;margin:10px 0}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.opts button{background:var(--soft);font-size:22px;font-weight:600}
+.opts button{background:var(--soft);font-size:20px;font-weight:600}
 .opts .r{background:var(--ok);color:#fff}.opts .w{background:var(--bad);color:#fff}
 .q{font-size:24px;text-align:center;font-weight:600}
 .item{display:flex;align-items:center;gap:10px;margin:10px 0}
@@ -299,6 +299,7 @@ function howBox(q,done){const w=q.how;if(!w)return'';let v='',tx='',tip='';
  else if(w.t==='open'){const kn=w.w===0?w.b:w.a,ans=w.w===0?w.a:w.b;tx=`Helheten är <b>${w.c}</b> och den ena delen är <b>${kn}</b>. Det som fattas upp till ${w.c} är <b>${done?ans:'?'}</b>.`;tip=`Tänk delar och helhet: vad fattas för att nå upp till ${w.c}?`}
  else if(w.t==='clock'){tx=`Korta visaren pekar på <b>${w.h}</b> och långa visaren pekar rakt ${w.m===0?'upp på <b>12</b> (hel timme)':'ner på <b>6</b> (halv, 30 minuter)'} → <b>${done?w.a:'?'}</b>.`;tip=`Titta på den korta timvisaren först, och kolla sedan om långa visaren står på hel (12) eller halv (6).`}
  else if(w.t==='subi'){v=w.vis;tx=w.tx;tip=`Uppmuntra henne att se grupperna (t.ex. en hel rad med 5, eller par om 2) i stället för att räkna ett föremål i taget.`}
+ else if(w.t==='fact'){tx=done?`💡 <b>Visste du att:</b> ${w.tx}`:`🔎 <b>Ledtråd:</b> ${w.hint}`;tip=w.tip}
  const plain=tx.replace(/<[^>]+>/g,'').replace(/\?/g,'vad');
  return`<div class='how'>${v}<p>${tx}</p><button class='small' style='padding:6px 12px;min-height:38px;background:var(--card)' onclick="say('${plain.replace(/'/g,'')}')">🔊 Läs förklaringen</button><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`}
 function sumG(){if(R.rep){const c=S.h[R.k].cur;let m='<p>Bra jobbat! Tryck Kör igen och se hur mycket du har blivit bättre.</p>';if(!c.rd){c.rd=1;S.kp=(S.kp||0)+1;m+='<p>+1 🍬 för att du övade extra!</p>';save()}R.sum=m;return}
@@ -312,9 +313,9 @@ const PR=['Rätt!','Snyggt!','Wow, vad bra!','Du är grym!','Fantastiskt!','Så 
 const today=()=>new Date().toLocaleDateString('sv-SE');
 function dayInc(){const t=today();if(!S.day||S.day.d!==t)S.day={d:t,n:0,b:0};S.day.n++;let m='';if(S.day.n>=3&&!S.day.b){S.day.b=1;S.stars+=3;m='<p>🎯 Dagens mål klart! +3 ⭐</p>'}save();return m}
 function dayBar(){const n=(S.day&&S.day.d===today())?S.day.n:0;return`<div class="card"><b>🎯 Dagens mål:</b> ${Math.min(n,3)} av 3 omgångar<div class="bar"><i style="width:${Math.min(100,n/3*100)}%"></i></div>${n>=3?'<p>🦫 Wow, du klarade dagens mål!</p>':''}</div>`}
-const SUBJ=[['klockan','🕒 Klockan'],['matte','➕ Matte'],['svenska','📖 Svenska'],['engelska','🇬🇧 Engelska'],['mult','✖️ Gångertabellen'],['alpha','🔤 Alfabetet'],['mix','🎲 Blandat'],['plan','📚 Skolplan åk 1–3']];
+const SUBJ=[['klockan','🕒 Klockan'],['matte','➕ Matte'],['svenska','📖 Svenska'],['engelska','🇬🇧 Engelska'],['mult','✖️ Gångertabellen'],['alpha','🔤 Alfabetet'],['no','🌿 NO'],['so','🌍 SO'],['mix','🎲 Blandat'],['plan','📚 Skolplan åk 1–3']];
 const WLIST=[...SUBJ,['dots','⭐ Prickar'],['trace','✏️ Rita bokstäver'],['sub','👀 Snabb-öga']];
-const NUM_SV=['noll','en','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva'];
+const NUM_SV=['noll','en','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton'];
 function weekKey(){const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+Math.ceil((((t-y)/86400000)+1)/7)}
 function weekData(){const w=weekKey();if(!S.wk||S.wk.w!==w)S.wk={w,done:{},b:0};return S.wk}
 function weekInc(k){const wk=weekData();if(!WLIST.some(x=>x[0]===k)||wk.done[k])return'';wk.done[k]=1;const rem=WLIST.length-Object.keys(wk.done).length;let m='';
@@ -610,6 +611,85 @@ function sumA(){if(R.k==='alphap'){const c=S.al.cur;let x='';if(c&&!c.rd){c.rd=1
  R.sum=m;save()}
 const SV=[['häst','hest','hesst'],['skola','skåla','skolla'],['vänner','venner','vänerr'],['kanin','kannin','kaniin'],['fågel','fogel','fågell'],['sjö','schö','sjöo'],['tjej','kjej','tjeg'],['glass','glas','glasss'],['stjärna','sjärna','stjärnna'],['lekplats','lekplatz','leckplats']];
 const EN=[['häst','horse'],['katt','cat'],['hund','dog'],['äpple','apple'],['bok','book'],['röd','red'],['blå','blue'],['skola','school'],['vatten','water'],['vän','friend']];
+const NO_BANK=[
+ {q:'Vad gör igelkotten på vintern när det blir kallt och snö?',a:'Sover vintersömn (dvala)',w:['Flyger till Afrika','Simmar under isen','Bygger bo i trädtoppen'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect width='220' height='96' rx='14' fill='#e3f2fd'/><path d='M0 76 Q60 66 120 76 T220 72 V96 H0 Z' fill='#fff'/><ellipse cx='110' cy='62' rx='36' ry='22' fill='#7a4e2d'/><path d='M82 54 L88 42 L94 52 L100 40 L106 52 L112 40 L118 52 L124 42 L130 54' stroke='#4a2c18' stroke-width='3' fill='none'/><circle cx='138' cy='64' r='13' fill='#d6b082'/><circle cx='149' cy='64' r='3' fill='#222'/><path d='M133 61 Q137 64 141 61' stroke='#222' stroke-width='2' fill='none'/><text x='158' y='44' font-size='14' font-weight='600' fill='#2f8f83'>z Z z</text></svg>`,
+  hint:'Det är svårt att hitta maskar och insekter under snön, så igelkotten sparar energi.',tx:'Igelkotten äter upp sig på hösten och sover vintersömn (dvala) under löv och ris hela vintern.',tip:'Prata om vilka andra svenska djur som sover på vintern, t.ex. björn, groda och fladdermus.'},
+ {q:'Vilket av de här djuren är vaket och letar mat i snön på vintern?',a:'Räven',w:['Grodan','Igelkotten','Björnen'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect width='220' height='96' rx='14' fill='#e3f2fd'/><path d='M0 72 Q70 62 140 72 T220 68 V96 H0 Z' fill='#fff'/><ellipse cx='106' cy='58' rx='26' ry='14' fill='#e66c2c'/><polygon points='124,46 128,28 136,42' fill='#e66c2c'/><polygon points='136,46 144,28 146,44' fill='#e66c2c'/><circle cx='136' cy='48' r='14' fill='#e66c2c'/><path d='M136 48 L150 52 L136 58 Z' fill='#fff'/><circle cx='150' cy='52' r='2.5' fill='#222'/><circle cx='134' cy='45' r='2.2' fill='#222'/><path d='M80 58 Q54 46 58 66 Q64 74 82 66 Z' fill='#e66c2c'/></svg>`,
+  hint:'Det här djuret har tjock röd päls och hör möss som piper under snön.',tx:'Räven sover inte vintersömn utan har tjock vinterpäls och jagar sorkar och möss i snön.',tip:'Titta efter djurspår i snön nästa gång ni är ute – räv, hare och fåglar lämnar tydliga spår.'},
+ {q:'Du släpper en tung sten och en träpinne i vatten. Vad händer?',a:'Stenen sjunker och pinnen flyter',w:['Båda flyter','Båda sjunker','Stenen flyter och pinnen sjunker'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect width='220' height='96' rx='14' fill='#eaf8f5'/><rect x='24' y='38' width='172' height='50' rx='8' fill='#74c0fc' opacity='.65' stroke='#2f8f83' stroke-width='2'/><rect x='54' y='33' width='52' height='9' rx='4' fill='#9e6534'/><ellipse cx='152' cy='78' rx='16' ry='10' fill='#6c757d'/></svg>`,
+  hint:'Tänk på vad båtar och stockar i älven är gjorda av.',tx:'Trä är lättare än vatten och flyter på ytan, medan en kompakt sten är tyngre och sjunker till botten.',tip:'Testa gärna i diskhon eller badkaret med en sked, en kork, en legobit och en sten.'},
+ {q:'Vilket föremål fastnar på magneten?',a:'Järnspiken',w:['Suddgummit','Träklossen','Legobiten i plast'],
+  v:`<svg viewBox='0 0 220 96' width='210'><path d='M48 24 H76 A24 24 0 0 1 76 72 H48 V58 H74 A10 10 0 0 0 74 38 H48 Z' fill='#e63946'/><rect x='42' y='24' width='12' height='14' fill='#cbd5e1'/><rect x='42' y='58' width='12' height='14' fill='#cbd5e1'/><line x1='126' y1='30' x2='176' y2='30' stroke='#64748b' stroke-width='4'/><polygon points='122,30 128,26 128,34' fill='#64748b'/><rect x='130' y='56' width='36' height='18' rx='4' fill='#f4a6a0'/></svg>`,
+  hint:'Magneter drar bara till sig vissa metaller.',tx:'Magneter drar till sig föremål av järn och stål (som spikar och gem), men inte trä, plast eller gummi.',tip:'Gå på magnetjakt med en kylskåpsmagnet i köket och se vad den fastnar på!'},
+ {q:'Vad händer med en isbit när den blir varm i solen?',a:'Den smälter till vatten',w:['Den blir till sten','Den fryser till mer is','Den blir till jord'],
+  v:`<svg viewBox='0 0 220 96' width='210'><circle cx='44' cy='32' r='16' fill='#ffd166'/><rect x='84' y='34' width='32' height='32' rx='6' fill='#a5f3fc' stroke='#0891b2' stroke-width='2'/><text x='134' y='56' font-size='22' font-weight='600' fill='currentColor'>→</text><path d='M176 34 Q190 54 190 62 A14 14 0 0 1 162 62 Q162 54 176 34 Z' fill='#38bdf8'/></svg>`,
+  hint:'Is är fruset vatten.',tx:'När is värms upp över 0 grader smälter den och blir flytande vatten igen.',tip:'Prata om vattnets tre former: fast (is), flytande (vatten) och gas (vattenånga).'},
+ {q:'Vilket sinne använder du för att känna om mjölken luktar surt?',a:'Luktsinnet',w:['Hörseln','Känseln','Synen'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect x='64' y='26' width='34' height='52' rx='4' fill='#fff' stroke='#4a90e2' stroke-width='2'/><polygon points='64,26 81,14 98,26' fill='#4a90e2'/><path d='M110 42 Q122 36 128 46 M112 54 Q124 48 130 58' stroke='#2f8f83' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M154 24 Q144 52 158 60 Q168 62 166 52' stroke='#d99b66' stroke-width='4' fill='none' stroke-linecap='round'/></svg>`,
+  hint:'Det sinne som sitter i näsan.',tx:'Med näsan och luktsinnet kan vi känna både goda dofter och varningslukter som gammal mat eller rök.',tip:'Räkna upp kroppens fem sinnen tillsammans: syn, hörsel, lukt, smak och känsel.'},
+ {q:'Vilket träd kommer det här bladet och ekollonet ifrån?',a:'Eken',w:['Granen','Björken','Tallen'],
+  v:`<svg viewBox='0 0 220 96' width='210'><path d='M86 76 V56 Q64 56 66 44 Q58 36 70 28 Q72 16 86 22 Q100 16 102 28 Q114 36 106 44 Q108 56 86 56' fill='#4caf7a' stroke='#2b7a50' stroke-width='2'/><ellipse cx='152' cy='54' rx='13' ry='17' fill='#c69359'/><path d='M138 44 Q152 34 166 44 L164 50 H140 Z' fill='#6b4428'/></svg>`,
+  hint:'Trädet har ett kort namn på två bokstäver och frukten heter ekollon.',tx:'Eken har vågiga, flikiga blad och frukter som kallas ekollon. Ekar kan bli över 500 år gamla!',tip:'Jämför ekens blad med björkens små sågtandade löv och granens barr.'},
+ {q:'Varför är granen grön även mitt i vintern?',a:'Den tappar inte sina barr',w:['Den målas grön','Den har inga rötter','Den växer bara inomhus'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect width='220' height='96' rx='14' fill='#e3f2fd'/><rect x='103' y='68' width='14' height='18' fill='#6b4428'/><polygon points='110,14 82,42 138,42' fill='#2e9e5b'/><polygon points='110,28 74,60 146,60' fill='#2b7a50'/><polygon points='110,44 68,74 152,74' fill='#2e9e5b'/></svg>`,
+  hint:'Titta på vad granen har i stället för tunna löv.',tx:'Gran och tall är barrträd. Barren har ett vaxlager som tål kyla, så trädet behöver inte fälla dem på hösten.',tip:'Lärken är ett spännande undantag – ett barrträd som faktiskt tappar sina barr på vintern!'},
+ {q:'Vad snurrar jorden runt på ett helt år?',a:'Solen',w:['Månen','Mars','Polstjärnan'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect width='220' height='96' rx='14' fill='#1b2a4a'/><circle cx='78' cy='48' r='22' fill='#ffd166'/><ellipse cx='110' cy='48' rx='76' ry='28' fill='none' stroke='#fff' stroke-dasharray='4 4' opacity='.5'/><circle cx='168' cy='48' r='11' fill='#4a90e2'/><path d='M164 43 Q170 46 167 52' stroke='#4caf7a' stroke-width='4' fill='none'/></svg>`,
+  hint:'Den lyser och värmer oss på dagen.',tx:'Det tar ett helt år (365 dagar) för planeten jorden att åka ett varv runt solen.',tip:'Passa på att koppla till födelsedagar: varje gång hon fyller år har jorden åkt ett varv till runt solen!'},
+ {q:'Varför blir det dag och natt på jorden?',a:'Jorden snurrar runt sig själv',w:['Solen släcks på kvällen','Månen täcker hela solen','Molnen stänger av ljuset'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect width='220' height='96' rx='14' fill='#1b2a4a'/><circle cx='34' cy='48' r='20' fill='#ffd166'/><circle cx='134' cy='48' r='24' fill='#1e3a8a'/><path d='M134 24 A24 24 0 0 0 134 72 Z' fill='#60a5fa'/><circle cx='188' cy='26' r='2' fill='#fff'/><circle cx='196' cy='62' r='2' fill='#fff'/></svg>`,
+  hint:'Solen lyser hela tiden, men bara på halva jordklotet åt gången.',tx:'Jorden snurrar ett varv runt sig själv på 24 timmar (ett dygn). När vår sida är vänd mot solen är det dag.',tip:'Lys med en ficklampa på en boll i ett mörkt rum för att visa hur dag och natt fungerar.'},
+ {q:'Var ska en gammal dagstidning slängas?',a:'I pappersåtervinningen',w:['I glasinsamlingen','I matavfallet','I naturen'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect x='46' y='22' width='58' height='52' rx='4' fill='#f8fafc' stroke='#64748b' stroke-width='2'/><line x1='54' y1='34' x2='96' y2='34' stroke='#64748b' stroke-width='3'/><line x1='54' y1='44' x2='96' y2='44' stroke='#94a3b8' stroke-width='2'/><line x1='54' y1='52' x2='84' y2='52' stroke='#94a3b8' stroke-width='2'/><circle cx='154' cy='48' r='24' fill='#2e9e5b'/><text x='154' y='56' font-size='24' text-anchor='middle' fill='#fff'>♻</text></svg>`,
+  hint:'Tidningen är gjord av papper.',tx:'Gamla tidningar läggs i pappersåtervinningen och kan bli nytt papper upp till sju gånger!',tip:'Låt henne hjälpa till att sortera en förpackning eller tidning hemma i dag.'},
+ {q:'Vad blir en fjärilslarv efter att den har legat i sin puppa?',a:'En fjäril',w:['En groda','En nyckelpiga','En daggmask'],
+  v:`<svg viewBox='0 0 220 96' width='210'><circle cx='34' cy='52' r='7' fill='#4caf7a'/><circle cx='46' cy='52' r='7' fill='#82e0ad'/><circle cx='58' cy='52' r='7' fill='#4caf7a'/><text x='78' y='58' font-size='18' font-weight='600' fill='currentColor'>→</text><ellipse cx='112' cy='50' rx='10' ry='18' fill='#c69359'/><text x='134' y='58' font-size='18' font-weight='600' fill='currentColor'>→</text><ellipse cx='168' cy='42' rx='10' ry='12' fill='#ff9f1c'/><ellipse cx='192' cy='42' rx='10' ry='12' fill='#ff9f1c'/><ellipse cx='170' cy='58' rx='8' ry='10' fill='#ef6f9a'/><ellipse cx='190' cy='58' rx='8' ry='10' fill='#ef6f9a'/><rect x='178' y='34' width='4' height='34' rx='2' fill='#4a2c18'/></svg>`,
+  hint:'Titta på den färgglada figuren längst till höger.',tx:'Fjärilen har fyra stadier: ägg, larv, puppa och färdig fjäril. Inne i puppan förvandlas hela kroppen.',tip:'Jämför med grodan som också byter skepnad – från grodyngel i vattnet till groda på land.'}
+];
+const SO_BANK=[
+ {q:'Vad betyder det här blå vägmärket?',a:'Övergångsställe',w:['Cykelbana','Stopplikt','Lekplats'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect x='76' y='12' width='68' height='68' rx='8' fill='#1d4ed8' stroke='#fff' stroke-width='3'/><polygon points='110,20 84,72 136,72' fill='#fff'/><circle cx='110' cy='38' r='4.5' fill='#1e293b'/><path d='M110 44 V56 L103 68 M110 56 L117 68 M102 49 L118 49' stroke='#1e293b' stroke-width='3.5' stroke-linecap='round' fill='none'/></svg>`,
+  hint:'Här får gående gå över gatan på vita ränder.',tx:'Skylten visar ett övergångsställe (ofta kallad Herr Gårman). Bilar ska sakta ner och släppa förbi gående.',tip:'Påminn om att alltid titta åt båda hållen och ha ögonkontakt med bilföraren innan man går över.'},
+ {q:'Vad måste alla bilar och cyklar göra vid den här röda skylten?',a:'Stanna helt',w:['Köra extra fort','Tuta tre gånger','Svänga vänster'],
+  v:`<svg viewBox='0 0 220 96' width='210'><polygon points='94,14 126,14 146,34 146,66 126,86 94,86 74,66 74,34' fill='#dc2626' stroke='#fff' stroke-width='3'/><text x='110' y='56' font-size='20' font-weight='600' text-anchor='middle' fill='#fff'>STOP</text></svg>`,
+  hint:'Det står ett tydligt ord mitt på skylten.',tx:'Stoppskylten betyder stopplikt – alla fordon måste stanna helt innan de kör vidare, även om vägen ser tom ut.',tip:'Skylten har åtta kanter så att man ska känna igen den även om den är täckt av snö!'},
+ {q:'Vad varnar det här trekantiga vägmärket för?',a:'Varning för barn',w:['Varning för älg','Gång- och cykelbana','Skidbacke'],
+  v:`<svg viewBox='0 0 220 96' width='210'><polygon points='110,12 66,82 154,82' fill='#facc15' stroke='#dc2626' stroke-width='6' stroke-linejoin='round'/><circle cx='103' cy='46' r='4' fill='#1e293b'/><path d='M103 51 V64 L97 74 M103 64 L109 74 M96 56 L111 55' stroke='#1e293b' stroke-width='3' stroke-linecap='round' fill='none'/><circle cx='119' cy='51' r='3.5' fill='#1e293b'/><path d='M119 55 V66 L115 74 M119 66 L123 74' stroke='#1e293b' stroke-width='2.8' stroke-linecap='round' fill='none'/></svg>`,
+  hint:'Skylten sitter ofta nära skolor och lekplatser.',tx:'Trekantiga skyltar med röd kant är varningsmärken. Den här varnar bilister för att barn kan springa ut i vägen.',tip:'Titta efter vilka varningsskyltar ni ser på vägen till skolan.'},
+ {q:'Vem är den här runda blå skylten till för?',a:'Cyklar',w:['Lastbilar','Bussar','Tåg'],
+  v:`<svg viewBox='0 0 220 96' width='210'><circle cx='110' cy='48' r='36' fill='#1d4ed8' stroke='#fff' stroke-width='3'/><circle cx='96' cy='56' r='9' fill='none' stroke='#fff' stroke-width='2.5'/><circle cx='124' cy='56' r='9' fill='none' stroke='#fff' stroke-width='2.5'/><path d='M96 56 L108 42 H118 L124 56 M108 42 L112 56 H96' stroke='#fff' stroke-width='2.5' fill='none'/></svg>`,
+  hint:'Titta på symbolen med två hjul mitt i skylten.',tx:'Runda blå skyltar är påbudsmärken som visar vad man ska göra – den här betyder cykelbana.',tip:'Prata om vikten av cykelhjälm och att cykla på rätt sida av cykelbanan.'},
+ {q:'Vilket nummer ringer man om det har hänt en allvarlig olycka eller om det brinner?',a:'112',w:['999','114','100'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect x='64' y='18' width='92' height='60' rx='14' fill='#dc2626'/><text x='110' y='58' font-size='32' font-weight='600' text-anchor='middle' fill='#fff'>112</text></svg>`,
+  hint:'Ett kort nummer med tre siffror som börjar på 1.',tx:'112 är nödnumret i hela Sverige och Europa. Man kan ringa 112 gratis även från en låst mobiltelefon.',tip:'Öva gärna på vad man ska berätta när man ringer 112: vad som hänt, var man är och vad man heter.'},
+ {q:'Varför är det så viktigt att ha reflex när det är mörkt ute?',a:'Bilförare ser dig mycket tidigare',w:['Man springer snabbare','Reflexen värmer jackan','Den lyser som en ficklampa'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect width='220' height='96' rx='14' fill='#1e293b'/><polygon points='46,56 156,28 156,78' fill='#fef08a' opacity='.35'/><circle cx='158' cy='52' r='13' fill='#facc15' stroke='#fff' stroke-width='2'/><text x='158' y='57' font-size='14' text-anchor='middle'>✨</text></svg>`,
+  hint:'Bilens strålkastare studsar tillbaka mot reflexen.',tx:'Utan reflex ser en bilförare dig först på 25 meters håll, men med reflex syns du redan på 125 meters håll!',tip:'Reflexen syns bäst när den hänger långt ner och rör sig när man går.'},
+ {q:'På kompassen pekar N mot norr uppåt. Vilket väderstreck ligger rakt neråt?',a:'Söder',w:['Öster','Väster','Nordost'],
+  v:`<svg viewBox='0 0 220 96' width='210'><circle cx='110' cy='48' r='38' fill='var(--soft)' stroke='var(--acc)' stroke-width='2.5'/><polygon points='110,16 104,48 116,48' fill='#dc2626'/><polygon points='110,80 104,48 116,48' fill='#64748b'/><text x='110' y='13' font-size='11' font-weight='600' text-anchor='middle' fill='currentColor'>N</text><text x='156' y='52' font-size='11' font-weight='600' text-anchor='middle' fill='currentColor'>Ö</text><text x='64' y='52' font-size='11' font-weight='600' text-anchor='middle' fill='currentColor'>V</text><text x='110' y='94' font-size='12' font-weight='600' text-anchor='middle' fill='var(--pink)'>?</text></svg>`,
+  hint:'Motsatsen till norr.',tx:'De fyra väderstrecken är norr (upp), söder (ner), öster (höger) och väster (vänster).',tip:'Minnesramsa: "Never Eat Soggy Waffles" på engelska, eller på svenska: Norr, Öster, Söder, Väster medsols.'},
+ {q:'Vilket grannland ligger väster om Sverige, åt vänster på kartan?',a:'Norge',w:['Finland','Danmark','Tyskland'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect width='220' height='96' rx='14' fill='#dbeafe'/><path d='M74 78 L80 42 L106 16 L112 24 L92 50 L88 76 Z' fill='#fde68a' stroke='#64748b' stroke-width='1.5'/><path d='M92 50 L112 24 L126 32 L114 82 L94 84 Z' fill='#4caf7a' stroke='#2b7a50' stroke-width='1.5'/><text x='82' y='64' font-size='13' font-weight='600' text-anchor='middle' fill='#1e293b'>?</text><text x='110' y='62' font-size='11' font-weight='600' text-anchor='middle' fill='#fff'>SE</text></svg>`,
+  hint:'Sverige och det här landet har en väldigt lång gemensam fjällkedja.',tx:'Norge ligger väster om Sverige, Finland ligger i nordost och Danmark ligger i sydväst.',tip:'Prata om vilka nordiska länder ni kanske har besökt eller hört talas om.'},
+ {q:'Vem rycker ut med stegbil och vattenslang om det börjar brinna?',a:'Brandkåren',w:['Brevbäraren','Tandläkaren','Bibliotekarien'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect x='54' y='34' width='112' height='36' rx='8' fill='#dc2626'/><rect x='134' y='24' width='32' height='22' rx='5' fill='#dc2626'/><rect x='140' y='28' width='18' height='12' rx='2' fill='#bae6fd'/><rect x='64' y='26' width='64' height='6' fill='#cbd5e1'/><circle cx='78' cy='72' r='10' fill='#1e293b'/><circle cx='144' cy='72' r='10' fill='#1e293b'/><circle cx='148' cy='19' r='4' fill='#38bdf8'/></svg>`,
+  hint:'De åker i en röd bil med blåljus.',tx:'Brandmän släcker bränder, men hjälper också till vid trafikolyckor, översvämningar och djur som fastnat.',tip:'Kolla att brandvarnaren hemma fungerar och prata om var ni återsamlas om den tjuter.'},
+ {q:'Hur såg telefoner ut förr i tiden när farfar och mormor var små?',a:'De satt fast i väggen med sladd',w:['Man kunde spela spel på dem','De flög i luften','De hade pekskärm i färg'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect x='76' y='38' width='68' height='36' rx='10' fill='#1e293b'/><path d='M68 32 Q110 18 152 32 L148 42 H72 Z' fill='#1e293b'/><circle cx='110' cy='56' r='12' fill='#fff'/><circle cx='110' cy='56' r='5' fill='#1e293b'/></svg>`,
+  hint:'Man kunde inte ta med dem ut i skogen eller i bilen.',tx:'Förr satt telefonen fast med en sladd i väggen hemma, och man snurrade på en nummerskiva för att slå numret.',tip:'Berätta gärna om hur det var att ringa kompisar på hemtelefon förr i tiden!'},
+ {q:'Hur bestämmer man tillsammans i en demokrati, till exempel i klassrådet?',a:'Alla får säga sitt och rösta',w:['Den som skriker högst bestämmer','Bara den äldsta får välja','Man singlar slant varje gång'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect x='74' y='40' width='72' height='44' rx='6' fill='#2f8f83'/><rect x='92' y='46' width='36' height='5' rx='2' fill='#14302c'/><rect x='98' y='20' width='24' height='26' rx='2' fill='#fff' stroke='#64748b' stroke-width='1.5'/><path d='M104 33 L109 38 L117 28' stroke='#2e9e5b' stroke-width='2.5' fill='none'/></svg>`,
+  hint:'Varje person har en röst.',tx:'Demokrati betyder folkstyre – alla är lika mycket värda, får vara med och tycka till och rösta.',tip:'Koppla till hur ni röstar om fredagsfilm eller middag hemma.'},
+ {q:'Vilken svensk högtid firar vi i juni med blomsterkransar och dans runt en lövad stång?',a:'Midsommar',w:['Lucia','Påsk','Nyår'],
+  v:`<svg viewBox='0 0 220 96' width='210'><rect x='106' y='16' width='8' height='68' fill='#2e9e5b'/><rect x='76' y='34' width='68' height='7' fill='#2e9e5b'/><circle cx='82' cy='46' r='9' fill='none' stroke='#2e9e5b' stroke-width='4'/><circle cx='138' cy='46' r='9' fill='none' stroke='#2e9e5b' stroke-width='4'/><circle cx='110' cy='26' r='4' fill='#ffd166'/><circle cx='92' cy='37' r='3.5' fill='#ef6f9a'/><circle cx='128' cy='37' r='3.5' fill='#60a5fa'/></svg>`,
+  hint:'Det är mitt i sommaren när nätterna är som ljusast.',tx:'Midsommar firas i juni nära årets längsta dag. Många dansar Små grodorna och äter jordgubbar.',tip:'Prata om årstidernas högtider: Lucia i december, påsk på våren och midsommar på sommaren.'}
+];
+const DECK={};
+function pickFact(k,bank){if(!DECK[k]||!DECK[k].length)DECK[k]=shuf(bank.slice());const x=DECK[k].pop();
+ return{q:x.q,v:x.v,o:shuf([x.a,...x.w]),a:x.a,how:{t:'fact',tx:x.tx,hint:x.hint,tip:x.tip}}}
 const near=(a)=>{const o=new Set([a]);for(const d of shuf([1,-1,2,-2,3,10,-10]))if(o.size<4&&a+d>=0)o.add(a+d);return shuf([...o])};
 const GEN={
  klockan(){const f=(h,m)=>h+':'+(m?'30':'00'),h=1+rnd(12),m=[0,30][rnd(2)],a=f(h,m),o=new Set([a]);while(o.size<4)o.add(f(1+rnd(12),[0,30][rnd(2)]));return{q:'Vad är klockan?',v:clockSvg(h,m),o:shuf([...o]),a,how:{t:'clock',h,m,a}}},
@@ -626,6 +706,8 @@ const GEN={
   const x=6+rnd(13),y=1+rnd(x-2);return{q:story?`Det låg ${x} ${OBJ[obj].n} i korgen, men capybaran åt upp ${y}. Hur många är kvar?`:`${x} − ${y} = ?`,o:near(x-y).map(String),a:String(x-y),how:{t:'sub',x,y}}},
  svenska(){const w=SV[rnd(SV.length)];return{q:'Vilket ord är rätt stavat?',o:shuf(w.slice(0,3)),a:w[0]}},
  engelska(){const w=EN[rnd(EN.length)],o=shuf([w[1],...shuf(EN.filter(x=>x!==w)).slice(0,3).map(x=>x[1])]);return{q:`Hur säger man “${w[0]}” på engelska?`,o,a:w[1]}},
+ no(){return pickFact('no',NO_BANK)},
+ so(){return pickFact('so',SO_BANK)},
  mult(){const t=S.tab||2,k=rnd(4),n=1+rnd(10),obj=OBJK[rnd(OBJK.length)];
   if(k===0){const m=2+rnd(6),tot=m*t,addStr=Array(m).fill(t).join(' + ')+' = '+tot,a=`${m} · ${t}`;
    const o=new Set([a]);while(o.size<4){const g=1+rnd(9);o.add(`${g} · ${t}`)}
@@ -647,7 +729,7 @@ function go(v){clearInterval(PT);clearTimeout(ZT);cancelAnimationFrame(TA);if(v!
 function checkPin(){const p=($('#epin').value||'').trim();if(p===PIN){unlocked=true;pinErr='';render()}else{pinErr='Fel kod, försök igen.';render()}}
 function start(k){if(k.startsWith('alpha'))return startA(k);
  if(k==='custom'){const qs=shuf(S.custom).slice(0,5);R={k,qs,i:0,right:0}}
- else if(k==='mix'){const ks=['klockan','matte','svenska','engelska','mult'];R={k,qs:shuf(Array.from({length:6},(_,i)=>GEN[ks[i%5]]())),i:0,right:0}}
+ else if(k==='mix'){const ks=shuf(['klockan','matte','svenska','engelska','mult','no','so']).slice(0,6);R={k,qs:ks.map(x=>GEN[x]()),i:0,right:0}}
  else R={k,qs:Array.from({length:5},()=>GEN[k]()),i:0,right:0};
  view='quiz';lock=false;render()}
 function nextQ(){R.i++;R.fb=null;R.pick=null;R.showHow=false;lock=false;
