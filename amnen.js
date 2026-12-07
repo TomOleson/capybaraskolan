@@ -131,6 +131,12 @@ function howBox(q,done){const w=q.how;if(!w)return'';let v='',tx='',tip='';
   const plain=tx.replace(/<[^>]+>/g,'');
   return`<div class='how'><p>${tx}</p><div class='row' style='margin-top:6px'><button class='small' style='padding:6px 10px;min-height:38px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakEn('${w.en.replace(/'/g,'')}')">🇬🇧 Lyssna: "${esc(w.en)}"</button><button class='small' style='padding:6px 10px;min-height:38px;background:var(--card)' onclick="say('${plain.replace(/'/g,'')}')">🔊 Förklaring</button></div><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`;
  }
+ else if(w.t==='fr'){
+  tx=`<b>${esc(w.sv)}</b> heter <b>${esc(w.fr)}</b> på franska. ${w.tip}`;
+  tip=`Säg det franska ordet "${w.fr}" högt tillsammans – kanske vill hon visa Papi och Mami nästa gång ni pratar!`;
+  const plain=tx.replace(/<[^>]+>/g,'');
+  return`<div class='how'><p>${tx}</p><div class='row' style='margin-top:6px'><button class='small' style='padding:6px 10px;min-height:38px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakFr('${w.fr.replace(/'/g,'')}')">🇫🇷 Lyssna: "${esc(w.fr)}"</button><button class='small' style='padding:6px 10px;min-height:38px;background:var(--card)' onclick="say('${plain.replace(/'/g,'')}')">🔊 Förklaring</button></div><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`;
+ }
  else if(w.t==='subi'){v=w.vis;tx=w.tx;tip=`Uppmuntra henne att se grupperna (t.ex. en hel rad med 5, eller par om 2) i stället för att räkna ett föremål i taget.`}
  else if(w.t==='fact'){tx=done?`💡 <b>Visste du att:</b> ${w.tx}`:`🔎 <b>Ledtråd:</b> ${w.hint}`;tip=w.tip}
  const plain=tx.replace(/<[^>]+>/g,'').replace(/\?/g,'vad');
@@ -206,6 +212,58 @@ const EN=[
  ['hej','hello','🏠 Vardag & fraser','em:👋','Börjar på he- precis som ”hej” – hello!']
 ];
 
+/* --- FRANSKA: 48 GLOSOR MED BILDSTÖD & FRANSKT UTTAL --- */
+const FR=[
+ ['röd','rouge','🎨 Färger','col:#ef4444','Uttalas ”rosj” – precis som sminket rouge!'],
+ ['blå','bleu','🎨 Färger','col:#3b82f6','Uttalas ungefär som ”blö”.'],
+ ['grön','vert','🎨 Färger','col:#22c55e','T-et på slutet är tyst, så det uttalas ”vär”.'],
+ ['gul','jaune','🎨 Färger','col:#facc15','Uttalas ”sjån” – tänk på en gul sol!'],
+ ['orange','orange','🎨 Färger','col:#fb923c','Stavas likadant som på svenska, uttalas ”årangsj”.'],
+ ['rosa','rose','🎨 Färger','col:#f472b6','Uttalas ”rås” – som en rosa ros!'],
+ ['svart','noir','🎨 Färger','col:#1e293b','Uttalas ”noar”.'],
+ ['vit','blanc','🎨 Färger','col:#ffffff','Uttalas ”blang” – c-et på slutet hörs inte.'],
+ ['ett','un','🔢 Siffror','num:1','Kort ord med två bokstäver: u-n!'],
+ ['två','deux','🔢 Siffror','num:2','Uttalas ”dö” – x-et på slutet hörs inte.'],
+ ['tre','trois','🔢 Siffror','num:3','Uttalas ”troa”.'],
+ ['fyra','quatre','🔢 Siffror','num:4','Uttalas ”kattr”.'],
+ ['fem','cinq','🔢 Siffror','num:5','Uttalas ”sänk” – fem fingrar!'],
+ ['sex','six','🔢 Siffror','num:6','Stavas likadant som på svenska, uttalas ”sis”.'],
+ ['sju','sept','🔢 Siffror','num:7','P-et är tyst, så det uttalas ”sätt”.'],
+ ['tio','dix','🔢 Siffror','num:10','Uttalas ”dis” – tio tår!'],
+ ['häst','cheval','🐾 Djur','em:🐴','Uttalas ”sjövall”.'],
+ ['katt','chat','🐾 Djur','em:🐱','T-et på slutet är tyst, uttalas ”sja”!'],
+ ['hund','chien','🐾 Djur','em:🐶','Uttalas ”sjiäng”.'],
+ ['fågel','oiseau','🐾 Djur','em:🐦','Uttalas ”oaso” – alla vokaler på rad!'],
+ ['fisk','poisson','🐾 Djur','em:🐟','Uttalas ”poassång”.'],
+ ['kanin','lapin','🐾 Djur','em:🐰','Uttalas ”lapäng” – en söt kanin!'],
+ ['gris','cochon','🐾 Djur','em:🐷','Uttalas ”kåsjång”.'],
+ ['ko','vache','🐾 Djur','em:🐮','Uttalas ”vasj” – säger mu!'],
+ ['groda','grenouille','🐾 Djur','em:🐸','Uttalas ”grönuj” – hoppar vid dammen!'],
+ ['fjäril','papillon','🐾 Djur','em:🦋','Uttalas ”papijång”.'],
+ ['äpple','pomme','🍎 Mat & dryck','em:🍎','Uttalas ”påmm”.'],
+ ['banan','banane','🍎 Mat & dryck','em:🍌','Stavas nästan likadant som på svenska: ba-na-ne!'],
+ ['vatten','eau','🍎 Mat & dryck','em:💧','Tre bokstäver e-a-u som uttalas bara ”å”!'],
+ ['mjölk','lait','🍎 Mat & dryck','em:🥛','Uttalas ”lä”.'],
+ ['bröd','pain','🍎 Mat & dryck','em:🍞','Uttalas ”päng” – som en nybakad baguette!'],
+ ['ost','fromage','🍎 Mat & dryck','em:🧀','Uttalas ”fråmasj”.'],
+ ['glass','glace','🍎 Mat & dryck','em:🍦','Låter nästan precis som svenska ”glass”!'],
+ ['kaka','gâteau','🍎 Mat & dryck','em:🎂','Uttalas ”gatå” – kaka eller tårta!'],
+ ['morfar / farfar','papi','👨‍👩‍👧 Familj & hälsningar','em:👴','Papi! Det vet du ju redan vad det betyder!'],
+ ['mormor / farmor','mami','👨‍👩‍👧 Familj & hälsningar','em:👵','Mami! Världens bästa mormor!'],
+ ['mamma','maman','👨‍👩‍👧 Familj & hälsningar','em:👩','Uttalas ”mamang”.'],
+ ['pappa','papa','👨‍👩‍👧 Familj & hälsningar','em:👨','Stavas p-a-p-a och uttalas ”papa”!'],
+ ['hej / god dag','bonjour','👨‍👩‍👧 Familj & hälsningar','em:👋','Uttalas ”bångsjor” – betyder god dag!'],
+ ['tack','merci','👨‍👩‍👧 Familj & hälsningar','em:💛','Uttalas ”märsi”.'],
+ ['hejdå','au revoir','👨‍👩‍👧 Familj & hälsningar','em:✨','Uttalas ”å rövoar” – på återseende!'],
+ ['bok','livre','🏠 Vardag & skola','em:📘','Uttalas ”livr”.'],
+ ['skola','école','🏠 Vardag & skola','em:🏫','Uttalas ”ekåll”.'],
+ ['vän','ami','🏠 Vardag & skola','em:🤝','Uttalas ”ami” – en kompis!'],
+ ['hus','maison','🏠 Vardag & skola','em:🏠','Uttalas ”mäsång”.'],
+ ['bil','voiture','🏠 Vardag & skola','em:🚗','Uttalas ”voatyr”.'],
+ ['sol','soleil','🏠 Vardag & skola','em:☀️','Uttalas ”såläj”.'],
+ ['ja / nej','oui / non','🏠 Vardag & skola','em:👍','Uttalas ”oi” (ja) och ”nång” (nej)!']
+];
+
 function speakEn(txt){
  try{
   if(!window.speechSynthesis)return;
@@ -219,7 +277,20 @@ function speakEn(txt){
  }catch(e){}
 }
 
-function enCardSvg(w){
+function speakFr(txt){
+ try{
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(String(txt));
+  u.lang='fr-FR';u.rate=0.86;u.pitch=1.05;
+  const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));
+  const best=vs.find(v=>/enhanced|premium|natural|neural|thomas|amelie|audrey|aurelie/i.test(v.name))||vs[0];
+  if(best)u.voice=best;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+
+function langCardSvg(w){
  const cat=w[2],tag=w[3]||'';
  let art='';
  if(tag.startsWith('col:')){
@@ -381,11 +452,25 @@ const GEN={
   const toSv=rnd(3)===0;
   if(toSv){
    const o=shuf([w[0],...shuf(pool).slice(0,3).map(x=>x[0])]);
-   const vis=enCardSvg(w)+`<button type='button' class='small' style='margin-top:4px;padding:6px 14px;min-height:40px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakEn('${w[1].replace(/'/g,'')}')">🇬🇧 Lyssna på “${esc(w[1])}”</button>`;
+   const vis=langCardSvg(w)+`<button type='button' class='small' style='margin-top:4px;padding:6px 14px;min-height:40px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakEn('${w[1].replace(/'/g,'')}')">🇬🇧 Lyssna på “${esc(w[1])}”</button>`;
    return{q:`Vad betyder det engelska ordet “${w[1]}”?`,v:vis,o,a:w[0],how:{t:'en',sv:w[0],en:w[1],tip:w[4]}};
   }
   const o=shuf([w[1],...shuf(pool).slice(0,3).map(x=>x[1])]);
-  return{q:`Hur säger man “${w[0]}” på engelska?`,v:enCardSvg(w),o,a:w[1],how:{t:'en',sv:w[0],en:w[1],tip:w[4]}};
+  return{q:`Hur säger man “${w[0]}” på engelska?`,v:langCardSvg(w),o,a:w[1],how:{t:'en',sv:w[0],en:w[1],tip:w[4]}};
+ },
+ franska(){
+  if(!DECK.fr||!DECK.fr.length)DECK.fr=shuf(FR.slice());
+  const w=DECK.fr.pop();
+  const sameCat=FR.filter(x=>x!==w&&x[2]===w[2]);
+  const pool=sameCat.length>=3?sameCat:FR.filter(x=>x!==w);
+  const toSv=rnd(3)===0;
+  if(toSv){
+   const o=shuf([w[0],...shuf(pool).slice(0,3).map(x=>x[0])]);
+   const vis=langCardSvg(w)+`<button type='button' class='small' style='margin-top:4px;padding:6px 14px;min-height:40px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakFr('${w[1].replace(/'/g,'')}')">🇫🇷 Lyssna på “${esc(w[1])}”</button>`;
+   return{q:`Vad betyder det franska ordet “${w[1]}”?`,v:vis,o,a:w[0],how:{t:'fr',sv:w[0],fr:w[1],tip:w[4]}};
+  }
+  const o=shuf([w[1],...shuf(pool).slice(0,3).map(x=>x[1])]);
+  return{q:`Hur säger man “${w[0]}” på franska?`,v:langCardSvg(w),o,a:w[1],how:{t:'fr',sv:w[0],fr:w[1],tip:w[4]}};
  },
  no(){return pickFact('no',NO_BANK)},
  so(){return pickFact('so',SO_BANK)},
