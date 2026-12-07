@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .item span{flex:1}
 input,select{font:inherit;color:inherit;background:var(--soft);border:2px solid var(--acc);border-radius:12px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:60px}
-.bar{height:12px;background:var(--soft);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
+.bar{height:12px;background:var(--soft);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink);transition:width .3s}
 h2{margin:6px 0;font-size:22px}
 .small{font-size:15px;opacity:.85}
 .how{background:var(--soft);border:2px dashed var(--acc);border-radius:18px;padding:12px;margin-top:12px;text-align:center}
@@ -39,11 +39,14 @@ h2{margin:6px 0;font-size:22px}
 .qtools button{padding:6px 12px;min-height:40px;font-size:16px;background:var(--soft)}
 .pirate{display:inline-block;background:var(--sun);color:#4a3600;border-radius:14px;padding:4px 12px;font-size:16px;font-weight:600;margin-bottom:6px}
 .curtain{background:var(--soft);border:3px dashed var(--acc);border-radius:20px;padding:24px 12px;text-align:center;margin:8px 0}
-.pin{text-align:center;font-size:26px;letter-spacing:10px;font-weight:600}
+.pin{text-align:center;font-size:26px;letter-spacing:8px;font-weight:600}
+.wgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wchip{padding:5px 9px;min-height:34px;border-radius:12px;font-size:14px;background:var(--soft);border:1.5px dashed var(--acc);opacity:.85}
+.wchip.ok{background:var(--ok);color:#fff;border:1.5px solid var(--ok);opacity:1;font-weight:600}
 </style></head><body><div id="app"></div>
 <script>
-const $=s=>document.querySelector(s);
-let S={stars:0,owned:[],worn:{},av:'capy',custom:[],mstrat:'all',pin:''};
+const $=s=>document.querySelector(s),PIN='70283';
+let S={stars:0,owned:[],worn:{},av:'capy',custom:[],mstrat:'all'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cs')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cs',JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -72,21 +75,14 @@ const ITEMS=[
 {id:'neck',slot:'acc',n:'Pärlhalsband',e:'📿',c:28,col:'#fff5e4'},
 {id:'wand',slot:'acc',n:'Trollspö',e:'🪄',c:38,col:'#ffd166'},
 {id:'wing',slot:'acc',n:'Älvavingar',e:'🧚',c:50,col:'#b8f2e6'}];
-const OBJ={
- coin:{n:'guldmynt',sg:'guldmynt'},
- apple:{n:'äpplen',sg:'äpple'},
- banana:{n:'bananer',sg:'banan'},
- cherry:{n:'körsbär',sg:'körsbär'},
- capy:{n:'capybaror',sg:'capybara'}
-};
+const OBJ={coin:{n:'guldmynt',sg:'guldmynt'},apple:{n:'äpplen',sg:'äpple'},banana:{n:'bananer',sg:'banan'},cherry:{n:'körsbär',sg:'körsbär'},capy:{n:'capybaror',sg:'capybara'}};
 const OBJK=Object.keys(OBJ);
 function itemIcon(t,cx,cy,r){
  if(t==='coin')return`<circle cx='${cx}' cy='${cy}' r='${r}' fill='#ffd166' stroke='#c98a00' stroke-width='1.5'/><circle cx='${cx}' cy='${cy}' r='${r*.6}' fill='none' stroke='#d49b00' stroke-width='1'/>`;
  if(t==='apple')return`<circle cx='${cx}' cy='${cy+1}' r='${r*.9}' fill='#ef5b5b'/><ellipse cx='${cx+r*.25}' cy='${cy-r*.85}' rx='${r*.45}' ry='${r*.22}' transform='rotate(-25 ${cx+r*.25} ${cy-r*.85})' fill='#4caf7a'/>`;
  if(t==='banana')return`<path d='M${cx-r*.7} ${cy-r*.6} Q${cx+r*.95} ${cy-r*.15} ${cx-r*.45} ${cy+r*.85} Q${cx+r*.2} ${cy} ${cx-r*.7} ${cy-r*.6}Z' fill='#ffe066' stroke='#c99a00' stroke-width='1.2'/>`;
  if(t==='cherry')return`<circle cx='${cx-r*.38}' cy='${cy+r*.25}' r='${r*.45}' fill='#d8315b'/><circle cx='${cx+r*.38}' cy='${cy+r*.35}' r='${r*.45}' fill='#b51d44'/><path d='M${cx-r*.35} ${cy-r*.15} Q${cx} ${cy-r*.95} ${cx+r*.35} ${cy-r*.05}' fill='none' stroke='#4caf7a' stroke-width='1.6'/>`;
- return`<ellipse cx='${cx}' cy='${cy+r*.1}' rx='${r*.95}' ry='${r*.8}' fill='#c99a62'/><circle cx='${cx-r*.55}' cy='${cy-r*.6}' r='${r*.26}' fill='#8a5a2e'/><circle cx='${cx+r*.55}' cy='${cy-r*.6}' r='${r*.26}' fill='#8a5a2e'/><ellipse cx='${cx}' cy='${cy+r*.3}' rx='${r*.5}' ry='${r*.34}' fill='#8a5a2e'/><circle cx='${cx-r*.38}' cy='${cy-r*.05}' r='${r*.14}' fill='#222'/><circle cx='${cx+r*.38}' cy='${cy-r*.05}' r='${r*.14}' fill='#222'/>`;
-}
+ return`<ellipse cx='${cx}' cy='${cy+r*.1}' rx='${r*.95}' ry='${r*.8}' fill='#c99a62'/><circle cx='${cx-r*.55}' cy='${cy-r*.6}' r='${r*.26}' fill='#8a5a2e'/><circle cx='${cx+r*.55}' cy='${cy-r*.6}' r='${r*.26}' fill='#8a5a2e'/><ellipse cx='${cx}' cy='${cy+r*.3}' rx='${r*.5}' ry='${r*.34}' fill='#8a5a2e'/><circle cx='${cx-r*.38}' cy='${cy-r*.05}' r='${r*.14}' fill='#222'/><circle cx='${cx+r*.38}' cy='${cy-r*.05}' r='${r*.14}' fill='#222'/>`}
 function objGridSvg(t,n){const cols=Math.min(n,5),rows=Math.ceil(n/5),W=cols*36+12,H=rows*36+10;
  let s=`<svg viewBox='0 0 ${W} ${H}' width='${Math.min(260,W*1.25)}' role='img' aria-label='${n} ${OBJ[t].n}'>`;
  for(let i=0;i<n;i++)s+=itemIcon(t,24+(i%5)*36,23+Math.floor(i/5)*36,12);
@@ -113,9 +109,8 @@ function nearDblSvg(m){const box=(ox)=>{let s=`<rect x='${ox}' y='4' width='104'
 function clockSvg(h,m){const L=(d,l,w)=>`<line x1="50" y1="50" x2="${50+l*Math.sin(d*Math.PI/180)}" y2="${50-l*Math.cos(d*Math.PI/180)}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/>`;let t='';
  for(let i=1;i<=12;i++){const d=i*30*Math.PI/180;t+=`<text x="${50+37*Math.sin(d)}" y="${54-37*Math.cos(d)}" font-size="9" text-anchor="middle" fill="currentColor">${i}</text>`}
  return`<svg viewBox="0 0 100 100" width="170" role="img" aria-label="Analog klocka"><circle cx="50" cy="50" r="47" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${t}${L((h%12+m/60)*30,22,4)}${L(m*6,34,2.5)}</svg>`}
-function hatSvg(h,hx,hy,H){if(!h)return H?'':`<circle cx='${hx}' cy='${hy-8}' r='10' fill='#ff9f1c' stroke='#e07a00' stroke-width='1.2'/><ellipse cx='${hx+5}' cy='${hy-18}' rx='6' ry='3' transform='rotate(-25 ${hx+5} ${hy-18})' fill='#2ec4b6'/>`;
- const c=h.col;
- if(h.id==='bow')return`<g transform='translate(${hx+(H?10:18)},${hy-2})'><circle cx='0' cy='0' r='5.5' fill='${c}'/><path d='M0 0 l-15-9 v18z M0 0 l15-9 v18z' fill='${c}'/></g>`;
+function hatSvg(h,hx,hy,H){if(!h)return'';const c=h.col;
+ if(h.id==='bow')return`<g transform='translate(${hx+(H?10:22)},${hy-2})'><circle cx='0' cy='0' r='5.5' fill='${c}'/><path d='M0 0 l-15-9 v18z M0 0 l15-9 v18z' fill='${c}'/></g>`;
  if(h.id==='straw')return`<ellipse cx='${hx}' cy='${hy}' rx='42' ry='7' fill='${c}'/><path d='M${hx-24} ${hy} q24-28 48 0z' fill='${c}'/><rect x='${hx-23}' y='${hy-7}' width='46' height='5' fill='#ef6f9a'/>`;
  if(h.id==='wizard')return`<ellipse cx='${hx}' cy='${hy}' rx='40' ry='6' fill='${c}'/><polygon points='${hx-24},${hy} ${hx+24},${hy} ${hx+4},${hy-32}' fill='${c}'/><circle cx='${hx-4}' cy='${hy-12}' r='2.5' fill='#ffd166'/><circle cx='${hx+6}' cy='${hy-20}' r='2' fill='#ffd166'/><circle cx='${hx+4}' cy='${hy-6}' r='2' fill='#ffd166'/>`;
  if(h.id==='unicorn')return`<polygon points='${hx-7},${hy-1} ${hx+7},${hy-1} ${hx},${hy-32}' fill='#ffd166' stroke='#e09f3e' stroke-width='1.5'/><line x1='${hx-5}' y1='${hy-9}' x2='${hx+5}' y2='${hy-12}' stroke='#ef6f9a' stroke-width='2'/><line x1='${hx-3}' y1='${hy-18}' x2='${hx+3}' y2='${hy-21}' stroke='#4ecdc4' stroke-width='2'/><circle cx='${hx-13}' cy='${hy}' r='4.5' fill='#ef6f9a'/><circle cx='${hx}' cy='${hy+1}' r='4.5' fill='#ffd166'/><circle cx='${hx+13}' cy='${hy}' r='4.5' fill='#a066d3'/>`;
@@ -127,10 +122,10 @@ function avSvg(w=240){
  let s=`<svg viewBox='0 0 240 190' width='${w}' role='img' aria-label='${H?'Häst':'Capybara'}'>`;
  if(ac&&ac.id==='wing')s+=H
   ?`<path d='M96 106 Q46 58 62 108 Q44 134 90 126 Z' fill='#b8f2e6' stroke='#5cc8b9' stroke-width='2' opacity='.92'/><path d='M114 106 Q164 58 148 108 Q166 134 120 126 Z' fill='#b8f2e6' stroke='#5cc8b9' stroke-width='2' opacity='.92'/>`
-  :`<path d='M86 106 Q36 58 52 108 Q34 134 80 126 Z' fill='#b8f2e6' stroke='#5cc8b9' stroke-width='2' opacity='.92'/><path d='M124 106 Q174 58 158 108 Q176 134 130 126 Z' fill='#b8f2e6' stroke='#5cc8b9' stroke-width='2' opacity='.92'/>`;
- if(sk&&(sk.id==='cape'||sk.id==='royal')){const cx=H?104:102;
-  s+=`<path d='M${cx-42} 102 Q${cx} 94 ${cx+42} 104 L${cx+54} 156 H${cx-54} Z' fill='${sk.col}'/>`;
-  if(sk.id==='royal')s+=`<path d='M${cx-54} 148 H${cx+54} V156 H${cx-54} Z' fill='#fff'/><circle cx='${cx-36}' cy='152' r='2' fill='#222'/><circle cx='${cx}' cy='152' r='2' fill='#222'/><circle cx='${cx+36}' cy='152' r='2' fill='#222'/>`}
+  :`<path d='M84 112 Q30 68 46 118 Q28 144 78 136 Z' fill='#b8f2e6' stroke='#5cc8b9' stroke-width='2' opacity='.92'/><path d='M156 112 Q210 68 194 118 Q212 144 162 136 Z' fill='#b8f2e6' stroke='#5cc8b9' stroke-width='2' opacity='.92'/>`;
+ if(sk&&(sk.id==='cape'||sk.id==='royal')){const cx=H?104:120,ty=H?102:106,by=H?156:162;
+  s+=`<path d='M${cx-44} ${ty} Q${cx} ${ty-8} ${cx+44} ${ty} L${cx+58} ${by} H${cx-58} Z' fill='${sk.col}'/>`;
+  if(sk.id==='royal')s+=`<path d='M${cx-58} ${by-8} H${cx+58} V${by} H${cx-58} Z' fill='#fff'/><circle cx='${cx-38}' cy='${by-4}' r='2' fill='#222'/><circle cx='${cx}' cy='${by-4}' r='2' fill='#222'/><circle cx='${cx+38}' cy='${by-4}' r='2' fill='#222'/>`}
  if(H){
   const B='#d99b66',L='#f7e1c6',D='#6d3b7c',HV='#4a2c18';
   s+=`<path d='M62 114 Q22 96 26 136 Q30 158 48 162 Q38 140 62 128 Z' fill='${D}'/>`;
@@ -158,27 +153,22 @@ function avSvg(w=240){
   if(sh){[[70,171],[84,172],[128,172],[147,167]].forEach(([x,y])=>{s+=`<ellipse cx='${x}' cy='${y}' rx='10' ry='6.5' fill='${sh.col}'/>`;if(sh.id==='skate')s+=`<circle cx='${x-4}' cy='${y+7}' r='3' fill='#ef6f9a' stroke='#222' stroke-width='1.2'/><circle cx='${x+4}' cy='${y+7}' r='3' fill='#ef6f9a' stroke='#222' stroke-width='1.2'/>`})}
   s+=hatSvg(ha,142,35,1);
  }else{
-  const B='#c68b53',L='#e8be94',D='#7d4d25',M='#9e6534';
-  s+=`<rect x='66' y='142' width='16' height='26' rx='7' fill='${D}'/><rect x='140' y='142' width='16' height='26' rx='7' fill='${D}'/>`;
-  s+=`<ellipse cx='106' cy='125' rx='58' ry='38' fill='${B}'/><ellipse cx='114' cy='132' rx='38' ry='24' fill='${L}'/>`;
+  const B='#c99a62',L='#e6c597',D='#6b4428',F='#b3824c';
+  s+=[90,150].map(x=>`<ellipse cx='${x}' cy='166' rx='13' ry='8.5' fill='${F}'/>`).join('');
+  s+=`<ellipse cx='120' cy='124' rx='54' ry='42' fill='${B}'/><ellipse cx='120' cy='135' rx='35' ry='25' fill='${L}'/>`;
   if(sk&&sk.id!=='cape'&&sk.id!=='royal'){
-   if(sk.id==='rbow'){['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'].forEach((c,i)=>{s+=`<rect x='${60-i*1.5}' y='${116+i*5}' width='${94+i*3}' height='5.3' rx='2' fill='${c}'/>`})}
-   else{s+=`<path d='M62 118 H152 L162 146 H52 Z' fill='${sk.col}'/>`;if(sk.id==='sskirt')s+=[[76,134],[106,126],[136,136]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='3.2' fill='#ffd166'/>`).join('')}}
-  s+=`<rect x='84' y='146' width='17' height='25' rx='8' fill='${B}'/><rect x='124' y='146' width='17' height='25' rx='8' fill='${B}'/>`;
-  if(ac&&ac.id==='scarf')s+=`<rect x='74' y='95' width='78' height='12' rx='6' fill='#ef6f9a'/><rect x='84' y='103' width='14' height='26' rx='4' fill='#ef6f9a'/><line x1='84' y1='111' x2='98' y2='111' stroke='#ffd166' stroke-width='3'/><line x1='84' y1='120' x2='98' y2='120' stroke='#ffd166' stroke-width='3'/>`;
-  if(ac&&ac.id==='neck')s+=[84,93,103,113,123,133,143].map((x,i)=>`<circle cx='${x}' cy='${99+Math.sin(i/6*Math.PI)*8}' r='3.5' fill='#fff8e7' stroke='#e0c097' stroke-width='1'/>`).join('')+`<circle cx='113' cy='112' r='5' fill='#ffd166'/>`;
-  s+=`<ellipse cx='86' cy='46' rx='10' ry='9' fill='${D}'/><circle cx='87' cy='47' r='5' fill='#b3824c'/>`;
-  s+=`<path d='M74 74 Q74 42 108 42 L156 44 Q180 46 180 72 Q180 96 152 98 L102 98 Q74 96 74 74 Z' fill='${B}'/>`;
-  s+=`<ellipse cx='144' cy='45' rx='10' ry='9' fill='${D}'/><circle cx='143' cy='46' r='5' fill='#b3824c'/>`;
-  s+=`<ellipse cx='156' cy='76' rx='24' ry='19' fill='${M}'/>`;
-  s+=`<ellipse cx='116' cy='64' rx='5.5' ry='6.5' fill='#2b1d12'/><line x1='109' y1='60' x2='123' y2='60' stroke='${D}' stroke-width='3.5' stroke-linecap='round'/><circle cx='118' cy='62' r='2' fill='#fff'/>`;
-  s+=`<ellipse cx='152' cy='62' rx='4.8' ry='6' fill='#2b1d12'/><line x1='146' y1='58' x2='158' y2='58' stroke='${D}' stroke-width='3.2' stroke-linecap='round'/><circle cx='153' cy='60' r='1.8' fill='#fff'/>`;
-  s+=`<ellipse cx='112' cy='78' rx='8' ry='5' fill='#f4a6a0' opacity='.75'/>`;
-  s+=`<ellipse cx='154' cy='69' rx='3' ry='2.2' fill='#3b2313'/><ellipse cx='170' cy='69' rx='3' ry='2.2' fill='#3b2313'/>`;
-  s+=`<path d='M162 74 V82 M152 87 Q162 81 172 87' stroke='#3b2313' stroke-width='2.5' fill='none' stroke-linecap='round'/>`;
-  if(ac&&ac.id==='shades')s+=`<rect x='103' y='55' width='25' height='17' rx='7' fill='#2b2d42' stroke='#ff6b9d' stroke-width='2.5'/><rect x='140' y='54' width='24' height='16' rx='7' fill='#2b2d42' stroke='#ff6b9d' stroke-width='2.5'/><line x1='128' y1='62' x2='140' y2='61' stroke='#ff6b9d' stroke-width='3'/>`;
-  if(sh){[[74,167],[92,170],[132,170],[148,167]].forEach(([x,y])=>{s+=`<ellipse cx='${x}' cy='${y}' rx='11' ry='7' fill='${sh.col}'/>`;if(sh.id==='skate')s+=`<circle cx='${x-4}' cy='${y+7}' r='3.2' fill='#ef6f9a' stroke='#222' stroke-width='1.2'/><circle cx='${x+4}' cy='${y+7}' r='3.2' fill='#ef6f9a' stroke='#222' stroke-width='1.2'/>`})}
-  s+=hatSvg(ha,116,42,0);
+   if(sk.id==='rbow'){['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'].forEach((c,i)=>{s+=`<rect x='${72-i*1.5}' y='${124+i*5}' width='${96+i*3}' height='5.3' rx='2' fill='${c}'/>`})}
+   else{s+=`<path d='M74 126 H166 L176 156 H64 Z' fill='${sk.col}'/>`;if(sk.id==='sskirt')s+=[[88,144],[116,135],[144,146],[162,140]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='3.2' fill='#ffd166'/>`).join('')}}
+  if(ac&&ac.id==='scarf')s+=`<rect x='82' y='103' width='76' height='12' rx='6' fill='#ef6f9a'/><rect x='134' y='111' width='14' height='28' rx='4' fill='#ef6f9a'/><line x1='134' y1='119' x2='148' y2='119' stroke='#ffd166' stroke-width='3'/><line x1='134' y1='128' x2='148' y2='128' stroke='#ffd166' stroke-width='3'/>`;
+  if(ac&&ac.id==='neck')s+=[92,101,110,120,130,139,148].map((x,i)=>`<circle cx='${x}' cy='${108+Math.sin(i/6*Math.PI)*8}' r='3.5' fill='#fff8e7' stroke='#e0c097' stroke-width='1'/>`).join('')+`<circle cx='120' cy='121' r='5' fill='#ffd166'/>`;
+  s+=`<circle cx='84' cy='48' r='11' fill='${B}'/><circle cx='156' cy='48' r='11' fill='${B}'/><circle cx='84' cy='48' r='5.5' fill='#e6a98f'/><circle cx='156' cy='48' r='5.5' fill='#e6a98f'/>`;
+  s+=`<ellipse cx='120' cy='78' rx='48' ry='40' fill='${B}'/><ellipse cx='120' cy='93' rx='25' ry='17' fill='${L}'/><ellipse cx='120' cy='84' rx='9.5' ry='6.5' fill='${D}'/><path d='M113 96 q7 6 14 0' stroke='${D}' stroke-width='2.6' fill='none' stroke-linecap='round'/>`;
+  s+=[95,145].map(x=>`<ellipse cx='${x}' cy='74' rx='6.2' ry='7.8' fill='#2b1d12'/><circle cx='${x+2}' cy='71' r='2.4' fill='#fff'/>`).join('')+[80,160].map(x=>`<ellipse cx='${x}' cy='89' rx='8.5' ry='5.2' fill='#f4a6a0' opacity='.75'/>`).join('');
+  if(ac&&ac.id==='shades')s+=`<rect x='82' y='65' width='26' height='18' rx='7' fill='#2b2d42' stroke='#ff6b9d' stroke-width='2.5'/><rect x='132' y='65' width='26' height='18' rx='7' fill='#2b2d42' stroke='#ff6b9d' stroke-width='2.5'/><line x1='108' y1='72' x2='132' y2='72' stroke='#ff6b9d' stroke-width='3'/>`;
+  if(sh){s+=[90,150].map(x=>`<ellipse cx='${x}' cy='166' rx='14' ry='8.5' fill='${sh.col}'/>`).join('');
+   if(sh.id==='skate')s+=[83,97,143,157].map(x=>`<circle cx='${x}' cy='176' r='4' fill='#ef6f9a' stroke='#222' stroke-width='1.5'/>`).join('');
+   if(sh.id==='glitter')s+=[90,150].map(x=>`<circle cx='${x}' cy='164' r='2.5' fill='#fff'/>`).join('')}
+  s+=hatSvg(ha,120,39,0);
  }
  if(ac&&ac.id==='wand')s+=`<line x1='186' y1='150' x2='208' y2='90' stroke='#8a5a2e' stroke-width='5' stroke-linecap='round'/><polygon points='208,75 212,86 223,86 214,93 217,104 208,97 199,104 202,93 193,86 204,86' fill='#ffd166' stroke='#e09f3e' stroke-width='1.5'/>`;
  return s+'</svg>'}
@@ -245,6 +235,20 @@ const PR=['Rätt!','Snyggt!','Wow, vad bra!','Du är grym!','Fantastiskt!','Så 
 const today=()=>new Date().toLocaleDateString('sv-SE');
 function dayInc(){const t=today();if(!S.day||S.day.d!==t)S.day={d:t,n:0,b:0};S.day.n++;let m='';if(S.day.n>=3&&!S.day.b){S.day.b=1;S.stars+=3;m='<p>🎯 Dagens mål klart! +3 ⭐</p>'}save();return m}
 function dayBar(){const n=(S.day&&S.day.d===today())?S.day.n:0;return`<div class="card"><b>🎯 Dagens mål:</b> ${Math.min(n,3)} av 3 omgångar<div class="bar"><i style="width:${Math.min(100,n/3*100)}%"></i></div>${n>=3?'<p>🦫 Wow, du klarade dagens mål!</p>':''}</div>`}
+const SUBJ=[['klockan','🕒 Klockan'],['matte','➕ Matte'],['svenska','📖 Svenska'],['engelska','🇬🇧 Engelska'],['mult','✖️ Gångertabellen'],['alpha','🔤 Alfabetet'],['mix','🎲 Blandat'],['plan','📚 Skolplan åk 1–3']];
+const WLIST=[...SUBJ,['dots','⭐ Prickar'],['trace','✏️ Rita bokstäver'],['sub','👀 Snabb-öga']];
+const NUM_SV=['noll','en','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva'];
+function weekKey(){const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+Math.ceil((((t-y)/86400000)+1)/7)}
+function weekData(){const w=weekKey();if(!S.wk||S.wk.w!==w)S.wk={w,done:{},b:0};return S.wk}
+function weekInc(k){const wk=weekData();if(!WLIST.some(x=>x[0]===k)||wk.done[k])return'';wk.done[k]=1;const rem=WLIST.length-Object.keys(wk.done).length;let m='';
+ if(rem===0&&!wk.b){wk.b=1;S.kp=(S.kp||0)+5;m='<p style="font-size:22px">🏆 Veckouppdraget klart! +5 🍬</p>'}
+ else if(rem>0)m=`<p>🗓️ Veckouppdraget: <b>bara ${NUM_SV[rem]||rem} kvar!</b></p>`;
+ save();return m}
+function weekBar(){const wk=weekData(),done=Object.keys(wk.done).length,tot=WLIST.length,rem=tot-done;
+ const lbl=rem===0?'Alla klara! +5 🍬':done===0?`${NUM_SV[tot]} övningar i veckan`:`Bara ${NUM_SV[rem]||rem} kvar!`;
+ const chips=WLIST.map(([k,t])=>{const ok=!!wk.done[k],fn=k==='dots'?'startDots()':k==='trace'?'startTrace()':k==='sub'?'startSub()':`start('${k}')`;
+  return`<button class="wchip ${ok?'ok':''}" onclick="${fn}">${ok?'✅':t.split(' ')[0]} ${esc(t.split(' ').slice(1).join(' '))}</button>`}).join('');
+ return`<div class="card"><b>🏆 Veckouppdraget (+5 🍬):</b> <span style="color:var(--acc);font-weight:600">${lbl}</span><div class="bar" style="margin:6px 0"><i style="width:${done/tot*100}%"></i></div><div class="wgrid">${chips}</div>${rem===0?'<p style="margin:6px 0 0">🎉 Grymt jobbat! Du klarade alla övningar den här veckan!</p>':''}</div>`}
 function beep(ok){if(S.mute)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);g.gain.value=.08;o.frequency.value=ok?660:300;if(ok)o.frequency.setValueAtTime(880,c.currentTime+.08);o.start();o.stop(c.currentTime+(ok?.18:.25))}catch(e){}}
 let svVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^sv/i.test(v.lang));if(!vs.length)return;
@@ -262,7 +266,7 @@ function home(){go('home')}
 function startDots(){const t=S.tab||2,P=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?46:105;P.push([150+r*Math.cos(a),155+r*Math.sin(a),i%2?-1:1])}D={t,P,k:-1,done:0,msg:'Börja på 0!'};view='dots';render()}
 function dot(i){if(D.done)return;const nx=D.k+1;
  if(nx<10&&i===nx){D.k=nx;D.msg=nx<9?'Bra! Leta efter '+D.t*(nx+1)+'!':'Nästan klart! Tryck på 0 igen, det är '+D.t*10+'!'}
- else if(nx===10&&i===0){D.done=1;D.msg='Du ritade en stjärna! +2 ⭐';S.stars+=2;D.sum=dayInc()}
+ else if(nx===10&&i===0){D.done=1;D.msg='Du ritade en stjärna! +2 ⭐';S.stars+=2;D.sum=dayInc()+weekInc('dots')}
  else D.msg=nx<10?'Leta efter '+D.t*nx+'!':'Tryck på 0 igen!';
  render()}
 function dotsView(){const{P,k,done,t}=D,pts=P.slice(0,k+1).map(p=>p[0]+','+p[1]).join(' ');
@@ -292,7 +296,7 @@ function checkT(){const g=c=>c.getContext('2d').getImageData(0,0,TS,TS).data,m=g
  const cov=a?b/a:0,out=c?e/c:1,ok=c>40&&cov>=.6&&out<=.3,tm=$('#tm');
  if(ok){T.ok++;S.stars++;save();tm.textContent='✅ '+PR[rnd(PR.length)]+' +1 ⭐';$('#tk').style.display='none';$('#tn').style.display='';if(!cvoice(clean(tm.textContent)))beep(1)}
  else{tm.textContent=c<=40?'Rita över bokstaven med fingret!':cov<.6?'Nästan! Följ hela bokstaven.':'Nästan! Försök hålla dig på bokstaven.';if(!cvoice(clean(tm.textContent)))beep(0)}}
-function nextT(){T.k++;if(T.k>=T.qs.length)T.sum=dayInc();render()}
+function nextT(){T.k++;if(T.k>=T.qs.length)T.sum=dayInc()+weekInc('trace');render()}
 function mkSubQ(i){
  if(i%2===0){const t=OBJK[rnd(OBJK.length)],n=i===0?3+rnd(3):5+rnd(5),vis=objGridSvg(t,n),
   tx=n<=5?`Du ser <b>${n}</b> ${OBJ[t].n} i en blink utan att behöva räkna ett i taget!`:`En hel rad med <b>5</b> ${OBJ[t].n} + <b>${n-5}</b> under = <b>${n}</b>!`;
@@ -303,7 +307,7 @@ function mkSubQ(i){
 function flashSub(ms=1800){clearTimeout(ZT);Z.shown=true;render();ZT=setTimeout(()=>{Z.shown=false;render()},ms)}
 function startSub(){Z={qs:Array.from({length:6},(_,i)=>mkSubQ(i)),k:0,ok:0,shown:true,fb:null,pick:null,showHow:false};view='sub';lock=false;flashSub(1800)}
 function nextSub(){clearTimeout(ZT);Z.k++;Z.fb=null;Z.pick=null;Z.showHow=false;lock=false;
- if(Z.k>=Z.qs.length){Z.sum=dayInc();if(Z.ok===Z.qs.length){S.stars+=2;save();Z.bonus=1}render()}else flashSub(1800)}
+ if(Z.k>=Z.qs.length){Z.sum=dayInc()+weekInc('sub');if(Z.ok===Z.qs.length){S.stars+=2;save();Z.bonus=1}render()}else flashSub(1800)}
 function ansSub(v){if(lock)return;lock=true;clearTimeout(ZT);Z.shown=true;const q=Z.qs[Z.k],ok=v===q.a;
  if(ok){Z.ok++;S.stars++;save()}else Z.showHow=true;
  Z.fb=ok?'✅ '+PR[rnd(PR.length)]:`💛 Nästan! Det var ${q.a}`;Z.pick=v;if(!cvoice(clean(Z.fb)))beep(ok);render();
@@ -368,22 +372,17 @@ const GEN={
    return{q:'Hur stor del är färgad?',v:v+'</svg>',o,a,how:{t:'frac',s,p,a}}}
   if(k===3){const d=[1,2,3,5,10][rnd(5)],dn=rnd(2),s=dn?45+rnd(10):rnd(10),f=i=>s+(dn?-1:1)*d*i;return{q:`Vilket tal saknas? ${f(0)}, ${f(1)}, ${f(2)}, __, ${f(4)}`,o:N(f(3)),a:String(f(3)),how:{t:'seq',f0:f(0),f1:f(1),f2:f(2),f3:f(3),d,dn}}}
   const a=1+rnd(9),b=1+rnd(9),c=a+b,w=rnd(3),how={t:'open',a,b,c,w};return w===0?{q:`? + ${b} = ${c}`,o:N(a),a:String(a),how}:w===1?{q:`${a} + ? = ${c}`,o:N(b),a:String(b),how}:{q:`${c} − ? = ${a}`,o:N(b),a:String(b),how}}};
-const SUBJ=[['klockan','🕒 Klockan'],['matte','➕ Matte'],['svenska','📖 Svenska'],['engelska','🇬🇧 Engelska'],['mult','✖️ Gångertabellen'],['alpha','🔤 Alfabetet'],['mix','🎲 Blandat'],['plan','📚 Skolplan åk 1–3']];
-let view='home',R=null,lock=false,unlocked=false,pinErr='',pinReset=null;
+let view='home',R=null,lock=false,unlocked=false,pinErr='';
 function nav(){return`<div class="nav">${[['home','Hem'],['shop','Affär'],['parent','🔒 Läxor']].map(([v,t])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${t}</button>`).join('')}</div>`}
-function go(v){clearInterval(PT);clearTimeout(ZT);if(v!=='parent')unlocked=false;pinErr='';pinReset=null;view=v;R=null;render()}
-function setPin(){const p=($('#npin').value||'').trim();if(!/^\d{4}$/.test(p)){pinErr='Koden måste vara exakt 4 siffror.';render();return}S.pin=p;unlocked=true;pinErr='';save();render()}
-function checkPin(){const p=($('#epin').value||'').trim();if(p===S.pin){unlocked=true;pinErr='';pinReset=null;render()}else{pinErr='Fel kod, försök igen.';render()}}
-function chgPin(){const p=($('#cpin').value||'').trim();if(!/^\d{4}$/.test(p)){pinErr='Koden måste vara exakt 4 siffror.';render();return}S.pin=p;pinErr='✅ Koden är uppdaterad!';save();render()}
-function askReset(){const a=13+rnd(7),b=6+rnd(4);pinReset={a,b,ans:a*b};pinErr='';render()}
-function doReset(){const v=parseInt($('#rpin').value);if(pinReset&&v===pinReset.ans){S.pin='';pinReset=null;pinErr='';save();render()}else{pinErr='Fel svar på vuxenkollen.';render()}}
+function go(v){clearInterval(PT);clearTimeout(ZT);if(v!=='parent')unlocked=false;pinErr='';view=v;R=null;render()}
+function checkPin(){const p=($('#epin').value||'').trim();if(p===PIN){unlocked=true;pinErr='';render()}else{pinErr='Fel kod, försök igen.';render()}}
 function start(k){if(k.startsWith('alpha'))return startA(k);
  if(k==='custom'){const qs=shuf(S.custom).slice(0,5);R={k,qs,i:0,right:0}}
  else if(k==='mix'){const ks=['klockan','matte','svenska','engelska','mult'];R={k,qs:shuf(Array.from({length:6},(_,i)=>GEN[ks[i%5]]())),i:0,right:0}}
  else R={k,qs:Array.from({length:5},()=>GEN[k]()),i:0,right:0};
  view='quiz';lock=false;render()}
 function nextQ(){R.i++;R.fb=null;R.pick=null;R.showHow=false;lock=false;
- if(R.i>=R.qs.length){R.k.startsWith('alpha')?sumA():sumG();R.sum=(R.sum||'')+dayInc()+(S.day.n%2===0?'<p><button onclick="pause()">🤸 Ta en 2 minuters paus</button></p>':'');if(R.right===R.qs.length&&!R.rep&&R.k!=='alphap'){S.stars+=2;save();R.bonus=1}}
+ if(R.i>=R.qs.length){R.k.startsWith('alpha')?sumA():sumG();R.sum=(R.sum||'')+dayInc()+weekInc(R.k==='alphap'?'alpha':R.k)+(S.day.n%2===0?'<p><button onclick="pause()">🤸 Ta en 2 minuters paus</button></p>':'');if(R.right===R.qs.length&&!R.rep&&R.k!=='alphap'){S.stars+=2;save();R.bonus=1}}
  render()}
 function ans(v){if(lock)return;lock=true;const q=R.qs[R.i],ok=String(v).trim().toLowerCase()===String(q.a).trim().toLowerCase();
  if(ok){R.right++;if(!R.k.startsWith('alpha')&&!R.rep){S.stars++;save()}}else if(R.k.startsWith('alpha'))(R.wrong=R.wrong||[]).push(q.l);else(R.wq=R.wq||[]).push(q);
@@ -396,13 +395,13 @@ function addQ(){const s=$('#ps').value,q=$('#pq').value.trim(),a=$('#pa').value.
 function delQ(i){S.custom.splice(i,1);save();render()}
 function render(){
  let h=`<div class="top"><h2>🦫 Capybaraskolan</h2><div class="stars" aria-label="Poäng">⭐ ${S.stars} &nbsp; 🍬 ${S.kp||0}</div></div>`;
- if(view==='home')h+=nav()+`<div class="stage">${avSvg()}</div>
+ if(view==='home'){const wk=weekData().done;h+=nav()+`<div class="stage">${avSvg()}</div>
  <div class="row"><button style="${S.av==='capy'?'background:var(--acc);color:#fff':''}" onclick="setAv('capy')">🦫 Capybara</button><button style="${S.av==='horse'?'background:var(--acc);color:#fff':''}" onclick="setAv('horse')">🐴 Häst</button><button onclick="S.mute=!S.mute;save();render()" aria-label="Ljud">${S.mute?'🔇':'🔊'}</button></div>
- <h2>Vad vill du öva på?</h2><div class="grid">${SUBJ.map(([k,t])=>`<button class="big" onclick="start('${k}')">${t}</button>`).join('')}${S.custom.length?`<button class="big" style="grid-column:1/-1;background:var(--pink)" onclick="start('custom')">📝 Mina läxor (${S.custom.length})</button>`:''}</div>
- <div class="grid" style="margin-top:10px"><button class="big" onclick="startDots()">⭐ Prickar</button><button class="big" onclick="startTrace()">✏️ Rita bokstäver</button><button class="big" style="grid-column:1/-1" onclick="startSub()">👀 Snabb-öga (se antal i en blink)</button></div>${dayBar()}${sug()}${prog()}${rwd()}
+ <h2>Vad vill du öva på?</h2><div class="grid">${SUBJ.map(([k,t])=>`<button class="big" onclick="start('${k}')">${t}${wk[k]?' ✓':''}</button>`).join('')}${S.custom.length?`<button class="big" style="grid-column:1/-1;background:var(--pink)" onclick="start('custom')">📝 Mina läxor (${S.custom.length})</button>`:''}</div>
+ <div class="grid" style="margin-top:10px"><button class="big" onclick="startDots()">⭐ Prickar${wk.dots?' ✓':''}</button><button class="big" onclick="startTrace()">✏️ Rita bokstäver${wk.trace?' ✓':''}</button><button class="big" style="grid-column:1/-1" onclick="startSub()">👀 Snabb-öga (se antal i en blink)${wk.sub?' ✓':''}</button></div>${dayBar()}${weekBar()}${sug()}${prog()}${rwd()}
  <div class="card"><p class="small" style="margin:0 0 6px"><b>Gångertabell:</b></p><div class="row">${[2,3,4,5,10].map(t=>`<button style="${(S.tab||2)===t?'background:var(--acc);color:#fff':''}" onclick="S.tab=${t};save();render()">${t}:an</button>`).join('')}</div>
  <p class="small" style="margin:10px 0 6px"><b>Strategi i Matte:</b></p><div class="row">${[['all','Blandat'],['ten','Tiokompisar'],['dbl','Dubblor'],['over','Över 10']].map(([k,t])=>`<button style="font-size:15px;padding:8px 6px;${(S.mstrat||'all')===k?'background:var(--acc);color:#fff':''}" onclick="S.mstrat='${k}';save();render()">${t}</button>`).join('')}</div></div>
- <p class="small">Rätt svar ger 1 ⭐. Alla rätt i en omgång ger 2 extra!</p>`;
+ <p class="small">Rätt svar ger 1 ⭐. Alla rätt i en omgång ger 2 extra!</p>`}
  else if(view==='quiz'){const q=R.qs[R.i];h+=`<div class="nav"><button onclick="go('home')">← Tillbaka</button></div>`;
   if(!q)h+=`<div class="card" style="text-align:center"><div class="stage">${avSvg(200)}</div><h2>${R.right} av ${R.qs.length} rätt!</h2>${R.sum||''}${R.bonus?'<p>🎉 Alla rätt! +2 extra ⭐</p>':''}<button class="big" onclick="start('${R.k}')">Kör igen</button> <button onclick="go('shop')">Till affären</button></div>`;
   else{h+=`<div class="bar" aria-hidden="true"><i style="width:${R.i/R.qs.length*100}%"></i></div><div class="card" style="text-align:center">${q.badge?`<div class="pirate">${q.badge}</div>`:''}<div class="q">${esc(q.q)}</div><div class="qtools"><button aria-label="Läs upp" onclick="say(R.qs[R.i].q+' . '+(R.qs[R.i].o||[]).join(' , '))">🔊 Läs upp</button>${q.how?`<button onclick="R.showHow=!R.showHow;render()">💡 ${R.showHow?'Dölj hur':'Visa hur'}</button>`:''}</div>${q.v?`<div style="text-align:center;margin-top:8px">${q.v}</div>`:''}`;
@@ -413,16 +412,11 @@ function render(){
   for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Mantlar'],['shoes','👟 Skor'],['acc','✨ Accessoarer']]){h+=`<div class="card"><h2>${t}</h2>`+ITEMS.filter(i=>i.slot===sl).map(i=>{const own=S.owned.includes(i.id),pct=Math.min(100,S.stars/i.c*100);
    return`<div class="item"><b>${i.e}</b><span>${i.n}${!own?`<div class="bar" style="margin-top:4px"><i style="width:${pct}%"></i></div>`:''}</span>${own?`<button style="${S.worn[sl]===i.id?'background:var(--acc);color:#fff':''}" onclick="wear('${i.id}')">${S.worn[sl]===i.id?'Ta av':'Ta på'}</button>`:`<button ${S.stars<i.c?'disabled style="opacity:.55"':''} onclick="buy('${i.id}')">⭐ ${i.c} Köp</button>`}</div>`}).join('')+`</div>`}}
  else{h+=nav();
-  if(!unlocked){
-   if(!S.pin)h+=`<div class="card" style="text-align:center"><h2>🔒 Välj en vuxenkod</h2><p class="small">Skapa en fyrsiffrig kod så att bara ni vuxna kan öppna Läxor och Kiosken.</p><input id="npin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1234" onkeydown="if(event.key==='Enter')setPin()">${pinErr?`<p class="small" style="color:var(--bad)">${pinErr}</p>`:''}<button class="big" style="width:100%" onclick="setPin()">Spara kod & öppna</button></div>`;
-   else h+=`<div class="card" style="text-align:center"><h2>🔒 Låst för vuxna</h2><p class="small">Skriv in er fyrsiffriga kod för att öppna Läxor och Kiosken.</p><input id="epin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter')checkPin()">${pinErr?`<p class="small" style="color:var(--bad)">${pinErr}</p>`:''}<button class="big" style="width:100%" onclick="checkPin()">Lås upp</button><p style="margin:10px 0 0"><button class="small" style="background:none;text-decoration:underline;min-height:36px;padding:4px" onclick="askReset()">Glömt koden?</button></p>${pinReset?`<div class="tip" style="text-align:center"><p style="margin:4px 0"><b>Vuxenkoll:</b> Vad är ${pinReset.a} · ${pinReset.b}?</p><div class="row"><input id="rpin" type="number" inputmode="numeric" placeholder="Svar"><button onclick="doReset()">Nollställ kod</button></div></div>`:''}</div>`;
-  }else{
-   h+=`<div class="card"><h2>Lägg in en läxa</h2><p class="small">Skriv en fråga och rätt svar. Hon svarar genom att skriva.</p>
+  if(!unlocked)h+=`<div class="card" style="text-align:center"><h2>🔒 Låst för vuxna</h2><p class="small">Skriv in föräldrakoden för att öppna Läxor och Kiosken.</p><input id="epin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="•••••" oninput="if(this.value.length===5)checkPin()" onkeydown="if(event.key==='Enter')checkPin()">${pinErr?`<p class="small" style="color:var(--bad)">${pinErr}</p>`:''}<button class="big" style="width:100%" onclick="checkPin()">Lås upp</button></div>`;
+  else h+=`<div class="card"><h2>Lägg in en läxa</h2><p class="small">Skriv en fråga och rätt svar. Hon svarar genom att skriva.</p>
    <select id="ps">${['Matte','Svenska','Engelska','NO','SO','Teknik'].map(s=>`<option>${s}</option>`).join('')}</select>
    <input id="pq" placeholder="Fråga, t.ex. Vad är 7 + 8?"><input id="pa" placeholder="Rätt svar"><button class="big" style="width:100%" onclick="addQ()">Lägg till</button></div>
-   <div class="card"><h2>Sparade läxor</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join(''):'<p class="small">Inga läxor ännu.</p>'}</div>${rwForm()}
-   <div class="card"><h2>🔒 Vuxenkod</h2><p class="small">Fliken låses automatiskt när du går tillbaka till Hem eller Affär.</p><div class="row"><input id="cpin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Ny kod"><button onclick="chgPin()">Byt kod</button></div>${pinErr?`<p class="small" style="color:${pinErr.startsWith('✅')?'var(--ok)':'var(--bad)'}">${pinErr}</p>`:''}</div>`;
-  }}
+   <div class="card"><h2>Sparade läxor</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join(''):'<p class="small">Inga läxor ännu.</p>'}</div>${rwForm()}`}
  $('#app').innerHTML=h;if(view==='trace')initTrace()}
 render();
 </script></body></html>
