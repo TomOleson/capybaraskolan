@@ -175,7 +175,7 @@ function delQ(i){S.custom.splice(i,1);save();render()}
 function render(){
  let h=`<div class="top"><h2>🦫 Capybaraskolan</h2><div class="stars" aria-label="Poäng">⭐ ${S.stars} &nbsp; 🍬 ${S.kp||0}</div></div>`;
  if(view==='home'){const wk=weekData().done;h+=nav()+`<div class="stage">${avStage(240,'',1)}</div>
- <div class="row"><button style="${S.av==='capy'?'background:var(--acc);color:#fff':''}" onclick="setAv('capy')">🦫 Capybara</button><button style="${S.av==='paquito'?'background:var(--acc);color:#fff':''}" onclick="setAv('paquito')">🐶 Paquito</button><button style="${S.av==='horse'?'background:var(--acc);color:#fff':''}" onclick="setAv('horse')">🐴 Häst</button><button onclick="S.mute=!S.mute;save();render()" aria-label="Ljud">${S.mute?'🔇':'🔊'}</button></div>
+ <div class="row"><button style="${S.av==='capy'?'background:var(--acc);color:#fff':''}" onclick="setAv('capy')">🦫 Capy</button><button style="${S.av==='paquito'?'background:var(--acc);color:#fff':''}" onclick="setAv('paquito')">🐶 Paquito</button><button style="${S.av==='horse'?'background:var(--acc);color:#fff':''}" onclick="setAv('horse')">🐴 Häst</button><button onclick="S.mute=!S.mute;save();render()" aria-label="Ljud">${S.mute?'🔇':'🔊'}</button></div>
  <h2>Vad vill du öva på?</h2><div class="grid">${SUBJ.map(([k,t])=>`<button class="big" onclick="start('${k}')">${t}${wk[k]?' ✓':''}</button>`).join('')}${S.custom.length?`<button class="big" style="grid-column:1/-1;background:var(--pink)" onclick="start('custom')">📝 Mina läxor (${S.custom.length})</button>`:''}</div>
  ${GAMES.length?`<div class="grid" style="margin-top:10px">${GAMES.map(g=>`<button class="big" onclick="${g.fn}">${g.t}${wk[g.k]?' ✓':''}</button>`).join('')}</div>`:''}${dayBar()}${weekBar()}${sug()}${prog()}${rwd()}
  <div class="card"><p class="small" style="margin:0 0 6px"><b>Gångertabell:</b></p><div class="row">${[2,3,4,5,10].map(t=>`<button style="${(S.tab||2)===t?'background:var(--acc);color:#fff':''}" onclick="S.tab=${t};save();render()">${t}:an</button>`).join('')}</div>
@@ -202,7 +202,7 @@ function render(){
  if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
 }
 </script>
-<script src="avatar.js?v=2"></script>
+<script src="avatar.js?v=3"></script>
 <script src="amnen.js?v=1"></script>
 <script src="spel.js?v=2"></script>
 <script>render();</script>
