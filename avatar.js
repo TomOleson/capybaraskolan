@@ -106,6 +106,23 @@ function itemThumbSvg(i){
  }
  return s+'</svg>'}
 
+function drawChibiOutfit(sk,id,yTop=124){
+ if(!sk||sk.id==='cape'||sk.id==='royal')return'';
+ if(sk.id==='rbow')return['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'].map((c,i)=>`<rect x='${74-i*1.5}' y='${yTop+i*5.2}' width='${92+i*3}' height='5.6' rx='2.5' fill='${c}'/>`).join('');
+ if(sk.id==='santa_suit')return`<path d='M74 ${yTop-2} H166 L174 155 H66 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.8' stroke-linejoin='round'/><rect x='116' y='${yTop-2}' width='8' height='33' fill='#fff'/><rect x='66' y='150' width='108' height='6.5' rx='3' fill='#fff'/><rect x='70' y='${yTop+10}' width='100' height='6' fill='#1e293b'/><rect x='113' y='${yTop+8}' width='14' height='10' rx='2' fill='none' stroke='#ffd166' stroke-width='2.3'/>`;
+ let s=`<path d='M76 ${yTop+2} H164 L174 155 H66 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.8' stroke-linejoin='round'/><rect x='76' y='${yTop}' width='88' height='4.5' rx='2' fill='${sk.hi}'/><path d='M98 ${yTop+5} L95 154 M120 ${yTop+5} V154 M142 ${yTop+5} L145 154' stroke='${sk.sh}' stroke-width='1.4' opacity='.5'/>`;
+ if(sk.id==='sskirt')s+=[[88,142],[114,134],[140,144],[158,138]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='3.2' fill='#ffd166'/>`).join('');
+ return s;
+}
+
+function drawChibiAccFront(ac,eyeY=74){
+ let s='';
+ if(ac&&ac.id==='scarf')s+=`<rect x='84' y='103' width='72' height='12' rx='6' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.5'/><rect x='134' y='111' width='14' height='26' rx='4' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.5'/><line x1='134' y1='119' x2='148' y2='119' stroke='#ffd166' stroke-width='3'/><line x1='134' y1='128' x2='148' y2='128' stroke='#ffd166' stroke-width='3'/>`;
+ if(ac&&ac.id==='neck')s+=[94,102,111,120,129,138,146].map((x,i)=>`<circle cx='${x}' cy='${107+Math.sin(i/6*Math.PI)*8}' r='3.5' fill='#fff8e7' stroke='#cbb08e' stroke-width='1.1'/>`).join('')+`<circle cx='120' cy='120' r='5' fill='#ffd166' stroke='#c98a00' stroke-width='1.2'/>`;
+ if(ac&&ac.id==='shades')s+=`<rect x='81' y='${eyeY-9}' width='26' height='18' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><rect x='133' y='${eyeY-9}' width='26' height='18' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><line x1='107' y1='${eyeY-2}' x2='133' y2='${eyeY-2}' stroke='${ac.col}' stroke-width='3'/><line x1='85' y1='${eyeY-5}' x2='90' y2='${eyeY+4}' stroke='#fff' stroke-width='2' opacity='.55'/><line x1='137' y1='${eyeY-5}' x2='142' y2='${eyeY+4}' stroke='#fff' stroke-width='2' opacity='.55'/>`;
+ return s;
+}
+
 function drawScene(sc,id){
  if(sc==='meadow'){
   return`<g>
