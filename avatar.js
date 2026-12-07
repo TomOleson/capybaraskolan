@@ -3,8 +3,16 @@ const st=document.createElement('style');
 st.textContent=`
 .av-ear-l{transform-box:fill-box;transform-origin:85% 85%;animation:avEarL 3.8s ease-in-out infinite}
 .av-ear-r{transform-box:fill-box;transform-origin:15% 85%;animation:avEarR 3.8s ease-in-out infinite}
+.sc-cloud{animation:avCloud 12s ease-in-out infinite}
+.sc-snow{animation:avSnow 4.8s linear infinite}
+.sc-twinkle{transform-box:fill-box;transform-origin:50% 50%;animation:avTwinkle 2.6s ease-in-out infinite}
+.sc-wave{animation:avWave 3.4s ease-in-out infinite}
 @keyframes avEarL{0%,100%{transform:rotate(0deg)}45%{transform:rotate(-4deg)}55%{transform:rotate(2deg)}}
 @keyframes avEarR{0%,100%{transform:rotate(0deg)}45%{transform:rotate(4deg)}55%{transform:rotate(-2deg)}}
+@keyframes avCloud{0%,100%{transform:translateX(-6px)}50%{transform:translateX(8px)}}
+@keyframes avSnow{0%{transform:translateY(-14px);opacity:0}15%{opacity:.95}85%{opacity:.9}100%{transform:translateY(165px);opacity:0}}
+@keyframes avTwinkle{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.55);opacity:.3}}
+@keyframes avWave{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
 `;
 document.head.appendChild(st);
 })();
@@ -98,28 +106,117 @@ function itemThumbSvg(i){
  }
  return s+'</svg>'}
 
-function drawChibiOutfit(sk,id,yTop=124){
- if(!sk||sk.id==='cape'||sk.id==='royal')return'';
- if(sk.id==='rbow')return['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'].map((c,i)=>`<rect x='${74-i*1.5}' y='${yTop+i*5.2}' width='${92+i*3}' height='5.6' rx='2.5' fill='${c}'/>`).join('');
- if(sk.id==='santa_suit')return`<path d='M74 ${yTop-2} H166 L174 155 H66 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.8' stroke-linejoin='round'/><rect x='116' y='${yTop-2}' width='8' height='33' fill='#fff'/><rect x='66' y='150' width='108' height='6.5' rx='3' fill='#fff'/><rect x='70' y='${yTop+10}' width='100' height='6' fill='#1e293b'/><rect x='113' y='${yTop+8}' width='14' height='10' rx='2' fill='none' stroke='#ffd166' stroke-width='2.3'/>`;
- let s=`<path d='M76 ${yTop+2} H164 L174 155 H66 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.8' stroke-linejoin='round'/><rect x='76' y='${yTop}' width='88' height='4.5' rx='2' fill='${sk.hi}'/><path d='M98 ${yTop+5} L95 154 M120 ${yTop+5} V154 M142 ${yTop+5} L145 154' stroke='${sk.sh}' stroke-width='1.4' opacity='.5'/>`;
- if(sk.id==='sskirt')s+=[[88,142],[114,134],[140,144],[158,138]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='3.2' fill='#ffd166'/>`).join('');
- return s;
-}
-
-function drawChibiAccFront(ac,eyeY=74){
- let s='';
- if(ac&&ac.id==='scarf')s+=`<rect x='84' y='103' width='72' height='12' rx='6' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.5'/><rect x='134' y='111' width='14' height='26' rx='4' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.5'/><line x1='134' y1='119' x2='148' y2='119' stroke='#ffd166' stroke-width='3'/><line x1='134' y1='128' x2='148' y2='128' stroke='#ffd166' stroke-width='3'/>`;
- if(ac&&ac.id==='neck')s+=[94,102,111,120,129,138,146].map((x,i)=>`<circle cx='${x}' cy='${107+Math.sin(i/6*Math.PI)*8}' r='3.5' fill='#fff8e7' stroke='#cbb08e' stroke-width='1.1'/>`).join('')+`<circle cx='120' cy='120' r='5' fill='#ffd166' stroke='#c98a00' stroke-width='1.2'/>`;
- if(ac&&ac.id==='shades')s+=`<rect x='81' y='${eyeY-9}' width='26' height='18' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><rect x='133' y='${eyeY-9}' width='26' height='18' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><line x1='107' y1='${eyeY-2}' x2='133' y2='${eyeY-2}' stroke='${ac.col}' stroke-width='3'/><line x1='85' y1='${eyeY-5}' x2='90' y2='${eyeY+4}' stroke='#fff' stroke-width='2' opacity='.55'/><line x1='137' y1='${eyeY-5}' x2='142' y2='${eyeY+4}' stroke='#fff' stroke-width='2' opacity='.55'/>`;
- return s;
+function drawScene(sc,id){
+ if(sc==='meadow'){
+  return`<g>
+   <defs>
+    <linearGradient id='sm${id}' x1='0%' y1='0%' x2='0%' y2='100%'><stop offset='0%' stop-color='#9ee4ff'/><stop offset='68%' stop-color='#e6f9f0'/><stop offset='100%' stop-color='#d2f4df'/></linearGradient>
+    <linearGradient id='mg${id}' x1='0%' y1='0%' x2='0%' y2='100%'><stop offset='0%' stop-color='#7fd685'/><stop offset='100%' stop-color='#4ca662'/></linearGradient>
+   </defs>
+   <rect x='-35' y='0' width='310' height='192' fill='url(#sm${id})'/>
+   <circle cx='236' cy='34' r='22' fill='#ffd166' opacity='.35'/>
+   <circle cx='236' cy='34' r='15' fill='#ffd166'/>
+   <g class='sc-cloud' opacity='.92'>
+    <ellipse cx='16' cy='36' rx='18' ry='10' fill='#fff'/><ellipse cx='32' cy='34' rx='15' ry='9' fill='#fff'/><ellipse cx='4' cy='38' rx='12' ry='8' fill='#fff'/>
+    <ellipse cx='182' cy='46' rx='16' ry='9' fill='#fff'/><ellipse cx='196' cy='44' rx='13' ry='8' fill='#fff'/>
+   </g>
+   <path d='M-35 144 Q45 116 125 138 Q205 112 275 138 V192 H-35 Z' fill='#96e0a3'/>
+   <path d='M-35 154 Q80 140 165 152 Q225 144 275 152 V192 H-35 Z' fill='url(#mg${id})'/>
+   <g>
+    <rect x='-15' y='118' width='8' height='26' rx='3' fill='#7c4d2b'/>
+    <polygon points='-11,76 -30,108 8,108' fill='#2b7a50'/><polygon points='-11,92 -33,124 11,124' fill='#389462'/>
+   </g>
+   <g>
+    <rect x='244' y='114' width='8' height='28' rx='3' fill='#7c4d2b'/>
+    <circle cx='248' cy='96' r='20' fill='#389462'/><circle cx='237' cy='106' r='14' fill='#2b7a50'/><circle cx='258' cy='106' r='14' fill='#4caf7a'/>
+   </g>
+   <circle cx='24' cy='168' r='3.5' fill='#fff'/><circle cx='24' cy='168' r='1.5' fill='#ffd166'/>
+   <circle cx='216' cy='166' r='3.5' fill='#ff9ebb'/><circle cx='216' cy='166' r='1.5' fill='#ffd166'/>
+   <circle cx='44' cy='178' r='3' fill='#ffd166'/>
+  </g>`;
+ }
+ if(sc==='beach'){
+  return`<g>
+   <defs>
+    <linearGradient id='sb${id}' x1='0%' y1='0%' x2='0%' y2='100%'><stop offset='0%' stop-color='#8ce0ff'/><stop offset='62%' stop-color='#dff7ff'/><stop offset='100%' stop-color='#fff4d2'/></linearGradient>
+    <linearGradient id='bs${id}' x1='0%' y1='0%' x2='0%' y2='100%'><stop offset='0%' stop-color='#ffe89e'/><stop offset='100%' stop-color='#f4c668'/></linearGradient>
+   </defs>
+   <rect x='-35' y='0' width='310' height='192' fill='url(#sb${id})'/>
+   <circle cx='234' cy='34' r='22' fill='#ffd166' opacity='.35'/>
+   <circle cx='234' cy='34' r='15' fill='#ffbe3b'/>
+   <g class='sc-cloud' opacity='.88'><ellipse cx='165' cy='38' rx='18' ry='9' fill='#fff'/><ellipse cx='180' cy='36' rx='14' ry='8' fill='#fff'/></g>
+   <rect x='-35' y='114' width='310' height='42' fill='#2ec4b6'/>
+   <path class='sc-wave' d='M-35 124 Q10 118 55 124 T145 124 T235 124 T325 124' stroke='#a8f5ee' stroke-width='2.5' fill='none' stroke-linecap='round'/>
+   <path class='sc-wave' d='M-35 138 Q20 132 75 138 T185 138 T295 138' stroke='#ffffff' stroke-width='2.5' fill='none' opacity='.65' stroke-linecap='round'/>
+   <path d='M-35 148 Q75 138 165 148 Q225 142 275 148 V192 H-35 Z' fill='url(#bs${id})'/>
+   <path d='M-35 150 Q75 141 165 150 Q225 145 275 150' stroke='#fff' stroke-width='3' fill='none' opacity='.75'/>
+   <g>
+    <path d='M-22 152 Q-12 104 2 74' stroke='#8a5a2e' stroke-width='9' fill='none' stroke-linecap='round'/>
+    <path d='M2 74 Q-26 64 -34 84 Q-16 80 2 74 Z' fill='#2e9e5b'/>
+    <path d='M2 74 Q-16 48 -32 56 Q-14 64 2 74 Z' fill='#4caf7a'/>
+    <path d='M2 74 Q26 52 38 68 Q18 70 2 74 Z' fill='#2e9e5b'/>
+    <path d='M2 74 Q24 72 32 90 Q14 82 2 74 Z' fill='#4caf7a'/>
+    <circle cx='-2' cy='79' r='3.5' fill='#5c3a21'/><circle cx='5' cy='80' r='3.5' fill='#5c3a21'/>
+   </g>
+   <polygon points='228,164 230,170 236,170 231,174 233,180 228,176 223,180 225,174 220,170 226,170' fill='#ef6f9a'/>
+  </g>`;
+ }
+ if(sc==='space'){
+  const stars=[[-18,24,2.2],[12,48,1.6],[44,18,2.5],[82,26,1.5],[162,20,2.2],[196,42,1.7],[248,24,2.4],[256,74,1.6],[-22,82,1.8],[218,96,1.5]];
+  return`<g>
+   <defs>
+    <linearGradient id='sn${id}' x1='0%' y1='0%' x2='0%' y2='100%'><stop offset='0%' stop-color='#0f172a'/><stop offset='55%' stop-color='#1e1b4b'/><stop offset='100%' stop-color='#312e81'/></linearGradient>
+    <linearGradient id='mn${id}' x1='0%' y1='0%' x2='0%' y2='100%'><stop offset='0%' stop-color='#64748b'/><stop offset='100%' stop-color='#334155'/></linearGradient>
+   </defs>
+   <rect x='-35' y='0' width='310' height='192' fill='url(#sn${id})'/>
+   ${stars.map(([x,y,r],idx)=>`<circle class='sc-twinkle' style='animation-delay:${idx*240}ms' cx='${x}' cy='${y}' r='${r}' fill='#fff'/>`).join('')}
+   <circle cx='226' cy='36' r='22' fill='#ffd166' opacity='.22'/>
+   <circle cx='226' cy='36' r='15' fill='#ffe082'/>
+   <circle cx='233' cy='31' r='13' fill='#17193b'/>
+   <g transform='translate(14,48) rotate(-18)'>
+    <circle cx='0' cy='0' r='13' fill='#f4a261'/>
+    <ellipse cx='0' cy='1' rx='24' ry='5.5' fill='none' stroke='#ffd166' stroke-width='2.5'/>
+   </g>
+   <path d='M-35 154 Q120 132 275 154 V192 H-35 Z' fill='url(#mn${id})'/>
+   <ellipse cx='16' cy='168' rx='14' ry='5' fill='#1e293b' opacity='.45'/>
+   <ellipse cx='222' cy='166' rx='18' ry='6' fill='#1e293b' opacity='.45'/>
+   <ellipse cx='188' cy='178' rx='9' ry='3.5' fill='#1e293b' opacity='.35'/>
+  </g>`;
+ }
+ const flakes=[[-18,18,0],[18,44,900],[54,12,1800],[184,22,500],[218,52,1400],[252,16,2300],[-8,72,2700],[242,80,1100]];
+ return`<g>
+  <defs>
+   <linearGradient id='sw${id}' x1='0%' y1='0%' x2='0%' y2='100%'><stop offset='0%' stop-color='#bce3ff'/><stop offset='65%' stop-color='#e6f4ff'/><stop offset='100%' stop-color='#ffffff'/></linearGradient>
+  </defs>
+  <rect x='-35' y='0' width='310' height='192' fill='url(#sw${id})'/>
+  <path d='M-35 144 Q55 114 140 138 Q210 112 275 136 V192 H-35 Z' fill='#d7ecfa'/>
+  <path d='M-35 154 Q90 142 175 152 Q230 144 275 152 V192 H-35 Z' fill='#ffffff'/>
+  <g>
+   <rect x='236' y='118' width='8' height='26' rx='3' fill='#7c4d2b'/>
+   <polygon points='240,72 218,108 262,108' fill='#2b7a50'/><polygon points='240,88 214,124 266,124' fill='#389462'/>
+   <polygon points='240,72 230,89 236,87 240,91 244,87 250,89' fill='#fff'/>
+  </g>
+  <g>
+   <rect x='-24' y='124' width='6' height='22' rx='2' fill='#7c4d2b'/>
+   <polygon points='-21,88 -37,114 -5,114' fill='#2b7a50'/><polygon points='-21,100 -40,128 -2,128' fill='#389462'/>
+   <polygon points='-21,88 -28,100 -21,102 -14,100' fill='#fff'/>
+  </g>
+  <g transform='translate(14,142)'>
+   <circle cx='0' cy='0' r='12' fill='#fff' stroke='#cbd5e1' stroke-width='1.3'/>
+   <circle cx='0' cy='-16' r='8.5' fill='#fff' stroke='#cbd5e1' stroke-width='1.3'/>
+   <circle cx='-3' cy='-18' r='1.3' fill='#1e293b'/><circle cx='3' cy='-18' r='1.3' fill='#1e293b'/>
+   <polygon points='0,-16 7,-14.5 0,-13.5' fill='#ff9f1c'/>
+   <rect x='-9' y='-10' width='18' height='3.5' rx='1.5' fill='#ef4444'/>
+  </g>
+  ${flakes.map(([x,y,d])=>`<circle class='sc-snow' style='animation-delay:${d}ms' cx='${x}' cy='${y}' r='3.2' fill='#fff' opacity='.9'/>`).join('')}
+ </g>`;
 }
 
 function avSvg(w=240,mood=''){
  const id=++UID,it=k=>ITEMS.find(i=>i.id===S.worn[k]),sk=it('skirt'),sh=it('shoes'),ha=it('hat'),ac=it('acc');
  const H=S.av==='horse',P=S.av==='paquito',happy=mood==='ok'||avAnim==='jump'||avAnim==='pet';
- const OUT='#5c3a21';
- let s=`<svg viewBox='0 0 240 192' width='${w}' role='img' aria-label='${P?'Chihuahuan Paquito':H?'Häst':'Capy'}'>`;
+ const bg=w>=120,vb=bg?'-35 0 310 192':'0 0 240 192',OUT='#5c3a21';
+ let s=`<svg viewBox='${vb}' width='${w}' role='img' aria-label='${P?'Chihuahuan Paquito':H?'Häst':'Capy'}'>`;
  s+=`<defs>
   <radialGradient id='cb${id}' cx='42%' cy='30%' r='68%'><stop offset='0%' stop-color='#ecc28d'/><stop offset='60%' stop-color='#c99358'/><stop offset='100%' stop-color='#94602c'/></radialGradient>
   <radialGradient id='cl${id}' cx='45%' cy='35%' r='65%'><stop offset='0%' stop-color='#fae5c8'/><stop offset='100%' stop-color='#d8b080'/></radialGradient>
@@ -129,7 +226,8 @@ function avSvg(w=240,mood=''){
   <radialGradient id='hb${id}' cx='40%' cy='30%' r='68%'><stop offset='0%' stop-color='#f5cc9e'/><stop offset='65%' stop-color='#d99b66'/><stop offset='100%' stop-color='#a66b38'/></radialGradient>
   <linearGradient id='hm${id}' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='#9b5bb0'/><stop offset='100%' stop-color='#542963'/></linearGradient>
  </defs>`;
- s+=`<ellipse cx='${H?110:120}' cy='177' rx='${H?62:54}' ry='8.5' fill='rgba(35,64,59,.16)'/>`;
+ if(bg)s+=drawScene(S.scene||'winter',id);
+ s+=`<ellipse cx='${H?110:120}' cy='177' rx='${H?62:54}' ry='8.5' fill='${bg?'rgba(15,23,42,.22)':'rgba(35,64,59,.16)'}'/>`;
  if(ac&&ac.id==='wing')s+=H
   ?`<g class='av-wing'><path d='M96 106 Q44 54 60 108 Q42 136 90 126 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M114 106 Q166 54 150 108 Q168 136 120 126 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M88 110 L62 84 M86 116 L60 116 M122 110 L148 84 M124 116 L150 116' stroke='#fff' stroke-width='1.5' opacity='.7'/></g>`
   :`<g class='av-wing'><path d='M80 112 Q28 70 44 120 Q28 146 76 138 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M160 112 Q212 70 196 120 Q212 146 164 138 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M74 118 L46 96 M72 126 L44 124 M166 118 L194 96 M168 126 L196 124' stroke='#fff' stroke-width='1.5' opacity='.7'/></g>`;
@@ -138,7 +236,6 @@ function avSvg(w=240,mood=''){
   if(sk.id==='royal')s+=`<path d='M${cx-56} ${by-8} H${cx+56} V${by} H${cx-56} Z' fill='#fff'/><circle cx='${cx-36}' cy='${by-4}' r='2' fill='#222'/><circle cx='${cx}' cy='${by-4}' r='2' fill='#222'/><circle cx='${cx+36}' cy='${by-4}' r='2' fill='#222'/>`}
 
  if(P){
-  /* PAQUITO – Långhårig beige-vit Chihuahua i illustrerad chibi-stil */
   s+=`<g class='av-tail'><path d='M78 136 Q38 118 44 86 Q50 70 64 82 Q55 96 67 110 Q77 120 84 130 Z' fill='url(#pw${id})' stroke='${OUT}' stroke-width='2' stroke-linejoin='round'/><path d='M48 92 Q54 82 61 88 M52 104 Q59 95 66 101' stroke='#d9b48a' stroke-width='1.6' fill='none' stroke-linecap='round'/></g>`;
   s+=[94,146].map(x=>`<g><ellipse cx='${x}' cy='166' rx='13' ry='8.5' fill='url(#pw${id})' stroke='${OUT}' stroke-width='2'/><path d='M${x-4} 162 V171 M${x+4} 162 V171' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.6'/></g>`).join('');
   s+=`<g class='av-body'>`;
@@ -176,7 +273,6 @@ function avSvg(w=240,mood=''){
   if(ac&&ac.id==='beard')s+=`<path d='M93 94 Q120 136 147 94 Q135 104 120 100 Q105 104 93 94 Z' fill='#fff' stroke='#cbd5e1' stroke-width='1.4'/><path d='M102 92 Q111 86 120 93 Q129 86 138 92 Q129 99 120 95 Q111 99 102 92 Z' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.2'/>`;
   s+=drawChibiAccFront(ac,74)+drawHat(ha,120,42,0)+`</g>`;
  }else if(H){
-  /* HÄST */
   const HV='#4a2c18';
   s+=`<g class='av-tail'><path d='M62 114 Q20 94 25 138 Q29 160 48 164 Q38 140 62 128 Z' fill='url(#hm${id})' stroke='#431f50' stroke-width='1.5'/></g>`;
   s+=`<rect x='64' y='136' width='12' height='36' rx='5' fill='#b87b48'/><rect x='63' y='166' width='14' height='8' rx='3' fill='${HV}'/>`;
@@ -205,7 +301,6 @@ function avSvg(w=240,mood=''){
   if(ac&&ac.id==='shades')s+=`<rect x='134' y='47' width='25' height='17' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><line x1='124' y1='53' x2='134' y2='54' stroke='${ac.col}' stroke-width='3'/><line x1='138' y1='51' x2='143' y2='59' stroke='#fff' stroke-width='2' opacity='.55'/>`;
   s+=drawHat(ha,142,35,1)+`</g>`;
  }else{
-  /* CAPY – Uppgraderad illustrerad chibi-stil med glatt leende */
   s+=[92,148].map(x=>`<g><ellipse cx='${x}' cy='166' rx='13.5' ry='8.5' fill='#94602c' stroke='${OUT}' stroke-width='2'/><path d='M${x-4} 162 V171 M${x+4} 162 V171' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.6'/></g>`).join('');
   s+=`<g class='av-body'><ellipse cx='120' cy='125' rx='53' ry='41' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2.2'/><ellipse cx='120' cy='135' rx='33' ry='24' fill='url(#cl${id})'/>`;
   s+=drawChibiOutfit(sk,id,124);
