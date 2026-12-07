@@ -119,7 +119,7 @@ function avSvg(w=240,mood=''){
  const id=++UID,it=k=>ITEMS.find(i=>i.id===S.worn[k]),sk=it('skirt'),sh=it('shoes'),ha=it('hat'),ac=it('acc');
  const H=S.av==='horse',P=S.av==='paquito',happy=mood==='ok'||avAnim==='jump'||avAnim==='pet';
  const OUT='#5c3a21';
- let s=`<svg viewBox='0 0 240 192' width='${w}' role='img' aria-label='${P?'Chihuahuan Paquito':H?'Häst':'Capybara'}'>`;
+ let s=`<svg viewBox='0 0 240 192' width='${w}' role='img' aria-label='${P?'Chihuahuan Paquito':H?'Häst':'Capy'}'>`;
  s+=`<defs>
   <radialGradient id='cb${id}' cx='42%' cy='30%' r='68%'><stop offset='0%' stop-color='#ecc28d'/><stop offset='60%' stop-color='#c99358'/><stop offset='100%' stop-color='#94602c'/></radialGradient>
   <radialGradient id='cl${id}' cx='45%' cy='35%' r='65%'><stop offset='0%' stop-color='#fae5c8'/><stop offset='100%' stop-color='#d8b080'/></radialGradient>
@@ -153,7 +153,6 @@ function avSvg(w=240,mood=''){
   s+=`</g>`;
   if(sh)s+=drawShoeFront(sh,94,166)+drawShoeFront(sh,146,166);
   s+=`<g class='av-head'>`;
-  /* Stora långhåriga chihuahua-öron med pälstofsar */
   s+=`<g class='av-ear-l'>
    <path d='M86 64 L44 30 Q36 46 48 68 Q58 84 80 82 Z' fill='url(#pb${id})' stroke='${OUT}' stroke-width='2.2' stroke-linejoin='round'/>
    <path d='M80 65 L51 41 Q47 52 56 67 Q64 76 77 75 Z' fill='#f6b4b0'/>
@@ -164,19 +163,13 @@ function avSvg(w=240,mood=''){
    <path d='M160 65 L189 41 Q193 52 184 67 Q176 76 163 75 Z' fill='#f6b4b0'/>
    <path d='M192 68 Q202 80 194 92 Q188 84 184 94 Q178 84 172 92 Q168 82 162 82' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8' stroke-linejoin='round'/>
   </g>`;
-  /* Huvud (apple-dome) med beige päls och vit bläs */
   s+=`<path d='M78 74 Q76 42 120 41 Q164 42 162 74 Q165 98 144 106 Q120 112 96 106 Q75 98 78 74 Z' fill='url(#pb${id})' stroke='${OUT}' stroke-width='2.2' stroke-linejoin='round'/>`;
   s+=`<path d='M114 43 Q118 40 122 43' stroke='#fff' stroke-width='2.5' fill='none' stroke-linecap='round' opacity='.7'/>`;
-  /* Vit bläs och nosparti */
   s+=`<path d='M114 68 Q120 49 126 68 Q138 74 140 90 Q132 104 120 105 Q108 104 100 90 Q102 74 114 68 Z' fill='url(#pw${id})'/>`;
-  /* Fluffiga kindtofsar */
   s+=`<path d='M78 80 Q68 86 74 94 Q78 90 82 96' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.7' stroke-linejoin='round'/>`;
   s+=`<path d='M162 80 Q172 86 166 94 Q162 90 158 96' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.7' stroke-linejoin='round'/>`;
-  /* Ögon */
   s+=happy?[95,145].map(x=>`<path d='M${x-7} 75 Q${x} 66 ${x+7} 75' stroke='#2b180c' stroke-width='3' fill='none' stroke-linecap='round'/>`).join(''):`<g class='av-eye'>`+[95,145].map(x=>`<ellipse cx='${x}' cy='74' rx='7.5' ry='8.8' fill='#241409'/><path d='M${x-5} 78 Q${x} 83 ${x+5} 78' stroke='#7c4822' stroke-width='2.2' fill='none' stroke-linecap='round'/><circle cx='${x+2.6}' cy='70.5' r='3' fill='#fff'/><circle cx='${x-2.2}' cy='76.5' r='1.3' fill='#fff'/>`).join('')+`</g>`;
-  /* Rosiga kinder */
   s+=[82,158].map(x=>`<ellipse cx='${x}' cy='86' rx='7.5' ry='4.5' fill='#f49c96' opacity='.75'/>`).join('');
-  /* Liten blank nos & mun */
   s+=`<path d='M115 84 Q120 82 125 84 Q124 90 120 91 Q116 90 115 84 Z' fill='#2b180c'/><ellipse cx='118.5' cy='85' rx='2' ry='1.1' fill='#fff' opacity='.65'/>`;
   s+=`<path d='M120 91 V95 M112 95 Q116 99 120 95 Q124 99 128 95' stroke='${OUT}' stroke-width='2.1' fill='none' stroke-linecap='round'/>`;
   if(happy)s+=`<path d='M117 97 Q120 104 123 97 Z' fill='#f47280' stroke='${OUT}' stroke-width='1.2'/>`;
@@ -212,7 +205,7 @@ function avSvg(w=240,mood=''){
   if(ac&&ac.id==='shades')s+=`<rect x='134' y='47' width='25' height='17' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><line x1='124' y1='53' x2='134' y2='54' stroke='${ac.col}' stroke-width='3'/><line x1='138' y1='51' x2='143' y2='59' stroke='#fff' stroke-width='2' opacity='.55'/>`;
   s+=drawHat(ha,142,35,1)+`</g>`;
  }else{
-  /* CAPYBARA – Uppgraderad illustrerad chibi-stil */
+  /* CAPY – Uppgraderad illustrerad chibi-stil med glatt leende */
   s+=[92,148].map(x=>`<g><ellipse cx='${x}' cy='166' rx='13.5' ry='8.5' fill='#94602c' stroke='${OUT}' stroke-width='2'/><path d='M${x-4} 162 V171 M${x+4} 162 V171' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.6'/></g>`).join('');
   s+=`<g class='av-body'><ellipse cx='120' cy='125' rx='53' ry='41' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2.2'/><ellipse cx='120' cy='135' rx='33' ry='24' fill='url(#cl${id})'/>`;
   s+=drawChibiOutfit(sk,id,124);
@@ -227,7 +220,7 @@ function avSvg(w=240,mood=''){
   s+=`<g class='av-ear-r'><ellipse cx='158' cy='50' rx='11' ry='10' fill='#73451d' stroke='${OUT}' stroke-width='2'/><circle cx='157' cy='51' r='5.2' fill='#c99358'/></g>`;
   s+=`<rect x='72' y='44' width='96' height='72' rx='38' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2.2'/><path d='M92 49 Q120 45 148 49' stroke='#fae5c8' stroke-width='3' fill='none' opacity='.6' stroke-linecap='round'/>`;
   s+=`<path d='M116 44 Q120 38 124 44' stroke='${OUT}' stroke-width='1.8' fill='none' stroke-linecap='round'/>`;
-  s+=`<ellipse cx='120' cy='93' rx='29' ry='18.5' fill='url(#cm${id})' stroke='${OUT}' stroke-width='1.8'/><ellipse cx='110' cy='86' rx='3.3' ry='2.4' fill='#2b1708'/><ellipse cx='130' cy='86' rx='3.3' ry='2.4' fill='#2b1708'/><path d='M120 91 V99 M111 104 Q120 99 129 104' stroke='#2b1708' stroke-width='2.5' fill='none' stroke-linecap='round'/>`;
+  s+=`<ellipse cx='120' cy='93' rx='29' ry='18.5' fill='url(#cm${id})' stroke='${OUT}' stroke-width='1.8'/><ellipse cx='110' cy='86' rx='3.3' ry='2.4' fill='#2b1708'/><ellipse cx='130' cy='86' rx='3.3' ry='2.4' fill='#2b1708'/><path d='M120 91 V99.5 M110 98.5 Q115 105.5 120 99.5 Q125 105.5 130 98.5' stroke='#2b1708' stroke-width='2.5' fill='none' stroke-linecap='round'/>`;
   if(ac&&ac.id==='beard')s+=`<path d='M91 96 Q120 138 149 96 Q136 106 120 102 Q104 106 91 96 Z' fill='#fff' stroke='#cbd5e1' stroke-width='1.4'/><path d='M100 94 Q110 88 120 95 Q130 88 140 94 Q130 101 120 97 Q110 101 100 94 Z' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.2'/>`;
   s+=happy?[94,146].map(x=>`<path d='M${x-6} 75 Q${x} 67 ${x+6} 75' stroke='#2b1d12' stroke-width='2.8' fill='none' stroke-linecap='round'/>`).join(''):`<g class='av-eye'>`+[94,146].map(x=>`<ellipse cx='${x}' cy='74' rx='6.6' ry='8' fill='#241409'/><path d='M${x-4} 78 Q${x} 82 ${x+4} 78' stroke='#7c4822' stroke-width='1.8' fill='none' stroke-linecap='round'/><circle cx='${x+2.2}' cy='70.5' r='2.7' fill='#fff'/><circle cx='${x-1.8}' cy='76' r='1.2' fill='#fff'/>`).join('')+`</g>`;
   s+=[78,162].map(x=>`<ellipse cx='${x}' cy='88' rx='8.5' ry='5.2' fill='#f49c96' opacity='.8'/>`).join('');
