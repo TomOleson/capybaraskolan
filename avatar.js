@@ -1,3 +1,14 @@
+(function(){
+const st=document.createElement('style');
+st.textContent=`
+.av-ear-l{transform-box:fill-box;transform-origin:85% 85%;animation:avEarL 3.8s ease-in-out infinite}
+.av-ear-r{transform-box:fill-box;transform-origin:15% 85%;animation:avEarR 3.8s ease-in-out infinite}
+@keyframes avEarL{0%,100%{transform:rotate(0deg)}45%{transform:rotate(-4deg)}55%{transform:rotate(2deg)}}
+@keyframes avEarR{0%,100%{transform:rotate(0deg)}45%{transform:rotate(4deg)}55%{transform:rotate(-2deg)}}
+`;
+document.head.appendChild(st);
+})();
+
 const ITEMS=[
 {id:'bow',slot:'hat',n:'Rosett',c:12,col:'#ef6f9a',hi:'#ff9ebb',sh:'#b83b66'},
 {id:'mandarin',slot:'hat',n:'Mandarin',c:15,col:'#ff9f1c',hi:'#ffd166',sh:'#d96b00'},
@@ -34,16 +45,16 @@ function petAv(){avAnim='pet';avHeart++;render();setTimeout(()=>{if(avAnim==='pe
 function setAvAnim(a,ms=900){avAnim=a;setTimeout(()=>{if(avAnim===a){avAnim='';render()}},ms)}
 
 function drawHat(h,hx,hy,H,th=0){if(!h)return'';const c=h.col,hi=h.hi,sh=h.sh;
- if(h.id==='santa_hat'){const bw=th?22:H?24:32,dx=H?-28:34;
-  return`<g><path d='M${hx-bw+2} ${hy-2} Q${hx} ${hy-30} ${hx+dx} ${hy-14} Q${hx+dx*.55} ${hy-2} ${hx+bw-2} ${hy-2} Z' fill='${c}' stroke='${sh}' stroke-width='1.4'/><path d='M${hx-bw+8} ${hy-6} Q${hx} ${hy-24} ${hx+dx*.65} ${hy-14}' stroke='${hi}' stroke-width='3' fill='none' opacity='.55' stroke-linecap='round'/><rect x='${hx-bw}' y='${hy-6}' width='${bw*2}' height='9' rx='4.5' fill='#fff' stroke='#cbd5e1' stroke-width='1.2'/><circle cx='${hx+dx}' cy='${hy-13}' r='6.5' fill='#fff' stroke='#cbd5e1' stroke-width='1.2'/></g>`}
- if(h.id==='lucia'){const rw=th?22:H?23:31,xs=th?[-14,-5,5,14]:H?[-15,-5,5,15]:[-21,-7,7,21];
+ if(h.id==='santa_hat'){const bw=th?22:H?24:30,dx=H?-28:32;
+  return`<g><path d='M${hx-bw+2} ${hy-2} Q${hx} ${hy-30} ${hx+dx} ${hy-14} Q${hx+dx*.55} ${hy-2} ${hx+bw-2} ${hy-2} Z' fill='${c}' stroke='${sh}' stroke-width='1.5'/><path d='M${hx-bw+8} ${hy-6} Q${hx} ${hy-24} ${hx+dx*.65} ${hy-14}' stroke='${hi}' stroke-width='3' fill='none' opacity='.55' stroke-linecap='round'/><rect x='${hx-bw}' y='${hy-6}' width='${bw*2}' height='9' rx='4.5' fill='#fff' stroke='#cbd5e1' stroke-width='1.2'/><circle cx='${hx+dx}' cy='${hy-13}' r='6.5' fill='#fff' stroke='#cbd5e1' stroke-width='1.2'/></g>`}
+ if(h.id==='lucia'){const rw=th?22:H?23:29,xs=th?[-14,-5,5,14]:H?[-15,-5,5,15]:[-20,-7,7,20];
   let s=`<g><ellipse cx='${hx}' cy='${hy-1}' rx='${rw}' ry='5.5' fill='${c}' stroke='${sh}' stroke-width='1.5'/><ellipse cx='${hx}' cy='${hy-2}' rx='${rw-4}' ry='3' fill='${hi}' opacity='.45'/>`;
   xs.forEach(dx=>{const cx=hx+dx;s+=`<circle cx='${cx-3}' cy='${hy+1}' r='2' fill='#e63946'/><rect x='${cx-2.2}' y='${hy-17}' width='4.4' height='15' rx='1.5' fill='#fff' stroke='#cbd5e1' stroke-width='.9'/><ellipse class='dot-flame' cx='${cx}' cy='${hy-21}' rx='2.4' ry='4.2' fill='#ff9f1c'/><ellipse cx='${cx}' cy='${hy-20.5}' rx='1.2' ry='2.4' fill='#fff3b0'/>`});
   return s+'</g>'}
  if(h.id==='mandarin')return`<g><ellipse cx='${hx}' cy='${hy}' rx='9' ry='2.5' fill='rgba(0,0,0,.22)'/><circle cx='${hx}' cy='${hy-9}' r='10.5' fill='${c}' stroke='${sh}' stroke-width='1.2'/><circle cx='${hx-3}' cy='${hy-12}' r='4.2' fill='${hi}' opacity='.75'/><circle cx='${hx+3}' cy='${hy-6}' r='.8' fill='${sh}'/><circle cx='${hx-4}' cy='${hy-5}' r='.8' fill='${sh}'/><circle cx='${hx+4}' cy='${hy-11}' r='.8' fill='${sh}'/><path d='M${hx} ${hy-19} Q${hx+2} ${hy-24} ${hx+5} ${hy-23}' stroke='#4a7c2c' stroke-width='2' fill='none' stroke-linecap='round'/><ellipse cx='${hx+6}' cy='${hy-20}' rx='6.5' ry='3' transform='rotate(-22 ${hx+6} ${hy-20})' fill='#2ec4b6' stroke='#1b8a7e' stroke-width='1'/></g>`;
- if(h.id==='bow'){const bx=hx+(th?0:H?10:24),by=hy-(th?6:2);return`<g transform='translate(${bx},${by})'><path d='M0 0 L-16-10 Q-20 0 -16 10 Z' fill='${c}' stroke='${sh}' stroke-width='1.2'/><path d='M0 0 L16-10 Q20 0 16 10 Z' fill='${c}' stroke='${sh}' stroke-width='1.2'/><path d='M-4 -2 L-13 -5 M-4 2 L-13 5 M4 -2 L13 -5 M4 2 L13 5' stroke='${sh}' stroke-width='1.2' opacity='.65'/><rect x='-4.5' y='-5' width='9' height='10' rx='4' fill='${hi}' stroke='${sh}' stroke-width='1.2'/></g>`}
- if(h.id==='straw'){const rw=th?28:43;return`<g><ellipse cx='${hx}' cy='${hy+2}' rx='${rw}' ry='6.5' fill='rgba(0,0,0,.18)'/><ellipse cx='${hx}' cy='${hy}' rx='${rw}' ry='7.5' fill='${c}' stroke='${sh}' stroke-width='1.3'/><path d='M${hx-20} ${hy} Q${hx} ${hy-28} ${hx+20} ${hy} Z' fill='${c}' stroke='${sh}' stroke-width='1.3'/><path d='M${hx-15} ${hy-4} Q${hx} ${hy-22} ${hx+15} ${hy-4}' fill='none' stroke='${hi}' stroke-width='3' opacity='.7'/><path d='M${hx-19} ${hy-5} Q${hx} ${hy-2} ${hx+19} ${hy-5}' stroke='#ef6f9a' stroke-width='4.5' fill='none'/><circle cx='${hx+13}' cy='${hy-4}' r='3.5' fill='#ff9ebb'/></g>`}
- if(h.id==='wizard'){const rw=th?28:41;return`<g><ellipse cx='${hx}' cy='${hy}' rx='${rw}' ry='7' fill='${c}' stroke='${sh}' stroke-width='1.4'/><path d='M${hx-21} ${hy} L${hx+6} ${hy-33} Q${hx+12} ${hy-25} ${hx+21} ${hy} Z' fill='${c}' stroke='${sh}' stroke-width='1.4'/><path d='M${hx-12} ${hy-2} L${hx+3} ${hy-25}' stroke='${hi}' stroke-width='3' opacity='.5' stroke-linecap='round'/><path d='M${hx-18} ${hy-3} Q${hx} ${hy} ${hx+18} ${hy-3}' stroke='#ffd166' stroke-width='3.5' fill='none'/><polygon points='${hx-3},${hy-15} ${hx-1},${hy-11} ${hx+3},${hy-11} ${hx},${hy-8} ${hx+1},${hy-4} ${hx-3},${hy-7} ${hx-7},${hy-4} ${hx-6},${hy-8} ${hx-9},${hy-11} ${hx-5},${hy-11}' fill='#ffd166'/><circle cx='${hx+7}' cy='${hy-17}' r='2' fill='#ffd166'/></g>`}
+ if(h.id==='bow'){const bx=hx+(th?0:H?10:22),by=hy-(th?6:2);return`<g transform='translate(${bx},${by})'><path d='M0 0 L-16-10 Q-20 0 -16 10 Z' fill='${c}' stroke='${sh}' stroke-width='1.2'/><path d='M0 0 L16-10 Q20 0 16 10 Z' fill='${c}' stroke='${sh}' stroke-width='1.2'/><path d='M-4 -2 L-13 -5 M-4 2 L-13 5 M4 -2 L13 -5 M4 2 L13 5' stroke='${sh}' stroke-width='1.2' opacity='.65'/><rect x='-4.5' y='-5' width='9' height='10' rx='4' fill='${hi}' stroke='${sh}' stroke-width='1.2'/></g>`}
+ if(h.id==='straw'){const rw=th?28:40;return`<g><ellipse cx='${hx}' cy='${hy+2}' rx='${rw}' ry='6.5' fill='rgba(0,0,0,.18)'/><ellipse cx='${hx}' cy='${hy}' rx='${rw}' ry='7.5' fill='${c}' stroke='${sh}' stroke-width='1.3'/><path d='M${hx-20} ${hy} Q${hx} ${hy-28} ${hx+20} ${hy} Z' fill='${c}' stroke='${sh}' stroke-width='1.3'/><path d='M${hx-15} ${hy-4} Q${hx} ${hy-22} ${hx+15} ${hy-4}' fill='none' stroke='${hi}' stroke-width='3' opacity='.7'/><path d='M${hx-19} ${hy-5} Q${hx} ${hy-2} ${hx+19} ${hy-5}' stroke='#ef6f9a' stroke-width='4.5' fill='none'/><circle cx='${hx+13}' cy='${hy-4}' r='3.5' fill='#ff9ebb'/></g>`}
+ if(h.id==='wizard'){const rw=th?28:39;return`<g><ellipse cx='${hx}' cy='${hy}' rx='${rw}' ry='7' fill='${c}' stroke='${sh}' stroke-width='1.4'/><path d='M${hx-21} ${hy} L${hx+6} ${hy-33} Q${hx+12} ${hy-25} ${hx+21} ${hy} Z' fill='${c}' stroke='${sh}' stroke-width='1.4'/><path d='M${hx-12} ${hy-2} L${hx+3} ${hy-25}' stroke='${hi}' stroke-width='3' opacity='.5' stroke-linecap='round'/><path d='M${hx-18} ${hy-3} Q${hx} ${hy} ${hx+18} ${hy-3}' stroke='#ffd166' stroke-width='3.5' fill='none'/><polygon points='${hx-3},${hy-15} ${hx-1},${hy-11} ${hx+3},${hy-11} ${hx},${hy-8} ${hx+1},${hy-4} ${hx-3},${hy-7} ${hx-7},${hy-4} ${hx-6},${hy-8} ${hx-9},${hy-11} ${hx-5},${hy-11}' fill='#ffd166'/><circle cx='${hx+7}' cy='${hy-17}' r='2' fill='#ffd166'/></g>`}
  if(h.id==='unicorn')return`<g><polygon points='${hx-8},${hy} ${hx+8},${hy} ${hx},${hy-32}' fill='${c}' stroke='${sh}' stroke-width='1.4'/><polygon points='${hx-5},${hy-2} ${hx},${hy-2} ${hx},${hy-28}' fill='${hi}' opacity='.75'/><path d='M${hx-6} ${hy-8} L${hx+6} ${hy-11} M${hx-4} ${hy-17} L${hx+4} ${hy-20} M${hx-2} ${hy-24} L${hx+2} ${hy-26}' stroke='#ef6f9a' stroke-width='2.2' stroke-linecap='round'/><circle cx='${hx-13}' cy='${hy}' r='5' fill='#ef6f9a' stroke='#b83b66' stroke-width='1'/><circle cx='${hx}' cy='${hy+1.5}' r='5.2' fill='#ffd166' stroke='#c98a00' stroke-width='1'/><circle cx='${hx+13}' cy='${hy}' r='5' fill='#a066d3' stroke='#6d399c' stroke-width='1'/><circle cx='${hx}' cy='${hy+1.5}' r='2' fill='#fff'/></g>`;
  if(h.id==='crown')return`<g><polygon points='${hx-20},${hy} ${hx-16},${hy-15} ${hx-8},${hy-8} ${hx},${hy-20} ${hx+8},${hy-8} ${hx+16},${hy-15} ${hx+20},${hy}' fill='${sh}'/><polygon points='${hx-23},${hy} ${hx-24},${hy-18} ${hx-12},${hy-7} ${hx},${hy-23} ${hx+12},${hy-7} ${hx+24},${hy-18} ${hx+23},${hy}' fill='${c}' stroke='${sh}' stroke-width='1.5' stroke-linejoin='round'/><polygon points='${hx-20},${hy-2} ${hx-21},${hy-14} ${hx-12},${hy-5} ${hx},${hy-19} ${hx},${hy-2}' fill='${hi}' opacity='.55'/><circle cx='${hx-24}' cy='${hy-19}' r='2.5' fill='${hi}'/><circle cx='${hx}' cy='${hy-24}' r='3' fill='${hi}'/><circle cx='${hx+24}' cy='${hy-19}' r='2.5' fill='${hi}'/><circle cx='${hx-11}' cy='${hy-5}' r='2.8' fill='#e63946' stroke='#fff' stroke-width='.8'/><circle cx='${hx}' cy='${hy-7}' r='3.4' fill='#4a90e2' stroke='#fff' stroke-width='.8'/><circle cx='${hx+11}' cy='${hy-5}' r='2.8' fill='#2e9e5b' stroke='#fff' stroke-width='.8'/></g>`;
  return`<g><rect x='${hx-15}' y='${hy-28}' width='30' height='28' rx='3' fill='${c}' stroke='${sh}' stroke-width='1.4'/><rect x='${hx-11}' y='${hy-26}' width='7' height='24' rx='2' fill='${hi}' opacity='.45'/><ellipse cx='${hx}' cy='${hy-28}' rx='15' ry='3.5' fill='${hi}' stroke='${sh}' stroke-width='1.2'/><ellipse cx='${hx}' cy='${hy-1}' rx='25' ry='5.5' fill='${c}' stroke='${sh}' stroke-width='1.4'/><rect x='${hx-15}' y='${hy-7}' width='30' height='4.5' fill='#ffd166'/></g>`}
@@ -87,36 +98,103 @@ function itemThumbSvg(i){
  }
  return s+'</svg>'}
 
+function drawChibiOutfit(sk,id,yTop=124){
+ if(!sk||sk.id==='cape'||sk.id==='royal')return'';
+ if(sk.id==='rbow')return['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'].map((c,i)=>`<rect x='${74-i*1.5}' y='${yTop+i*5.2}' width='${92+i*3}' height='5.6' rx='2.5' fill='${c}'/>`).join('');
+ if(sk.id==='santa_suit')return`<path d='M74 ${yTop-2} H166 L174 155 H66 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.8' stroke-linejoin='round'/><rect x='116' y='${yTop-2}' width='8' height='33' fill='#fff'/><rect x='66' y='150' width='108' height='6.5' rx='3' fill='#fff'/><rect x='70' y='${yTop+10}' width='100' height='6' fill='#1e293b'/><rect x='113' y='${yTop+8}' width='14' height='10' rx='2' fill='none' stroke='#ffd166' stroke-width='2.3'/>`;
+ let s=`<path d='M76 ${yTop+2} H164 L174 155 H66 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.8' stroke-linejoin='round'/><rect x='76' y='${yTop}' width='88' height='4.5' rx='2' fill='${sk.hi}'/><path d='M98 ${yTop+5} L95 154 M120 ${yTop+5} V154 M142 ${yTop+5} L145 154' stroke='${sk.sh}' stroke-width='1.4' opacity='.5'/>`;
+ if(sk.id==='sskirt')s+=[[88,142],[114,134],[140,144],[158,138]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='3.2' fill='#ffd166'/>`).join('');
+ return s;
+}
+
+function drawChibiAccFront(ac,eyeY=74){
+ let s='';
+ if(ac&&ac.id==='scarf')s+=`<rect x='84' y='103' width='72' height='12' rx='6' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.5'/><rect x='134' y='111' width='14' height='26' rx='4' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.5'/><line x1='134' y1='119' x2='148' y2='119' stroke='#ffd166' stroke-width='3'/><line x1='134' y1='128' x2='148' y2='128' stroke='#ffd166' stroke-width='3'/>`;
+ if(ac&&ac.id==='neck')s+=[94,102,111,120,129,138,146].map((x,i)=>`<circle cx='${x}' cy='${107+Math.sin(i/6*Math.PI)*8}' r='3.5' fill='#fff8e7' stroke='#cbb08e' stroke-width='1.1'/>`).join('')+`<circle cx='120' cy='120' r='5' fill='#ffd166' stroke='#c98a00' stroke-width='1.2'/>`;
+ if(ac&&ac.id==='shades')s+=`<rect x='81' y='${eyeY-9}' width='26' height='18' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><rect x='133' y='${eyeY-9}' width='26' height='18' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><line x1='107' y1='${eyeY-2}' x2='133' y2='${eyeY-2}' stroke='${ac.col}' stroke-width='3'/><line x1='85' y1='${eyeY-5}' x2='90' y2='${eyeY+4}' stroke='#fff' stroke-width='2' opacity='.55'/><line x1='137' y1='${eyeY-5}' x2='142' y2='${eyeY+4}' stroke='#fff' stroke-width='2' opacity='.55'/>`;
+ return s;
+}
+
 function avSvg(w=240,mood=''){
  const id=++UID,it=k=>ITEMS.find(i=>i.id===S.worn[k]),sk=it('skirt'),sh=it('shoes'),ha=it('hat'),ac=it('acc');
- const H=S.av==='horse',happy=mood==='ok'||avAnim==='jump'||avAnim==='pet';
- let s=`<svg viewBox='0 0 240 192' width='${w}' role='img' aria-label='${H?'Häst':'Capybara'}'>`;
+ const H=S.av==='horse',P=S.av==='paquito',happy=mood==='ok'||avAnim==='jump'||avAnim==='pet';
+ const OUT='#5c3a21';
+ let s=`<svg viewBox='0 0 240 192' width='${w}' role='img' aria-label='${P?'Chihuahuan Paquito':H?'Häst':'Capybara'}'>`;
  s+=`<defs>
-  <radialGradient id='cb${id}' cx='42%' cy='32%' r='65%'><stop offset='0%' stop-color='#e3b57e'/><stop offset='65%' stop-color='#c69359'/><stop offset='100%' stop-color='#966430'/></radialGradient>
-  <radialGradient id='cl${id}' cx='45%' cy='35%' r='65%'><stop offset='0%' stop-color='#f7dfc2'/><stop offset='100%' stop-color='#d6b082'/></radialGradient>
-  <radialGradient id='cm${id}' cx='42%' cy='30%' r='65%'><stop offset='0%' stop-color='#b8844c'/><stop offset='100%' stop-color='#784b22'/></radialGradient>
+  <radialGradient id='cb${id}' cx='42%' cy='30%' r='68%'><stop offset='0%' stop-color='#ecc28d'/><stop offset='60%' stop-color='#c99358'/><stop offset='100%' stop-color='#94602c'/></radialGradient>
+  <radialGradient id='cl${id}' cx='45%' cy='35%' r='65%'><stop offset='0%' stop-color='#fae5c8'/><stop offset='100%' stop-color='#d8b080'/></radialGradient>
+  <radialGradient id='cm${id}' cx='42%' cy='30%' r='65%'><stop offset='0%' stop-color='#b58048'/><stop offset='100%' stop-color='#73451d'/></radialGradient>
+  <radialGradient id='pb${id}' cx='42%' cy='28%' r='70%'><stop offset='0%' stop-color='#f9e0be'/><stop offset='58%' stop-color='#e5b884'/><stop offset='100%' stop-color='#c28e58'/></radialGradient>
+  <radialGradient id='pw${id}' cx='45%' cy='30%' r='70%'><stop offset='0%' stop-color='#ffffff'/><stop offset='75%' stop-color='#fdf6ec'/><stop offset='100%' stop-color='#ebd9c1'/></radialGradient>
   <radialGradient id='hb${id}' cx='40%' cy='30%' r='68%'><stop offset='0%' stop-color='#f5cc9e'/><stop offset='65%' stop-color='#d99b66'/><stop offset='100%' stop-color='#a66b38'/></radialGradient>
   <linearGradient id='hm${id}' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='#9b5bb0'/><stop offset='100%' stop-color='#542963'/></linearGradient>
  </defs>`;
- s+=`<ellipse cx='${H?110:120}' cy='177' rx='${H?62:56}' ry='8.5' fill='rgba(35,64,59,.16)'/>`;
+ s+=`<ellipse cx='${H?110:120}' cy='177' rx='${H?62:54}' ry='8.5' fill='rgba(35,64,59,.16)'/>`;
  if(ac&&ac.id==='wing')s+=H
   ?`<g class='av-wing'><path d='M96 106 Q44 54 60 108 Q42 136 90 126 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M114 106 Q166 54 150 108 Q168 136 120 126 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M88 110 L62 84 M86 116 L60 116 M122 110 L148 84 M124 116 L150 116' stroke='#fff' stroke-width='1.5' opacity='.7'/></g>`
   :`<g class='av-wing'><path d='M80 112 Q28 70 44 120 Q28 146 76 138 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M160 112 Q212 70 196 120 Q212 146 164 138 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M74 118 L46 96 M72 126 L44 124 M166 118 L194 96 M168 126 L196 124' stroke='#fff' stroke-width='1.5' opacity='.7'/></g>`;
  if(sk&&(sk.id==='cape'||sk.id==='royal')){const cx=H?104:120,ty=H?102:108,by=H?158:165;
-  s+=`<path d='M${cx-44} ${ty} Q${cx} ${ty-8} ${cx+44} ${ty} L${cx+56} ${by} H${cx-56} Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.5'/>`;
+  s+=`<path d='M${cx-44} ${ty} Q${cx} ${ty-8} ${cx+44} ${ty} L${cx+56} ${by} H${cx-56} Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.6'/>`;
   if(sk.id==='royal')s+=`<path d='M${cx-56} ${by-8} H${cx+56} V${by} H${cx-56} Z' fill='#fff'/><circle cx='${cx-36}' cy='${by-4}' r='2' fill='#222'/><circle cx='${cx}' cy='${by-4}' r='2' fill='#222'/><circle cx='${cx+36}' cy='${by-4}' r='2' fill='#222'/>`}
- if(H){
+
+ if(P){
+  /* PAQUITO – Långhårig beige-vit Chihuahua i illustrerad chibi-stil */
+  s+=`<g class='av-tail'><path d='M78 136 Q38 118 44 86 Q50 70 64 82 Q55 96 67 110 Q77 120 84 130 Z' fill='url(#pw${id})' stroke='${OUT}' stroke-width='2' stroke-linejoin='round'/><path d='M48 92 Q54 82 61 88 M52 104 Q59 95 66 101' stroke='#d9b48a' stroke-width='1.6' fill='none' stroke-linecap='round'/></g>`;
+  s+=[94,146].map(x=>`<g><ellipse cx='${x}' cy='166' rx='13' ry='8.5' fill='url(#pw${id})' stroke='${OUT}' stroke-width='2'/><path d='M${x-4} 162 V171 M${x+4} 162 V171' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.6'/></g>`).join('');
+  s+=`<g class='av-body'>`;
+  s+=`<path d='M84 114 Q74 134 80 156 Q120 166 160 156 Q166 134 156 114 Z' fill='url(#pb${id})' stroke='${OUT}' stroke-width='2.2' stroke-linejoin='round'/>`;
+  s+=`<path d='M94 114 Q120 154 146 114 Q142 152 120 156 Q98 152 94 114 Z' fill='url(#pw${id})'/>`;
+  s+=drawChibiOutfit(sk,id,124);
+  if(!sk||sk.id==='cape'||sk.id==='royal'){
+   s+=`<path d='M86 108 Q94 126 104 117 Q112 132 120 121 Q128 132 136 117 Q146 126 154 108 Q144 102 120 105 Q96 102 86 108 Z' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8' stroke-linejoin='round'/>`;
+   s+=`<ellipse cx='96' cy='138' rx='8' ry='11' transform='rotate(12 96 138)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/>`;
+   s+=`<ellipse cx='144' cy='138' rx='8' ry='11' transform='rotate(-12 144 138)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/>`;
+  }
+  s+=`</g>`;
+  if(sh)s+=drawShoeFront(sh,94,166)+drawShoeFront(sh,146,166);
+  s+=`<g class='av-head'>`;
+  /* Stora långhåriga chihuahua-öron med pälstofsar */
+  s+=`<g class='av-ear-l'>
+   <path d='M86 64 L44 30 Q36 46 48 68 Q58 84 80 82 Z' fill='url(#pb${id})' stroke='${OUT}' stroke-width='2.2' stroke-linejoin='round'/>
+   <path d='M80 65 L51 41 Q47 52 56 67 Q64 76 77 75 Z' fill='#f6b4b0'/>
+   <path d='M48 68 Q38 80 46 92 Q52 84 56 94 Q62 84 68 92 Q72 82 78 82' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8' stroke-linejoin='round'/>
+  </g>`;
+  s+=`<g class='av-ear-r'>
+   <path d='M154 64 L196 30 Q204 46 192 68 Q182 84 160 82 Z' fill='url(#pb${id})' stroke='${OUT}' stroke-width='2.2' stroke-linejoin='round'/>
+   <path d='M160 65 L189 41 Q193 52 184 67 Q176 76 163 75 Z' fill='#f6b4b0'/>
+   <path d='M192 68 Q202 80 194 92 Q188 84 184 94 Q178 84 172 92 Q168 82 162 82' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8' stroke-linejoin='round'/>
+  </g>`;
+  /* Huvud (apple-dome) med beige päls och vit bläs */
+  s+=`<path d='M78 74 Q76 42 120 41 Q164 42 162 74 Q165 98 144 106 Q120 112 96 106 Q75 98 78 74 Z' fill='url(#pb${id})' stroke='${OUT}' stroke-width='2.2' stroke-linejoin='round'/>`;
+  s+=`<path d='M114 43 Q118 40 122 43' stroke='#fff' stroke-width='2.5' fill='none' stroke-linecap='round' opacity='.7'/>`;
+  /* Vit bläs och nosparti */
+  s+=`<path d='M114 68 Q120 49 126 68 Q138 74 140 90 Q132 104 120 105 Q108 104 100 90 Q102 74 114 68 Z' fill='url(#pw${id})'/>`;
+  /* Fluffiga kindtofsar */
+  s+=`<path d='M78 80 Q68 86 74 94 Q78 90 82 96' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.7' stroke-linejoin='round'/>`;
+  s+=`<path d='M162 80 Q172 86 166 94 Q162 90 158 96' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.7' stroke-linejoin='round'/>`;
+  /* Ögon */
+  s+=happy?[95,145].map(x=>`<path d='M${x-7} 75 Q${x} 66 ${x+7} 75' stroke='#2b180c' stroke-width='3' fill='none' stroke-linecap='round'/>`).join(''):`<g class='av-eye'>`+[95,145].map(x=>`<ellipse cx='${x}' cy='74' rx='7.5' ry='8.8' fill='#241409'/><path d='M${x-5} 78 Q${x} 83 ${x+5} 78' stroke='#7c4822' stroke-width='2.2' fill='none' stroke-linecap='round'/><circle cx='${x+2.6}' cy='70.5' r='3' fill='#fff'/><circle cx='${x-2.2}' cy='76.5' r='1.3' fill='#fff'/>`).join('')+`</g>`;
+  /* Rosiga kinder */
+  s+=[82,158].map(x=>`<ellipse cx='${x}' cy='86' rx='7.5' ry='4.5' fill='#f49c96' opacity='.75'/>`).join('');
+  /* Liten blank nos & mun */
+  s+=`<path d='M115 84 Q120 82 125 84 Q124 90 120 91 Q116 90 115 84 Z' fill='#2b180c'/><ellipse cx='118.5' cy='85' rx='2' ry='1.1' fill='#fff' opacity='.65'/>`;
+  s+=`<path d='M120 91 V95 M112 95 Q116 99 120 95 Q124 99 128 95' stroke='${OUT}' stroke-width='2.1' fill='none' stroke-linecap='round'/>`;
+  if(happy)s+=`<path d='M117 97 Q120 104 123 97 Z' fill='#f47280' stroke='${OUT}' stroke-width='1.2'/>`;
+  if(ac&&ac.id==='beard')s+=`<path d='M93 94 Q120 136 147 94 Q135 104 120 100 Q105 104 93 94 Z' fill='#fff' stroke='#cbd5e1' stroke-width='1.4'/><path d='M102 92 Q111 86 120 93 Q129 86 138 92 Q129 99 120 95 Q111 99 102 92 Z' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.2'/>`;
+  s+=drawChibiAccFront(ac,74)+drawHat(ha,120,42,0)+`</g>`;
+ }else if(H){
+  /* HÄST */
   const HV='#4a2c18';
-  s+=`<g class='av-tail'><path d='M62 114 Q20 94 25 138 Q29 160 48 164 Q38 140 62 128 Z' fill='url(#hm${id})' stroke='#431f50' stroke-width='1.3'/></g>`;
+  s+=`<g class='av-tail'><path d='M62 114 Q20 94 25 138 Q29 160 48 164 Q38 140 62 128 Z' fill='url(#hm${id})' stroke='#431f50' stroke-width='1.5'/></g>`;
   s+=`<rect x='64' y='136' width='12' height='36' rx='5' fill='#b87b48'/><rect x='63' y='166' width='14' height='8' rx='3' fill='${HV}'/>`;
   s+=`<rect x='134' y='134' width='12' height='32' rx='5' transform='rotate(-14 134 134)' fill='#b87b48'/><rect x='140' y='162' width='14' height='8' rx='3' transform='rotate(-14 140 162)' fill='${HV}'/>`;
-  s+=`<g class='av-body'><ellipse cx='104' cy='122' rx='47' ry='28' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.4'/><ellipse cx='104' cy='132' rx='32' ry='15' fill='#f7e1c6' opacity='.85'/>`;
+  s+=`<g class='av-body'><ellipse cx='104' cy='122' rx='47' ry='28' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.6'/><ellipse cx='104' cy='132' rx='32' ry='15' fill='#f7e1c6' opacity='.85'/>`;
   if(sk&&sk.id!=='cape'&&sk.id!=='royal'){
    if(sk.id==='rbow'){['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'].forEach((c,i)=>{s+=`<rect x='${64-i}' y='${116+i*4.5}' width='${80+i*2}' height='4.8' rx='2' fill='${c}'/>`})}
-   else if(sk.id==='santa_suit'){s+=`<path d='M64 114 H144 L150 145 H58 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.3'/><rect x='58' y='140' width='92' height='6' rx='3' fill='#fff'/><rect x='62' y='126' width='84' height='5.5' fill='#1e293b'/><rect x='98' y='124' width='12' height='9.5' rx='2' fill='none' stroke='#ffd166' stroke-width='2.2'/>`}
-   else{s+=`<path d='M66 116 H142 L150 145 H58 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.3'/><rect x='66' y='114' width='76' height='4.5' rx='2' fill='${sk.hi}'/><path d='M86 119 L82 144 M104 119 V144 M122 119 L126 144' stroke='${sk.sh}' stroke-width='1.3' opacity='.5'/>`;if(sk.id==='sskirt')s+=[[76,133],[104,125],[132,135]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='3' fill='#ffd166'/>`).join('')}}
-  s+=`</g><rect x='78' y='138' width='13' height='36' rx='5' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.2'/><rect x='77' y='168' width='15' height='8' rx='3' fill='${HV}'/>`;
-  s+=`<rect x='122' y='138' width='13' height='36' rx='5' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.2'/><rect x='121' y='168' width='15' height='8' rx='3' fill='${HV}'/>`;
+   else if(sk.id==='santa_suit'){s+=`<path d='M64 114 H144 L150 145 H58 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.4'/><rect x='58' y='140' width='92' height='6' rx='3' fill='#fff'/><rect x='62' y='126' width='84' height='5.5' fill='#1e293b'/><rect x='98' y='124' width='12' height='9.5' rx='2' fill='none' stroke='#ffd166' stroke-width='2.2'/>`}
+   else{s+=`<path d='M66 116 H142 L150 145 H58 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.4'/><rect x='66' y='114' width='76' height='4.5' rx='2' fill='${sk.hi}'/><path d='M86 119 L82 144 M104 119 V144 M122 119 L126 144' stroke='${sk.sh}' stroke-width='1.3' opacity='.5'/>`;if(sk.id==='sskirt')s+=[[76,133],[104,125],[132,135]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='3' fill='#ffd166'/>`).join('')}}
+  s+=`</g><rect x='78' y='138' width='13' height='36' rx='5' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.4'/><rect x='77' y='168' width='15' height='8' rx='3' fill='${HV}'/>`;
+  s+=`<rect x='122' y='138' width='13' height='36' rx='5' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.4'/><rect x='121' y='168' width='15' height='8' rx='3' fill='${HV}'/>`;
   if(sh)s+=drawShoeSide(sh,70,171,0)+drawShoeSide(sh,147,167,-14)+drawShoeSide(sh,84,173,0)+drawShoeSide(sh,128,173,0);
   s+=`<g class='av-head'><path d='M122 114 L126 54 Q142 46 154 56 L146 118 Z' fill='url(#hb${id})'/>`;
   s+=`<path d='M124 44 Q102 64 114 96 Q106 82 122 72 Q108 92 120 112 L127 56 Z' fill='url(#hm${id})'/>`;
@@ -134,25 +212,26 @@ function avSvg(w=240,mood=''){
   if(ac&&ac.id==='shades')s+=`<rect x='134' y='47' width='25' height='17' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><line x1='124' y1='53' x2='134' y2='54' stroke='${ac.col}' stroke-width='3'/><line x1='138' y1='51' x2='143' y2='59' stroke='#fff' stroke-width='2' opacity='.55'/>`;
   s+=drawHat(ha,142,35,1)+`</g>`;
  }else{
-  s+=[92,148].map(x=>`<ellipse cx='${x}' cy='166' rx='13.5' ry='8.5' fill='#8c5d32'/>`).join('');
-  s+=`<g class='av-body'><ellipse cx='120' cy='125' rx='53' ry='41' fill='url(#cb${id})' stroke='#8c5d32' stroke-width='1.4'/><ellipse cx='120' cy='135' rx='33' ry='24' fill='url(#cl${id})'/>`;
-  if(sk&&sk.id!=='cape'&&sk.id!=='royal'){
-   if(sk.id==='rbow'){['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'].forEach((c,i)=>{s+=`<rect x='${74-i*1.5}' y='${124+i*5.2}' width='${92+i*3}' height='5.5' rx='2' fill='${c}'/>`})}
-   else if(sk.id==='santa_suit'){s+=`<path d='M74 122 H166 L174 155 H66 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.3'/><rect x='116' y='122' width='8' height='33' fill='#fff'/><rect x='66' y='150' width='108' height='6.5' rx='3' fill='#fff'/><rect x='70' y='134' width='100' height='6' fill='#1e293b'/><rect x='113' y='132' width='14' height='10' rx='2' fill='none' stroke='#ffd166' stroke-width='2.3'/>`}
-   else{s+=`<path d='M76 126 H164 L174 155 H66 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.3'/><rect x='76' y='124' width='88' height='4.5' rx='2' fill='${sk.hi}'/><path d='M98 129 L95 154 M120 129 V154 M142 129 L145 154' stroke='${sk.sh}' stroke-width='1.3' opacity='.5'/>`;if(sk.id==='sskirt')s+=[[88,142],[114,134],[140,144],[158,138]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='3.2' fill='#ffd166'/>`).join('')}}
+  /* CAPYBARA – Uppgraderad illustrerad chibi-stil */
+  s+=[92,148].map(x=>`<g><ellipse cx='${x}' cy='166' rx='13.5' ry='8.5' fill='#94602c' stroke='${OUT}' stroke-width='2'/><path d='M${x-4} 162 V171 M${x+4} 162 V171' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.6'/></g>`).join('');
+  s+=`<g class='av-body'><ellipse cx='120' cy='125' rx='53' ry='41' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2.2'/><ellipse cx='120' cy='135' rx='33' ry='24' fill='url(#cl${id})'/>`;
+  s+=drawChibiOutfit(sk,id,124);
+  if(!sk||sk.id==='cape'||sk.id==='royal'){
+   s+=`<path d='M78 126 Q86 142 96 138' stroke='${OUT}' stroke-width='2' fill='none' stroke-linecap='round' opacity='.45'/>`;
+   s+=`<path d='M162 126 Q154 142 144 138' stroke='${OUT}' stroke-width='2' fill='none' stroke-linecap='round' opacity='.45'/>`;
+  }
   s+=`</g>`;
   if(sh)s+=drawShoeFront(sh,92,166)+drawShoeFront(sh,148,166);
   s+=`<g class='av-head'>`;
-  if(ac&&ac.id==='scarf')s+=`<rect x='84' y='104' width='72' height='12' rx='6' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.2'/><rect x='134' y='112' width='14' height='26' rx='4' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.2'/><line x1='134' y1='120' x2='148' y2='120' stroke='#ffd166' stroke-width='3'/><line x1='134' y1='129' x2='148' y2='129' stroke='#ffd166' stroke-width='3'/>`;
-  if(ac&&ac.id==='neck')s+=[94,102,111,120,129,138,146].map((x,i)=>`<circle cx='${x}' cy='${108+Math.sin(i/6*Math.PI)*8}' r='3.5' fill='#fff8e7' stroke='#cbb08e' stroke-width='1'/>`).join('')+`<circle cx='120' cy='121' r='5' fill='#ffd166' stroke='#c98a00' stroke-width='1'/>`;
-  s+=`<ellipse cx='82' cy='50' rx='10.5' ry='9.5' fill='#6e4320'/><ellipse cx='158' cy='50' rx='10.5' ry='9.5' fill='#6e4320'/><circle cx='83' cy='51' r='5.2' fill='#b3824c'/><circle cx='157' cy='51' r='5.2' fill='#b3824c'/>`;
-  s+=`<rect x='72' y='44' width='96' height='72' rx='38' fill='url(#cb${id})' stroke='#8c5d32' stroke-width='1.4'/><path d='M92 49 Q120 45 148 49' stroke='#f7dfc2' stroke-width='3' fill='none' opacity='.55' stroke-linecap='round'/>`;
-  s+=`<ellipse cx='120' cy='93' rx='29' ry='18.5' fill='url(#cm${id})' stroke='#5e3818' stroke-width='1.2'/><ellipse cx='110' cy='86' rx='3.3' ry='2.4' fill='#2b1708'/><ellipse cx='130' cy='86' rx='3.3' ry='2.4' fill='#2b1708'/><path d='M120 91 V99 M111 104 Q120 99 129 104' stroke='#2b1708' stroke-width='2.5' fill='none' stroke-linecap='round'/>`;
+  s+=`<g class='av-ear-l'><ellipse cx='82' cy='50' rx='11' ry='10' fill='#73451d' stroke='${OUT}' stroke-width='2'/><circle cx='83' cy='51' r='5.2' fill='#c99358'/></g>`;
+  s+=`<g class='av-ear-r'><ellipse cx='158' cy='50' rx='11' ry='10' fill='#73451d' stroke='${OUT}' stroke-width='2'/><circle cx='157' cy='51' r='5.2' fill='#c99358'/></g>`;
+  s+=`<rect x='72' y='44' width='96' height='72' rx='38' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2.2'/><path d='M92 49 Q120 45 148 49' stroke='#fae5c8' stroke-width='3' fill='none' opacity='.6' stroke-linecap='round'/>`;
+  s+=`<path d='M116 44 Q120 38 124 44' stroke='${OUT}' stroke-width='1.8' fill='none' stroke-linecap='round'/>`;
+  s+=`<ellipse cx='120' cy='93' rx='29' ry='18.5' fill='url(#cm${id})' stroke='${OUT}' stroke-width='1.8'/><ellipse cx='110' cy='86' rx='3.3' ry='2.4' fill='#2b1708'/><ellipse cx='130' cy='86' rx='3.3' ry='2.4' fill='#2b1708'/><path d='M120 91 V99 M111 104 Q120 99 129 104' stroke='#2b1708' stroke-width='2.5' fill='none' stroke-linecap='round'/>`;
   if(ac&&ac.id==='beard')s+=`<path d='M91 96 Q120 138 149 96 Q136 106 120 102 Q104 106 91 96 Z' fill='#fff' stroke='#cbd5e1' stroke-width='1.4'/><path d='M100 94 Q110 88 120 95 Q130 88 140 94 Q130 101 120 97 Q110 101 100 94 Z' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.2'/>`;
-  s+=happy?[94,146].map(x=>`<path d='M${x-6} 75 Q${x} 67 ${x+6} 75' stroke='#2b1d12' stroke-width='2.8' fill='none' stroke-linecap='round'/>`).join(''):`<g class='av-eye'>`+[94,146].map(x=>`<ellipse cx='${x}' cy='74' rx='6.2' ry='7.8' fill='#2b1d12'/><circle cx='${x+2}' cy='71' r='2.5' fill='#fff'/><circle cx='${x-1.5}' cy='76' r='1.1' fill='#fff'/>`).join('')+`</g>`;
-  s+=[78,162].map(x=>`<ellipse cx='${x}' cy='88' rx='8.5' ry='5.2' fill='#f4a6a0' opacity='.8'/>`).join('');
-  if(ac&&ac.id==='shades')s+=`<rect x='81' y='65' width='26' height='18' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><rect x='133' y='65' width='26' height='18' rx='7' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.5'/><line x1='107' y1='72' x2='133' y2='72' stroke='${ac.col}' stroke-width='3'/><line x1='85' y1='69' x2='90' y2='78' stroke='#fff' stroke-width='2' opacity='.55'/><line x1='137' y1='69' x2='142' y2='78' stroke='#fff' stroke-width='2' opacity='.55'/>`;
-  s+=drawHat(ha,120,44,0)+`</g>`;
+  s+=happy?[94,146].map(x=>`<path d='M${x-6} 75 Q${x} 67 ${x+6} 75' stroke='#2b1d12' stroke-width='2.8' fill='none' stroke-linecap='round'/>`).join(''):`<g class='av-eye'>`+[94,146].map(x=>`<ellipse cx='${x}' cy='74' rx='6.6' ry='8' fill='#241409'/><path d='M${x-4} 78 Q${x} 82 ${x+4} 78' stroke='#7c4822' stroke-width='1.8' fill='none' stroke-linecap='round'/><circle cx='${x+2.2}' cy='70.5' r='2.7' fill='#fff'/><circle cx='${x-1.8}' cy='76' r='1.2' fill='#fff'/>`).join('')+`</g>`;
+  s+=[78,162].map(x=>`<ellipse cx='${x}' cy='88' rx='8.5' ry='5.2' fill='#f49c96' opacity='.8'/>`).join('');
+  s+=drawChibiAccFront(ac,74)+drawHat(ha,120,44,0)+`</g>`;
  }
  if(ac&&ac.id==='wand')s+=`<g><line x1='186' y1='150' x2='208' y2='90' stroke='#8a5a2e' stroke-width='5.5' stroke-linecap='round'/><polygon points='208,74 212,86 224,86 214,93 217,105 208,98 199,105 202,93 192,86 204,86' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.5'/><circle cx='193' cy='73' r='2.2' fill='#ffd166'/><circle cx='223' cy='76' r='1.8' fill='#ef6f9a'/></g>`;
  if(ac&&ac.id==='gingerbread')s+=drawGingerbread(204,122,1.25);
