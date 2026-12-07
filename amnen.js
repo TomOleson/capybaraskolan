@@ -125,6 +125,12 @@ function howBox(q,done){const w=q.how;if(!w)return'';let v='',tx='',tip='';
   tx=`Korta visaren pekar på <b>${h12}</b> och långa visaren pekar rakt ${w.m===0?'upp på <b>12</b> (hel timme, :00)':'ner på <b>6</b> (halv, :30)'}. ${rule} → <b>${res}</b>.`;
   tip=`Använd knepet "+ 12" när visaren passerat lunch (13–17 på dagen) och på kvällen (18–23 med måne)!`;
  }
+ else if(w.t==='en'){
+  tx=`<b>${esc(w.sv)}</b> heter <b>${esc(w.en)}</b> på engelska. ${w.tip}`;
+  tip=`Säg det engelska ordet "${w.en}" högt tillsammans några gånger och peka på bilden!`;
+  const plain=tx.replace(/<[^>]+>/g,'');
+  return`<div class='how'><p>${tx}</p><div class='row' style='margin-top:6px'><button class='small' style='padding:6px 10px;min-height:38px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakEn('${w.en.replace(/'/g,'')}')">🇬🇧 Lyssna: "${esc(w.en)}"</button><button class='small' style='padding:6px 10px;min-height:38px;background:var(--card)' onclick="say('${plain.replace(/'/g,'')}')">🔊 Förklaring</button></div><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`;
+ }
  else if(w.t==='subi'){v=w.vis;tx=w.tx;tip=`Uppmuntra henne att se grupperna (t.ex. en hel rad med 5, eller par om 2) i stället för att räkna ett föremål i taget.`}
  else if(w.t==='fact'){tx=done?`💡 <b>Visste du att:</b> ${w.tx}`:`🔎 <b>Ledtråd:</b> ${w.hint}`;tip=w.tip}
  const plain=tx.replace(/<[^>]+>/g,'').replace(/\?/g,'vad');
@@ -147,7 +153,95 @@ function sumA(){if(R.k==='alphap'){const c=S.al.cur;let x='';if(c&&!c.rd){c.rd=1
 }
 
 const SV=[['häst','hest','hesst'],['skola','skåla','skolla'],['vänner','venner','vänerr'],['kanin','kannin','kaniin'],['fågel','fogel','fågell'],['sjö','schö','sjöo'],['tjej','kjej','tjeg'],['glass','glas','glasss'],['stjärna','sjärna','stjärnna'],['lekplats','lekplatz','leckplats']];
-const EN=[['häst','horse'],['katt','cat'],['hund','dog'],['äpple','apple'],['bok','book'],['röd','red'],['blå','blue'],['skola','school'],['vatten','water'],['vän','friend']];
+
+/* --- ENGELSKA: 48 GLOSOR MED BILDSTÖD & ENGELSKT UTTAL --- */
+const EN=[
+ ['röd','red','🎨 Färger','col:#ef4444','Börjar på R precis som svenska ”röd”!'],
+ ['blå','blue','🎨 Färger','col:#3b82f6','Uttalas nästan som ”blo” på engelska.'],
+ ['grön','green','🎨 Färger','col:#22c55e','Börjar på gr- precis som ”grön” (uttalas ”griin”).'],
+ ['gul','yellow','🎨 Färger','col:#facc15','Tänk på en lysande gul sol – yellow!'],
+ ['orange','orange','🎨 Färger','col:#fb923c','Stavas likadant som på svenska!'],
+ ['rosa','pink','🎨 Färger','col:#f472b6','Kort och snärtigt ord: pink!'],
+ ['svart','black','🎨 Färger','col:#1e293b','Tänk på en svart katt – black cat.'],
+ ['vit','white','🎨 Färger','col:#ffffff','Börjar med wh- men uttalas ”wajt”.'],
+ ['ett','one','🔢 Siffror','num:1','Stavas o-n-e men uttalas ”wann”.'],
+ ['två','two','🔢 Siffror','num:2','Uttalas ”too” – två stycken!'],
+ ['tre','three','🔢 Siffror','num:3','Börjar med th-ljudet: three.'],
+ ['fyra','four','🔢 Siffror','num:4','Uttalas ”får” – fyra!'],
+ ['fem','five','🔢 Siffror','num:5','High five! Fem fingrar på handen.'],
+ ['sex','six','🔢 Siffror','num:6','Slutar på x: six!'],
+ ['sju','seven','🔢 Siffror','num:7','Två stavelser: se-ven.'],
+ ['tio','ten','🔢 Siffror','num:10','Tio fingrar och tio tår – ten!'],
+ ['häst','horse','🐾 Djur','em:🐴','Börjar på h- precis som ”häst” – horse!'],
+ ['katt','cat','🐾 Djur','em:🐱','Låter nästan precis som svenska ”katt”!'],
+ ['hund','dog','🐾 Djur','em:🐶','Kort ord med tre bokstäver: d-o-g.'],
+ ['fågel','bird','🐾 Djur','em:🐦','Tänk på Angry Birds – bird betyder fågel!'],
+ ['fisk','fish','🐾 Djur','em:🐟','Börjar på fi- precis som ”fisk”.'],
+ ['kanin','rabbit','🐾 Djur','em:🐰','Långa öron och hoppar fram – rabbit!'],
+ ['gris','pig','🐾 Djur','em:🐷','Tänk på Peppa Pig (Greta Gris)!'],
+ ['ko','cow','🐾 Djur','em:🐮','Säger mu – cow!'],
+ ['groda','frog','🐾 Djur','em:🐸','Hoppar vid dammen – frog!'],
+ ['björn','bear','🐾 Djur','em:🐻','Tänk på en nallebjörn – teddy bear!'],
+ ['äpple','apple','🍎 Mat & dryck','em:🍎','Låter nästan som ”äpple” – apple!'],
+ ['banan','banana','🍎 Mat & dryck','em:🍌','Samma ord som svenska, fast med ett extra -na på slutet: ba-na-na!'],
+ ['vatten','water','🍎 Mat & dryck','em:💧','Börjar på w- och låter lite som ”vatten”.'],
+ ['mjölk','milk','🍎 Mat & dryck','em:🥛','Låter nästan precis som ”mjölk” – milk!'],
+ ['bröd','bread','🍎 Mat & dryck','em:🍞','Börjar på br- precis som ”bröd”.'],
+ ['ost','cheese','🍎 Mat & dryck','em:🧀','”Say cheese!” säger man när man fotas!'],
+ ['glass','ice cream','🍎 Mat & dryck','em:🍦','Betyder bokstavligen ”is-grädde” – ice cream!'],
+ ['kaka','cake','🍎 Mat & dryck','em:🎂','Tänk på cupcake – cake betyder kaka eller tårta!'],
+ ['öga','eye','👕 Kropp & kläder','em:👁️','Uttalas precis som bokstaven I (”aj”).'],
+ ['näsa','nose','👕 Kropp & kläder','em:👃','Börjar på n- precis som ”näsa” – nose!'],
+ ['mun','mouth','👕 Kropp & kläder','em:👄','Börjar på m- precis som ”mun” – mouth!'],
+ ['hand','hand','👕 Kropp & kläder','em:✋','Stavas och låter nästan likadant som på svenska!'],
+ ['sko','shoe','👕 Kropp & kläder','em:👟','Uttalas ”sjo” – en sko på foten!'],
+ ['hatt','hat','👕 Kropp & kläder','em:🎩','Stavas nästan som svenska ”hatt”, bara ett t!'],
+ ['tröja','sweater','👕 Kropp & kläder','em:🧥','En varm och skön tröja – sweater!'],
+ ['bok','book','🏠 Vardag & fraser','em:📘','Två o i mitten: b-o-o-k.'],
+ ['skola','school','🏠 Vardag & fraser','em:🏫','Börjar på sk-ljudet: school!'],
+ ['vän','friend','🏠 Vardag & fraser','em:🤝','Best friends = bästa vänner!'],
+ ['hus','house','🏠 Vardag & fraser','em:🏠','Stavas h-o-u-s-e och uttalas ”haus”.'],
+ ['bil','car','🏠 Vardag & fraser','em:🚗','Kort ord med tre bokstäver: c-a-r.'],
+ ['tack','thank you','🏠 Vardag & fraser','em:💛','Två ord tillsammans: thank you!'],
+ ['hej','hello','🏠 Vardag & fraser','em:👋','Börjar på he- precis som ”hej” – hello!']
+];
+
+function speakEn(txt){
+ try{
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(String(txt));
+  u.lang='en-GB';u.rate=0.86;u.pitch=1.05;
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const best=vs.find(v=>/enhanced|premium|natural|neural|daniel|serena|samantha|kate/i.test(v.name))||vs[0];
+  if(best)u.voice=best;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+
+function enCardSvg(w){
+ const cat=w[2],tag=w[3]||'';
+ let art='';
+ if(tag.startsWith('col:')){
+  const c=tag.slice(4),stroke=c==='#ffffff'?'#94a3b8':'rgba(0,0,0,.18)';
+  art=`<circle cx='120' cy='58' r='34' fill='${c}' stroke='${stroke}' stroke-width='3'/>
+   <circle cx='108' cy='46' r='8' fill='#fff' opacity='${c==='#ffffff'?0:.45}'/>
+   <circle cx='80' cy='76' r='10' fill='${c}' stroke='${stroke}' stroke-width='2'/>
+   <circle cx='162' cy='40' r='8' fill='${c}' stroke='${stroke}' stroke-width='2'/>`;
+ }else if(tag.startsWith('num:')){
+  const n=parseInt(tag.slice(4),10);
+  let dots='';
+  for(let i=0;i<n;i++){const col=i%5,row=Math.floor(i/5);dots+=`<circle cx='${138+col*22}' cy='${46+row*24}' r='7.5' fill='#ef6f9a'/>`}
+  art=`<rect x='34' y='24' width='76' height='68' rx='16' fill='#ffd166' stroke='#c98a00' stroke-width='2.5'/>
+   <text x='72' y='71' font-size='40' font-weight='600' text-anchor='middle' fill='#4a3600'>${n}</text>${dots}`;
+ }else{
+  const em=tag.startsWith('em:')?tag.slice(3):'⭐';
+  art=`<circle cx='130' cy='58' r='38' fill='#fff' stroke='var(--acc)' stroke-width='2.5'/>
+   <text x='130' y='74' font-size='46' text-anchor='middle'>${em}</text>`;
+ }
+ return`<div style='margin:4px 0'><span style='display:inline-block;background:var(--soft);color:var(--acc);border-radius:12px;padding:3px 10px;font-size:14px;font-weight:600;margin-bottom:6px'>${cat}</span>
+  <svg viewBox='0 0 260 112' width='240' style='display:block;margin:0 auto;background:var(--soft);border-radius:18px;border:2px solid rgba(47,143,131,.25)' role='img' aria-label='${esc(w[0])}'>${art}</svg></div>`;
+}
 
 /* --- ILLUSTRERADE RESERVBILDER TILL NATURFOTONA --- */
 const FB_SVG={
@@ -279,7 +373,20 @@ const GEN={
   if(k===1){const x=2+rnd(8),y=2+rnd(9);return{q:story?`Du har ${x} ${OBJ[obj].n} och får ${y} till. Hur många ${OBJ[obj].n} har du nu?`:`${x} + ${y} = ?`,o:near(x+y).map(String),a:String(x+y),how:{t:'add',x,y}}}
   const x=6+rnd(13),y=1+rnd(x-2);return{q:story?`Det låg ${x} ${OBJ[obj].n} i korgen, men capybaran åt upp ${y}. Hur många är kvar?`:`${x} − ${y} = ?`,o:near(x-y).map(String),a:String(x-y),how:{t:'sub',x,y}}},
  svenska(){const w=SV[rnd(SV.length)];return{q:'Vilket ord är rätt stavat?',o:shuf(w.slice(0,3)),a:w[0]}},
- engelska(){const w=EN[rnd(EN.length)],o=shuf([w[1],...shuf(EN.filter(x=>x!==w)).slice(0,3).map(x=>x[1])]);return{q:`Hur säger man “${w[0]}” på engelska?`,o,a:w[1]}},
+ engelska(){
+  if(!DECK.en||!DECK.en.length)DECK.en=shuf(EN.slice());
+  const w=DECK.en.pop();
+  const sameCat=EN.filter(x=>x!==w&&x[2]===w[2]);
+  const pool=sameCat.length>=3?sameCat:EN.filter(x=>x!==w);
+  const toSv=rnd(3)===0;
+  if(toSv){
+   const o=shuf([w[0],...shuf(pool).slice(0,3).map(x=>x[0])]);
+   const vis=enCardSvg(w)+`<button type='button' class='small' style='margin-top:4px;padding:6px 14px;min-height:40px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakEn('${w[1].replace(/'/g,'')}')">🇬🇧 Lyssna på “${esc(w[1])}”</button>`;
+   return{q:`Vad betyder det engelska ordet “${w[1]}”?`,v:vis,o,a:w[0],how:{t:'en',sv:w[0],en:w[1],tip:w[4]}};
+  }
+  const o=shuf([w[1],...shuf(pool).slice(0,3).map(x=>x[1])]);
+  return{q:`Hur säger man “${w[0]}” på engelska?`,v:enCardSvg(w),o,a:w[1],how:{t:'en',sv:w[0],en:w[1],tip:w[4]}};
+ },
  no(){return pickFact('no',NO_BANK)},
  so(){return pickFact('so',SO_BANK)},
  mult(){const t=S.tab||2,k=rnd(4),n=1+rnd(10),obj=OBJK[rnd(OBJK.length)];
