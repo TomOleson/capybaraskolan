@@ -118,10 +118,10 @@ function burst(){let box=$('#confetti');if(!box){box=document.createElement('div
 const today=()=>new Date().toLocaleDateString('sv-SE');
 function dayInc(){const t=today();if(!S.day||S.day.d!==t)S.day={d:t,n:0,b:0};S.day.n++;let m='';if(S.day.n>=3&&!S.day.b){S.day.b=1;S.stars+=3;burst();m='<p>🎯 Dagens mål klart! +3 ⭐</p>'}save();return m}
 function dayBar(){const n=(S.day&&S.day.d===today())?S.day.n:0;return`<div class="card"><b>🎯 Dagens mål:</b> ${Math.min(n,3)} av 3 omgångar<div class="bar"><i style="width:${Math.min(100,n/3*100)}%"></i></div>${n>=3?'<p>🦫 Wow, du klarade dagens mål!</p>':''}</div>`}
-const SUBJ=[['klockan','🕒 Klockan'],['matte','➕ Matte'],['svenska','📖 Svenska'],['engelska','🇬🇧 Engelska'],['mult','✖️ Gångertabellen'],['alpha','🔤 Alfabetet'],['no','🌿 NO'],['so','🌍 SO'],['mix','🎲 Blandat'],['plan','📚 Skolplan åk 1–3']];
+const SUBJ=[['klockan','🕒 Klockan'],['matte','➕ Matte'],['svenska','📖 Svenska'],['engelska','🇬🇧 Engelska'],['franska','🇫🇷 Franska'],['mult','✖️ Gångertabellen'],['alpha','🔤 Alfabetet'],['no','🌿 NO'],['so','🌍 SO'],['mix','🎲 Blandat'],['plan','📚 Skolplan åk 1–3']];
 const GAMES=[],CUSTOM_VIEWS={},CLEANUPS=[];
 const allWList=()=>[...SUBJ,...GAMES.map(g=>[g.k,g.t])];
-const NUM_SV=['noll','en','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton','fjorton','femton','sexton','sjutton','arton'];
+const NUM_SV=['noll','en','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton','fjorton','femton','sexton','sjutton','arton','nitton'];
 function weekKey(){const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+Math.ceil((((t-y)/86400000)+1)/7)}
 function weekData(){const w=weekKey();if(!S.wk||S.wk.w!==w)S.wk={w,done:{},b:0};return S.wk}
 function weekInc(k){const wl=allWList(),wk=weekData();if(!wl.some(x=>x[0]===k)||wk.done[k])return'';wk.done[k]=1;const rem=wl.length-Object.keys(wk.done).length;let m='';
@@ -171,7 +171,7 @@ function go(v){clearInterval(PT);CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});if(
 function checkPin(){const p=($('#epin').value||'').trim();if(p===PIN){unlocked=true;pinErr='';render()}else{pinErr='Fel kod, försök igen.';render()}}
 function start(k){if(k.startsWith('alpha'))return startA(k);
  if(k==='custom'){const qs=shuf(S.custom).slice(0,8);R={k,qs,i:0,right:0}}
- else if(k==='mix'){const ks=shuf(['klockan','matte','svenska','engelska','mult','no','so']).slice(0,6);R={k,qs:ks.map(x=>GEN[x]()),i:0,right:0}}
+ else if(k==='mix'){const ks=shuf(['klockan','matte','svenska','engelska','franska','mult','no','so']).slice(0,6);R={k,qs:ks.map(x=>GEN[x]()),i:0,right:0}}
  else R={k,qs:Array.from({length:5},()=>GEN[k]()),i:0,right:0};
  view='quiz';lock=false;render()}
 function nextQ(){R.i++;R.fb=null;R.pick=null;R.showHow=false;lock=false;
@@ -185,7 +185,16 @@ function buy(id){const i=ITEMS.find(x=>x.id===id);if(S.stars<i.c)return;S.stars-
 function wear(id){const i=ITEMS.find(x=>x.id===id);S.worn[i.slot]=S.worn[i.slot]===id?null:id;save();if(S.worn[i.slot])setAvAnim('pet',600);render()}
 function setAv(a){S.av=a;save();setAvAnim('jump',700);render()}
 function setScene(sc){S.scene=sc;save();render()}
-function addQ(){const s=$('#ps').value,q=$('#pq').value.trim(),a=$('#pa').value.trim();if(!q||!a)return;S.custom.push({s,q:`${s}: ${q}`,a,t:1});confirmClear=false;save();render()}
+function addQ(){
+ const s=$('#ps').value,q=$('#pq').value.trim(),a=$('#pa').value.trim();
+ if(!q||!a)return;
+ const item={s,q:`${s}: ${q}`,a,t:1};
+ if(s==='Franska'){
+  const fr=a.replace(/'/g,'');
+  item.v=`<button type="button" class="small" style="padding:6px 14px;min-height:40px;background:var(--sun);color:#4a3600;font-weight:600" onclick="speakFr('${fr}')">🇫🇷 Lyssna på uttalet</button>`;
+ }
+ S.custom.push(item);confirmClear=false;save();render();
+}
 function importQ(){
  const raw=($('#pbulk').value||'').trim();
  if(!raw){impMsg='Klistra in frågorna i rutan först.';render();return}
@@ -198,6 +207,7 @@ function importQ(){
      const item={s:x.s||'Läxa',q:String(x.q),a:String(x.a)};
      if(Array.isArray(x.o)&&x.o.length>=2)item.o=x.o.map(String);else item.t=1;
      if(x.how)item.how=x.how;
+     if(x.v)item.v=x.v;
      S.custom.push(item);added++;
     }
    });
@@ -208,9 +218,9 @@ function importQ(){
    if(!cleanLine)return;
    const p=cleanLine.split('|').map(x=>x.trim());
    if(p.length<2)return;
-   let s='Läxa',q='',a='',opts='',hint='';
+   let s='Läxa',q='',a='',opts='',hint='',fr='';
    if(p.length===2){[q,a]=p}
-   else{[s,q,a,opts='',hint='']=p}
+   else{[s,q,a,opts='',hint='',fr='']=p}
    if(!q||!a)return;
    const fullQ=q.includes(':')?q:`${s}: ${q}`;
    const item={s,q:fullQ,a};
@@ -219,6 +229,11 @@ function importQ(){
     if(!arr.some(x=>x.toLowerCase()===a.toLowerCase()))arr.push(a);
     if(arr.length>=2)item.o=shuf([...new Set(arr)]);else item.t=1;
    }else item.t=1;
+   const frTxt=fr||(/^franska$/i.test(s)?((q.match(/“([^”]+)”/)||[])[1]||a):'');
+   if(frTxt){
+    const safeFr=frTxt.replace(/'/g,'');
+    item.v=`<button type="button" class="small" style="padding:6px 14px;min-height:40px;background:var(--sun);color:#4a3600;font-weight:600" onclick="speakFr('${safeFr}')">🇫🇷 Lyssna på “${esc(frTxt)}”</button>`;
+   }
    if(hint)item.how={t:'fact',hint,tx:hint,tip:'Prata tillsammans om hur ni tänkte!'};
    S.custom.push(item);added++;
   });
@@ -260,17 +275,17 @@ function render(){
  else{h+=nav();
   if(!unlocked)h+=`<div class="card" style="text-align:center"><h2>🔒 Låst för vuxna</h2><p class="small">Skriv in föräldrakoden för att öppna Läxor och Kiosken.</p><input id="epin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="•••••" oninput="if(this.value.length===5)checkPin()" onkeydown="if(event.key==='Enter')checkPin()">${pinErr?`<p class="small" style="color:var(--bad)">${pinErr}</p>`:''}<button class="big" style="width:100%" onclick="checkPin()">Lås upp</button></div>`;
   else h+=`<div class="card"><h2>📖 Läsläxa</h2><p class="small">Har hon läst sitt kapitel i läsläxan? Ge henne stjärnor och kioskpoäng direkt!</p><button class="big" style="width:100%;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="readDone()">📖 Läsläxa läst! Ge +3 ⭐ &amp; +2 🍬</button>${readMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${readMsg}</p>`:''}</div>
-   <div class="card"><h2>📋 Snabb-import av veckans läxa</h2><p class="small">Fota matteläxan eller skriv om läsläxan i chatten, kopiera svarslistan och klistra in den här:</p><textarea id="pbulk" rows="5" placeholder="Matte | Vad är 7 + 8? | 15 | 13, 14, 15, 16 | Tänk tiokompisar!"></textarea><button class="big" style="width:100%" onclick="importQ()">Importera frågor</button>${impMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${impMsg}</p>`:''}</div>
+   <div class="card"><h2>📋 Snabb-import av veckans läxa</h2><p class="small">Fota matteläxan eller Mamis franskaläxa i chatten, kopiera listan och klistra in den här:</p><textarea id="pbulk" rows="5" placeholder="Franska | Vad betyder “le papillon”? | fjärilen | fjärilen, hunden, katten, fågeln | Uttalas ”pa-pi-jång”! | le papillon"></textarea><button class="big" style="width:100%" onclick="importQ()">Importera frågor</button>${impMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${impMsg}</p>`:''}</div>
    <div class="card"><h2>Lägg in en enstaka läxa</h2><p class="small">Skriv en fråga och rätt svar.</p>
-   <select id="ps">${['Matte','Svenska','Engelska','NO','SO','Teknik'].map(s=>`<option>${s}</option>`).join('')}</select>
-   <input id="pq" placeholder="Fråga, t.ex. Vad är 7 + 8?"><input id="pa" placeholder="Rätt svar"><button class="big" style="width:100%" onclick="addQ()">Lägg till</button></div>
+   <select id="ps">${['Matte','Svenska','Engelska','Franska','NO','SO','Teknik'].map(s=>`<option>${s}</option>`).join('')}</select>
+   <input id="pq" placeholder="Fråga, t.ex. Vad heter fjäril på franska?"><input id="pa" placeholder="Rätt svar, t.ex. papillon"><button class="big" style="width:100%" onclick="addQ()">Lägg till</button></div>
    <div class="card"><h2>Sparade läxor (${S.custom.length})</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join('')+`<button style="width:100%;margin-top:8px;background:var(--soft);color:var(--bad);font-weight:600" onclick="clearCustom()">${confirmClear?`⚠️ Tryck igen för att radera alla ${S.custom.length}`:`🗑️ Rensa veckans läxa (${S.custom.length})`}</button>`:'<p class="small">Inga läxor ännu.</p>'}</div>${rwForm()}`}
  $('#app').innerHTML=h;
  if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
 }
 </script>
 <script src="avatar.js?v=5"></script>
-<script src="amnen.js?v=3"></script>
+<script src="amnen.js?v=5"></script>
 <script src="spel.js?v=5"></script>
 <script>render();</script>
 </body></html>
