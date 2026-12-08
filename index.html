@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Capybaraskolan">
+<meta name="theme-color" content="#2f8f83">
+<link rel="apple-touch-icon" id="app-icon" sizes="180x180" href="">
+<link rel="manifest" id="app-manifest" href="">
 <title>Capybaraskolan</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -115,6 +122,35 @@ const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ'.split(''),CF={b:'d',d:'b',p:'q',q:'p
 const PR=['Rätt!','Snyggt!','Wow, vad bra!','Du är grym!','Fantastiskt!','Så duktig du är när du övar!'];
 function svgPt(e,id,w,h){const svg=$(id);if(!svg)return null;const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]}
 
+(function initPwa(){
+ try{
+  const c=document.createElement('canvas');c.width=180;c.height=180;
+  const g=c.getContext('2d');
+  if(g){
+   g.fillStyle='#2f8f83';g.fillRect(0,0,180,180);
+   g.fillStyle='#eaf8f5';g.beginPath();g.arc(90,94,68,0,Math.PI*2);g.fill();
+   g.fillStyle='#784b22';
+   g.beginPath();g.arc(54,56,14,0,Math.PI*2);g.fill();
+   g.beginPath();g.arc(126,56,14,0,Math.PI*2);g.fill();
+   g.fillStyle='#c69359';
+   g.beginPath();g.ellipse(90,98,46,38,0,0,Math.PI*2);g.fill();
+   g.fillStyle='#8a5a2e';
+   g.beginPath();g.ellipse(90,110,24,17,0,0,Math.PI*2);g.fill();
+   g.fillStyle='#222';
+   g.beginPath();g.arc(71,88,5,0,Math.PI*2);g.fill();
+   g.beginPath();g.arc(109,88,5,0,Math.PI*2);g.fill();
+   g.beginPath();g.arc(83,106,3,0,Math.PI*2);g.fill();
+   g.beginPath();g.arc(97,106,3,0,Math.PI*2);g.fill();
+   g.fillStyle='#ff9f1c';g.beginPath();g.arc(90,54,14,0,Math.PI*2);g.fill();
+   g.fillStyle='#2e9e5b';g.beginPath();g.ellipse(99,42,8,4,-0.4,0,Math.PI*2);g.fill();
+   const png=c.toDataURL('image/png');
+   const ic=$('#app-icon');if(ic)ic.href=png;
+   const mf={name:'Capybaraskolan',short_name:'Capybaraskolan',start_url:location.href,display:'standalone',background_color:'#d9f1ec',theme_color:'#2f8f83',icons:[{src:png,sizes:'180x180',type:'image/png'}]};
+   const mEl=$('#app-manifest');if(mEl)mEl.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(mf));
+  }
+ }catch(e){}
+})();
+
 let PT,PX='',jsErr='';
 window.addEventListener('error',e=>{
  const f=(e.filename||'').split('/').pop().split('?')[0];
@@ -167,8 +203,8 @@ const SUBJ=[
 ];
 const GAMES=[],CUSTOM_VIEWS={},CLEANUPS=[];
 const CATS=[
- {id:'math',ico:'🔢',t:'Matte & Klockan',desc:'Siffror, klockan, gångertabellen & vågen',keys:['matte','mult','klockan','money','sub','bal']},
- {id:'sv',ico:'📖',t:'Svenska & Ord',desc:'Bokstäver, stavning, ordpussel & tunggympa',keys:['svenska','alpha','trace','read','word','pop','tongue']},
+ {id:'math',ico:'🔢',t:'Matte & Klockan',desc:'Siffror, klockan, pengar & gångertabellen',keys:['matte','mult','klockan','money','sub','bal']},
+ {id:'sv',ico:'📖',t:'Svenska & Ord',desc:'Bokstäver, läsförståelse, ordpussel & tunggympa',keys:['svenska','alpha','trace','read','word','pop','tongue']},
  {id:'lang',ico:'🌍',t:'Franska & Engelska',desc:'Glosor med uttal och bildstöd',keys:['franska','engelska']},
  {id:'world',ico:'🌿',t:'Upptäck världen',desc:'Natur, djur, trafik & samhälle',keys:['no','so','plan']},
  {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Prickar, skrapkort & memory',keys:['dots','scratch','mem']},
@@ -382,7 +418,7 @@ function prog(){
  return r.length?`<div class="card"><h2>Din utveckling</h2>${r.join('')}</div>`:'';
 }
 
-let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',confirmClear=false;
+let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',confirmClear=false;
 function nav(){
  return`<div class="nav">${[['home','Hem'],['shop','Affär'],['parent','🔒 Läxor']].map(([v,t])=>`<button class="${view===v||(v==='home'&&view==='cat')?'on':''}" onclick="go('${v}')">${t}</button>`).join('')}</div>`;
 }
@@ -390,7 +426,7 @@ function go(v){
  clearInterval(PT);clearTimeout(spTimer);stopPraise();
  CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});
  if(v==='home')curCat=null;
- if(v!=='parent'){unlocked=false;impMsg='';readMsg='';confirmClear=false}
+ if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';confirmClear=false}
  pinErr='';avAnim='';view=v;R=null;render();
 }
 function checkPin(){
@@ -501,6 +537,39 @@ function readDone(){
 }
 function delQ(i){S.custom.splice(i,1);confirmClear=false;save();render()}
 
+const makeBackupCode=()=>'CAPY1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+function copyBackup(){
+ const el=$('#bkout');
+ const code=el?el.value:makeBackupCode();
+ if(el){el.focus();el.select();try{el.setSelectionRange(0,code.length)}catch(e){}}
+ const okMsg='✅ Sparningskoden är kopierad! Klistra in den i Anteckningar eller skicka den till dig själv.';
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(code).then(()=>{bkMsg=okMsg;render()}).catch(()=>{
+   try{document.execCommand('copy');bkMsg=okMsg}catch(e){bkMsg='Markera koden i rutan nedan och tryck Kopiera.'}
+   render();
+  });
+ }else{
+  try{document.execCommand('copy');bkMsg=okMsg}catch(e){bkMsg='Markera koden i rutan nedan och tryck Kopiera.'}
+  render();
+ }
+}
+function restoreBackup(){
+ const raw=($('#bkin').value||'').trim().replace(/\s+/g,'');
+ if(!raw){bkMsg='Klistra in en sparningskod i rutan först.';render();return}
+ try{
+  const b64=raw.replace(/^CAPY1:/i,'');
+  const data=JSON.parse(decodeURIComponent(escape(atob(b64))));
+  if(!data||typeof data!=='object'||typeof data.stars!=='number')throw new Error('Ogiltig kod');
+  S=Object.assign({stars:0,owned:[],worn:{},av:'capy',scene:'winter',custom:[],mstrat:'all',tab:2},data);
+  save();
+  bkMsg=`✅ Återställde ${S.stars} ⭐, ${S.kp||0} 🍬 och ${(S.owned||[]).length} köpta kläder!`;
+  burst();fanfare(1);render();
+ }catch(e){
+  bkMsg='⚠️ Kunde inte läsa koden. Kontrollera att hela koden från CAPY1: kom med.';
+  render();
+ }
+}
+
 function render(){
  let h=`<div class="top"><h2>🦫 Capybaraskolan</h2><div class="stars" aria-label="Poäng">⭐ ${S.stars} &nbsp; 🍬 ${S.kp||0}</div></div>`;
  if(jsErr)h+=`<div class="card" style="background:var(--bad);color:#fff;font-size:15px">⚠️ ${esc(jsErr)}</div>`;
@@ -560,7 +629,8 @@ function render(){
    <div class="card"><h2>Lägg in en enstaka läxa</h2><p class="small">Skriv en fråga och rätt svar.</p>
    <select id="ps">${['Matte','Svenska','Engelska','Franska','NO','SO','Teknik'].map(s=>`<option>${s}</option>`).join('')}</select>
    <input id="pq" placeholder="Fråga, t.ex. Vad heter fjäril på franska?"><input id="pa" placeholder="Rätt svar, t.ex. papillon"><button class="big" style="width:100%" onclick="addQ()">Lägg till</button></div>
-   <div class="card"><h2>Sparade läxor (${S.custom.length})</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join('')+`<button style="width:100%;margin-top:8px;background:var(--soft);color:var(--bad);font-weight:600" onclick="clearCustom()">${confirmClear?`⚠️ Tryck igen för att radera alla ${S.custom.length}`:`🗑️ Rensa veckans läxa (${S.custom.length})`}</button>`:'<p class="small">Inga läxor ännu.</p>'}</div>${rwForm()}`;
+   <div class="card"><h2>Sparade läxor (${S.custom.length})</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join('')+`<button style="width:100%;margin-top:8px;background:var(--soft);color:var(--bad);font-weight:600" onclick="clearCustom()">${confirmClear?`⚠️ Tryck igen för att radera alla ${S.custom.length}`:`🗑️ Rensa veckans läxa (${S.custom.length})`}</button>`:'<p class="small">Inga läxor ännu.</p>'}</div>${rwForm()}
+   <div class="card"><h2>💾 Säkerhetskopiera &amp; flytta</h2><p class="small">Spara en kod i Anteckningar eller skicka den till en annan iPad/mobil så att stjärnor, godis och kläder aldrig försvinner:</p><button class="big" style="width:100%" onclick="copyBackup()">📋 Kopiera sparningskod</button><textarea id="bkout" rows="2" readonly onclick="this.select()">${esc(makeBackupCode())}</textarea><p class="small" style="margin-top:10px"><b>Återställ från sparad kod:</b></p><textarea id="bkin" rows="2" placeholder="Klistra in sparningskoden (CAPY1:...) här"></textarea><button style="width:100%;background:var(--soft);font-weight:600" onclick="restoreBackup()">♻️ Återställ poäng &amp; läxor</button>${bkMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${bkMsg}</p>`:''}</div>`;
  }
  $('#app').innerHTML=h;
  if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
