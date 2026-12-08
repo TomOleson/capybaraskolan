@@ -2,6 +2,7 @@ SUBJ.push(['money','🪙 Pengar & växel']);
 
 const OBJ={coin:{n:'guldmynt',sg:'guldmynt'},apple:{n:'äpplen',sg:'äpple'},banana:{n:'bananer',sg:'banan'},cherry:{n:'körsbär',sg:'körsbär'},capy:{n:'capybaror',sg:'capybara'}};
 const OBJK=Object.keys(OBJ);
+const jsStr=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
 
 function itemIcon(t,cx,cy,r){
  if(t==='coin')return`<circle cx='${cx}' cy='${cy}' r='${r}' fill='#ffd166' stroke='#c98a00' stroke-width='1.5'/><circle cx='${cx}' cy='${cy}' r='${r*.6}' fill='none' stroke='#d49b00' stroke-width='1'/><circle cx='${cx-r*.28}' cy='${cy-r*.28}' r='${r*.16}' fill='#fff' opacity='.75'/>`;
@@ -304,18 +305,18 @@ function howBox(q,done){const w=q.how;if(!w)return'';let v='',tx='',tip='';
   tx=`<b>${esc(w.sv)}</b> heter <b>${esc(w.en)}</b> på engelska. ${w.tip}`;
   tip=`Säg det engelska ordet "${w.en}" högt tillsammans några gånger och peka på bilden!`;
   const plain=tx.replace(/<[^>]+>/g,'');
-  return`<div class='how'><p>${tx}</p><div class='row' style='margin-top:6px'><button class='small' style='padding:6px 10px;min-height:38px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakEn('${w.en.replace(/'/g,'')}')">🇬🇧 Lyssna: "${esc(w.en)}"</button><button class='small' style='padding:6px 10px;min-height:38px;background:var(--card)' onclick="say('${plain.replace(/'/g,'')}')">🔊 Förklaring</button></div><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`;
+  return`<div class='how'><p>${tx}</p><div class='row' style='margin-top:6px'><button class='small' style='padding:6px 10px;min-height:38px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakEn('${jsStr(w.en)}')">🇬🇧 Lyssna: "${esc(w.en)}"</button><button class='small' style='padding:6px 10px;min-height:38px;background:var(--card)' onclick="say('${jsStr(plain)}')">🔊 Förklaring</button></div><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`;
  }
  else if(w.t==='fr'){
   tx=`<b>${esc(w.sv)}</b> heter <b>${esc(w.fr)}</b> på franska. ${w.tip}`;
   tip=`Säg det franska ordet "${w.fr}" högt tillsammans – kanske vill hon visa Papi och Mami nästa gång ni pratar!`;
   const plain=tx.replace(/<[^>]+>/g,'');
-  return`<div class='how'><p>${tx}</p><div class='row' style='margin-top:6px'><button class='small' style='padding:6px 10px;min-height:38px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakFr('${w.fr.replace(/'/g,'')}')">🇫🇷 Lyssna: "${esc(w.fr)}"</button><button class='small' style='padding:6px 10px;min-height:38px;background:var(--card)' onclick="say('${plain.replace(/'/g,'')}')">🔊 Förklaring</button></div><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`;
+  return`<div class='how'><p>${tx}</p><div class='row' style='margin-top:6px'><button class='small' style='padding:6px 10px;min-height:38px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakFr('${jsStr(w.fr)}')">🇫🇷 Lyssna: "${esc(w.fr)}"</button><button class='small' style='padding:6px 10px;min-height:38px;background:var(--card)' onclick="say('${jsStr(plain)}')">🔊 Förklaring</button></div><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`;
  }
  else if(w.t==='subi'){v=w.vis;tx=w.tx;tip=`Uppmuntra henne att se grupperna (t.ex. en hel rad med 5, eller par om 2) i stället för att räkna ett föremål i taget.`}
- else if(w.t==='fact'){tx=done?`💡 <b>Visste du att:</b> ${w.tx}`:`🔎 <b>Ledtråd:</b> ${w.hint}`;tip=w.tip}
+ else if(w.t==='fact'){v=w.vis||'';tx=done?`💡 <b>Visste du att:</b> ${w.tx}`:`🔎 <b>Ledtråd:</b> ${w.hint}`;tip=w.tip}
  const plain=tx.replace(/<[^>]+>/g,'').replace(/\?/g,'vad');
- return`<div class='how'>${v}<p>${tx}</p><button class='small' style='padding:6px 12px;min-height:38px;background:var(--card)' onclick="say('${plain.replace(/'/g,'')}')">🔊 Läs förklaringen</button><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`;
+ return`<div class='how'>${v}<p>${tx}</p><button class='small' style='padding:6px 12px;min-height:38px;background:var(--card)' onclick="say('${jsStr(plain)}')">🔊 Läs förklaringen</button><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`;
 }
 
 /* --- GEOMETRI & SYMMETRI (LGR22 ÅK 1-3) --- */
@@ -383,7 +384,7 @@ function sumA(){if(R.k==='alphap'){const c=S.al.cur;let x='';if(c&&!c.rd){c.rd=1
 const DECK={};
 const SV_PIC={häst:'🐴',skola:'🏫',vänner:'🤝',kanin:'🐰',fågel:'🐦',sjö:'🏞️',tjej:'👧',glass:'🍦',stjärna:'⭐',lekplats:'🛝'};
 function pickFact(k,bank){if(!DECK[k]||!DECK[k].length)DECK[k]=shuf(bank.slice());const x=DECK[k].pop();
- return{q:x.q,v:x.v,o:shuf([x.a,...x.w]),a:x.a,how:{t:'fact',tx:x.tx,hint:x.hint,tip:x.tip}};
+ return{q:x.q,v:x.v,o:shuf([x.a,...x.w]),a:x.a,how:{t:'fact',vis:x.howVis||'',tx:x.tx,hint:x.hint,tip:x.tip}};
 }
 const near=(a)=>{const o=new Set([a]);for(const d of shuf([1,-1,2,-2,3,10,-10]))if(o.size<4&&a+d>=0)o.add(a+d);return shuf([...o])};
 const GEN={
@@ -450,11 +451,16 @@ const GEN={
   const w=DECK.en.pop();
   const sameCat=EN.filter(x=>x!==w&&x[2]===w[2]);
   const pool=sameCat.length>=3?sameCat:EN.filter(x=>x!==w);
-  const toSv=rnd(3)===0;
-  if(toSv){
+  const mode=rnd(3);
+  if(mode===0){
    const o=shuf([w[0],...shuf(pool).slice(0,3).map(x=>x[0])]);
-   const vis=langCardSvg(w)+`<button type='button' class='small' style='margin-top:4px;padding:6px 14px;min-height:40px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakEn('${w[1].replace(/'/g,'')}')">🇬🇧 Lyssna på “${esc(w[1])}”</button>`;
-   return{q:`Vad betyder det engelska ordet “${w[1]}”?`,v:vis,o,a:w[0],how:{t:'en',sv:w[0],en:w[1],tip:w[4]}};
+   const vis=`<div class='tag' style='margin-bottom:6px'>🎧 Hörförståelse • ${esc(w[2])}</div><button type='button' class='big' style='background:var(--sun);color:#4a3600;margin:4px auto;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 0 #c98a00' onclick="speakEn('${jsStr(w[1])}')">🇬🇧 Lyssna på engelska</button>`;
+   return{q:'Lyssna noga! Vad betyder det du hör?',v:vis,o,a:w[0],how:{t:'en',sv:w[0],en:w[1],tip:w[4]}};
+  }
+  if(mode===1){
+   const o=shuf([w[0],...shuf(pool).slice(0,3).map(x=>x[0])]);
+   const vis=langCardSvg(w)+`<button type='button' class='small' style='margin-top:4px;padding:6px 14px;min-height:40px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakEn('${jsStr(w[1])}')">🇬🇧 Lyssna på “${esc(w[1])}”</button>`;
+   return{q:`Vad betyder “${w[1]}” på engelska?`,v:vis,o,a:w[0],how:{t:'en',sv:w[0],en:w[1],tip:w[4]}};
   }
   const o=shuf([w[1],...shuf(pool).slice(0,3).map(x=>x[1])]);
   return{q:`Hur säger man “${w[0]}” på engelska?`,v:langCardSvg(w),o,a:w[1],how:{t:'en',sv:w[0],en:w[1],tip:w[4]}};
@@ -464,11 +470,16 @@ const GEN={
   const w=DECK.fr.pop();
   const sameCat=FR.filter(x=>x!==w&&x[2]===w[2]);
   const pool=sameCat.length>=3?sameCat:FR.filter(x=>x!==w);
-  const toSv=rnd(3)===0;
-  if(toSv){
+  const mode=rnd(3);
+  if(mode===0){
    const o=shuf([w[0],...shuf(pool).slice(0,3).map(x=>x[0])]);
-   const vis=langCardSvg(w)+`<button type='button' class='small' style='margin-top:4px;padding:6px 14px;min-height:40px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakFr('${w[1].replace(/'/g,'')}')">🇫🇷 Lyssna på “${esc(w[1])}”</button>`;
-   return{q:`Vad betyder det franska ordet “${w[1]}”?`,v:vis,o,a:w[0],how:{t:'fr',sv:w[0],fr:w[1],tip:w[4]}};
+   const vis=`<div class='tag' style='margin-bottom:6px'>🎧 Hörförståelse • ${esc(w[2])}</div><button type='button' class='big' style='background:var(--sun);color:#4a3600;margin:4px auto;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 0 #c98a00' onclick="speakFr('${jsStr(w[1])}')">🇫🇷 Lyssna på franska</button>`;
+   return{q:'Lyssna noga! Vad betyder det du hör?',v:vis,o,a:w[0],how:{t:'fr',sv:w[0],fr:w[1],tip:w[4]}};
+  }
+  if(mode===1){
+   const o=shuf([w[0],...shuf(pool).slice(0,3).map(x=>x[0])]);
+   const vis=langCardSvg(w)+`<button type='button' class='small' style='margin-top:4px;padding:6px 14px;min-height:40px;background:var(--sun);color:#4a3600;font-weight:600' onclick="speakFr('${jsStr(w[1])}')">🇫🇷 Lyssna på “${esc(w[1])}”</button>`;
+   return{q:`Vad betyder “${w[1]}” på franska?`,v:vis,o,a:w[0],how:{t:'fr',sv:w[0],fr:w[1],tip:w[4]}};
   }
   const o=shuf([w[1],...shuf(pool).slice(0,3).map(x=>x[1])]);
   return{q:`Hur säger man “${w[0]}” på franska?`,v:langCardSvg(w),o,a:w[1],how:{t:'fr',sv:w[0],fr:w[1],tip:w[4]}};
