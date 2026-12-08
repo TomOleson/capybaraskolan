@@ -20,16 +20,20 @@ st.textContent=`
 .tg-pair{background:var(--soft);border:2.5px solid var(--acc);border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:21px;font-weight:600}
 .tg-pair.r{background:var(--ok);color:#fff;border-color:var(--ok)}
 .tg-pair.w{background:var(--bad);color:#fff;border-color:var(--bad)}
+.rd-card{width:100%;display:flex;align-items:center;justify-content:center;padding:8px;margin:8px 0;background:var(--soft);border:3px solid rgba(47,143,131,.28);border-radius:20px;box-shadow:0 3px 0 rgba(35,64,59,.14)}
+.rd-card.r{background:var(--ok);border-color:#1f6e3f;box-shadow:0 3px 0 #1f6e3f}
+.rd-card.w{background:var(--bad);border-color:#9c3832;animation:dotShake .35s ease-in-out}
 `;
 document.head.appendChild(st);
 
 GAMES.push(
+ {k:'read',t:'📖 Läs & matcha',fn:'startRead()'},
  {k:'pop',t:'🎈 Panga ballonger',fn:'startPop()'},
  {k:'word',t:'🧩 Ordpussel',fn:'startWord()'},
  {k:'tongue',t:'🏍️ Tunggympa',fn:'startTongue()'}
 );
 
-let PO=null,WO=null,TG=null,WT=null,tgAudio=null,tgCtx=null;
+let PO=null,WO=null,TG=null,RD=null,WT=null,tgAudio=null,tgCtx=null;
 const badTgAudio={};
 const PITCH_UP={trad:1,drake:1,groda:1,brod:1};
 
@@ -61,7 +65,7 @@ function playCustomTg(base,fb){
 const wordSlug=w=>String(w).toLowerCase().replace(/å/g,'a').replace(/ä/g,'a').replace(/ö/g,'o').replace(/[^a-z0-9]/g,'');
 
 function playWordVoice(w,rate=0.9){
- playCustomTg('ord_'+wordSlug(w),()=>speak(String(w).toLowerCase(),1.05,rate));
+ playCustomTg('ord_'+wordSlug(w),()=>speak(String(w).toLowerCase(),1.18,rate));
 }
 
 CLEANUPS.push(()=>{clearTimeout(WT);stopTgAudio()});
@@ -128,6 +132,163 @@ function wordModeBar(game){
   <button class='${m==='r'?'on':''}' onclick='${fn}("r")'>🏍️ R-ord (övning)</button>
  </div>`;
 }
+
+/* --- 0. LÄS & MATCHA (LÄSFÖRSTÅELSE) --- */
+function sceneCardSvg(o){
+ const env=o.env||'meadow';
+ let bg='',fg='';
+ if(env==='night'){
+  bg=`<rect width='240' height='96' rx='14' fill='#1b2a4a'/><rect y='72' width='240' height='24' fill='#1e3a2f'/><circle cx='212' cy='22' r='12' fill='#ffd166'/><circle cx='218' cy='19' r='10' fill='#1b2a4a'/><circle cx='30' cy='18' r='2' fill='#fff'/><circle cx='168' cy='16' r='1.8' fill='#fff'/>`;
+ }else if(env==='snow'){
+  bg=`<rect width='240' height='96' rx='14' fill='#dbeafe'/><path d='M0 70 Q120 62 240 70 V96 H0 Z' fill='#fff'/><circle cx='208' cy='20' r='3' fill='#fff'/><circle cx='34' cy='24' r='2.5' fill='#fff'/><circle cx='158' cy='18' r='2.5' fill='#fff'/>`;
+ }else if(env==='beach'){
+  bg=`<rect width='240' height='58' fill='#e0f2fe'/><rect y='58' width='240' height='16' fill='#38bdf8'/><rect y='74' width='240' height='22' fill='#fde68a'/><circle cx='212' cy='20' r='11' fill='#fbbf24'/>`;
+ }else if(env==='sea'){
+  bg=`<rect width='240' height='36' fill='#e0f2fe'/><rect y='36' width='240' height='60' fill='#38bdf8'/><path d='M0 36 Q30 31 60 36 T120 36 T180 36 T240 36' stroke='#fff' stroke-width='2' fill='none'/>`;
+ }else{
+  bg=`<rect width='240' height='72' fill='#e0f2fe'/><rect y='72' width='240' height='24' fill='#4caf7a'/><circle cx='214' cy='20' r='11' fill='#fbbf24'/>`;
+ }
+
+ const c=o.c||'#ef4444',ax=o.ax||72,ay=o.ay||56;
+ let actor='';
+ if(o.a==='cat'){
+  actor=`<polygon points='${ax-18},${ay-10} ${ax-15},${ay-30} ${ax-3},${ay-16}' fill='${c}'/><polygon points='${ax+18},${ay-10} ${ax+15},${ay-30} ${ax+3},${ay-16}' fill='${c}'/><circle cx='${ax}' cy='${ay}' r='21' fill='${c}'/><circle cx='${ax-7}' cy='${ay-4}' r='2.8' fill='#fff'/><circle cx='${ax+7}' cy='${ay-4}' r='2.8' fill='#fff'/><circle cx='${ax-7}' cy='${ay-4}' r='1.5' fill='#222'/><circle cx='${ax+7}' cy='${ay-4}' r='1.5' fill='#222'/><polygon points='${ax-3},${ay+3} ${ax+3},${ay+3} ${ax},${ay+7}' fill='#f4a6a0'/>`;
+ }else if(o.a==='dog'){
+  actor=`<ellipse cx='${ax-22}' cy='${ay}' rx='8' ry='16' transform='rotate(14 ${ax-22} ${ay})' fill='#4a2c18'/><ellipse cx='${ax+22}' cy='${ay}' rx='8' ry='16' transform='rotate(-14 ${ax+22} ${ay})' fill='#4a2c18'/><circle cx='${ax}' cy='${ay}' r='21' fill='${c}'/><ellipse cx='${ax}' cy='${ay+8}' rx='11' ry='8' fill='#f7dfc2'/><circle cx='${ax-7}' cy='${ay-4}' r='2.6' fill='#fff'/><circle cx='${ax+7}' cy='${ay-4}' r='2.6' fill='#fff'/><circle cx='${ax-7}' cy='${ay-4}' r='1.4' fill='#222'/><circle cx='${ax+7}' cy='${ay-4}' r='1.4' fill='#222'/><circle cx='${ax}' cy='${ay+5}' r='3.5' fill='#222'/>`;
+ }else if(o.a==='fox'){
+  actor=`<polygon points='${ax-18},${ay-8} ${ax-15},${ay-30} ${ax-2},${ay-15}' fill='${c}'/><polygon points='${ax+18},${ay-8} ${ax+15},${ay-30} ${ax+2},${ay-15}' fill='${c}'/><polygon points='${ax-22},${ay-4} ${ax},${ay+22} ${ax+22},${ay-4} ${ax+10},${ay-16} ${ax-10},${ay-16}' fill='${c}'/><polygon points='${ax-22},${ay-4} ${ax},${ay+22} ${ax-9},${ay+2}' fill='#fff'/><polygon points='${ax+22},${ay-4} ${ax},${ay+22} ${ax+9},${ay+2}' fill='#fff'/><circle cx='${ax-7}' cy='${ay-4}' r='2.3' fill='#222'/><circle cx='${ax+7}' cy='${ay-4}' r='2.3' fill='#222'/><circle cx='${ax}' cy='${ay+19}' r='3.5' fill='#222'/>`;
+ }else if(o.a==='frog'){
+  actor=`<circle cx='${ax-12}' cy='${ay-16}' r='8' fill='${c}'/><circle cx='${ax+12}' cy='${ay-16}' r='8' fill='${c}'/><circle cx='${ax-12}' cy='${ay-16}' r='3.5' fill='#fff'/><circle cx='${ax+12}' cy='${ay-16}' r='3.5' fill='#fff'/><circle cx='${ax-12}' cy='${ay-16}' r='1.8' fill='#222'/><circle cx='${ax+12}' cy='${ay-16}' r='1.8' fill='#222'/><ellipse cx='${ax}' cy='${ay+2}' rx='24' ry='16' fill='${c}'/><path d='M${ax-11} ${ay+6} Q${ax} ${ay+14} ${ax+11} ${ay+6}' stroke='#14302c' stroke-width='2' fill='none' stroke-linecap='round'/>`;
+ }else if(o.a==='capy'){
+  actor=`<ellipse cx='${ax}' cy='${ay+2}' rx='25' ry='18' fill='#b8824a'/><circle cx='${ax-15}' cy='${ay-14}' r='6' fill='#784b22'/><circle cx='${ax+15}' cy='${ay-14}' r='6' fill='#784b22'/><ellipse cx='${ax}' cy='${ay+6}' rx='13' ry='9' fill='#784b22'/><circle cx='${ax-10}' cy='${ay-3}' r='2.5' fill='#222'/><circle cx='${ax+10}' cy='${ay-3}' r='2.5' fill='#222'/>`;
+ }else if(o.a==='bird'){
+  actor=`<ellipse cx='${ax}' cy='${ay}' rx='18' ry='14' fill='${c}'/><polygon points='${ax-16},${ay} ${ax-26},${ay-7} ${ax-26},${ay+7}' fill='${c}'/><polygon points='${ax+17},${ay-2} ${ax+26},${ay+1} ${ax+17},${ay+4}' fill='#f59e0b'/><circle cx='${ax+8}' cy='${ay-4}' r='2.4' fill='#222'/>`;
+ }else if(o.a==='fish'){
+  const cnt=o.cnt||1;
+  for(let i=0;i<cnt;i++){
+   const fx=ax+(i-(cnt-1)/2)*52,fy=ay+(i%2?5:-4);
+   actor+=`<polygon points='${fx+16},${fy} ${fx+28},${fy-9} ${fx+28},${fy+9}' fill='${c}'/><ellipse cx='${fx}' cy='${fy}' rx='18' ry='10' fill='${c}'/><circle cx='${fx-9}' cy='${fy-2}' r='2' fill='#222'/>`;
+  }
+ }
+
+ if(o.hat){
+  actor+=`<rect x='${ax-18}' y='${ay-22}' width='36' height='5' rx='2.5' fill='${o.hat}'/><rect x='${ax-11}' y='${ay-35}' width='22' height='14' rx='3' fill='${o.hat}'/>`;
+ }
+ if(o.crown){
+  actor+=`<polygon points='${ax-14},${ay-20} ${ax-14},${ay-34} ${ax-5},${ay-26} ${ax},${ay-36} ${ax+5},${ay-26} ${ax+14},${ay-34} ${ax+14},${ay-20}' fill='#ffd166' stroke='#b45309' stroke-width='1.5'/>`;
+ }
+ if(o.sleep){
+  actor+=`<text x='${ax+24}' y='${ay-12}' font-size='13' font-weight='700' fill='${env==='night'?'#ffd166':'#2f8f83'}'>zZz</text>`;
+ }
+
+ const px=o.px||154,py=o.py||62,pc=o.pc||'#ef4444';
+ if(o.prop==='apple'){
+  fg=`<circle cx='${px}' cy='${py}' r='14' fill='${pc}'/><path d='M${px} ${py-13} V${py-20}' stroke='#6b4428' stroke-width='2.5'/><ellipse cx='${px+6}' cy='${py-18}' rx='6' ry='3' transform='rotate(-20 ${px+6} ${py-18})' fill='#2e9e5b'/>`;
+ }else if(o.prop==='ball'){
+  fg=`<circle cx='${px}' cy='${py}' r='15' fill='${pc}' stroke='#fff' stroke-width='2'/><path d='M${px-11} ${py-9} Q${px} ${py} ${px+11} ${py+9}' stroke='#fff' stroke-width='2' fill='none'/>`;
+ }else if(o.prop==='book'){
+  fg=`<rect x='${px-18}' y='${py-12}' width='36' height='26' rx='4' fill='${pc}' stroke='#fff' stroke-width='2'/><line x1='${px}' y1='${py-12}' x2='${px}' y2='${py+14}' stroke='#fff' stroke-width='2'/>`;
+ }else if(o.prop==='cake'){
+  fg=`<rect x='${px-18}' y='${py-4}' width='36' height='18' rx='4' fill='#f472b6'/><rect x='${px-18}' y='${py-8}' width='36' height='6' rx='3' fill='#fff'/><line x1='${px}' y1='${py-8}' x2='${px}' y2='${py-17}' stroke='#facc15' stroke-width='3'/><circle cx='${px}' cy='${py-20}' r='3' fill='#ff9f1c'/>`;
+ }else if(o.prop==='boat'){
+  fg=`<polygon points='${px},${py-24} ${px},${py} ${px-18},${py}' fill='#fff'/><path d='M${px-24} ${py+2} H${px+24} L${px+18} ${py+13} H${px-18} Z' fill='${pc}'/>`;
+ }else if(o.prop==='tree'){
+  fg=`<rect x='${px-6}' y='${py-12}' width='12' height='32' fill='#784b22'/><circle cx='${px}' cy='${py-24}' r='22' fill='#2e9e5b'/><circle cx='${px-14}' cy='${py-16}' r='15' fill='#4caf7a'/><circle cx='${px+14}' cy='${py-16}' r='15' fill='#4caf7a'/>`;
+ }
+ return`<svg viewBox='0 0 240 96' width='230' style='display:block;border-radius:14px'>${bg}${fg}${actor}</svg>`;
+}
+
+const READ_BANK=[
+ {s:'En röd katt har en gul hatt.',
+  opts:[{a:'cat',c:'#ef4444',hat:'#facc15',ax:120,ay:62},{a:'cat',c:'#3b82f6',hat:'#facc15',ax:120,ay:62},{a:'cat',c:'#ef4444',crown:1,ax:120,ay:62}]},
+ {s:'En blå fågel flyger över en grön båt.',
+  opts:[{a:'bird',c:'#3b82f6',ax:120,ay:24,prop:'boat',pc:'#2e9e5b',px:120,py:66},{a:'bird',c:'#ef4444',ax:120,ay:24,prop:'boat',pc:'#2e9e5b',px:120,py:66},{a:'bird',c:'#3b82f6',ax:120,ay:24,prop:'boat',pc:'#facc15',px:120,py:66}]},
+ {s:'Capybaran äter ett rött äpple i snön.',
+  opts:[{a:'capy',env:'snow',ax:76,ay:58,prop:'apple',pc:'#ef4444',px:158,py:64},{a:'capy',env:'snow',ax:76,ay:58,prop:'cake',px:158,py:64},{a:'capy',env:'meadow',ax:76,ay:58,prop:'apple',pc:'#ef4444',px:158,py:64}]},
+ {s:'En svart hund sover under månen.',
+  opts:[{a:'dog',c:'#1e293b',env:'night',sleep:1,ax:116,ay:62},{a:'dog',c:'#d97706',env:'night',sleep:1,ax:116,ay:62},{a:'dog',c:'#1e293b',env:'meadow',sleep:1,ax:116,ay:62}]},
+ {s:'En grön groda sitter på en gul boll.',
+  opts:[{a:'frog',c:'#2e9e5b',ax:120,ay:34,prop:'ball',pc:'#facc15',px:120,py:66},{a:'frog',c:'#2e9e5b',ax:120,ay:34,prop:'apple',pc:'#ef4444',px:120,py:66},{a:'frog',c:'#3b82f6',ax:120,ay:34,prop:'ball',pc:'#facc15',px:120,py:66}]},
+ {s:'Räven läser en blå bok på stranden.',
+  opts:[{a:'fox',c:'#e66c2c',env:'beach',ax:74,ay:56,prop:'book',pc:'#3b82f6',px:158,py:62},{a:'fox',c:'#e66c2c',env:'beach',ax:74,ay:56,prop:'cake',px:158,py:62},{a:'cat',c:'#1e293b',env:'beach',ax:74,ay:56,prop:'book',pc:'#3b82f6',px:158,py:62}]},
+ {s:'Två gula fiskar simmar under en grön båt.',
+  opts:[{a:'fish',c:'#facc15',cnt:2,env:'sea',ax:120,ay:66,prop:'boat',pc:'#2e9e5b',px:120,py:28},{a:'fish',c:'#facc15',cnt:1,env:'sea',ax:120,ay:66,prop:'boat',pc:'#2e9e5b',px:120,py:28},{a:'fish',c:'#ef4444',cnt:2,env:'sea',ax:120,ay:66,prop:'boat',pc:'#2e9e5b',px:120,py:28}]},
+ {s:'En rosa katt har en gul krona.',
+  opts:[{a:'cat',c:'#f472b6',crown:1,ax:120,ay:62},{a:'cat',c:'#f472b6',hat:'#3b82f6',ax:120,ay:62},{a:'cat',c:'#facc15',crown:1,ax:120,ay:62}]},
+ {s:'Hunden har en blå hatt och en röd boll.',
+  opts:[{a:'dog',c:'#c69359',hat:'#3b82f6',ax:76,ay:60,prop:'ball',pc:'#ef4444',px:162,py:64},{a:'dog',c:'#c69359',hat:'#ef4444',ax:76,ay:60,prop:'ball',pc:'#ef4444',px:162,py:64},{a:'cat',c:'#c69359',hat:'#3b82f6',ax:76,ay:60,prop:'ball',pc:'#ef4444',px:162,py:64}]},
+ {s:'En grön groda sover under ett träd.',
+  opts:[{a:'frog',c:'#2e9e5b',sleep:1,ax:72,ay:62,prop:'tree',px:166,py:58},{a:'frog',c:'#2e9e5b',sleep:1,ax:72,ay:62,prop:'boat',pc:'#3b82f6',px:166,py:62},{a:'fox',c:'#e66c2c',sleep:1,ax:72,ay:62,prop:'tree',px:166,py:58}]},
+ {s:'Capybaran har en gul krona och äter tårta.',
+  opts:[{a:'capy',crown:1,ax:76,ay:60,prop:'cake',px:160,py:62},{a:'capy',hat:'#3b82f6',ax:76,ay:60,prop:'cake',px:160,py:62},{a:'capy',crown:1,ax:76,ay:60,prop:'apple',pc:'#ef4444',px:160,py:62}]},
+ {s:'Tre blå fiskar simmar i havet.',
+  opts:[{a:'fish',c:'#3b82f6',cnt:3,env:'sea',ax:120,ay:64},{a:'fish',c:'#3b82f6',cnt:2,env:'sea',ax:120,ay:64},{a:'fish',c:'#facc15',cnt:3,env:'sea',ax:120,ay:64}]},
+ {s:'En gul hund äter tårta i natten.',
+  opts:[{a:'dog',c:'#facc15',env:'night',ax:76,ay:58,prop:'cake',px:160,py:62},{a:'dog',c:'#facc15',env:'night',ax:76,ay:58,prop:'apple',pc:'#ef4444',px:160,py:62},{a:'dog',c:'#facc15',env:'meadow',ax:76,ay:58,prop:'cake',px:160,py:62}]},
+ {s:'Räven har en grön hatt och läser en bok.',
+  opts:[{a:'fox',c:'#e66c2c',hat:'#2e9e5b',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62},{a:'fox',c:'#e66c2c',hat:'#ef4444',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62},{a:'capy',hat:'#2e9e5b',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62}]}
+];
+
+function startRead(){
+ const qs=shuf(READ_BANK).slice(0,5).map(item=>{
+  const tagged=item.opts.map((o,i)=>({...o,ok:i===0}));
+  return{s:item.s,opts:shuf(tagged),tries:0,done:0,pick:null,fb:null};
+ });
+ RD={qs,k:0,firstTry:0};
+ view='read';render();
+}
+
+function sayReadCur(){
+ if(RD&&RD.qs[RD.k])say(RD.qs[RD.k].s);
+}
+
+function pickReadOpt(idx){
+ if(!RD)return;
+ const q=RD.qs[RD.k];
+ if(!q||q.done)return;
+ const opt=q.opts[idx];
+ if(!opt)return;
+ q.pick=idx;
+ if(opt.ok){
+  q.done=1;
+  if(q.tries===0)RD.firstTry++;
+  S.stars++;save();
+  q.fb=`✅ ${PR[rnd(PR.length)]} +1 ⭐`;
+  cvoice(clean(q.fb),1);
+ }else{
+  q.tries++;beep(0);
+  q.fb='💛 Nästan! Läs meningen en gång till och titta noga på färgerna och sakerna.';
+ }
+ render();
+}
+
+function nextRead(){
+ RD.k++;
+ if(RD.k>=RD.qs.length){
+  RD.sum=dayInc()+weekInc('read');
+  if(RD.firstTry===RD.qs.length){S.stars+=2;save();RD.bonus=1}
+ }
+ render();
+}
+
+function readView(){
+ const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
+ if(RD.k>=RD.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Alla ${RD.qs.length} meningar klarade!</h2>${RD.sum||''}${RD.bonus?'<p>🎉 Alla på första försöket! +2 extra ⭐</p>':''}<button class='big' onclick='startRead()'>Läs fler meningar</button></div>`;
+ const q=RD.qs[RD.k];
+ const cards=q.opts.map((o,i)=>{
+  const cls=q.done&&o.ok?'r':(q.pick===i&&!o.ok?'w':'');
+  return`<button class='rd-card ${cls}' onclick='pickReadOpt(${i})'>${sceneCardSvg(o)}</button>`;
+ }).join('');
+ return b+`<div class='bar'><i style='width:${RD.k/RD.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
+  <div class='tag'>Läs meningen &amp; välj rätt bild</div>
+  <div class='q' style='font-size:23px;line-height:1.4;margin:6px 0'>${esc(q.s)}</div>
+  <div class='qtools'><button onclick='sayReadCur()'>🔊 Hjälp mig läsa</button></div>
+  <div style='margin-top:6px'>${cards}</div>
+  ${q.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px'>${avStage(76,q.done?'ok':'bad')}<p class='q' style='margin:0;font-size:19px'>${q.fb}</p></div>`:''}
+  ${q.done?`<button class='big' style='width:100%;margin-top:10px' onclick='nextRead()'>Nästa mening →</button>`:''}
+ </div>`;
+}
+CUSTOM_VIEWS.read={render:readView};
 
 /* --- 1. PANGA BALLONGER --- */
 function balloonsSvg(left){
@@ -439,7 +600,7 @@ function pickTgPair(idx){
 function playSpringCur(){
  if(!TG)return;
  const sp=TG.spring;
- playCustomTg(sp.id,()=>speak(sp.say,1.05,.85));
+ playCustomTg(sp.id,()=>speak(sp.say,1.18,.85));
 }
 
 function finishTongue(){
@@ -581,6 +742,10 @@ function tongueView(){
 }
 CUSTOM_VIEWS.tongue={render:tongueView,init:initTongue};
 
+window.startRead=startRead;
+window.sayReadCur=sayReadCur;
+window.pickReadOpt=pickReadOpt;
+window.nextRead=nextRead;
 window.startPop=startPop;
 window.sayPopHint=sayPopHint;
 window.togglePopPic=togglePopPic;
