@@ -49,7 +49,13 @@ function playCustomTg(base,fb){
   const p=a.play();
   if(p&&p.catch)p.catch(()=>tryExt(exts.slice(1)));
  };
- tryExt(['mp3','m4a']);
+ tryExt(['m4a','mp3']);
+}
+
+const wordSlug=w=>String(w).toLowerCase().replace(/å/g,'a').replace(/ä/g,'a').replace(/ö/g,'o').replace(/[^a-z0-9]/g,'');
+
+function playWordVoice(w,rate=0.9){
+ playCustomTg('ord_'+wordSlug(w),()=>speak(String(w).toLowerCase(),1.05,rate));
 }
 
 CLEANUPS.push(()=>{clearTimeout(WT);stopTgAudio()});
@@ -83,6 +89,16 @@ const WORD_BANK=[
   v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><polygon points='84,42 52,18 64,52' fill='#2e9e5b'/><ellipse cx='104' cy='54' rx='28' ry='18' fill='#4caf7a' stroke='#1b5e36' stroke-width='2'/><circle cx='132' cy='40' r='15' fill='#4caf7a' stroke='#1b5e36' stroke-width='2'/><circle cx='136' cy='36' r='3' fill='#222'/><polygon points='148,40 174,32 164,42 176,48 148,46' fill='#ff9f1c'/><polygon points='148,41 164,38 160,44' fill='#ffd166'/></svg>`},
  {w:'BRÖD',cat:'📖 Vardag',hint:'Nybakat i ugnen som man brer smör och ost på.',
   v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef9c3'/><path d='M52 54 A48 28 0 0 1 148 54 V70 H52 Z' fill='#d97706' stroke='#78350f' stroke-width='2'/><path d='M78 36 L86 46 M100 33 L106 44 M120 36 L126 46' stroke='#fef3c7' stroke-width='3' stroke-linecap='round'/></svg>`},
+ {w:'ROS',cat:'🌿 Natur & NO',hint:'En röd blomma med gröna blad och taggar på stjälken.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#ffe4e6'/><line x1='100' y1='42' x2='100' y2='82' stroke='#2e9e5b' stroke-width='4.5' stroke-linecap='round'/><ellipse cx='114' cy='62' rx='12' ry='6' transform='rotate(-25 114 62)' fill='#2e9e5b'/><ellipse cx='86' cy='68' rx='11' ry='5.5' transform='rotate(25 86 68)' fill='#4caf7a'/><circle cx='100' cy='32' r='19' fill='#e11d48'/><path d='M89 30 Q100 18 111 30 Q105 42 93 36' stroke='#fda4af' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>`},
+ {w:'RIS',cat:'📖 Vardag',hint:'Små vita gryn i en skål som man kokar till middag.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><path d='M62 46 H138 A38 32 0 0 1 62 46 Z' fill='#2f8f83'/><path d='M68 46 Q100 22 132 46 Z' fill='#fff'/><ellipse cx='90' cy='38' rx='4' ry='2' fill='#cbd5e1'/><ellipse cx='104' cy='35' rx='4' ry='2' fill='#cbd5e1'/><ellipse cx='114' cy='41' rx='4' ry='2' fill='#cbd5e1'/></svg>`},
+ {w:'GRIS',cat:'🐾 Djur',hint:'Ett rosa bondgårdsdjur med knorr på svansen.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fce7f3'/><polygon points='74,38 76,16 92,30' fill='#f472b6'/><polygon points='126,38 124,16 108,30' fill='#f472b6'/><circle cx='100' cy='50' r='28' fill='#f9a8d4'/><ellipse cx='100' cy='56' rx='13' ry='9' fill='#f472b6'/><circle cx='95' cy='56' r='2.5' fill='#831843'/><circle cx='105' cy='56' r='2.5' fill='#831843'/><circle cx='89' cy='42' r='3.5' fill='#222'/><circle cx='111' cy='42' r='3.5' fill='#222'/></svg>`},
+ {w:'ORM',cat:'🌿 Natur & NO',hint:'Ringlar fram i gräset utan ben och väser sss.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dcfce7'/><path d='M44 64 Q64 36 86 58 T128 54 Q146 38 158 44' fill='none' stroke='#2e9e5b' stroke-width='12' stroke-linecap='round'/><circle cx='158' cy='44' r='9' fill='#2e9e5b'/><circle cx='160' cy='41' r='2.5' fill='#fff'/><circle cx='161' cy='41' r='1.3' fill='#222'/><path d='M167 45 L178 42 M167 45 L178 49' stroke='#ef4444' stroke-width='2' stroke-linecap='round'/></svg>`},
+ {w:'RAKET',cat:'🌍 Samhälle & SO',hint:'Flyger med eld och rök rakt upp mot rymden.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#1b2a4a'/><polygon points='100,12 84,36 116,36' fill='#ef4444'/><rect x='84' y='36' width='32' height='30' fill='#f8fafc'/><polygon points='84,52 70,68 84,66' fill='#ef4444'/><polygon points='116,52 130,68 116,66' fill='#ef4444'/><circle cx='100' cy='48' r='7' fill='#38bdf8' stroke='#1e293b' stroke-width='2'/><polygon points='90,66 110,66 100,84' fill='#ff9f1c'/><polygon points='94,66 106,66 100,77' fill='#ffd166'/></svg>`},
  {w:'SVAMP',cat:'🌿 Natur & NO',hint:'Växer i skogen på hösten, den röda med vita prickar är giftig.',
   v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><rect x='90' y='46' width='20' height='32' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='2'/><path d='M62 48 A38 32 0 0 1 138 48 Z' fill='#dc2626'/><circle cx='84' cy='34' r='4.5' fill='#fff'/><circle cx='104' cy='26' r='5' fill='#fff'/><circle cx='118' cy='38' r='4' fill='#fff'/></svg>`},
  {w:'BOK',cat:'📖 Vardag',hint:'Man läser i den för att upptäcka sagor och fakta.',
@@ -93,6 +109,19 @@ const WORD_BANK=[
   v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><path d='M100 14 L128 26 V48 C128 66 100 78 100 78 C100 78 72 66 72 48 V26 Z' fill='#1d4ed8' stroke='#ffd166' stroke-width='3'/><polygon points='100,30 104,41 116,41 106,48 110,59 100,52 90,59 94,48 84,41 96,41' fill='#ffd166'/></svg>`}
 ];
 window.WORD_BANK=WORD_BANK;
+
+function getWordPool(){
+ const rList=WORD_BANK.filter(x=>x.w.includes('R'));
+ return(S.wmode==='r'&&rList.length>=5)?rList:WORD_BANK;
+}
+
+function wordModeBar(game){
+ const m=S.wmode||'all',fn=game==='pop'?'startPop':'startWord';
+ return`<div class='strat-grid' style='margin-bottom:8px'>
+  <button class='${m==='all'?'on':''}' onclick='${fn}("all")'>🎲 Alla ord</button>
+  <button class='${m==='r'?'on':''}' onclick='${fn}("r")'>🏍️ R-ord (övning)</button>
+ </div>`;
+}
 
 /* --- 1. PANGA BALLONGER --- */
 function balloonsSvg(left){
@@ -112,8 +141,9 @@ function balloonsSvg(left){
  return s+'</svg>';
 }
 
-function startPop(){
- PO={qs:shuf(WORD_BANK).slice(0,5),k:0,ok:0,guessed:[],left:6,done:0,fb:null,showPic:true};
+function startPop(mode){
+ if(mode!==undefined){S.wmode=mode;save()}
+ PO={qs:shuf(getWordPool()).slice(0,5),k:0,ok:0,guessed:[],left:6,done:0,fb:null,showPic:true};
  view='pop';render();
 }
 
@@ -166,7 +196,7 @@ function popView(){
  const q=PO.qs[PO.k];
  const slots=[...q.w].map(c=>{const rev=PO.done||PO.guessed.includes(c);return`<div class='wslot ${rev?(PO.done===-1&&!PO.guessed.includes(c)?'filled':'right'):''}'>${rev?c:''}</div>`}).join('');
  const keys=AL.map(ch=>{const u=PO.guessed.includes(ch);return`<button class='${u?(q.w.includes(ch)?'hit':'miss'):''}' ${u?'disabled':''} onclick='guessPop("${ch}")'>${ch}</button>`}).join('');
- return b+`<div class='bar'><i style='width:${PO.k/PO.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
+ return b+`<div class='card' style='padding:10px 12px'>${wordModeBar('pop')}<div class='bar'><i style='width:${PO.k/PO.qs.length*100}%'></i></div></div><div class='card' style='text-align:center'>
   <div class='tag'>${q.cat}</div>
   <div class='q'>Gissa ordet innan ballongerna smäller!</div>
   <div class='qtools'><button onclick='sayPopHint()'>🔊 Ledtråd</button><button onclick='togglePopPic()'>🖼️ ${PO.showPic?'Dölj bild':'Visa bild'}</button></div>
@@ -187,15 +217,16 @@ function mkWordItem(item){
  return{...item,tiles:scr,slots:Array(item.w.length).fill(null),tries:0,done:0,fb:null,showHow:false};
 }
 
-function startWord(){
+function startWord(mode){
+ if(mode!==undefined){S.wmode=mode;save()}
  clearTimeout(WT);
- WO={qs:shuf(WORD_BANK).slice(0,5).map(mkWordItem),k:0,firstTry:0};
+ WO={qs:shuf(getWordPool()).slice(0,5).map(mkWordItem),k:0,firstTry:0};
  view='word';render();
- WT=setTimeout(()=>{if(view==='word'&&WO&&WO.qs[0])speak(WO.qs[0].w.toLowerCase(),1.05,.9)},250);
+ WT=setTimeout(()=>{if(view==='word'&&WO&&WO.qs[0])playWordVoice(WO.qs[0].w,.9)},250);
 }
 
 function sayWordCur(){
- if(WO&&WO.qs[WO.k])speak(WO.qs[WO.k].w.toLowerCase(),1.05,.88);
+ if(WO&&WO.qs[WO.k])playWordVoice(WO.qs[WO.k].w,.88);
 }
 
 function toggleWordHow(){
@@ -249,7 +280,7 @@ function nextWord(){
   if(WO.firstTry===WO.qs.length){S.stars+=2;save();WO.bonus=1}
  }else{
   const nx=WO.qs[WO.k];
-  WT=setTimeout(()=>{if(view==='word'&&WO)speak(nx.w.toLowerCase(),1.05,.9)},250);
+  WT=setTimeout(()=>{if(view==='word'&&WO)playWordVoice(nx.w,.9)},250);
  }
  render();
 }
@@ -260,7 +291,7 @@ function wordView(){
  const q=WO.qs[WO.k];
  const slots=q.slots.map((tIdx,sIdx)=>{const ch=tIdx!==null?q.tiles[tIdx]:'',ok=q.tries>0&&ch===q.w[sIdx],cls=q.done?'right':ch?(ok?'hintok':'filled'):'';return`<button class='wslot ${cls}' onclick='unpickWordSlot(${sIdx})'>${ch}</button>`}).join('');
  const tiles=q.tiles.map((ch,tIdx)=>`<button class='wtile ${q.slots.includes(tIdx)?'used':''}' onclick='pickWordTile(${tIdx})'>${ch}</button>`).join('');
- return b+`<div class='bar'><i style='width:${WO.k/WO.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
+ return b+`<div class='card' style='padding:10px 12px'>${wordModeBar('word')}<div class='bar'><i style='width:${WO.k/WO.qs.length*100}%'></i></div></div><div class='card' style='text-align:center'>
   <div class='tag'>${q.cat}</div>
   <div class='q'>Bygg ordet som bilden visar!</div>
   <div class='qtools'><button onclick='sayWordCur()'>🔊 Lyssna på ordet</button><button onclick='toggleWordHow()'>💡 ${q.showHow?'Dölj ledtråd':'Ledtråd'}</button></div>
@@ -469,7 +500,13 @@ document.addEventListener('pointerup',()=>{
 
 function tongueView(){
  const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
- if(TG.done)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(190,'ok')}</div><h2>Grymt bra tunggympa! +2 ⭐</h2>${TG.sum||''}<p class='small'>Varje gång du leker med tungspetsen blir den starkare och smidigare!</p><button class='big' onclick='startTongue(${(TG.ti+1)%TG_TRACKS.length})'>Kör en runda till</button></div>`;
+ if(TG.done)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(190,'ok')}</div><h2>Grymt bra tunggympa! +2 ⭐</h2>${TG.sum||''}<p class='small'>Fortsätt öva R-orden i spelen eller kör en runda till:</p>
+  <div class='row' style='margin-top:8px'>
+   <button class='big' onclick='startWord("r")'>🧩 Ordpussel med R</button>
+   <button class='big' onclick='startPop("r")'>🎈 Panga R-ballonger</button>
+  </div>
+  <button style='width:100%;margin-top:8px' onclick='startTongue(${(TG.ti+1)%TG_TRACKS.length})'>🏍️ Kör tunggympa igen</button>
+ </div>`;
  const pct=(TG.step/4)*100;
  if(TG.step===0){
   return b+`<div class='bar'><i style='width:${pct}%'></i></div><div class='card' style='text-align:center'>
