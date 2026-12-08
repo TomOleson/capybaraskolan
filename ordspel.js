@@ -4,16 +4,22 @@ st.textContent=`
 .wslots{display:flex;justify-content:center;gap:6px;margin:10px 0;flex-wrap:wrap}
 .wslot{width:44px;height:52px;border-radius:14px;border:2.5px dashed var(--acc);background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;padding:0;min-height:52px}
 .wslot.filled{border-style:solid;background:var(--card)}
-.wslot.right{background:var(--ok);color:#fff;border-color:var(--ok);border-style:solid}
-.wslot.hintok{border-color:var(--ok);border-style:solid;box-shadow:0 0 0 2px rgba(46,158,91,.3)}
+.wslot.filled.vow{background:#fff1f2;color:#be123c;border-color:#fb7185}
+.wslot.filled.con{background:#eff6ff;color:#1d4ed8;border-color:#60a5fa}
+.wslot.right{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important;border-style:solid}
+.wslot.hintok{border-color:var(--ok)!important;border-style:solid;box-shadow:0 0 0 2px rgba(46,158,91,.35)}
 .wtiles{display:flex;justify-content:center;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
 .wtile{width:48px;height:52px;border-radius:14px;background:var(--sun);color:#4a3600;font-size:25px;font-weight:600;padding:0;min-height:52px;box-shadow:0 3px 0 #c98a00}
+.wtile.vow{background:#ffe4e6;color:#9f1239;box-shadow:0 3px 0 #f43f5e}
+.wtile.con{background:#dbeafe;color:#1e3a8a;box-shadow:0 3px 0 #3b82f6}
 .wtile:active{transform:translateY(2px);box-shadow:none}
 .wtile.used{opacity:.25;pointer-events:none;box-shadow:none}
 .kb{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:10px}
 .kb button{width:38px;height:44px;min-height:44px;padding:0;border-radius:11px;background:var(--soft);font-size:18px;font-weight:600}
-.kb button.hit{background:var(--ok);color:#fff;opacity:.9}
-.kb button.miss{background:var(--bad);color:#fff;opacity:.45}
+.kb button.vow{background:#ffe4e6;color:#9f1239}
+.kb button.con{background:#dbeafe;color:#1e3a8a}
+.kb button.hit{background:var(--ok)!important;color:#fff!important;opacity:.9}
+.kb button.miss{background:var(--bad)!important;color:#fff!important;opacity:.45}
 .tag{display:inline-block;background:var(--soft);color:var(--acc);border-radius:12px;padding:3px 10px;font-size:14px;font-weight:600;margin-bottom:4px}
 .tg-pad{background:var(--sun);color:#4a3600;font-size:20px;font-weight:600;border-radius:18px;padding:14px 10px;box-shadow:0 4px 0 #c98a00;width:100%;margin:5px 0}
 .tg-pad.done{background:var(--ok);color:#fff;box-shadow:0 4px 0 #1f6e3f}
@@ -25,6 +31,10 @@ st.textContent=`
 .rd-card.w{background:var(--bad);border-color:#9c3832;animation:dotShake .35s ease-in-out}
 `;
 document.head.appendChild(st);
+
+const VOWELS='AEOUYÅÄÖ';
+const isVowel=ch=>VOWELS.includes(String(ch).toUpperCase());
+const PHONEME_MAP={R:'rrr',S:'sss',F:'fff',M:'mmm',N:'nnn',L:'lll',V:'vvv',H:'hhh',J:'jjj',K:'k',P:'p',T:'t',B:'b',D:'d',G:'g',C:'s',Z:'sss',X:'ks',W:'v',Q:'k'};
 
 /* Lägg till filnamn utan ändelse här när du laddar upp egna bilder i mappen bilder/ (t.ex. bilder/drake.webp) */
 const CUSTOM_IMG=[
@@ -115,6 +125,14 @@ const wordSlug=w=>String(w).toLowerCase().replace(/å/g,'a').replace(/ä/g,'a').
 
 function playWordVoice(w,rate=0.9){
  playCustomTg('ord_'+wordSlug(w),()=>speak(String(w).toLowerCase(),1.18,rate));
+}
+
+function soundOutCurWord(){
+ if(!WO||!WO.qs[WO.k])return;
+ stopTgAudio();
+ const w=WO.qs[WO.k].w;
+ const parts=[...String(w).toUpperCase()].map(ch=>PHONEME_MAP[ch]||ch.toLowerCase());
+ speak(parts.join(' , ')+' ... '+String(w).toLowerCase(),1.18,0.78);
 }
 
 CLEANUPS.push(()=>{clearTimeout(WT);stopTgAudio()});
@@ -248,40 +266,46 @@ function sceneCardSvg(o){
 }
 
 const READ_BANK=[
- {s:'En röd katt har en gul hatt.',
+ {s:'En röd katt har en gul hatt.',kw:['röd','katt','gul','hatt'],tip:'Titta noga på kattens färg och vad den har på huvudet!',
   opts:[{a:'cat',c:'#ef4444',hat:'#facc15',ax:120,ay:62},{a:'cat',c:'#3b82f6',hat:'#facc15',ax:120,ay:62},{a:'cat',c:'#ef4444',crown:1,ax:120,ay:62}]},
- {s:'En blå fågel flyger över en grön båt.',
+ {s:'En blå fågel flyger över en grön båt.',kw:['blå','fågel','över','grön','båt'],tip:'Kolla både fågelns och båtens färg!',
   opts:[{a:'bird',c:'#3b82f6',ax:120,ay:24,prop:'boat',pc:'#2e9e5b',px:120,py:66},{a:'bird',c:'#ef4444',ax:120,ay:24,prop:'boat',pc:'#2e9e5b',px:120,py:66},{a:'bird',c:'#3b82f6',ax:120,ay:24,prop:'boat',pc:'#facc15',px:120,py:66}]},
- {s:'Capybaran äter ett rött äpple i snön.',
+ {s:'Capybaran äter ett rött äpple i snön.',kw:['Capybaran','rött','äpple','snön'],tip:'Se efter var Capybaran är (i snön!) och vad hon äter.',
   opts:[{a:'capy',env:'snow',ax:76,ay:58,prop:'apple',pc:'#ef4444',px:158,py:64},{a:'capy',env:'snow',ax:76,ay:58,prop:'cake',px:158,py:64},{a:'capy',env:'meadow',ax:76,ay:58,prop:'apple',pc:'#ef4444',px:158,py:64}]},
- {s:'En svart hund sover under månen.',
+ {s:'En svart hund sover under månen.',kw:['svart','hund','sover','månen'],tip:'Titta på hundens färg och om det är natt med måne.',
   opts:[{a:'dog',c:'#1e293b',env:'night',sleep:1,ax:116,ay:62},{a:'dog',c:'#d97706',env:'night',sleep:1,ax:116,ay:62},{a:'dog',c:'#1e293b',env:'meadow',sleep:1,ax:116,ay:62}]},
- {s:'En grön groda sitter på en gul boll.',
+ {s:'En grön groda sitter på en gul boll.',kw:['grön','groda','gul','boll'],tip:'Leta efter rätt färg på både grodan och bollen.',
   opts:[{a:'frog',c:'#2e9e5b',ax:120,ay:34,prop:'ball',pc:'#facc15',px:120,py:66},{a:'frog',c:'#2e9e5b',ax:120,ay:34,prop:'apple',pc:'#ef4444',px:120,py:66},{a:'frog',c:'#3b82f6',ax:120,ay:34,prop:'ball',pc:'#facc15',px:120,py:66}]},
- {s:'Räven läser en blå bok på stranden.',
+ {s:'Räven läser en blå bok på stranden.',kw:['Räven','blå','bok','stranden'],tip:'Vem är på stranden, och vad har djuret bredvid sig?',
   opts:[{a:'fox',c:'#e66c2c',env:'beach',ax:74,ay:56,prop:'book',pc:'#3b82f6',px:158,py:62},{a:'fox',c:'#e66c2c',env:'beach',ax:74,ay:56,prop:'cake',px:158,py:62},{a:'cat',c:'#1e293b',env:'beach',ax:74,ay:56,prop:'book',pc:'#3b82f6',px:158,py:62}]},
- {s:'Två gula fiskar simmar under en grön båt.',
+ {s:'Två gula fiskar simmar under en grön båt.',kw:['Två','gula','fiskar','grön','båt'],tip:'Räkna hur många fiskar som simmar under båten!',
   opts:[{a:'fish',c:'#facc15',cnt:2,env:'sea',ax:120,ay:66,prop:'boat',pc:'#2e9e5b',px:120,py:28},{a:'fish',c:'#facc15',cnt:1,env:'sea',ax:120,ay:66,prop:'boat',pc:'#2e9e5b',px:120,py:28},{a:'fish',c:'#ef4444',cnt:2,env:'sea',ax:120,ay:66,prop:'boat',pc:'#2e9e5b',px:120,py:28}]},
- {s:'En rosa katt har en gul krona.',
+ {s:'En rosa katt har en gul krona.',kw:['rosa','katt','gul','krona'],tip:'Skillnad på hatt och krona – och kolla kattens färg!',
   opts:[{a:'cat',c:'#f472b6',crown:1,ax:120,ay:62},{a:'cat',c:'#f472b6',hat:'#3b82f6',ax:120,ay:62},{a:'cat',c:'#facc15',crown:1,ax:120,ay:62}]},
- {s:'Hunden har en blå hatt och en röd boll.',
+ {s:'Hunden har en blå hatt och en röd boll.',kw:['Hunden','blå','hatt','röd','boll'],tip:'Kolla att det är en hund, att hatten är blå och bollen röd.',
   opts:[{a:'dog',c:'#c69359',hat:'#3b82f6',ax:76,ay:60,prop:'ball',pc:'#ef4444',px:162,py:64},{a:'dog',c:'#c69359',hat:'#ef4444',ax:76,ay:60,prop:'ball',pc:'#ef4444',px:162,py:64},{a:'cat',c:'#c69359',hat:'#3b82f6',ax:76,ay:60,prop:'ball',pc:'#ef4444',px:162,py:64}]},
- {s:'En grön groda sover under ett träd.',
+ {s:'En grön groda sover under ett träd.',kw:['grön','groda','sover','träd'],tip:'Leta efter grodan som har zZz bredvid ett träd.',
   opts:[{a:'frog',c:'#2e9e5b',sleep:1,ax:72,ay:62,prop:'tree',px:166,py:58},{a:'frog',c:'#2e9e5b',sleep:1,ax:72,ay:62,prop:'boat',pc:'#3b82f6',px:166,py:62},{a:'fox',c:'#e66c2c',sleep:1,ax:72,ay:62,prop:'tree',px:166,py:58}]},
- {s:'Capybaran har en gul krona och äter tårta.',
+ {s:'Capybaran har en gul krona och äter tårta.',kw:['Capybaran','gul','krona','tårta'],tip:'Titta både på huvudet (krona) och maten (tårta)!',
   opts:[{a:'capy',crown:1,ax:76,ay:60,prop:'cake',px:160,py:62},{a:'capy',hat:'#3b82f6',ax:76,ay:60,prop:'cake',px:160,py:62},{a:'capy',crown:1,ax:76,ay:60,prop:'apple',pc:'#ef4444',px:160,py:62}]},
- {s:'Tre blå fiskar simmar i havet.',
+ {s:'Tre blå fiskar simmar i havet.',kw:['Tre','blå','fiskar'],tip:'Räkna fiskarna noga: 1, 2, 3 blå fiskar!',
   opts:[{a:'fish',c:'#3b82f6',cnt:3,env:'sea',ax:120,ay:64},{a:'fish',c:'#3b82f6',cnt:2,env:'sea',ax:120,ay:64},{a:'fish',c:'#facc15',cnt:3,env:'sea',ax:120,ay:64}]},
- {s:'En gul hund äter tårta i natten.',
+ {s:'En gul hund äter tårta i natten.',kw:['gul','hund','tårta','natten'],tip:'Kolla att himlen är mörk (natt) och att det är en tårta.',
   opts:[{a:'dog',c:'#facc15',env:'night',ax:76,ay:58,prop:'cake',px:160,py:62},{a:'dog',c:'#facc15',env:'night',ax:76,ay:58,prop:'apple',pc:'#ef4444',px:160,py:62},{a:'dog',c:'#facc15',env:'meadow',ax:76,ay:58,prop:'cake',px:160,py:62}]},
- {s:'Räven har en grön hatt och läser en bok.',
+ {s:'Räven har en grön hatt och läser en bok.',kw:['Räven','grön','hatt','bok'],tip:'Se efter räven med grön hatt och bok!',
   opts:[{a:'fox',c:'#e66c2c',hat:'#2e9e5b',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62},{a:'fox',c:'#e66c2c',hat:'#ef4444',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62},{a:'capy',hat:'#2e9e5b',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62}]}
 ];
+
+function highlightSentence(s,kw){
+ if(!kw||!kw.length)return esc(s);
+ const re=new RegExp('('+kw.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+ return esc(s).replace(re,m=>`<mark style='background:var(--sun);color:#4a3600;padding:1px 6px;border-radius:7px'>${m}</mark>`);
+}
 
 function startRead(){
  const qs=shuf(READ_BANK).slice(0,5).map(item=>{
   const tagged=item.opts.map((o,i)=>({...o,ok:i===0}));
-  return{s:item.s,opts:shuf(tagged),tries:0,done:0,pick:null,fb:null};
+  return{s:item.s,kw:item.kw||[],tip:item.tip||'',opts:shuf(tagged),tries:0,done:0,pick:null,fb:null,showHelp:false};
  });
  RD={qs,k:0,firstTry:0};
  view='read';render();
@@ -289,6 +313,11 @@ function startRead(){
 
 function sayReadCur(){
  if(RD&&RD.qs[RD.k])say(RD.qs[RD.k].s);
+}
+
+function toggleReadHelp(){
+ if(!RD||!RD.qs[RD.k])return;
+ RD.qs[RD.k].showHelp=!RD.qs[RD.k].showHelp;render();
 }
 
 function pickReadOpt(idx){
@@ -305,8 +334,8 @@ function pickReadOpt(idx){
   q.fb=`✅ ${PR[rnd(PR.length)]} +1 ⭐`;
   cvoice(clean(q.fb),1);
  }else{
-  q.tries++;beep(0);
-  q.fb='💛 Nästan! Läs meningen en gång till och titta noga på färgerna och sakerna.';
+  q.tries++;q.showHelp=true;beep(0);
+  q.fb='💛 Nästan! Titta på de markerade nyckelorden i meningen och prova igen.';
  }
  render();
 }
@@ -324,14 +353,16 @@ function readView(){
  const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
  if(RD.k>=RD.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Alla ${RD.qs.length} meningar klarade!</h2>${RD.sum||''}${RD.bonus?'<p>🎉 Alla på första försöket! +2 extra ⭐</p>':''}<button class='big' onclick='startRead()'>Läs fler meningar</button></div>`;
  const q=RD.qs[RD.k];
+ const sentHtml=q.showHelp?highlightSentence(q.s,q.kw):esc(q.s);
  const cards=q.opts.map((o,i)=>{
   const cls=q.done&&o.ok?'r':(q.pick===i&&!o.ok?'w':'');
   return`<button class='rd-card ${cls}' onclick='pickReadOpt(${i})'>${sceneCardSvg(o)}</button>`;
  }).join('');
  return b+`<div class='bar'><i style='width:${RD.k/RD.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
   <div class='tag'>Läs meningen &amp; välj rätt bild</div>
-  <div class='q' style='font-size:23px;line-height:1.4;margin:6px 0'>${esc(q.s)}</div>
-  <div class='qtools'><button onclick='sayReadCur()'>🔊 Hjälp mig läsa</button></div>
+  <div class='q' style='font-size:23px;line-height:1.45;margin:6px 0'>${sentHtml}</div>
+  <div class='qtools'><button onclick='sayReadCur()'>🔊 Hjälp mig läsa</button><button onclick='toggleReadHelp()'>💡 ${q.showHelp?'Dölj nyckelord':'Läs-hjälp'}</button></div>
+  ${q.showHelp&&q.tip?`<div class='how' style='margin-top:8px;padding:8px 10px'><p style='margin:0;font-size:16px'>🔎 ${esc(q.tip)}</p></div>`:''}
   <div style='margin-top:6px'>${cards}</div>
   ${q.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px'>${avStage(76,q.done?'ok':'bad')}<p class='q' style='margin:0;font-size:19px'>${q.fb}</p></div>`:''}
   ${q.done?`<button class='big' style='width:100%;margin-top:10px' onclick='nextRead()'>Nästa mening →</button>`:''}
@@ -410,7 +441,7 @@ function popView(){
  if(PO.k>=PO.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Du räddade ${PO.ok} av ${PO.qs.length} ord!</h2>${PO.sum||''}${PO.bonus?'<p>🎉 Alla ord klarade! +2 extra ⭐</p>':''}<button class='big' onclick='startPop()'>Spela igen</button></div>`;
  const q=PO.qs[PO.k];
  const slots=[...q.w].map(c=>{const rev=PO.done||PO.guessed.includes(c);return`<div class='wslot ${rev?(PO.done===-1&&!PO.guessed.includes(c)?'filled':'right'):''}'>${rev?c:''}</div>`}).join('');
- const keys=AL.map(ch=>{const u=PO.guessed.includes(ch);return`<button class='${u?(q.w.includes(ch)?'hit':'miss'):''}' ${u?'disabled':''} onclick='guessPop("${ch}")'>${ch}</button>`}).join('');
+ const keys=AL.map(ch=>{const u=PO.guessed.includes(ch),vc=isVowel(ch)?'vow':'con';return`<button class='${vc} ${u?(q.w.includes(ch)?'hit':'miss'):''}' ${u?'disabled':''} onclick='guessPop("${ch}")'>${ch}</button>`}).join('');
  return b+`<div class='card' style='padding:10px 12px'>${wordModeBar('pop')}<div class='bar'><i style='width:${PO.k/PO.qs.length*100}%'></i></div></div><div class='card' style='text-align:center'>
   <div class='tag'>${q.cat}</div>
   <div class='q'>Gissa ordet innan ballongerna smäller!</div>
@@ -418,7 +449,7 @@ function popView(){
   <div style='margin:6px 0'>${balloonsSvg(PO.left)}</div>
   ${PO.showPic||PO.done?`<div style='margin:4px 0'>${q.v}</div>`:''}
   <div class='wslots'>${slots}</div>
-  ${!PO.done?`<div class='kb'>${keys}</div>`:''}
+  ${!PO.done?`<div class='kb'>${keys}</div><div class='small' style='margin-top:6px'><span style='color:#be123c;font-weight:600'>● Röd = vokal</span> &nbsp; <span style='color:#1d4ed8;font-weight:600'>● Blå = konsonant</span></div>`:''}
   ${PO.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px'>${avStage(76,PO.done===1?'ok':'bad')}<p class='q' style='margin:0'>${PO.fb}</p></div>`:''}
   ${PO.done?`<button class='big' style='width:100%;margin-top:10px' onclick='nextPop()'>Nästa ord →</button>`:''}
  </div>`;
@@ -468,7 +499,7 @@ function pickWordTile(tIdx){
    const rc=[...q.w].filter((c,i)=>q.tiles[q.slots[i]]===c).length;
    q.fb=rc>0
     ?`💛 Nästan! ${rc} av ${q.w.length} sitter rätt (grön kant). Tryck på de andra för att flytta dem!`
-    :`💛 Inte riktigt! Lyssna på ordet och börja med "${q.w[0]}".`;
+    :`💛 Inte riktigt! Tryck på “Ljuda ordet” och börja med "${q.w[0]}".`;
   }
  }
  render();
@@ -504,17 +535,17 @@ function wordView(){
  const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
  if(WO.k>=WO.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Alla ${WO.qs.length} ordpussel lösta!</h2>${WO.sum||''}${WO.bonus?'<p>🎉 Alla på första försöket! +2 extra ⭐</p>':''}<button class='big' onclick='startWord()'>Spela igen</button></div>`;
  const q=WO.qs[WO.k];
- const slots=q.slots.map((tIdx,sIdx)=>{const ch=tIdx!==null?q.tiles[tIdx]:'',ok=q.tries>0&&ch===q.w[sIdx],cls=q.done?'right':ch?(ok?'hintok':'filled'):'';return`<button class='wslot ${cls}' onclick='unpickWordSlot(${sIdx})'>${ch}</button>`}).join('');
- const tiles=q.tiles.map((ch,tIdx)=>`<button class='wtile ${q.slots.includes(tIdx)?'used':''}' onclick='pickWordTile(${tIdx})'>${ch}</button>`).join('');
+ const slots=q.slots.map((tIdx,sIdx)=>{const ch=tIdx!==null?q.tiles[tIdx]:'',vc=ch?(isVowel(ch)?'vow':'con'):'',ok=q.tries>0&&ch===q.w[sIdx],cls=q.done?'right':ch?(ok?`filled ${vc} hintok`:`filled ${vc}`):'';return`<button class='wslot ${cls}' onclick='unpickWordSlot(${sIdx})'>${ch}</button>`}).join('');
+ const tiles=q.tiles.map((ch,tIdx)=>`<button class='wtile ${isVowel(ch)?'vow':'con'} ${q.slots.includes(tIdx)?'used':''}' onclick='pickWordTile(${tIdx})'>${ch}</button>`).join('');
  return b+`<div class='card' style='padding:10px 12px'>${wordModeBar('word')}<div class='bar'><i style='width:${WO.k/WO.qs.length*100}%'></i></div></div><div class='card' style='text-align:center'>
   <div class='tag'>${q.cat}</div>
   <div class='q'>Bygg ordet som bilden visar!</div>
-  <div class='qtools'><button onclick='sayWordCur()'>🔊 Lyssna på ordet</button><button onclick='toggleWordHow()'>💡 ${q.showHow?'Dölj ledtråd':'Ledtråd'}</button></div>
+  <div class='qtools'><button onclick='sayWordCur()'>🔊 Lyssna på ordet</button><button onclick='soundOutCurWord()'>🗣️ Ljuda ordet</button><button onclick='toggleWordHow()'>💡 ${q.showHow?'Dölj ledtråd':'Ledtråd'}</button></div>
   <div style='margin:8px 0'>${q.v}</div>
   <div class='wslots'>${slots}</div>
-  ${!q.done?`<div class='wtiles'>${tiles}</div><div style='margin-top:6px'><button class='small' style='padding:6px 12px;min-height:38px' onclick='clearWord()'>🔄 Rensa rutorna</button></div>`:''}
+  ${!q.done?`<div class='wtiles'>${tiles}</div><div class='small' style='margin-top:6px'><span style='color:#be123c;font-weight:600'>● Röd = vokal</span> &nbsp; <span style='color:#1d4ed8;font-weight:600'>● Blå = konsonant</span></div><div style='margin-top:6px'><button class='small' style='padding:6px 12px;min-height:38px' onclick='clearWord()'>🔄 Rensa rutorna</button></div>`:''}
   ${q.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px'>${avStage(76,q.done?'ok':'bad')}<p class='q' style='margin:0;font-size:19px'>${q.fb}</p></div>`:''}
-  ${q.showHow?`<div class='how'><p>🔎 <b>Ledtråd:</b> ${q.hint} Ordet har <b>${q.w.length}</b> bokstäver och börjar på <b>${q.w[0]}</b>.</p></div>`:''}
+  ${q.showHow?`<div class='how'><p>🔎 <b>Ledtråd:</b> ${q.hint} Ordet har <b>${q.w.length}</b> bokstäver och börjar på <b>${q.w[0]}</b> (${isVowel(q.w[0])?'vokal':'konsonant'}).</p></div>`:''}
   ${q.done?`<button class='big' style='width:100%;margin-top:10px' onclick='nextWord()'>Nästa ord →</button>`:''}
  </div>`;
 }
@@ -792,6 +823,7 @@ CUSTOM_VIEWS.tongue={render:tongueView,init:initTongue};
 
 window.startRead=startRead;
 window.sayReadCur=sayReadCur;
+window.toggleReadHelp=toggleReadHelp;
 window.pickReadOpt=pickReadOpt;
 window.nextRead=nextRead;
 window.startPop=startPop;
@@ -801,6 +833,7 @@ window.guessPop=guessPop;
 window.nextPop=nextPop;
 window.startWord=startWord;
 window.sayWordCur=sayWordCur;
+window.soundOutCurWord=soundOutCurWord;
 window.toggleWordHow=toggleWordHow;
 window.pickWordTile=pickWordTile;
 window.unpickWordSlot=unpickWordSlot;
