@@ -26,7 +26,7 @@ st.textContent=`
 .tg-pair{background:var(--soft);border:2.5px solid var(--acc);border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:21px;font-weight:600}
 .tg-pair.r{background:var(--ok);color:#fff;border-color:var(--ok)}
 .tg-pair.w{background:var(--bad);color:#fff;border-color:var(--bad)}
-.rd-card{width:100%;display:flex;align-items:center;justify-content:center;padding:8px;margin:8px 0;background:var(--soft);border:3px solid rgba(47,143,131,.28);border-radius:20px;box-shadow:0 3px 0 rgba(35,64,59,.14)}
+.rd-card{width:100%;display:flex;align-items:center;justify-content:center;padding:5px;margin:8px 0;background:var(--soft);border:3px solid rgba(47,143,131,.28);border-radius:20px;box-shadow:0 3px 0 rgba(35,64,59,.14)}
 .rd-card.r{background:var(--ok);border-color:#1f6e3f;box-shadow:0 3px 0 #1f6e3f}
 .rd-card.w{background:var(--bad);border-color:#9c3832;animation:dotShake .35s ease-in-out}
 `;
@@ -200,69 +200,188 @@ function wordModeBar(game){
  </div>`;
 }
 
-/* --- 0. LÄS & MATCHA (LÄSFÖRSTÅELSE) --- */
+/* --- 0. LÄS & MATCHA (BARNBOKS-DESIGNMOTOR) --- */
 function sceneCardSvg(o){
  const env=o.env||'meadow';
  let bg='',fg='';
  if(env==='night'){
-  bg=`<rect width='240' height='96' rx='14' fill='#1b2a4a'/><rect y='72' width='240' height='24' fill='#1e3a2f'/><circle cx='212' cy='22' r='12' fill='#ffd166'/><circle cx='218' cy='19' r='10' fill='#1b2a4a'/><circle cx='30' cy='18' r='2' fill='#fff'/><circle cx='168' cy='16' r='1.8' fill='#fff'/>`;
+  bg=`<defs><linearGradient id='rbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#0f172a'/><stop offset='75%' stop-color='#1e293b'/><stop offset='100%' stop-color='#14532d'/></linearGradient></defs>
+   <rect width='240' height='100' rx='14' fill='url(#rbg)'/>
+   <path d='M0 76 Q80 68 160 76 T240 73 V100 H0 Z' fill='#15803d'/>
+   <circle cx='206' cy='23' r='13' fill='#fde047'/>
+   <circle cx='213' cy='19' r='11' fill='#0f172a'/>
+   <circle cx='28' cy='18' r='2' fill='#fff' opacity='.9'/><circle cx='164' cy='16' r='2.2' fill='#fef08a'/>
+   <circle cx='54' cy='28' r='1.5' fill='#fff' opacity='.7'/><circle cx='138' cy='24' r='1.6' fill='#fff' opacity='.8'/>`;
  }else if(env==='snow'){
-  bg=`<rect width='240' height='96' rx='14' fill='#dbeafe'/><path d='M0 70 Q120 62 240 70 V96 H0 Z' fill='#fff'/><circle cx='208' cy='20' r='3' fill='#fff'/><circle cx='34' cy='24' r='2.5' fill='#fff'/><circle cx='158' cy='18' r='2.5' fill='#fff'/>`;
+  bg=`<defs><linearGradient id='rbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#bae6fd'/><stop offset='72%' stop-color='#e0f2fe'/><stop offset='100%' stop-color='#ffffff'/></linearGradient></defs>
+   <rect width='240' height='100' rx='14' fill='url(#rbg)'/>
+   <polygon points='28,72 37,46 46,72' fill='#64748b' opacity='.35'/>
+   <polygon points='212,72 220,50 228,72' fill='#64748b' opacity='.35'/>
+   <path d='M0 73 Q70 64 140 74 T240 70 V100 H0 Z' fill='#f1f5f9'/>
+   <path d='M0 78 Q90 71 180 79 T240 76 V100 H0 Z' fill='#ffffff'/>
+   <circle cx='206' cy='20' r='3' fill='#fff' opacity='.9'/><circle cx='34' cy='22' r='2.8' fill='#fff' opacity='.9'/>
+   <circle cx='158' cy='17' r='2.5' fill='#fff' opacity='.85'/><circle cx='116' cy='26' r='2.2' fill='#fff' opacity='.8'/>`;
  }else if(env==='beach'){
-  bg=`<rect width='240' height='58' fill='#e0f2fe'/><rect y='58' width='240' height='16' fill='#38bdf8'/><rect y='74' width='240' height='22' fill='#fde68a'/><circle cx='212' cy='20' r='11' fill='#fbbf24'/>`;
+  bg=`<defs><linearGradient id='rbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#bae6fd'/><stop offset='56%' stop-color='#e0f2fe'/><stop offset='56%' stop-color='#38bdf8'/><stop offset='74%' stop-color='#0284c7'/><stop offset='74%' stop-color='#fde68a'/><stop offset='100%' stop-color='#fcd34d'/></linearGradient></defs>
+   <rect width='240' height='100' rx='14' fill='url(#rbg)'/>
+   <circle cx='212' cy='20' r='12' fill='#fbbf24'/>
+   <path d='M0 74 Q40 70 80 74 T160 74 T240 74' stroke='#fff' stroke-width='2.2' fill='none' opacity='.8'/>
+   <circle cx='198' cy='86' r='3' fill='#f472b6' opacity='.65'/><circle cx='42' cy='88' r='2.5' fill='#fb923c' opacity='.65'/>`;
  }else if(env==='sea'){
-  bg=`<rect width='240' height='36' fill='#e0f2fe'/><rect y='36' width='240' height='60' fill='#38bdf8'/><path d='M0 36 Q30 31 60 36 T120 36 T180 36 T240 36' stroke='#fff' stroke-width='2' fill='none'/>`;
+  bg=`<defs><linearGradient id='rbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#e0f2fe'/><stop offset='36%' stop-color='#bae6fd'/><stop offset='36%' stop-color='#38bdf8'/><stop offset='100%' stop-color='#0284c7'/></linearGradient></defs>
+   <rect width='240' height='100' rx='14' fill='url(#rbg)'/>
+   <circle cx='34' cy='18' r='10' fill='#fbbf24' opacity='.9'/>
+   <path d='M0 36 Q30 31 60 36 T120 36 T180 36 T240 36' stroke='#fff' stroke-width='2.5' fill='none'/>
+   <path d='M16 58 Q46 53 76 58' stroke='#bae6fd' stroke-width='2' fill='none' opacity='.5'/>
+   <path d='M164 82 Q194 77 224 82' stroke='#bae6fd' stroke-width='2' fill='none' opacity='.5'/>`;
  }else{
-  bg=`<rect width='240' height='72' fill='#e0f2fe'/><rect y='72' width='240' height='24' fill='#4caf7a'/><circle cx='214' cy='20' r='11' fill='#fbbf24'/>`;
+  bg=`<defs><linearGradient id='rbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#bae6fd'/><stop offset='72%' stop-color='#e0f2fe'/><stop offset='72%' stop-color='#4ade80'/><stop offset='100%' stop-color='#22c55e'/></linearGradient></defs>
+   <rect width='240' height='100' rx='14' fill='url(#rbg)'/>
+   <circle cx='212' cy='21' r='12' fill='#fbbf24'/>
+   <circle cx='46' cy='22' r='8' fill='#fff' opacity='.85'/><circle cx='56' cy='20' r='10' fill='#fff' opacity='.85'/><circle cx='66' cy='23' r='7' fill='#fff' opacity='.85'/>
+   <path d='M0 73 Q80 65 160 73 T240 70 V100 H0 Z' fill='#4ade80'/>
+   <circle cx='34' cy='84' r='2.5' fill='#fff'/><circle cx='34' cy='84' r='1' fill='#facc15'/>
+   <circle cx='202' cy='86' r='2.5' fill='#fef08a'/>`;
  }
 
- const c=o.c||'#ef4444',ax=o.ax||72,ay=o.ay||56;
+ const c=o.c||'#ef4444',ax=o.ax||72,ay=o.ay||58;
+ const shadow=(x,y,rx)=>`<ellipse cx='${x}' cy='${y}' rx='${rx}' ry='4.5' fill='rgba(15,23,42,.18)'/>`;
  let actor='';
  if(o.a==='cat'){
-  actor=`<polygon points='${ax-18},${ay-10} ${ax-15},${ay-30} ${ax-3},${ay-16}' fill='${c}'/><polygon points='${ax+18},${ay-10} ${ax+15},${ay-30} ${ax+3},${ay-16}' fill='${c}'/><circle cx='${ax}' cy='${ay}' r='21' fill='${c}'/><circle cx='${ax-7}' cy='${ay-4}' r='2.8' fill='#fff'/><circle cx='${ax+7}' cy='${ay-4}' r='2.8' fill='#fff'/><circle cx='${ax-7}' cy='${ay-4}' r='1.5' fill='#222'/><circle cx='${ax+7}' cy='${ay-4}' r='1.5' fill='#222'/><polygon points='${ax-3},${ay+3} ${ax+3},${ay+3} ${ax},${ay+7}' fill='#f4a6a0'/>`;
+  const darkCat=c==='#1e293b';
+  const stroke=darkCat?'#64748b':'rgba(0,0,0,.15)';
+  actor+=shadow(ax,ay+24,20);
+  actor+=`<path d='M${ax+16} ${ay+16} Q${ax+32} ${ay+6} ${ax+26} ${ay-6}' stroke='${c}' stroke-width='5.5' fill='none' stroke-linecap='round'/>`;
+  actor+=`<polygon points='${ax-19},${ay-8} ${ax-16},${ay-31} ${ax-2},${ay-15}' fill='${c}' stroke='${stroke}' stroke-width='1.5' stroke-linejoin='round'/>`;
+  actor+=`<polygon points='${ax+19},${ay-8} ${ax+16},${ay-31} ${ax+2},${ay-15}' fill='${c}' stroke='${stroke}' stroke-width='1.5' stroke-linejoin='round'/>`;
+  actor+=`<polygon points='${ax-16},${ay-11} ${ax-14},${ay-25} ${ax-6},${ay-15}' fill='#fda4af'/>`;
+  actor+=`<polygon points='${ax+16},${ay-11} ${ax+14},${ay-25} ${ax+6},${ay-15}' fill='#fda4af'/>`;
+  actor+=`<ellipse cx='${ax}' cy='${ay+16}' rx='14' ry='10' fill='${c}' stroke='${stroke}' stroke-width='1.5'/>`;
+  actor+=`<circle cx='${ax}' cy='${ay}' r='21' fill='${c}' stroke='${stroke}' stroke-width='1.5'/>`;
+  actor+=`<ellipse cx='${ax-12}' cy='${ay+4}' rx='4.5' ry='2.8' fill='#fb7185' opacity='.45'/>`;
+  actor+=`<ellipse cx='${ax+12}' cy='${ay+4}' rx='4.5' ry='2.8' fill='#fb7185' opacity='.45'/>`;
+  actor+=o.sleep
+   ?`<path d='M${ax-11} ${ay-3} Q${ax-7} ${ay+1} ${ax-3} ${ay-3}' stroke='${darkCat?'#fff':'#1e293b'}' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M${ax+3} ${ay-3} Q${ax+7} ${ay+1} ${ax+11} ${ay-3}' stroke='${darkCat?'#fff':'#1e293b'}' stroke-width='2.2' fill='none' stroke-linecap='round'/>`
+   :`<circle cx='${ax-7}' cy='${ay-4}' r='3.6' fill='#fff'/><circle cx='${ax+7}' cy='${ay-4}' r='3.6' fill='#fff'/><circle cx='${ax-7}' cy='${ay-4}' r='2' fill='#1e293b'/><circle cx='${ax+7}' cy='${ay-4}' r='2' fill='#1e293b'/><circle cx='${ax-6}' cy='${ay-5}' r='.9' fill='#fff'/><circle cx='${ax+8}' cy='${ay-5}' r='.9' fill='#fff'/>`;
+  actor+=`<polygon points='${ax-3.5},${ay+3} ${ax+3.5},${ay+3} ${ax},${ay+7}' fill='#fb7185'/>`;
+  actor+=`<path d='M${ax-5} ${ay+9} Q${ax} ${ay+13} ${ax} ${ay+7} Q${ax} ${ay+13} ${ax+5} ${ay+9}' stroke='${darkCat?'#cbd5e1':'#334155'}' stroke-width='1.8' fill='none' stroke-linecap='round'/>`;
+  actor+=`<path d='M${ax-25} ${ay+2} L${ax-11} ${ay+4} M${ax-25} ${ay+8} L${ax-11} ${ay+7} M${ax+25} ${ay+2} L${ax+11} ${ay+4} M${ax+25} ${ay+8} L${ax+11} ${ay+7}' stroke='${darkCat?'#cbd5e1':'#475569'}' stroke-width='1.5' stroke-linecap='round'/>`;
  }else if(o.a==='dog'){
-  actor=`<ellipse cx='${ax-22}' cy='${ay}' rx='8' ry='16' transform='rotate(14 ${ax-22} ${ay})' fill='#4a2c18'/><ellipse cx='${ax+22}' cy='${ay}' rx='8' ry='16' transform='rotate(-14 ${ax+22} ${ay})' fill='#4a2c18'/><circle cx='${ax}' cy='${ay}' r='21' fill='${c}'/><ellipse cx='${ax}' cy='${ay+8}' rx='11' ry='8' fill='#f7dfc2'/><circle cx='${ax-7}' cy='${ay-4}' r='2.6' fill='#fff'/><circle cx='${ax+7}' cy='${ay-4}' r='2.6' fill='#fff'/><circle cx='${ax-7}' cy='${ay-4}' r='1.4' fill='#222'/><circle cx='${ax+7}' cy='${ay-4}' r='1.4' fill='#222'/><circle cx='${ax}' cy='${ay+5}' r='3.5' fill='#222'/>`;
+  const darkDog=c==='#1e293b';
+  const stroke=darkDog?'#64748b':'rgba(0,0,0,.16)';
+  const earCol=darkDog?'#0f172a':'#5c3416';
+  actor+=shadow(ax,ay+24,21);
+  actor+=`<ellipse cx='${ax-21}' cy='${ay+2}' rx='8.5' ry='17' transform='rotate(16 ${ax-21} ${ay+2})' fill='${earCol}' stroke='${stroke}' stroke-width='1.5'/>`;
+  actor+=`<ellipse cx='${ax+21}' cy='${ay+2}' rx='8.5' ry='17' transform='rotate(-16 ${ax+21} ${ay+2})' fill='${earCol}' stroke='${stroke}' stroke-width='1.5'/>`;
+  actor+=`<ellipse cx='${ax}' cy='${ay+16}' rx='15' ry='10' fill='${c}' stroke='${stroke}' stroke-width='1.5'/>`;
+  actor+=`<rect x='${ax-11}' y='${ay+13}' width='22' height='4.5' rx='2' fill='#ef4444'/>`;
+  actor+=`<circle cx='${ax}' cy='${ay}' r='21' fill='${c}' stroke='${stroke}' stroke-width='1.5'/>`;
+  actor+=`<ellipse cx='${ax}' cy='${ay+7}' rx='12' ry='9' fill='#fef3c7'/>`;
+  actor+=o.sleep
+   ?`<path d='M${ax-11} ${ay-4} Q${ax-7} ${ay} ${ax-3} ${ay-4}' stroke='${darkDog?'#fff':'#1e293b'}' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M${ax+3} ${ay-4} Q${ax+7} ${ay} ${ax+11} ${ay-4}' stroke='${darkDog?'#fff':'#1e293b'}' stroke-width='2.2' fill='none' stroke-linecap='round'/>`
+   :`<circle cx='${ax-7}' cy='${ay-5}' r='3.5' fill='#fff'/><circle cx='${ax+7}' cy='${ay-5}' r='3.5' fill='#fff'/><circle cx='${ax-7}' cy='${ay-5}' r='2' fill='#1e293b'/><circle cx='${ax+7}' cy='${ay-5}' r='2' fill='#1e293b'/><circle cx='${ax-6}' cy='${ay-6}' r='.9' fill='#fff'/><circle cx='${ax+8}' cy='${ay-6}' r='.9' fill='#fff'/>`;
+  actor+=`<ellipse cx='${ax}' cy='${ay+4}' rx='4.5' ry='3.2' fill='#1e293b'/>`;
+  actor+=`<path d='M${ax-5} ${ay+9} Q${ax} ${ay+14} ${ax+5} ${ay+9}' stroke='#451a03' stroke-width='1.8' fill='none' stroke-linecap='round'/>`;
  }else if(o.a==='fox'){
-  actor=`<polygon points='${ax-18},${ay-8} ${ax-15},${ay-30} ${ax-2},${ay-15}' fill='${c}'/><polygon points='${ax+18},${ay-8} ${ax+15},${ay-30} ${ax+2},${ay-15}' fill='${c}'/><polygon points='${ax-22},${ay-4} ${ax},${ay+22} ${ax+22},${ay-4} ${ax+10},${ay-16} ${ax-10},${ay-16}' fill='${c}'/><polygon points='${ax-22},${ay-4} ${ax},${ay+22} ${ax-9},${ay+2}' fill='#fff'/><polygon points='${ax+22},${ay-4} ${ax},${ay+22} ${ax+9},${ay+2}' fill='#fff'/><circle cx='${ax-7}' cy='${ay-4}' r='2.3' fill='#222'/><circle cx='${ax+7}' cy='${ay-4}' r='2.3' fill='#222'/><circle cx='${ax}' cy='${ay+19}' r='3.5' fill='#222'/>`;
+  actor+=shadow(ax,ay+24,22);
+  actor+=`<path d='M${ax-16} ${ay+16} Q${ax-38} ${ay+4} ${ax-30} ${ay-10} Q${ax-20} ${ay-10} ${ax-14} ${ay+8}' fill='${c}'/>`;
+  actor+=`<path d='M${ax-32} ${ay-2} Q${ax-30} ${ay-10} ${ax-23} ${ay-9} Q${ax-25} ${ay-1} ${ax-32} ${ay-2}' fill='#fff'/>`;
+  actor+=`<polygon points='${ax-18},${ay-7} ${ax-16},${ay-31} ${ax-2},${ay-15}' fill='${c}'/>`;
+  actor+=`<polygon points='${ax+18},${ay-7} ${ax+16},${ay-31} ${ax+2},${ay-15}' fill='${c}'/>`;
+  actor+=`<polygon points='${ax-16},${ay-22} ${ax-16},${ay-31} ${ax-10},${ay-24}' fill='#1e293b'/>`;
+  actor+=`<polygon points='${ax+16},${ay-22} ${ax+16},${ay-31} ${ax+10},${ay-24}' fill='#1e293b'/>`;
+  actor+=`<ellipse cx='${ax}' cy='${ay+16}' rx='14' ry='10' fill='${c}'/>`;
+  actor+=`<polygon points='${ax-23},${ay-2} ${ax},${ay+22} ${ax+23},${ay-2} ${ax+11},${ay-16} ${ax-11},${ay-16}' fill='${c}'/>`;
+  actor+=`<polygon points='${ax-23},${ay-2} ${ax},${ay+22} ${ax-8},${ay+2}' fill='#fff'/>`;
+  actor+=`<polygon points='${ax+23},${ay-2} ${ax},${ay+22} ${ax+8},${ay+2}' fill='#fff'/>`;
+  actor+=o.sleep
+   ?`<path d='M${ax-11} ${ay-3} Q${ax-7} ${ay+1} ${ax-3} ${ay-3}' stroke='#1e293b' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M${ax+3} ${ay-3} Q${ax+7} ${ay+1} ${ax+11} ${ay-3}' stroke='#1e293b' stroke-width='2.2' fill='none' stroke-linecap='round'/>`
+   :`<circle cx='${ax-7}' cy='${ay-4}' r='3.2' fill='#1e293b'/><circle cx='${ax+7}' cy='${ay-4}' r='3.2' fill='#1e293b'/><circle cx='${ax-6}' cy='${ay-5}' r='1.1' fill='#fff'/><circle cx='${ax+8}' cy='${ay-5}' r='1.1' fill='#fff'/>`;
+  actor+=`<circle cx='${ax}' cy='${ay+19}' r='3.8' fill='#1e293b'/>`;
  }else if(o.a==='frog'){
-  actor=`<circle cx='${ax-12}' cy='${ay-16}' r='8' fill='${c}'/><circle cx='${ax+12}' cy='${ay-16}' r='8' fill='${c}'/><circle cx='${ax-12}' cy='${ay-16}' r='3.5' fill='#fff'/><circle cx='${ax+12}' cy='${ay-16}' r='3.5' fill='#fff'/><circle cx='${ax-12}' cy='${ay-16}' r='1.8' fill='#222'/><circle cx='${ax+12}' cy='${ay-16}' r='1.8' fill='#222'/><ellipse cx='${ax}' cy='${ay+2}' rx='24' ry='16' fill='${c}'/><path d='M${ax-11} ${ay+6} Q${ax} ${ay+14} ${ax+11} ${ay+6}' stroke='#14302c' stroke-width='2' fill='none' stroke-linecap='round'/>`;
+  actor+=shadow(ax,ay+19,22);
+  actor+=`<ellipse cx='${ax-14}' cy='${ay+14}' rx='8' ry='4.5' fill='#15803d'/>`;
+  actor+=`<ellipse cx='${ax+14}' cy='${ay+14}' rx='8' ry='4.5' fill='#15803d'/>`;
+  actor+=`<circle cx='${ax-12}' cy='${ay-15}' r='8.5' fill='${c}'/>`;
+  actor+=`<circle cx='${ax+12}' cy='${ay-15}' r='8.5' fill='${c}'/>`;
+  actor+=`<circle cx='${ax-12}' cy='${ay-15}' r='4.5' fill='#fff'/>`;
+  actor+=`<circle cx='${ax+12}' cy='${ay-15}' r='4.5' fill='#fff'/>`;
+  actor+=o.sleep
+   ?`<line x1='${ax-15}' y1='${ay-15}' x2='${ax-9}' y2='${ay-15}' stroke='#1e293b' stroke-width='2.2' stroke-linecap='round'/><line x1='${ax+9}' y1='${ay-15}' x2='${ax+15}' y2='${ay-15}' stroke='#1e293b' stroke-width='2.2' stroke-linecap='round'/>`
+   :`<circle cx='${ax-12}' cy='${ay-15}' r='2.3' fill='#1e293b'/><circle cx='${ax+12}' cy='${ay-15}' r='2.3' fill='#1e293b'/><circle cx='${ax-11}' cy='${ay-16}' r='.9' fill='#fff'/><circle cx='${ax+13}' cy='${ay-16}' r='.9' fill='#fff'/>`;
+  actor+=`<ellipse cx='${ax}' cy='${ay+2}' rx='25' ry='16' fill='${c}'/>`;
+  actor+=`<ellipse cx='${ax}' cy='${ay+6}' rx='17' ry='9' fill='#bbf7d0' opacity='.65'/>`;
+  actor+=`<circle cx='${ax-15}' cy='${ay+2}' r='3.5' fill='#fb7185' opacity='.55'/>`;
+  actor+=`<circle cx='${ax+15}' cy='${ay+2}' r='3.5' fill='#fb7185' opacity='.55'/>`;
+  actor+=`<path d='M${ax-12} ${ay+4} Q${ax} ${ay+14} ${ax+12} ${ay+4}' stroke='#14532d' stroke-width='2.3' fill='none' stroke-linecap='round'/>`;
  }else if(o.a==='capy'){
-  actor=`<ellipse cx='${ax}' cy='${ay+2}' rx='25' ry='18' fill='#b8824a'/><circle cx='${ax-15}' cy='${ay-14}' r='6' fill='#784b22'/><circle cx='${ax+15}' cy='${ay-14}' r='6' fill='#784b22'/><ellipse cx='${ax}' cy='${ay+6}' rx='13' ry='9' fill='#784b22'/><circle cx='${ax-10}' cy='${ay-3}' r='2.5' fill='#222'/><circle cx='${ax+10}' cy='${ay-3}' r='2.5' fill='#222'/>`;
+  actor+=shadow(ax,ay+23,24);
+  actor+=`<ellipse cx='${ax-16}' cy='${ay-15}' rx='6.5' ry='8' transform='rotate(-20 ${ax-16} ${ay-15})' fill='#6e411d'/>`;
+  actor+=`<ellipse cx='${ax+16}' cy='${ay-15}' rx='6.5' ry='8' transform='rotate(20 ${ax+16} ${ay-15})' fill='#6e411d'/>`;
+  actor+=`<ellipse cx='${ax}' cy='${ay+15}' rx='18' ry='10' fill='#b67d44'/>`;
+  actor+=`<path d='M${ax-23} ${ay+2} C${ax-23} ${ay-15} ${ax-14} ${ay-20} ${ax} ${ay-20} C${ax+14} ${ay-20} ${ax+23} ${ay-15} ${ax+23} ${ay+2} C${ax+23} ${ay+17} ${ax+14} ${ay+22} ${ax} ${ay+22} C${ax-14} ${ay+22} ${ax-23} ${ay+17} ${ax-23} ${ay+2} Z' fill='#d9a66c' stroke='#8a5a2e' stroke-width='1.5'/>`;
+  actor+=`<ellipse cx='${ax-15}' cy='${ay+5}' rx='4.5' ry='2.8' fill='#fb7185' opacity='.42'/>`;
+  actor+=`<ellipse cx='${ax+15}' cy='${ay+5}' rx='4.5' ry='2.8' fill='#fb7185' opacity='.42'/>`;
+  actor+=`<path d='M${ax-14} ${ay-5} Q${ax-10} ${ay-9} ${ax-6} ${ay-5}' stroke='#231810' stroke-width='2.3' fill='none' stroke-linecap='round'/>`;
+  actor+=`<path d='M${ax+6} ${ay-5} Q${ax+10} ${ay-9} ${ax+14} ${ay-5}' stroke='#231810' stroke-width='2.3' fill='none' stroke-linecap='round'/>`;
+  actor+=`<rect x='${ax-13}' y='${ay-1}' width='26' height='18' rx='9' fill='#784b22'/>`;
+  actor+=`<circle cx='${ax-5}' cy='${ay+5}' r='1.8' fill='#2b1608'/><circle cx='${ax+5}' cy='${ay+5}' r='1.8' fill='#2b1608'/>`;
+  actor+=`<path d='M${ax-4} ${ay+11} Q${ax} ${ay+14} ${ax} ${ay+10} Q${ax} ${ay+14} ${ax+4} ${ay+11}' stroke='#2b1608' stroke-width='1.8' fill='none' stroke-linecap='round'/>`;
+  if(!o.hat&&!o.crown){
+   actor+=`<circle cx='${ax}' cy='${ay-25}' r='7' fill='#ff9f1c' stroke='#d97706' stroke-width='1.2'/>`;
+   actor+=`<ellipse cx='${ax+5}' cy='${ay-32}' rx='5' ry='2.3' transform='rotate(-22 ${ax+5} ${ay-32})' fill='#2e9e5b'/>`;
+  }
  }else if(o.a==='bird'){
-  actor=`<ellipse cx='${ax}' cy='${ay}' rx='18' ry='14' fill='${c}'/><polygon points='${ax-16},${ay} ${ax-26},${ay-7} ${ax-26},${ay+7}' fill='${c}'/><polygon points='${ax+17},${ay-2} ${ax+26},${ay+1} ${ax+17},${ay+4}' fill='#f59e0b'/><circle cx='${ax+8}' cy='${ay-4}' r='2.4' fill='#222'/>`;
+  if(ay>40)actor+=shadow(ax,ay+18,16);
+  actor+=`<polygon points='${ax-15},${ay-2} ${ax-28},${ay-9} ${ax-25},${ay} ${ax-28},${ay+8} ${ax-15},${ay+4}' fill='${c}'/>`;
+  actor+=`<ellipse cx='${ax}' cy='${ay}' rx='19' ry='15' fill='${c}'/>`;
+  actor+=`<path d='M${ax-6} ${ay-2} Q${ax+2} ${ay-10} ${ax+8} ${ay} Q${ax+2} ${ay+9} ${ax-8} ${ay+4} Z' fill='rgba(255,255,255,.32)'/>`;
+  actor+=`<polygon points='${ax+18},${ay-3} ${ax+28},${ay+1} ${ax+18},${ay+5}' fill='#f59e0b'/>`;
+  actor+=`<circle cx='${ax+8}' cy='${ay-4}' r='3.2' fill='#fff'/><circle cx='${ax+9}' cy='${ay-4}' r='1.8' fill='#1e293b'/>`;
+  actor+=`<path d='M${ax-4} ${ay+14} V${ay+19} M${ax+4} ${ay+14} V${ay+19}' stroke='#d97706' stroke-width='2' stroke-linecap='round'/>`;
  }else if(o.a==='fish'){
   const cnt=o.cnt||1;
   for(let i=0;i<cnt;i++){
-   const fx=ax+(i-(cnt-1)/2)*52,fy=ay+(i%2?5:-4);
-   actor+=`<polygon points='${fx+16},${fy} ${fx+28},${fy-9} ${fx+28},${fy+9}' fill='${c}'/><ellipse cx='${fx}' cy='${fy}' rx='18' ry='10' fill='${c}'/><circle cx='${fx-9}' cy='${fy-2}' r='2' fill='#222'/>`;
+   const fx=ax+(i-(cnt-1)/2)*54,fy=ay+(i%2?5:-4);
+   actor+=`<polygon points='${fx+15},${fy} ${fx+29},${fy-10} ${fx+26},${fy} ${fx+29},${fy+10}' fill='${c}'/>`;
+   actor+=`<polygon points='${fx-4},${fy-9} ${fx+5},${fy-16} ${fx+8},${fy-8}' fill='${c}' opacity='.85'/>`;
+   actor+=`<ellipse cx='${fx}' cy='${fy}' rx='18' ry='10.5' fill='${c}' stroke='rgba(0,0,0,.15)' stroke-width='1.2'/>`;
+   actor+=`<path d='M${fx-4} ${fy-7} Q${fx+1} ${fy} ${fx-4} ${fy+7}' stroke='rgba(255,255,255,.55)' stroke-width='2' fill='none'/>`;
+   actor+=`<circle cx='${fx-9}' cy='${fy-2}' r='3' fill='#fff'/><circle cx='${fx-9.5}' cy='${fy-2}' r='1.7' fill='#1e293b'/>`;
+   actor+=`<circle cx='${fx-22}' cy='${fy-8}' r='2' fill='none' stroke='#fff' stroke-width='1.3' opacity='.8'/>`;
   }
  }
 
  if(o.hat){
-  actor+=`<rect x='${ax-18}' y='${ay-22}' width='36' height='5' rx='2.5' fill='${o.hat}'/><rect x='${ax-11}' y='${ay-35}' width='22' height='14' rx='3' fill='${o.hat}'/>`;
+  const hy=o.a==='capy'?ay-20:ay-21;
+  actor+=`<ellipse cx='${ax}' cy='${hy+2}' rx='21' ry='4.5' fill='${o.hat}' stroke='rgba(0,0,0,.18)' stroke-width='1.2'/>`;
+  actor+=`<path d='M${ax-13} ${hy+2} L${ax-11} ${hy-13} Q${ax} ${hy-16} ${ax+11} ${hy-13} L${ax+13} ${hy+2} Z' fill='${o.hat}' stroke='rgba(0,0,0,.18)' stroke-width='1.2'/>`;
+  actor+=`<rect x='${ax-12}' y='${hy-3}' width='24' height='3.5' rx='1.5' fill='rgba(255,255,255,.55)'/>`;
  }
  if(o.crown){
-  actor+=`<polygon points='${ax-14},${ay-20} ${ax-14},${ay-34} ${ax-5},${ay-26} ${ax},${ay-36} ${ax+5},${ay-26} ${ax+14},${ay-34} ${ax+14},${ay-20}' fill='#ffd166' stroke='#b45309' stroke-width='1.5'/>`;
+  const cy=o.a==='capy'?ay-19:ay-20;
+  actor+=`<polygon points='${ax-15},${cy} ${ax-16},${cy-15} ${ax-6},${cy-7} ${ax},${cy-18} ${ax+6},${cy-7} ${ax+16},${cy-15} ${ax+15},${cy}' fill='#facc15' stroke='#b45309' stroke-width='1.5' stroke-linejoin='round'/>`;
+  actor+=`<circle cx='${ax}' cy='${cy-4}' r='2.5' fill='#ef4444'/><circle cx='${ax-9}' cy='${cy-3.5}' r='1.8' fill='#38bdf8'/><circle cx='${ax+9}' cy='${cy-3.5}' r='1.8' fill='#22c55e'/>`;
  }
  if(o.sleep){
-  actor+=`<text x='${ax+24}' y='${ay-12}' font-size='13' font-weight='700' fill='${env==='night'?'#ffd166':'#2f8f83'}'>zZz</text>`;
+  actor+=`<text x='${ax+23}' y='${ay-14}' font-size='13' font-weight='700' fill='${env==='night'?'#fde047':'#0f766e'}'>zZz</text>`;
  }
 
  const px=o.px||154,py=o.py||62,pc=o.pc||'#ef4444';
  if(o.prop==='apple'){
-  fg=`<circle cx='${px}' cy='${py}' r='14' fill='${pc}'/><path d='M${px} ${py-13} V${py-20}' stroke='#6b4428' stroke-width='2.5'/><ellipse cx='${px+6}' cy='${py-18}' rx='6' ry='3' transform='rotate(-20 ${px+6} ${py-18})' fill='#2e9e5b'/>`;
+  fg=shadow(px,py+15,12)+`<circle cx='${px-3}' cy='${py+1}' r='12.5' fill='${pc}'/><circle cx='${px+3}' cy='${py+1}' r='12.5' fill='${pc}'/><ellipse cx='${px-6}' cy='${py-3}' rx='2.5' ry='5' transform='rotate(-20 ${px-6} ${py-3})' fill='#fff' opacity='.45'/><path d='M${px} ${py-11} V${py-19}' stroke='#78350f' stroke-width='2.8' stroke-linecap='round'/><ellipse cx='${px+6}' cy='${py-17}' rx='6.5' ry='3.2' transform='rotate(-22 ${px+6} ${py-17})' fill='#22c55e'/>`;
  }else if(o.prop==='ball'){
-  fg=`<circle cx='${px}' cy='${py}' r='15' fill='${pc}' stroke='#fff' stroke-width='2'/><path d='M${px-11} ${py-9} Q${px} ${py} ${px+11} ${py+9}' stroke='#fff' stroke-width='2' fill='none'/>`;
+  fg=shadow(px,py+16,13)+`<circle cx='${px}' cy='${py}' r='15.5' fill='${pc}' stroke='#fff' stroke-width='2'/><path d='M${px-12} ${py-9} Q${px} ${py} ${px+12} ${py+9}' stroke='#fff' stroke-width='2.3' fill='none'/><path d='M${px-12} ${py+9} Q${px} ${py} ${px+12} ${py-9}' stroke='rgba(255,255,255,.65)' stroke-width='2' fill='none'/>`;
  }else if(o.prop==='book'){
-  fg=`<rect x='${px-18}' y='${py-12}' width='36' height='26' rx='4' fill='${pc}' stroke='#fff' stroke-width='2'/><line x1='${px}' y1='${py-12}' x2='${px}' y2='${py+14}' stroke='#fff' stroke-width='2'/>`;
+  fg=shadow(px,py+16,18)+`<rect x='${px-20}' y='${py-12}' width='40' height='27' rx='4.5' fill='${pc}' stroke='#fff' stroke-width='2'/><rect x='${px-16}' y='${py-9}' width='32' height='20' rx='2' fill='#fefce8'/><line x1='${px}' y1='${py-12}' x2='${px}' y2='${py+15}' stroke='${pc}' stroke-width='2.5'/><path d='M${px+7} ${py+11} V${py+19} L${px+10} ${py+17} L${px+13} ${py+19} V${py+11}' fill='#facc15'/>`;
  }else if(o.prop==='cake'){
-  fg=`<rect x='${px-18}' y='${py-4}' width='36' height='18' rx='4' fill='#f472b6'/><rect x='${px-18}' y='${py-8}' width='36' height='6' rx='3' fill='#fff'/><line x1='${px}' y1='${py-8}' x2='${px}' y2='${py-17}' stroke='#facc15' stroke-width='3'/><circle cx='${px}' cy='${py-20}' r='3' fill='#ff9f1c'/>`;
+  fg=shadow(px,py+16,19)+`<rect x='${px-20}' y='${py-3}' width='40' height='18' rx='5' fill='#f472b6' stroke='#db2777' stroke-width='1.5'/><rect x='${px-20}' y='${py+4}' width='40' height='4' fill='#fde047'/><path d='M${px-20} ${py-3} Q${px-13} ${py+3} ${px-7} ${py-2} Q${px} ${py+3} ${px+7} ${py-2} Q${px+13} ${py+3} ${px+20} ${py-3} V${py-8} H${px-20} Z' fill='#fff'/><line x1='${px}' y1='${py-8}' x2='${px}' y2='${py-18}' stroke='#38bdf8' stroke-width='3.2' stroke-linecap='round'/><ellipse cx='${px}' cy='${py-22}' rx='3' ry='4.5' fill='#fb923c'/><circle cx='${px}' cy='${py-21}' r='1.5' fill='#fef08a'/>`;
  }else if(o.prop==='boat'){
-  fg=`<polygon points='${px},${py-24} ${px},${py} ${px-18},${py}' fill='#fff'/><path d='M${px-24} ${py+2} H${px+24} L${px+18} ${py+13} H${px-18} Z' fill='${pc}'/>`;
+  fg=`<rect x='${px-1}' y='${py-27}' width='2.5' height='29' fill='#78350f'/><polygon points='${px+1},${py-26} ${px+22},${py-2} ${px+1},${py-2}' fill='#fff' stroke='#cbd5e1' stroke-width='1.2'/><polygon points='${px-1},${py-21} ${px-18},${py-2} ${px-1},${py-2}' fill='#fef08a'/><polygon points='${px+1},${py-27} ${px+10},${py-24} ${px+1},${py-21}' fill='#ef4444'/><path d='M${px-26} ${py} H${px+26} L${px+19} ${py+14} H${px-19} Z' fill='${pc}' stroke='rgba(0,0,0,.2)' stroke-width='1.2'/><line x1='${px-22}' y1='${py+5}' x2='${px+22}' y2='${py+5}' stroke='#fff' stroke-width='1.8'/>`;
  }else if(o.prop==='tree'){
-  fg=`<rect x='${px-6}' y='${py-12}' width='12' height='32' fill='#784b22'/><circle cx='${px}' cy='${py-24}' r='22' fill='#2e9e5b'/><circle cx='${px-14}' cy='${py-16}' r='15' fill='#4caf7a'/><circle cx='${px+14}' cy='${py-16}' r='15' fill='#4caf7a'/>`;
+  fg=shadow(px,py+22,22)+`<rect x='${px-7}' y='${py-10}' width='14' height='32' rx='3' fill='#78350f'/><circle cx='${px}' cy='${py-25}' r='23' fill='#22c55e'/><circle cx='${px-15}' cy='${py-16}' r='16' fill='#16a34a'/><circle cx='${px+15}' cy='${py-16}' r='16' fill='#16a34a'/><circle cx='${px}' cy='${py-18}' r='17' fill='#4ade80'/><circle cx='${px-8}' cy='${py-22}' r='3' fill='#ef4444'/><circle cx='${px+10}' cy='${py-14}' r='3' fill='#ef4444'/>`;
  }
- return`<svg viewBox='0 0 240 96' width='230' style='display:block;border-radius:14px'>${bg}${fg}${actor}</svg>`;
+ return`<svg viewBox='0 0 240 100' width='100%' style='max-width:292px;display:block;border-radius:14px'>${bg}${fg}${actor}</svg>`;
 }
 
 const READ_BANK=[
