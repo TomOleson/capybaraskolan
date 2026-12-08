@@ -134,22 +134,22 @@ function weekBar(){const wl=allWList(),wk=weekData(),done=Object.keys(wk.done).l
   return`<button class="wchip ${ok?'ok':''}" onclick="${fn}">${ok?'✅':t.split(' ')[0]} ${esc(t.split(' ').slice(1).join(' '))}</button>`}).join('');
  return`<div class="card"><b>🏆 Veckouppdraget (+5 🍬):</b> <span style="color:var(--acc);font-weight:600">${lbl}</span><div class="bar" style="margin:6px 0"><i style="width:${done/tot*100}%"></i></div><div class="wgrid">${chips}</div>${rem===0?'<p style="margin:6px 0 0">🎉 Grymt jobbat! Du klarade alla övningar den här veckan!</p>':''}</div>`}
 let actx=null,svVoice=null,spTimer=null,praiseAudio=null,badPraise={};
-function stopPraise(){try{if(praiseAudio){praiseAudio.pause();praiseAudio.currentTime=0}}catch(e){}}
+function stopPraise(){try{if(praiseAudio){praiseAudio.pause();praiseAudio.currentTime=0;praiseAudio=null}}catch(e){}}
 function getAC(){try{if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
 function fanfare(big=0){if(S.mute)return;const c=getAC();if(!c)return;
  try{const now=c.currentTime,notes=big?[523.25,659.25,783.99,987.77,1046.5]:[523.25,659.25,783.99,1046.5];
   notes.forEach((f,i)=>{const t=now+i*0.072,dur=i===notes.length-1?(big?0.42:0.28):0.16;
    const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();
    o.type='triangle';o2.type='sine';o.frequency.setValueAtTime(f,t);o2.frequency.setValueAtTime(f*2,t);
-   g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(0.085,t+0.015);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+   g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(0.09,t+0.015);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
    const g2=c.createGain();g2.gain.value=0.3;
    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(c.destination);
    o.start(t);o2.start(t);o.stop(t+dur+0.02);o2.stop(t+dur+0.02)})}catch(e){}}
 function beep(ok){if(S.mute)return;if(ok){fanfare(0);return}const c=getAC();if(!c)return;
- try{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.connect(g);g.connect(c.destination);
-  g.gain.setValueAtTime(0.07,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.22);
-  o.frequency.setValueAtTime(320,c.currentTime);o.frequency.exponentialRampToValueAtTime(240,c.currentTime+0.2);
-  o.start();o.stop(c.currentTime+0.23)}catch(e){}}
+ try{const now=c.currentTime;[330,261.63].forEach((f,i)=>{const t=now+i*0.09,o=c.createOscillator(),g=c.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(0.07,t+0.015);g.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.18)})}catch(e){}}
 function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^sv/i.test(v.lang));if(!vs.length)return;
  svVoice=vs.find(v=>/enhanced|förbättrad|premium|natural|neural|klara|alva/i.test(v.name))||vs.find(v=>!v.localService)||vs[0]}catch(e){}}
 try{if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}}catch(e){}
@@ -158,31 +158,31 @@ const clean=s=>stripEmoji(String(s).split('+')[0]).replace(/[^\p{L}\p{N}\s,!.?]/
 function speak(txt,pitch=1.05,rate=.96,delay=0){clearTimeout(spTimer);stopPraise();try{if(!window.speechSynthesis)return false;const t=stripEmoji(txt);if(!t)return true;speechSynthesis.cancel();
  const run=()=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='sv-SE';u.pitch=pitch;u.rate=rate;if(!svVoice)pickVoice();if(svVoice)u.voice=svVoice;speechSynthesis.speak(u)}catch(e){}};
  if(delay>0)spTimer=setTimeout(run,delay);else run();return true}catch(e){return false}}
-function playPraise(idx,fallbackTxt){
+function playPraise(idx){
  const file=`berom${idx+1}.mp3`;
- if(badPraise[file]){speak(fallbackTxt,1.24,1.02,190);return}
+ if(badPraise[file])return;
  clearTimeout(spTimer);stopPraise();
+ let done=false;
  spTimer=setTimeout(()=>{
   try{
-   if(window.speechSynthesis)speechSynthesis.cancel();
    const a=new Audio(file);
    praiseAudio=a;
-   const fb=()=>{badPraise[file]=1;speak(fallbackTxt,1.24,1.02,0)};
-   a.onerror=fb;
+   const fail=()=>{if(done)return;done=true;badPraise[file]=1;stopPraise()};
+   a.onerror=fail;
    const p=a.play();
-   if(p&&typeof p.catch==='function')p.catch(fb);
-  }catch(e){speak(fallbackTxt,1.24,1.02,0)}
- },190);
+   if(p&&typeof p.catch==='function')p.catch(fail);
+  }catch(e){badPraise[file]=1}
+ },220);
 }
 function cvoice(t,ok){if(S.mute||!t)return true;
  const good=ok!==undefined?!!ok:!/^(nästan|hoppsan|höger sida)/i.test(t);
  if(good){
   fanfare(0);
   const idx=PR.findIndex(p=>t.toLowerCase().startsWith(p.toLowerCase()));
-  if(idx>=0){playPraise(idx,t);return true}
-  return speak(t,1.24,1.02,190);
+  if(idx>=0)playPraise(idx);
+  return true;
  }
- beep(0);return speak(t,1.05,.94,0)}
+ beep(0);return true}
 function say(t){const s=String(t).replace(/__/g,' vilket tal ').replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/·/g,' gånger ').replace(/=/g,' är lika med ').replace(/\?/g,' vad? ');speak(s,1.0,.92)}
 function pause(){PX=['Hoppa 10 hopp','Gör 5 kycklingvingar','Sträck dig högt mot taket','Spring på stället i 20 sekunder'][rnd(4)];view='pause';let t=120;clearInterval(PT);const d=()=>{const e=$('#pt');if(e)e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};render();d();PT=setInterval(()=>{t--;d();if(t<=0){clearInterval(PT);go('home')}},1000)}
 function pauseView(){return`<div class="card" style="text-align:center"><h2>🤸 Rörelsepaus</h2><div class="stage">${avStage(180)}</div><p class="q">${PX}</p><div class="q" id="pt" style="font-size:48px"></div><button onclick="go('home')">Klar</button></div>`}
