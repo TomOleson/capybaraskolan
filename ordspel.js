@@ -54,38 +54,60 @@ function playCustomTg(base,fb){
 
 CLEANUPS.push(()=>{clearTimeout(WT);stopTgAudio()});
 
-const wbSvg=(bg,em)=>`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='${bg}'/><circle cx='100' cy='46' r='34' fill='#fff' opacity='.75'/><text x='100' y='63' font-size='48' text-anchor='middle'>${em}</text></svg>`;
-
 const WORD_BANK=[
- {w:'SOL',cat:'🌿 Natur & NO',hint:'Lyser och värmer jorden på dagen.',v:wbSvg('#e0f2fe','☀️')},
- {w:'MÅNE',cat:'🌿 Natur & NO',hint:'Lyser på natthimlen tillsammans med stjärnorna.',v:wbSvg('#1b2a4a','🌙')},
- {w:'RÄV',cat:'🌿 Natur & NO',hint:'Ett orange skogsdjur med spetsiga öron och yvig svans.',v:wbSvg('#eaf8f5','🦊')},
- {w:'FISK',cat:'🐾 Djur',hint:'Simmar i vattnet och viftar på fenorna.',v:wbSvg('#dbeafe','🐟')},
- {w:'BÅT',cat:'🌍 Samhälle & SO',hint:'Seglar fram på sjön och havet.',v:wbSvg('#e0f2fe','⛵')},
- {w:'ÄPPLE',cat:'🌿 Natur & NO',hint:'En rund, krispig frukt som växer på träd.',v:wbSvg('#eaf8f5','🍎')},
- {w:'KATT',cat:'🐾 Djur',hint:'Säger mjau och har morrhår.',v:wbSvg('#fef3c7','🐱')},
- {w:'HUND',cat:'🐾 Djur',hint:'Viftar på svansen och säger vov.',v:wbSvg('#eaf8f5','🐶')},
- {w:'GRODA',cat:'🌿 Natur & NO',hint:'Grön hoppare vid dammen.',v:wbSvg('#dcfce7','🐸')},
- {w:'MOLN',cat:'🌿 Natur & NO',hint:'Svävar vitt på himlen och kan ge regn.',v:wbSvg('#bae6fd','☁️')},
- {w:'BUSS',cat:'🌍 Samhälle & SO',hint:'Ett stort fordon där många kan åka tillsammans.',v:wbSvg('#eaf8f5','🚌')},
- {w:'TRÄD',cat:'🌿 Natur & NO',hint:'Har rötter i jorden, stam och gröna löv.',v:wbSvg('#e0f2fe','🌳')},
- {w:'DRAKE',cat:'📖 Sagor & Ord',hint:'Sprutar eld och flyger med stora vingar.',v:wbSvg('#fef3c7','🐉')},
- {w:'BRÖD',cat:'📖 Vardag',hint:'Nybakat i ugnen som man brer smör på.',v:wbSvg('#fef9c3','🍞')},
- {w:'SVAMP',cat:'🌿 Natur & NO',hint:'Växer i skogen på hösten.',v:wbSvg('#eaf8f5','🍄')},
- {w:'BOK',cat:'📖 Vardag',hint:'Man läser i den för att upptäcka sagor.',v:wbSvg('#fef3c7','📘')},
- {w:'POLIS',cat:'🌍 Samhälle & SO',hint:'Hjälper till i samhället och trafiken.',v:wbSvg('#dbeafe','🚓')}
+ {w:'SOL',cat:'🌿 Natur & NO',hint:'Lyser och värmer jorden på dagen.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><circle cx='100' cy='46' r='22' fill='#ffd166' stroke='#f59e0b' stroke-width='2.5'/>${[0,45,90,135,180,225,270,315].map(d=>{const r=d*Math.PI/180;return`<line x1='${100+28*Math.cos(r)}' y1='${46+28*Math.sin(r)}' x2='${100+38*Math.cos(r)}' y2='${46+38*Math.sin(r)}' stroke='#f59e0b' stroke-width='3.5' stroke-linecap='round'/>`}).join('')}</svg>`},
+ {w:'MÅNE',cat:'🌿 Natur & NO',hint:'Lyser på natthimlen tillsammans med stjärnorna.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#1b2a4a'/><circle cx='104' cy='46' r='24' fill='#ffd166'/><circle cx='116' cy='40' r='21' fill='#1b2a4a'/><circle cx='56' cy='26' r='2.5' fill='#fff'/><circle cx='152' cy='24' r='2' fill='#fff'/><circle cx='146' cy='68' r='2.5' fill='#fff'/></svg>`},
+ {w:'RÄV',cat:'🌿 Natur & NO',hint:'Ett orange skogsdjur med spetsiga öron och yvig svans.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><polygon points='72,44 76,16 94,34' fill='#e66c2c'/><polygon points='128,44 124,16 106,34' fill='#e66c2c'/><polygon points='68,46 100,80 132,46 116,30 84,30' fill='#e66c2c'/><polygon points='68,46 100,80 86,52' fill='#fff'/><polygon points='132,46 100,80 114,52' fill='#fff'/><circle cx='88' cy='46' r='3' fill='#222'/><circle cx='112' cy='46' r='3' fill='#222'/><circle cx='100' cy='77' r='4.5' fill='#222'/></svg>`},
+ {w:'FISK',cat:'🐾 Djur',hint:'Simmar i vattnet och viftar på fenorna.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><polygon points='132,46 164,26 164,66' fill='#ff9f1c'/><ellipse cx='96' cy='46' rx='42' ry='22' fill='#ff9f1c' stroke='#c96b00' stroke-width='2'/><circle cx='72' cy='41' r='4' fill='#222'/><circle cx='73.5' cy='39.5' r='1.5' fill='#fff'/><path d='M96 34 Q106 46 96 58' stroke='#fff' stroke-width='2.5' fill='none'/><circle cx='42' cy='32' r='4' fill='none' stroke='#3b82f6' stroke-width='2'/><circle cx='34' cy='20' r='3' fill='none' stroke='#3b82f6' stroke-width='2'/></svg>`},
+ {w:'BÅT',cat:'🌍 Samhälle & SO',hint:'Seglar fram på sjön och havet.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><polygon points='100,14 100,56 64,56' fill='#fff' stroke='#cbd5e1' stroke-width='1.5'/><polygon points='104,20 104,56 132,56' fill='#ffd166'/><path d='M54 60 H146 L134 76 H66 Z' fill='#dc2626'/><path d='M0 76 Q50 68 100 76 T200 76 V92 H0 Z' fill='#3b82f6'/></svg>`},
+ {w:'ÄPPLE',cat:'🌿 Natur & NO',hint:'En rund, krispig frukt som växer på träd.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><path d='M100 28 V16' stroke='#6b4428' stroke-width='4' stroke-linecap='round'/><ellipse cx='112' cy='18' rx='11' ry='5' transform='rotate(-20 112 18)' fill='#2e9e5b'/><circle cx='90' cy='52' r='24' fill='#ef4444'/><circle cx='110' cy='52' r='24' fill='#ef4444'/><ellipse cx='82' cy='43' rx='5' ry='9' transform='rotate(-20 82 43)' fill='#fca5a5' opacity='.7'/></svg>`},
+ {w:'KATT',cat:'🐾 Djur',hint:'Säger mjau, har morrhår och gillar att jaga garnnystan.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><polygon points='72,38 74,14 92,30' fill='#64748b'/><polygon points='128,38 126,14 108,30' fill='#64748b'/><circle cx='100' cy='52' r='28' fill='#64748b'/><circle cx='90' cy='47' r='3.5' fill='#222'/><circle cx='110' cy='47' r='3.5' fill='#222'/><polygon points='96,55 104,55 100,60' fill='#f4a6a0'/><path d='M60 52 H80 M60 58 H80 M120 52 H140 M120 58 H140' stroke='#fff' stroke-width='2' stroke-linecap='round'/></svg>`},
+ {w:'HUND',cat:'🐾 Djur',hint:'Viftar på svansen och säger vov.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><ellipse cx='70' cy='48' rx='11' ry='22' transform='rotate(15 70 48)' fill='#784b22'/><ellipse cx='130' cy='48' rx='11' ry='22' transform='rotate(-15 130 48)' fill='#784b22'/><circle cx='100' cy='48' r='27' fill='#c69359'/><ellipse cx='100' cy='58' rx='15' ry='11' fill='#f7dfc2'/><circle cx='90' cy='42' r='3.5' fill='#222'/><circle cx='110' cy='42' r='3.5' fill='#222'/><ellipse cx='100' cy='54' rx='5' ry='3.5' fill='#222'/></svg>`},
+ {w:'GRODA',cat:'🌿 Natur & NO',hint:'Grön hoppare vid dammen som börjar livet som grodyngel.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dcfce7'/><circle cx='82' cy='30' r='11' fill='#2e9e5b'/><circle cx='118' cy='30' r='11' fill='#2e9e5b'/><circle cx='82' cy='30' r='5' fill='#fff'/><circle cx='118' cy='30' r='5' fill='#fff'/><circle cx='82' cy='30' r='2.5' fill='#222'/><circle cx='118' cy='30' r='2.5' fill='#222'/><ellipse cx='100' cy='54' rx='34' ry='22' fill='#2e9e5b'/><path d='M82 58 Q100 70 118 58' stroke='#14302c' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>`},
+ {w:'MOLN',cat:'🌿 Natur & NO',hint:'Svävar vitt på himlen och kan ge regn.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#bae6fd'/><circle cx='78' cy='52' r='18' fill='#fff'/><circle cx='100' cy='42' r='22' fill='#fff'/><circle cx='124' cy='52' r='18' fill='#fff'/><rect x='76' y='50' width='50' height='20' fill='#fff'/></svg>`},
+ {w:'BUSS',cat:'🌍 Samhälle & SO',hint:'Ett stort fordon där många passagerare kan åka tillsammans.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><rect x='42' y='24' width='116' height='44' rx='10' fill='#facc15' stroke='#ca8a04' stroke-width='2'/><rect x='52' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='80' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='108' y='32' width='22' height='16' rx='3' fill='#bae6fd'/><rect x='136' y='32' width='14' height='24' rx='3' fill='#bae6fd'/><circle cx='68' cy='70' r='10' fill='#1e293b'/><circle cx='132' cy='70' r='10' fill='#1e293b'/></svg>`},
+ {w:'TRÄD',cat:'🌿 Natur & NO',hint:'Har rötter i jorden, stam och gröna löv i kronan.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><rect x='92' y='52' width='16' height='30' fill='#784b22'/><circle cx='82' cy='44' r='18' fill='#2e9e5b'/><circle cx='118' cy='44' r='18' fill='#2e9e5b'/><circle cx='100' cy='30' r='22' fill='#4caf7a'/></svg>`},
+ {w:'DRAKE',cat:'📖 Sagor & Ord',hint:'Sprutar eld och flyger med stora gröna vingar.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><polygon points='84,42 52,18 64,52' fill='#2e9e5b'/><ellipse cx='104' cy='54' rx='28' ry='18' fill='#4caf7a' stroke='#1b5e36' stroke-width='2'/><circle cx='132' cy='40' r='15' fill='#4caf7a' stroke='#1b5e36' stroke-width='2'/><circle cx='136' cy='36' r='3' fill='#222'/><polygon points='148,40 174,32 164,42 176,48 148,46' fill='#ff9f1c'/><polygon points='148,41 164,38 160,44' fill='#ffd166'/></svg>`},
+ {w:'BRÖD',cat:'📖 Vardag',hint:'Nybakat i ugnen som man brer smör och ost på.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef9c3'/><path d='M52 54 A48 28 0 0 1 148 54 V70 H52 Z' fill='#d97706' stroke='#78350f' stroke-width='2'/><path d='M78 36 L86 46 M100 33 L106 44 M120 36 L126 46' stroke='#fef3c7' stroke-width='3' stroke-linecap='round'/></svg>`},
+ {w:'SVAMP',cat:'🌿 Natur & NO',hint:'Växer i skogen på hösten, den röda med vita prickar är giftig.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><rect x='90' y='46' width='20' height='32' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='2'/><path d='M62 48 A38 32 0 0 1 138 48 Z' fill='#dc2626'/><circle cx='84' cy='34' r='4.5' fill='#fff'/><circle cx='104' cy='26' r='5' fill='#fff'/><circle cx='118' cy='38' r='4' fill='#fff'/></svg>`},
+ {w:'BOK',cat:'📖 Vardag',hint:'Man läser i den för att upptäcka sagor och fakta.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><path d='M54 24 Q77 20 100 28 V72 Q77 64 54 68 Z' fill='#fff' stroke='#2f8f83' stroke-width='2.5'/><path d='M146 24 Q123 20 100 28 V72 Q123 64 146 68 Z' fill='#fff' stroke='#2f8f83' stroke-width='2.5'/><line x1='64' y1='38' x2='90' y2='40' stroke='#94a3b8' stroke-width='2.5'/><line x1='64' y1='48' x2='90' y2='50' stroke='#94a3b8' stroke-width='2.5'/><line x1='110' y1='40' x2='136' y2='38' stroke='#94a3b8' stroke-width='2.5'/><line x1='110' y1='50' x2='136' y2='48' stroke='#94a3b8' stroke-width='2.5'/></svg>`},
+ {w:'HJUL',cat:'🌍 Samhälle & SO',hint:'Runt och snurrar på cyklar, bilar och vagnar.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><circle cx='100' cy='46' r='30' fill='none' stroke='#1e293b' stroke-width='7'/><circle cx='100' cy='46' r='6' fill='#ef6f9a'/>${[0,45,90,135].map(d=>{const r=d*Math.PI/180;return`<line x1='${100-26*Math.cos(r)}' y1='${46-26*Math.sin(r)}' x2='${100+26*Math.cos(r)}' y2='${46+26*Math.sin(r)}' stroke='#64748b' stroke-width='2'/>`}).join('')}</svg>`},
+ {w:'POLIS',cat:'🌍 Samhälle & SO',hint:'Hjälper till i samhället och ser till att lagar och trafikregler följs.',
+  v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><path d='M100 14 L128 26 V48 C128 66 100 78 100 78 C100 78 72 66 72 48 V26 Z' fill='#1d4ed8' stroke='#ffd166' stroke-width='3'/><polygon points='100,30 104,41 116,41 106,48 110,59 100,52 90,59 94,48 84,41 96,41' fill='#ffd166'/></svg>`}
 ];
 window.WORD_BANK=WORD_BANK;
 
 /* --- 1. PANGA BALLONGER --- */
 function balloonsSvg(left){
  const cols=['#ef6f9a','#ffd166','#4caf7a','#4a90e2','#a066d3','#ff9f1c'];
- let s=`<svg viewBox='0 0 260 76' width='250'>`;
+ let s=`<svg viewBox='0 0 260 76' width='250' role='img' aria-label='${left} ballonger kvar'>`;
  for(let i=0;i<6;i++){
   const x=26+i*41;
-  s+=i<left
-   ?`<path d='M${x} 44 Q${x+(i%2?4:-4)} 58 ${x} 72' stroke='#64748b' stroke-width='1.5' fill='none'/><ellipse cx='${x}' cy='26' rx='15' ry='19' fill='${cols[i]}'/><polygon points='${x-3},45 ${x+3},45 ${x},49' fill='${cols[i]}'/>`
-   :`<text x='${x}' y='34' font-size='22' text-anchor='middle'>💥</text>`;
+  if(i<left){
+   s+=`<path d='M${x} 44 Q${x+(i%2?4:-4)} 58 ${x} 72' stroke='#64748b' stroke-width='1.5' fill='none'/>`;
+   s+=`<ellipse cx='${x}' cy='26' rx='15' ry='19' fill='${cols[i]}' stroke='rgba(0,0,0,.15)' stroke-width='1.5'/>`;
+   s+=`<ellipse cx='${x-5}' cy='19' rx='3.5' ry='6' transform='rotate(-20 ${x-5} 19)' fill='#fff' opacity='.55'/>`;
+   s+=`<polygon points='${x-3},45 ${x+3},45 ${x},49' fill='${cols[i]}'/>`;
+  }else{
+   s+=`<text x='${x}' y='34' font-size='22' text-anchor='middle'>💥</text>`;
+  }
  }
  return s+'</svg>';
 }
@@ -122,7 +144,7 @@ function guessPop(ch){
   beep(0);
   if(PO.left===0){
    PO.done=-1;
-   PO.fb=`🎈 Hoppsan! Ordet var ${q.w}.`;
+   PO.fb=`🎈 Hoppsan, alla ballonger flög iväg! Ordet var ${q.w}.`;
    cvoice(clean(PO.fb),0);
   }
  }
@@ -260,9 +282,15 @@ const TG_TRACKS=[
 ];
 
 const TG_PAIRS=[
- {q:'Vilket ord börjar på R?',a:'RÄV',w:'VÄV',va:wbSvg('#eaf8f5','🦊'),vw:wbSvg('#fef3c7','🧶')},
- {q:'Vilket ord börjar på R?',a:'ROS',w:'LÅS',va:wbSvg('#ffe4e6','🌹'),vw:wbSvg('#fef9c3','🔒')},
- {q:'Vilket ord börjar på R?',a:'RIS',w:'VIS',va:wbSvg('#eaf8f5','🍚'),vw:wbSvg('#fef3c7','🦉')}
+ {q:'Vilket ord börjar på R?',a:'RÄV',w:'VÄV',
+  va:`<svg viewBox='0 0 110 68' width='96'><polygon points='34,32 38,10 50,24' fill='#e66c2c'/><polygon points='76,32 72,10 60,24' fill='#e66c2c'/><polygon points='30,34 55,60 80,34 68,22 42,22' fill='#e66c2c'/><polygon points='30,34 55,60 44,38' fill='#fff'/><polygon points='80,34 55,60 66,38' fill='#fff'/><circle cx='46' cy='34' r='2.5' fill='#222'/><circle cx='64' cy='34' r='2.5' fill='#222'/></svg>`,
+  vw:`<svg viewBox='0 0 110 68' width='96'><rect x='26' y='12' width='58' height='44' rx='6' fill='#fff' stroke='#2f8f83' stroke-width='2.5'/><path d='M26 24 H84 M26 36 H84 M26 48 H84' stroke='#ef6f9a' stroke-width='4'/><path d='M40 12 V56 M55 12 V56 M70 12 V56' stroke='#ffd166' stroke-width='3' opacity='.8'/></svg>`},
+ {q:'Vilket ord börjar på R?',a:'ROS',w:'LÅS',
+  va:`<svg viewBox='0 0 110 68' width='96'><line x1='55' y1='34' x2='55' y2='62' stroke='#2e9e5b' stroke-width='4' stroke-linecap='round'/><ellipse cx='65' cy='48' rx='9' ry='4.5' transform='rotate(-25 65 48)' fill='#2e9e5b'/><circle cx='55' cy='24' r='15' fill='#e11d48'/><path d='M47 22 Q55 14 63 22 Q58 30 50 26' stroke='#fda4af' stroke-width='2.2' fill='none' stroke-linecap='round'/></svg>`,
+  vw:`<svg viewBox='0 0 110 68' width='96'><path d='M43 30 V20 A12 12 0 0 1 67 20 V30' fill='none' stroke='#64748b' stroke-width='5'/><rect x='37' y='28' width='36' height='28' rx='6' fill='#ffd166' stroke='#c98a00' stroke-width='2'/><circle cx='55' cy='40' r='3.5' fill='#4a3600'/><rect x='53.5' y='41' width='3' height='7' fill='#4a3600'/></svg>`},
+ {q:'Vilket ord börjar på R?',a:'RIS',w:'VIS',
+  va:`<svg viewBox='0 0 110 68' width='96'><path d='M30 34 H80 A25 22 0 0 1 30 34 Z' fill='#2f8f83'/><path d='M34 34 Q55 18 76 34 Z' fill='#fff'/><ellipse cx='48' cy='28' rx='3' ry='1.5' fill='#cbd5e1'/><ellipse cx='58' cy='26' rx='3' ry='1.5' fill='#cbd5e1'/><ellipse cx='64' cy='30' rx='3' ry='1.5' fill='#cbd5e1'/></svg>`,
+  vw:`<svg viewBox='0 0 110 68' width='96'><circle cx='55' cy='36' r='22' fill='#ffd166' stroke='#c98a00' stroke-width='2'/><circle cx='48' cy='32' r='2.5' fill='#222'/><circle cx='62' cy='32' r='2.5' fill='#222'/><path d='M47 42 Q55 49 63 42' stroke='#222' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>`}
 ];
 
 const TG_SPRING=[
@@ -317,7 +345,15 @@ function playTongueClick(){
 }
 
 function playWikiTrill(){
- playCustomTg('rullande_r',()=>playSynthTrill(1.5));
+ playCustomTg('rullande_r',()=>{
+  try{
+   const a=new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Alveolar_trill.ogg');
+   tgAudio=a;
+   a.onerror=()=>playSynthTrill(1.5);
+   const p=a.play();
+   if(p&&p.catch)p.catch(()=>playSynthTrill(1.5));
+  }catch(e){playSynthTrill(1.5)}
+ });
 }
 
 function playSmackSound(){
@@ -388,19 +424,10 @@ function startTongue(ti){
  view='tongue';render();
 }
 
-function mouthGuideSvg(){
- return`<div style='width:100%;max-width:256px;margin:6px auto;border-radius:18px;overflow:hidden;border:2.5px solid var(--acc);background:#eaf8f5;padding:6px;box-sizing:border-box'>
-  <svg viewBox='0 0 240 124' width='220' style='display:block;margin:0 auto' role='img' aria-label='Tungspetsens plats bakom framtänderna'>
-   <path d='M48 60 Q48 22 120 22 Q192 22 192 60 Q192 100 120 100 Q48 100 48 60 Z' fill='#f47280' stroke='#be123c' stroke-width='3'/>
-   <path d='M62 58 Q120 36 178 58 Q172 92 120 92 Q68 92 62 58 Z' fill='#881337'/>
-   <rect x='96' y='30' width='22' height='18' rx='4' fill='#fff'/>
-   <rect x='122' y='30' width='22' height='18' rx='4' fill='#fff'/>
-   <circle cx='120' cy='52' r='8' fill='#ffd166'/>
-   <path d='M86 88 Q120 64 154 88' fill='#fb7185'/>
-   <path d='M120 76 V58' stroke='#ffd166' stroke-width='3.5' stroke-linecap='round'/>
-   <polygon points='120,53 115,61 125,61' fill='#ffd166'/>
-  </svg>
- </div>`;
+function mouthGuideHtml(){
+ const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 124' width='220'><rect width='240' height='124' rx='18' fill='#eaf8f5'/><path d='M48 60 Q48 22 120 22 Q192 22 192 60 Q192 100 120 100 Q48 100 48 60 Z' fill='#f47280' stroke='#be123c' stroke-width='3'/><path d='M62 58 Q120 36 178 58 Q172 92 120 92 Q68 92 62 58 Z' fill='#881337'/><rect x='96' y='30' width='22' height='18' rx='4' fill='#fff'/><rect x='122' y='30' width='22' height='18' rx='4' fill='#fff'/><circle cx='120' cy='52' r='8' fill='#ffd166'/><path d='M86 88 Q120 64 154 88' fill='#fb7185'/><path d='M120 76 V58' stroke='#ffd166' stroke-width='3.5' stroke-linecap='round'/><polygon points='120,53 115,61 125,61' fill='#ffd166'/></svg>";
+ const fb='data:image/svg+xml;utf8,'+encodeURIComponent(svg).replace(/'/g,'%27');
+ return`<div style='width:100%;max-width:256px;margin:6px auto;border-radius:18px;overflow:hidden;border:2.5px solid var(--acc);background:#fff;padding:6px;box-sizing:border-box;box-shadow:0 4px 12px rgba(0,0,0,.07)'><img src='https://commons.wikimedia.org/wiki/Special:FilePath/Voiced_alveolar_trill_articulation.svg?width=480' alt='Genomskärning som visar hur tungspetsen vibrerar mot tandvallen bakom övre framtänderna' style='width:100%;max-height:156px;object-fit:contain;display:block;margin:0 auto' onerror="this.onerror=null;this.src='${fb}'"></div>`;
 }
 
 function initTongue(){
@@ -442,15 +469,15 @@ document.addEventListener('pointerup',()=>{
 
 function tongueView(){
  const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
- if(TG.done)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(190,'ok')}</div><h2>Grymt bra tunggympa! +2 ⭐</h2>${TG.sum||''}<p class='small'>Varje gång du leker med tungspetsen blir den starkare!</p><button class='big' onclick='startTongue(${(TG.ti+1)%TG_TRACKS.length})'>Kör en runda till</button></div>`;
+ if(TG.done)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(190,'ok')}</div><h2>Grymt bra tunggympa! +2 ⭐</h2>${TG.sum||''}<p class='small'>Varje gång du leker med tungspetsen blir den starkare och smidigare!</p><button class='big' onclick='startTongue(${(TG.ti+1)%TG_TRACKS.length})'>Kör en runda till</button></div>`;
  const pct=(TG.step/4)*100;
  if(TG.step===0){
   return b+`<div class='bar'><i style='width:${pct}%'></i></div><div class='card' style='text-align:center'>
    <div class='tag'>Steg 1 av 4 • Tungans plats</div>
    <div class='q'>🐴 Hästsmack &amp; R-punkten</div>
    <div class='qtools'><button onclick='playWikiTrill()'>🔊 Lyssna på rullande R</button><button onclick='playSmackSound()'>🐴 Hästsmack-ljud</button></div>
-   ${mouthGuideSvg()}
-   <p style='font-size:17px;margin:6px 0'>Titta på den gula pricken: lyft <b>tungspetsen</b> upp mot lilla åsen precis bakom övre framtänderna. Gör hästsmack: <b>smack, smack!</b></p>
+   ${mouthGuideHtml()}
+   <p style='font-size:17px;margin:6px 0'>Titta på genomskärningen: den <b>röda tungspetsen</b> lyfts upp mot lilla åsen (tandvallen) precis bakom övre framtänderna.<br>Gör hästsmack: <b>smack, smack, smack!</b></p>
    <button class='big' style='width:100%;margin-top:8px' onclick='goTgStep(1)'>✅ Vi hittade punkten! →</button>
   </div>`;
  }
@@ -460,7 +487,7 @@ function tongueView(){
    <div class='tag'>Steg 2 av 4 • Startmotorn</div>
    <div class='q'>🥁 Studsa igång tungspetsen!</div>
    <div class='qtools'><button onclick='playWikiTrill()'>🔊 Lyssna på rullande R</button></div>
-   <p class='small' style='margin:6px 0'>Tryck på knapparna och säg ljudet snabbt 3 gånger med mjuk tunga!</p>
+   <p class='small' style='margin:6px 0'>Tryck på knapparna och säg ljudet snabbt 3 gånger med mjuk tunga. Ett snabbt D hjälper tungan att börja vibrera!</p>
    ${TG_PADS.map((p,i)=>`<button class='tg-pad ${TG.pads[i]?'done':''}' onclick='hitTgPad(${i})'>${TG.pads[i]?'✅':'🥁'} ${p.lbl}</button>`).join('')}
    <button class='big' style='width:100%;margin-top:10px;${allTried?'':'opacity:.85'}' onclick='goTgStep(2)'>${allTried?'🏍️ Motorn är varm! Till banan →':'Hoppa vidare till motorbanan →'}</button>
   </div>`;
