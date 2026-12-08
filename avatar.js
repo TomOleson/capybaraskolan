@@ -225,22 +225,22 @@ function drawCapyOutfit(sk,clipId){
  if(!sk||sk.id==='cape'||sk.id==='royal')return'';
  let s=`<g clip-path='url(#${clipId})'>`;
  if(sk.id==='pskirt'||sk.id==='gskirt'||sk.id==='sskirt'){
-  s+=`<path d='M70 130 Q116 138 156 128 L164 168 H66 Z' fill='${sk.col}'/>`;
-  s+=`<path d='M70 130 Q116 138 156 128' stroke='${sk.hi}' stroke-width='4.8' fill='none'/>`;
-  s+=`<path d='M92 134 L88 166 M116 136 V166 M138 133 L144 166' stroke='${sk.sh}' stroke-width='1.5' opacity='.45'/>`;
-  if(sk.id==='sskirt')s+=[[90,148],[114,145],[138,148],[102,156],[128,156]].map(([x,y])=>`<circle cx='${x}' cy='${y}' r='3' fill='#ffd166'/>`).join('');
+  s+=`<path d='M66 130 Q114 138 154 128 L162 168 H64 Z' fill='${sk.col}'/>`;
+  s+=`<path d='M66 130 Q114 138 154 128' stroke='${sk.hi}' stroke-width='4.8' fill='none'/>`;
+  s+=`<path d='M90 134 L86 166 M114 136 V166 M136 133 L142 166' stroke='${sk.sh}' stroke-width='1.5' opacity='.45'/>`;
+  if(sk.id==='sskirt')s+=[[88,148],[112,145],[136,148],[100,156],[126,156]].map(([x,y])=>`<circle cx='${x}' cy='${y}' r='3' fill='#ffd166'/>`).join('');
  }else if(sk.id==='mariniere'){
-  s+=`<rect x='68' y='104' width='92' height='46' fill='#fff'/>`;
-  [111,119,127,135,143].forEach(y=>{s+=`<rect x='68' y='${y}' width='92' height='3.6' fill='${sk.sh}'/>`});
-  s+=`<path d='M104 104 Q118 114 132 104' fill='none' stroke='#ef4444' stroke-width='3' stroke-linecap='round'/>`;
+  s+=`<rect x='64' y='102' width='96' height='48' fill='#fff'/>`;
+  [110,118,126,134,142].forEach(y=>{s+=`<rect x='64' y='${y}' width='96' height='3.6' fill='${sk.sh}'/>`});
+  s+=`<path d='M104 102 Q118 112 132 102' fill='none' stroke='#ef4444' stroke-width='3' stroke-linecap='round'/>`;
  }else if(sk.id==='santa_suit'){
-  s+=`<rect x='68' y='104' width='92' height='48' fill='${sk.col}'/>`;
-  s+=`<rect x='115' y='104' width='8' height='48' fill='#fff'/>`;
-  s+=`<rect x='68' y='146' width='92' height='6.5' fill='#fff'/>`;
-  s+=`<path d='M70 132 Q116 138 158 131' stroke='#1e293b' stroke-width='6' fill='none'/>`;
+  s+=`<rect x='64' y='102' width='96' height='50' fill='${sk.col}'/>`;
+  s+=`<rect x='115' y='102' width='8' height='50' fill='#fff'/>`;
+  s+=`<rect x='64' y='146' width='96' height='6.5' fill='#fff'/>`;
+  s+=`<path d='M66 132 Q114 138 156 131' stroke='#1e293b' stroke-width='6' fill='none'/>`;
   s+=`<rect x='112.5' y='128' width='13' height='10' rx='2' fill='none' stroke='#ffd166' stroke-width='2.2'/>`;
  }else if(sk.id==='rbow'){
-  ['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'].forEach((c,i)=>{s+=`<rect x='68' y='${105+i*7.5}' width='92' height='8.2' fill='${c}'/>`});
+  ['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'].forEach((c,i)=>{s+=`<rect x='64' y='${103+i*7.8}' width='96' height='8.4' fill='${c}'/>`});
  }
  return s+'</g>';
 }
@@ -295,9 +295,9 @@ function drawHorseMantle(sk,id){
 
 function drawCapyAccFront(ac){
  let s='';
- if(ac&&ac.id==='scarf')s+=`<path d='M84 104 Q116 114 148 105' stroke='${ac.col}' stroke-width='11' fill='none' stroke-linecap='round'/><rect x='94' y='107' width='12' height='25' rx='3.8' fill='${ac.col}'/><line x1='94' y1='115' x2='106' y2='115' stroke='#ffd166' stroke-width='2.8'/><line x1='94' y1='123' x2='106' y2='123' stroke='#ffd166' stroke-width='2.8'/>`;
- if(ac&&ac.id==='neck')s+=[92,101,111,121,131,140].map((x,i)=>`<circle cx='${x}' cy='${106+Math.sin(i/5*Math.PI)*7}' r='3.3' fill='#fff8e7' stroke='#cbb08e' stroke-width='1'/>`).join('')+`<circle cx='116' cy='117' r='4.6' fill='#ffd166' stroke='#c98a00' stroke-width='1.1'/>`;
- if(ac&&ac.id==='shades')s+=`<rect x='92' y='62' width='24' height='17' rx='6.5' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.4'/><rect x='124' y='61' width='21' height='16' rx='6.5' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.4'/><line x1='116' y1='69' x2='124' y2='69' stroke='${ac.col}' stroke-width='2.8'/><line x1='96' y1='66' x2='100' y2='74' stroke='#fff' stroke-width='1.8' opacity='.55'/><line x1='128' y1='65' x2='131' y2='73' stroke='#fff' stroke-width='1.8' opacity='.55'/>`;
+ if(ac&&ac.id==='scarf')s+=`<path d='M84 102 Q114 112 144 103' stroke='${ac.col}' stroke-width='11' fill='none' stroke-linecap='round'/><rect x='94' y='105' width='12' height='25' rx='3.8' fill='${ac.col}'/><line x1='94' y1='113' x2='106' y2='113' stroke='#ffd166' stroke-width='2.8'/><line x1='94' y1='121' x2='106' y2='121' stroke='#ffd166' stroke-width='2.8'/>`;
+ if(ac&&ac.id==='neck')s+=[92,101,111,121,131,140].map((x,i)=>`<circle cx='${x}' cy='${104+Math.sin(i/5*Math.PI)*7}' r='3.3' fill='#fff8e7' stroke='#cbb08e' stroke-width='1'/>`).join('')+`<circle cx='116' cy='115' r='4.6' fill='#ffd166' stroke='#c98a00' stroke-width='1.1'/>`;
+ if(ac&&ac.id==='shades')s+=`<rect x='92' y='61' width='23' height='17' rx='6.5' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.4'/><rect x='123' y='60' width='21' height='16' rx='6.5' fill='#2b2d42' stroke='${ac.col}' stroke-width='2.4'/><line x1='115' y1='68' x2='123' y2='68' stroke='${ac.col}' stroke-width='2.8'/><line x1='96' y1='65' x2='100' y2='73' stroke='#fff' stroke-width='1.8' opacity='.55'/><line x1='127' y1='64' x2='130' y2='72' stroke='#fff' stroke-width='1.8' opacity='.55'/>`;
  return s;
 }
 
@@ -413,7 +413,7 @@ function avSvg(w=240,mood=''){
  const H=S.av==='horse',P=S.av==='paquito',happy=mood==='ok'||avAnim==='jump'||avAnim==='pet',think=mood==='bad';
  const bg=w>=120,vb=bg?'-35 0 310 192':'0 0 240 192';
  const pBodyPath='M88 106 Q78 134 86 164 H136 Q150 156 146 136 Q142 116 122 105 Z';
- const cBodyPath='M74 114 Q68 140 78 162 Q116 170 152 160 Q162 138 150 112 Q132 100 108 102 Q84 104 74 114 Z';
+ const cBodyPath='M82 106 C66 118 64 148 82 163 Q114 169 144 162 C156 146 154 118 138 104 Q112 98 82 106 Z';
  const hBodyPath='M68 124 C68 106 86 102 108 104 C128 105 140 112 138 128 C136 144 118 148 96 147 C76 146 68 138 68 124 Z';
 
  let s=`<svg viewBox='${vb}' width='${w}' role='img' aria-label='${P?'Chihuahuan Paquito':H?'Häst':'Capy'}'>`;
@@ -423,21 +423,21 @@ function avSvg(w=240,mood=''){
   <clipPath id='clh${id}'><path d='${hBodyPath}'/></clipPath>
  </defs>`;
  if(bg)s+=drawScene(S.scene||'winter',id);
- s+=`<ellipse cx='${H?108:116}' cy='176' rx='${H?58:52}' ry='8' fill='${bg?'rgba(15,23,42,.22)':'rgba(35,64,59,.16)'}'/>`;
+ s+=`<ellipse cx='${H?108:116}' cy='175' rx='${H?58:52}' ry='8' fill='${bg?'rgba(15,23,42,.22)':'rgba(35,64,59,.16)'}'/>`;
 
  /* --- ÄLVAVINGAR & MANTLAR BAKOM KROPPEN --- */
  if(ac&&ac.id==='wing')s+=H
   ?`<g class='av-wing'><path d='M94 108 Q50 58 64 106 Q48 130 90 122 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.8' opacity='.92'/><path d='M110 106 Q74 50 88 98 Q76 122 106 116 Z' fill='${ac.hi}' stroke='${ac.sh}' stroke-width='1.6' opacity='.85'/></g>`
   :P?`<g class='av-wing'><path d='M118 112 Q166 72 152 118 Q166 142 122 134 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.8' opacity='.9'/><path d='M96 112 Q54 78 66 118 Q56 140 94 132 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.8' opacity='.82'/></g>`
-  :`<g class='av-wing'><path d='M84 112 Q34 72 48 120 Q34 144 80 136 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.8' opacity='.9'/><path d='M148 112 Q196 72 182 120 Q196 144 152 136 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.8' opacity='.85'/></g>`;
+  :`<g class='av-wing'><path d='M80 112 Q32 72 46 120 Q32 144 76 136 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.8' opacity='.9'/><path d='M144 112 Q192 72 178 120 Q192 144 148 136 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.8' opacity='.85'/></g>`;
 
  if(!H&&sk&&(sk.id==='cape'||sk.id==='royal')){
   if(P){
    s+=`<path d='M92 106 Q128 106 148 122 L166 164 Q122 167 84 162 Z' fill='${sk.col}'/>`;
    if(sk.id==='royal')s+=`<path d='M84 156 Q124 161 164 158 L166 164 Q122 167 84 162 Z' fill='#fff'/><circle cx='104' cy='161' r='1.8' fill='#222'/><circle cx='126' cy='162' r='1.8' fill='#222'/><circle cx='148' cy='161' r='1.8' fill='#222'/>`;
   }else{
-   s+=`<path d='M84 108 Q116 102 146 110 L160 164 H68 Z' fill='${sk.col}'/>`;
-   if(sk.id==='royal')s+=`<path d='M68 156 H160 V164 H68 Z' fill='#fff'/><circle cx='86' cy='160' r='1.8' fill='#222'/><circle cx='114' cy='160' r='1.8' fill='#222'/><circle cx='142' cy='160' r='1.8' fill='#222'/>`;
+   s+=`<path d='M84 106 Q114 100 142 108 L156 163 Q114 168 72 162 Z' fill='${sk.col}'/>`;
+   if(sk.id==='royal')s+=`<path d='M72 155 Q114 160 154 156 L156 163 Q114 168 72 162 Z' fill='#fff'/><circle cx='92' cy='160' r='1.8' fill='#222'/><circle cx='115' cy='161' r='1.8' fill='#222'/><circle cx='138' cy='160' r='1.8' fill='#222'/>`;
   }
  }
 
@@ -635,49 +635,47 @@ function avSvg(w=240,mood=''){
   const CF='#d69e60',CS1='#b87e42',CS2='#945e29',CL='#f5dfc0',CLS='#e6c89e',CM='#8a5428',CMH='#a66a38',EYE='#29160a';
 
   /* Liten söt capybarasvans baktill */
-  s+=`<g class='${happy?'av-tail-c-ok':'av-tail-c'}'><ellipse cx='73' cy='144' rx='6.5' ry='5' fill='${CS1}'/></g>`;
-
-  /* Bortre baktass */
-  s+=`<path d='M84 159 Q84 152 94 152 H102 V164 H88 Q84 164 84 159 Z' fill='${CS1}'/>`;
+  s+=`<g class='${happy?'av-tail-c-ok':'av-tail-c'}'><ellipse cx='70' cy='144' rx='6' ry='4.5' fill='${CS1}'/></g>`;
 
   /* Kropp i trekvartsvy */
   s+=`<g class='av-body'>`;
   s+=`<path d='${cBodyPath}' fill='${CF}'/>`;
-  /* Mjuk skugga längs rygg och under haka */
-  s+=`<path d='M74 114 Q70 138 80 162 L94 164 Q82 140 84 114 Z' fill='${CS1}'/>`;
-  s+=`<path d='M84 106 Q114 120 146 108 L143 118 Q114 128 84 115 Z' fill='${CS1}'/>`;
+  /* Mjuk rund skugga längs bakre ryggkurvan & under hakan */
+  s+=`<path d='M82 106 C66 118 64 148 82 163 L94 164 C80 148 80 120 92 105 Z' fill='${CS1}'/>`;
+  s+=`<path d='M84 105 Q112 118 140 105 L138 114 Q112 125 84 113 Z' fill='${CS1}'/>`;
   /* Ljus varm mage/bröst framtill */
-  s+=`<path d='M104 114 Q128 112 144 124 Q148 144 132 158 Q112 160 102 146 Q98 130 104 114 Z' fill='${CL}'/>`;
-  s+=`<path d='M102 142 Q114 156 134 156 Q128 161 114 160 Q104 156 102 142 Z' fill='${CLS}'/>`;
+  s+=`<path d='M108 112 Q132 110 146 124 Q150 144 136 158 Q118 161 108 146 Q103 130 108 112 Z' fill='${CL}'/>`;
+  s+=`<path d='M108 142 Q118 156 136 156 Q131 161 118 160 Q110 156 108 142 Z' fill='${CLS}'/>`;
 
   /* Kläder maskade mot Capys trekvartskropp */
   s+=drawCapyOutfit(sk,`clc${id}`);
 
-  /* Närmaste bakben & fot */
-  s+=`<path d='M92 132 Q84 144 92 158 Q90 161 90 165 Q90 169 98 169 H111 Q115 166 112 159 L110 144 Q108 132 98 130 Z' fill='${CF}'/>`;
-  s+=`<path d='M93 133 Q86 144 94 157' fill='none' stroke='${CS1}' stroke-width='2.4' stroke-linecap='round'/>`;
-  s+=`<path d='M95 163 V168 M101 163 V168' stroke='${CS2}' stroke-width='1.7' stroke-linecap='round'/>`;
-  if(sh)s+=drawShoeSide(sh,102,164,0,1);
+  /* Sittande baklår & baktass (tydligt baktill till vänster!) */
+  s+=`<path d='M96 130 Q76 136 78 156 Q80 165 96 165 H104 Q107 161 103 156 L98 148' fill='${CF}'/>`;
+  s+=`<path d='M96 130 Q77 136 79 155' fill='none' stroke='${CS1}' stroke-width='2.4' stroke-linecap='round'/>`;
+  s+=`<path d='M84 160 V164 M89 160 V164' stroke='${CS2}' stroke-width='1.6' stroke-linecap='round'/>`;
+  if(sh)s+=drawShoeSide(sh,89,159,0,1);
 
-  /* Bortre/högra frambenet — lyfts glatt och håller i prylar! */
+  /* Bortre/högra frambenet (framtill till höger) — lyfts glatt och håller i prylar! */
   if(hd){
    s+=drawHeldItem(hd,162,121,1.02,-20,0,happy);
-   s+=`<g ${happy?`transform='translate(0,-3) rotate(8 148 128)'`:''}>`;
-   s+=`<path d='M140 122 L154 124 Q160 125 159 131 Q158 136 151 136 L138 134 Z' fill='${CF}'/>`;
-   s+=`<path d='M155 127 V133 M151 127 V133' stroke='${CS2}' stroke-width='1.6' stroke-linecap='round'/>`;
+   s+=`<g ${happy?`transform='translate(0,-3) rotate(8 146 128)'`:''}>`;
+   s+=`<path d='M138 122 L152 124 Q158 125 157 131 Q156 136 149 136 L136 134 Z' fill='${CF}'/>`;
+   s+=`<path d='M153 127 V133 M149 127 V133' stroke='${CS2}' stroke-width='1.6' stroke-linecap='round'/>`;
    s+=`</g>`;
   }else{
-   s+=`<g ${happy?`transform='translate(0,-4) rotate(-8 144 136)'`:''}>`;
-   s+=`<path d='M138 124 L141 154 Q146 156 146 161 Q146 165 139 165 H129 Q126 162 128 156 L128 128 Z' fill='${CS1}'/>`;
-   s+=`<path d='M141 159 V164 M137 159 V164' stroke='${CS2}' stroke-width='1.6' stroke-linecap='round'/>`;
+   s+=`<g ${happy?`transform='translate(0,-4) rotate(-8 142 136)'`:''}>`;
+   s+=`<path d='M134 124 L136 156 Q134 159 134 163 Q134 167 141 167 H150 Q153 164 150 158 L146 124 Z' fill='${CS1}'/>`;
+   s+=`<path d='M139 161 V166 M144 161 V166' stroke='${CS2}' stroke-width='1.6' stroke-linecap='round'/>`;
+   if(sh)s+=drawShoeSide(sh,142,161,0,1);
    s+=`</g>`;
   }
 
-  /* Närmaste framben & tass */
-  s+=`<path d='M120 128 L121 158 Q118 161 118 166 Q118 170 126 170 H138 Q142 167 139 160 L136 128 Z' fill='${CF}'/>`;
-  s+=`<path d='M120 130 L122 158 H120 L119 130 Z' fill='${CS1}'/>`;
-  s+=`<path d='M124 164 V169 M130 164 V169' stroke='${CS2}' stroke-width='1.7' stroke-linecap='round'/>`;
-  if(sh)s+=drawShoeSide(sh,130,165,0,1);
+  /* Närmaste framben & tass (framtill i mitten-höger) */
+  s+=`<path d='M114 124 L115 158 Q112 161 112 166 Q112 170 120 170 H131 Q135 167 132 160 L129 124 Z' fill='${CF}'/>`;
+  s+=`<path d='M114 126 L116 158 H114 L113 126 Z' fill='${CS1}'/>`;
+  s+=`<path d='M118 164 V169 M124 164 V169' stroke='${CS2}' stroke-width='1.7' stroke-linecap='round'/>`;
+  if(sh)s+=drawShoeSide(sh,121,164,0,1);
   s+=`</g>`;
 
   /* Halsduk & pärlhalsband */
@@ -686,42 +684,41 @@ function avSvg(w=240,mood=''){
   /* --- CAPYS HUVUD I TREKVARTSVY --- */
   s+=`<g class='av-head${think?' av-head-think':''}'>`;
   /* Bortre öra */
-  s+=`<g class='av-ear-r'><ellipse cx='146' cy='48' rx='9.5' ry='9' fill='${CS2}'/><circle cx='145' cy='49' r='4.5' fill='${CS1}'/></g>`;
+  s+=`<g class='av-ear-r'><ellipse cx='142' cy='46' rx='9' ry='8.5' fill='${CS2}'/><circle cx='141' cy='47' r='4.2' fill='${CS1}'/></g>`;
   /* Närmaste öra */
-  s+=`<g class='av-ear-l'><ellipse cx='90' cy='50' rx='10.5' ry='9.5' fill='${CS2}'/><circle cx='91' cy='51' r='5' fill='${CF}'/></g>`;
+  s+=`<g class='av-ear-l'><ellipse cx='90' cy='49' rx='10.5' ry='9.5' fill='${CS2}'/><circle cx='91' cy='50' r='5' fill='${CF}'/></g>`;
 
-  /* Huvudets basform (karaktäristisk mjuk capybara-profil i trekvartsvy) */
-  s+=`<path d='M80 72 Q78 44 114 43 Q146 43 154 66 Q160 88 144 102 Q122 112 94 104 Q78 96 80 72 Z' fill='${CF}'/>`;
+  /* Huvudets basform i trekvartsvy */
+  s+=`<path d='M82 72 Q80 43 114 42 Q144 42 152 64 Q158 84 144 98 Q124 108 96 102 Q80 95 82 72 Z' fill='${CF}'/>`;
   /* Ljusare panna & kindskugga */
-  s+=`<path d='M98 47 Q118 44 136 48' stroke='${CL}' stroke-width='3.2' fill='none' opacity='.65' stroke-linecap='round'/>`;
-  s+=`<path d='M82 82 Q88 98 112 104 Q96 105 86 96 Q80 90 82 82 Z' fill='${CS1}'/>`;
+  s+=`<path d='M98 46 Q116 43 134 47' stroke='${CL}' stroke-width='3.2' fill='none' opacity='.65' stroke-linecap='round'/>`;
+  s+=`<path d='M83 80 Q89 96 112 102 Q96 103 86 94 Q81 88 83 80 Z' fill='${CS1}'/>`;
   /* Liten hårtofs på hjässan */
-  s+=`<path d='M110 43 Q114 35 119 43 Q123 37 126 43' fill='none' stroke='${CS2}' stroke-width='2.4' stroke-linecap='round'/>`;
+  s+=`<path d='M109 42 Q113 34 118 42 Q122 36 125 42' fill='none' stroke='${CS2}' stroke-width='2.4' stroke-linecap='round'/>`;
 
   /* Stor mjuk capybaranos i trekvartsvy */
-  s+=`<ellipse cx='134' cy='88' rx='22' ry='15.5' fill='${CM}'/>`;
-  s+=`<ellipse cx='133' cy='81' rx='14' ry='5.5' fill='${CMH}' opacity='.6'/>`;
+  s+=`<ellipse cx='135' cy='86' rx='20' ry='14.5' fill='${CM}'/>`;
+  s+=`<ellipse cx='134' cy='79.5' rx='13' ry='5' fill='${CMH}' opacity='.6'/>`;
   /* Näsborrar & mun */
-  s+=`<ellipse cx='126' cy='82' rx='2.8' ry='2.1' fill='${EYE}'/>`;
-  s+=`<ellipse cx='142' cy='81' rx='2.5' ry='1.9' fill='${EYE}'/>`;
-  s+=`<path d='M134 86 V93 M126 92 Q130 97 134 93 Q138 97 142 92' stroke='${EYE}' stroke-width='2.3' fill='none' stroke-linecap='round'/>`;
-  if(happy)s+=`<path d='M131 95 Q134 102 137 95 Z' fill='#f47280'/>`;
+  s+=`<ellipse cx='128' cy='80' rx='2.6' ry='2' fill='${EYE}'/>`;
+  s+=`<ellipse cx='143' cy='79' rx='2.4' ry='1.8' fill='${EYE}'/>`;
+  s+=`<path d='M135 84 V91 M127 90 Q131 95 135 91 Q139 95 143 90' stroke='${EYE}' stroke-width='2.3' fill='none' stroke-linecap='round'/>`;
+  if(happy)s+=`<path d='M132 93 Q135 100 138 93 Z' fill='#f47280'/>`;
 
   /* Ögon & uttrycksfulla ögonbryn */
   s+=happy
-   ?`<path d='M98 71 Q104 63 110 71' stroke='${EYE}' stroke-width='2.8' fill='none' stroke-linecap='round'/><path d='M131 70 Q137 62 143 70' stroke='${EYE}' stroke-width='2.6' fill='none' stroke-linecap='round'/>`
-   :`<g class='av-eye'><ellipse cx='104' cy='71' rx='7' ry='8.2' fill='${EYE}'/><circle cx='106' cy='68' r='2.7' fill='#fff'/><circle cx='102.2' cy='73.5' r='1.2' fill='#fff'/><ellipse cx='137' cy='70' rx='6.2' ry='7.4' fill='${EYE}'/><circle cx='138.8' cy='67.2' r='2.4' fill='#fff'/><circle cx='135.5' cy='72.2' r='1' fill='#fff'/></g>`;
-  s+=`<path d='M97 59 Q104 55 111 59' stroke='${CS2}' stroke-width='2.3' fill='none' stroke-linecap='round'/>`;
-  s+=`<path d='M131 58 Q137 55 143 59' stroke='${CS2}' stroke-width='2.1' fill='none' stroke-linecap='round'/>`;
+   ?`<path d='M98 70 Q104 62 110 70' stroke='${EYE}' stroke-width='2.8' fill='none' stroke-linecap='round'/><path d='M129 69 Q135 61 141 69' stroke='${EYE}' stroke-width='2.6' fill='none' stroke-linecap='round'/>`
+   :`<g class='av-eye'><ellipse cx='104' cy='70' rx='6.8' ry='8' fill='${EYE}'/><circle cx='106' cy='67' r='2.6' fill='#fff'/><circle cx='102.2' cy='72.5' r='1.2' fill='#fff'/><ellipse cx='135' cy='69' rx='6' ry='7.2' fill='${EYE}'/><circle cx='136.8' cy='66.2' r='2.3' fill='#fff'/><circle cx='133.5' cy='71.2' r='1' fill='#fff'/></g>`;
+  s+=`<path d='M97 58 Q104 54 111 58' stroke='${CS2}' stroke-width='2.3' fill='none' stroke-linecap='round'/>`;
+  s+=`<path d='M129 57 Q135 54 141 58' stroke='${CS2}' stroke-width='2.1' fill='none' stroke-linecap='round'/>`;
 
-  /* Rosiga kinder */
-  s+=`<ellipse cx='93' cy='83' rx='7.2' ry='4.5' fill='#f59288' opacity='.78'/>`;
-  s+=`<ellipse cx='150' cy='81' rx='5.2' ry='3.5' fill='#f59288' opacity='.72'/>`;
+  /* Rosig kind (bara närmaste kinden bakom nosen!) */
+  s+=`<ellipse cx='91' cy='82' rx='7.5' ry='4.6' fill='#f59288' opacity='.8'/>`;
 
   /* Mustasch, tomteskägg, solglasögon & hatt */
-  if(ac&&ac.id==='mustache')s+=drawMustache(134,88.5,0.92);
-  if(ac&&ac.id==='beard')s+=`<path d='M112 90 Q134 128 154 89 Q144 98 134 95 Q123 98 112 90 Z' fill='#fff' stroke='#cbd5e1' stroke-width='1.3'/><path d='M118 89 Q126 83 134 89 Q142 83 150 89 Q142 95 134 92 Q126 95 118 89 Z' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.1'/>`;
-  s+=drawCapyAccFront(ac&&ac.id==='shades'?ac:null)+drawHat(ha,116,43,0);
+  if(ac&&ac.id==='mustache')s+=drawMustache(135,86.5,0.90);
+  if(ac&&ac.id==='beard')s+=`<path d='M115 88 Q135 124 154 87 Q144 95 135 92 Q125 95 115 88 Z' fill='#fff' stroke='#cbd5e1' stroke-width='1.3'/><path d='M120 87 Q127 81 135 87 Q143 81 150 87 Q143 93 135 90 Q127 93 120 87 Z' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.1'/>`;
+  s+=drawCapyAccFront(ac&&ac.id==='shades'?ac:null)+drawHat(ha,115,42,0);
   s+=`</g>`;
  }
  return s+'</svg>'}
