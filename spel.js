@@ -489,4 +489,4 @@ function memView(){
   ${done?`<div class='stage'>${avStage(150,'ok')}</div><h2>Alla par hittade på ${ME.moves} försök! +${ME.bonus} ⭐</h2>${ME.sum||''}<button class='big' onclick='startMem("${ME.mode}")'>Spela igen</button>`:''}
  </div>`;
 }
-CUSTOM_VIEWS.mem={render:memView};
+CUSTOM_VIEWS.mem={render:memView}
