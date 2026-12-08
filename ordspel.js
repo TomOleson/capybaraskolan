@@ -31,6 +31,7 @@ GAMES.push(
 
 let PO=null,WO=null,TG=null,WT=null,tgAudio=null,tgCtx=null;
 const badTgAudio={};
+const PITCH_UP={trad:1,drake:1,groda:1,brod:1};
 
 function stopTgAudio(){
  try{if(tgAudio){tgAudio.pause();tgAudio.currentTime=0;tgAudio=null}}catch(e){}
@@ -44,6 +45,11 @@ function playCustomTg(base,fb){
  const tryExt=exts=>{
   if(!exts.length){badTgAudio[base]=1;if(fb)fb();return}
   const a=new Audio(base+'.'+exts[0]);
+  if(PITCH_UP[base]){
+   a.preservesPitch=false;
+   a.webkitPreservesPitch=false;
+   a.playbackRate=1.09;
+  }
   tgAudio=a;
   a.onerror=()=>tryExt(exts.slice(1));
   const p=a.play();
