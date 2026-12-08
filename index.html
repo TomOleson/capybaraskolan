@@ -115,7 +115,12 @@ const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ'.split(''),CF={b:'d',d:'b',p:'q',q:'p
 const PR=['Rätt!','Snyggt!','Wow, vad bra!','Du är grym!','Fantastiskt!','Så duktig du är när du övar!'];
 function svgPt(e,id,w,h){const svg=$(id);if(!svg)return null;const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]}
 
-let PT,PX='';
+let PT,PX='',jsErr='';
+window.addEventListener('error',e=>{
+ const f=(e.filename||'').split('/').pop().split('?')[0];
+ jsErr=`${f?f+': ':''}${e.message} (rad ${e.lineno})`;
+});
+
 function burst(){
  let box=$('#confetti');
  if(!box){box=document.createElement('div');box.id='confetti';document.body.appendChild(box)}
@@ -407,6 +412,7 @@ function nextQ(){
 }
 function ans(v){
  if(lock)return;
+ if(!String(v).trim())return;
  lock=true;
  const q=R.qs[R.i],ok=String(v).trim().toLowerCase()===String(q.a).trim().toLowerCase();
  if(ok){R.right++;if(!R.k.startsWith('alpha')&&!R.rep){S.stars++;save()}}
@@ -494,6 +500,7 @@ function delQ(i){S.custom.splice(i,1);confirmClear=false;save();render()}
 
 function render(){
  let h=`<div class="top"><h2>🦫 Capybaraskolan</h2><div class="stars" aria-label="Poäng">⭐ ${S.stars} &nbsp; 🍬 ${S.kp||0}</div></div>`;
+ if(jsErr)h+=`<div class="card" style="background:var(--bad);color:#fff;font-size:15px">⚠️ ${esc(jsErr)}</div>`;
  if(view==='home'){
   const wk=weekData().done,sc=S.scene||'winter';
   const catBtns=CATS.map(c=>{
@@ -560,6 +567,6 @@ function render(){
 <script src="fakta.js?v=1"></script>
 <script src="amnen.js?v=6"></script>
 <script src="spel.js?v=9"></script>
-<script src="ordspel.js?v=6"></script>
+<script src="ordspel.js?v=8"></script>
 <script>render();</script>
 </body></html>
