@@ -181,7 +181,8 @@ function svgPt(e,id,w,h){const svg=$(id);if(!svg)return null;const r=svg.getBoun
 
 let PT,PX='',jsErr='';
 window.addEventListener('error',e=>{
- const f=(e.filename||'').split('/').pop().split('?')[0];
+ if(!e.filename&&!e.lineno)return;
+ const f=e.filename.split('/').pop().split('?')[0];
  jsErr=`${f?f+': ':''}${e.message} (rad ${e.lineno})`;
 });
 
