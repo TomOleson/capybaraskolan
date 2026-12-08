@@ -143,69 +143,69 @@ function dotsView(){const{P,k,done,sh,lbls,lpos,si,mi,drag,sparks,bad}=D,pts=P.s
 }
 CUSTOM_VIEWS.dots={render:dotsView,init:initDots};
 
-/* --- 2. RITA BOKSTÄVER --- */
+/* --- 2. RITA BOKSTÄVER (Sammanhängande drag & mjuk spårning) --- */
 const STROKES={
- A:[[[50,22],[26,74]],[[50,22],[74,74]],[[35,55],[65,55]]],
- B:[[[30,22],[30,74]],[[30,22],[54,22],[64,34],[54,47],[30,47],[57,47],[68,60],[56,74],[30,74]]],
+ A:[[[26,74],[50,22],[74,74]],[[35,55],[65,55]]],
+ B:[[[30,74],[30,22],[54,22],[64,34],[54,47],[30,47],[57,47],[68,60],[56,74],[30,74]]],
  C:[[[68,32],[52,22],[32,32],[28,48],[32,64],[52,74],[68,64]]],
- D:[[[30,22],[30,74]],[[30,22],[54,22],[70,36],[70,60],[54,74],[30,74]]],
- E:[[[32,22],[32,74]],[[32,22],[68,22]],[[32,47],[62,47]],[[32,74],[68,74]]],
- F:[[[32,22],[32,74]],[[32,22],[68,22]],[[32,47],[62,47]]],
+ D:[[[30,74],[30,22],[54,22],[70,36],[70,60],[54,74],[30,74]]],
+ E:[[[68,22],[32,22],[32,74],[68,74]],[[32,47],[62,47]]],
+ F:[[[68,22],[32,22],[32,74]],[[32,47],[62,47]]],
  G:[[[68,32],[52,22],[32,32],[28,48],[32,64],[52,74],[68,64],[68,50],[52,50]]],
  H:[[[30,22],[30,74]],[[70,22],[70,74]],[[30,47],[70,47]]],
  I:[[[50,22],[50,74]]],
  J:[[[60,22],[60,60],[54,72],[42,74],[32,66]]],
- K:[[[32,22],[32,74]],[[68,22],[34,49]],[[42,44],[68,74]]],
+ K:[[[32,22],[32,74]],[[68,22],[34,48],[68,74]]],
  L:[[[32,22],[32,74],[68,74]]],
- M:[[[24,22],[24,74]],[[24,22],[50,56]],[[76,22],[50,56]],[[76,22],[76,74]]],
- N:[[[28,22],[28,74]],[[28,22],[72,74]],[[72,22],[72,74]]],
+ M:[[[24,74],[24,22],[50,56],[76,22],[76,74]]],
+ N:[[[28,74],[28,22],[72,74],[72,22]]],
  O:[[[50,22],[32,30],[26,48],[32,66],[50,74],[68,66],[74,48],[68,30],[50,22]]],
- P:[[[32,22],[32,74]],[[32,22],[56,22],[68,34],[56,48],[32,48]]],
+ P:[[[32,74],[32,22],[56,22],[68,34],[56,48],[32,48]]],
  Q:[[[50,22],[32,30],[26,48],[32,66],[50,74],[68,66],[74,48],[68,30],[50,22]],[[56,60],[74,76]]],
- R:[[[32,22],[32,74]],[[32,22],[56,22],[68,34],[56,48],[32,48]],[[48,48],[68,74]]],
+ R:[[[32,74],[32,22],[56,22],[68,34],[56,48],[32,48],[48,48],[68,74]]],
  S:[[[66,30],[50,22],[34,30],[38,44],[62,52],[66,66],[50,74],[32,66]]],
  T:[[[50,22],[50,74]],[[26,22],[74,22]]],
  U:[[[30,22],[30,58],[38,72],[50,74],[62,72],[70,58],[70,22]]],
  V:[[[28,22],[50,74],[72,22]]],
  W:[[[20,22],[35,74],[50,40],[65,74],[80,22]]],
  X:[[[28,22],[72,74]],[[72,22],[28,74]]],
- Y:[[[28,22],[50,48]],[[72,22],[50,48]],[[50,48],[50,74]]],
+ Y:[[[28,22],[50,48],[72,22]],[[50,48],[50,74]]],
  Z:[[[28,22],[72,22],[28,74],[72,74]]],
- Å:[[[50,26],[26,74]],[[50,26],[74,74]],[[35,57],[65,57]],[[50,11],[45,15],[50,20],[55,15],[50,11]]],
- Ä:[[[50,26],[26,74]],[[50,26],[74,74]],[[35,57],[65,57]],[[40,15]],[[60,15]]],
+ Å:[[[26,74],[50,26],[74,74]],[[35,57],[65,57]],[[50,11],[45,15],[50,20],[55,15],[50,11]]],
+ Ä:[[[26,74],[50,26],[74,74]],[[35,57],[65,57]],[[40,15]],[[60,15]]],
  Ö:[[[50,26],[32,33],[26,50],[32,67],[50,74],[68,67],[74,50],[68,33],[50,26]],[[40,15]],[[60,15]]],
- a:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67]],[[64,46],[64,74]]],
- b:[[[36,22],[36,74]],[[36,52],[50,46],[64,52],[66,61],[62,70],[50,74],[36,68]]],
+ a:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67],[64,46],[64,74]]],
+ b:[[[36,22],[36,74],[36,52],[50,46],[64,52],[66,61],[62,70],[50,74],[36,68]]],
  c:[[[64,52],[50,46],[36,52],[34,61],[38,70],[50,74],[64,68]]],
- d:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67]],[[64,22],[64,74]]],
+ d:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67],[64,22],[64,74]]],
  e:[[[35,60],[65,60],[63,51],[50,46],[37,51],[34,61],[38,70],[50,74],[63,69]]],
  f:[[[60,26],[52,22],[45,27],[45,74]],[[34,46],[58,46]]],
- g:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67]],[[64,46],[64,83],[58,91],[46,92],[38,87]]],
- h:[[[36,22],[36,74]],[[36,54],[48,46],[60,48],[64,57],[64,74]]],
+ g:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67],[64,46],[64,83],[58,91],[46,92],[38,87]]],
+ h:[[[36,22],[36,74],[36,54],[48,46],[60,48],[64,57],[64,74]]],
  i:[[[50,46],[50,74]],[[50,35]]],
  j:[[[54,46],[54,83],[48,91],[38,92],[32,87]],[[54,35]]],
- k:[[[36,22],[36,74]],[[62,46],[38,60]],[[45,56],[64,74]]],
+ k:[[[36,22],[36,74]],[[62,46],[38,60],[64,74]]],
  l:[[[50,22],[50,74]]],
- m:[[[26,46],[26,74]],[[26,53],[36,46],[47,48],[50,57],[50,74]],[[50,53],[60,46],[71,48],[74,57],[74,74]]],
- n:[[[36,46],[36,74]],[[36,54],[48,46],[60,48],[64,57],[64,74]]],
+ m:[[[26,46],[26,74],[26,53],[36,46],[47,48],[50,57],[50,74],[50,53],[60,46],[71,48],[74,57],[74,74]]],
+ n:[[[36,46],[36,74],[36,54],[48,46],[60,48],[64,57],[64,74]]],
  o:[[[50,46],[37,51],[34,60],[37,69],[50,74],[63,69],[66,60],[63,51],[50,46]]],
- p:[[[36,46],[36,92]],[[36,52],[50,46],[64,52],[66,61],[62,70],[50,74],[36,68]]],
- q:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67]],[[64,46],[64,92]]],
- r:[[[40,46],[40,74]],[[40,55],[49,46],[60,47],[64,52]]],
+ p:[[[36,46],[36,92],[36,52],[50,46],[64,52],[66,61],[62,70],[50,74],[36,68]]],
+ q:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67],[64,46],[64,92]]],
+ r:[[[40,46],[40,74],[40,55],[49,46],[60,47],[64,52]]],
  s:[[[61,51],[50,46],[38,51],[41,59],[59,63],[62,70],[50,74],[37,69]]],
  t:[[[48,30],[48,74]],[[35,46],[63,46]]],
- u:[[[36,46],[36,64],[41,72],[50,74],[59,71],[64,63]],[[64,46],[64,74]]],
+ u:[[[36,46],[36,64],[41,72],[50,74],[59,71],[64,63],[64,46],[64,74]]],
  v:[[[34,46],[50,74],[66,46]]],
  w:[[[24,46],[37,74],[50,52],[63,74],[76,46]]],
  x:[[[35,46],[65,74]],[[65,46],[35,74]]],
- y:[[[35,46],[50,72]],[[65,46],[40,92]]],
+ y:[[[35,46],[50,72],[65,46],[40,92]]],
  z:[[[35,46],[65,46],[35,74],[65,74]]],
- å:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67]],[[64,46],[64,74]],[[50,29],[45,34],[50,39],[55,34],[50,29]]],
- ä:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67]],[[64,46],[64,74]],[[42,35]],[[58,35]]],
+ å:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67],[64,46],[64,74]],[[50,29],[45,34],[50,39],[55,34],[50,29]]],
+ ä:[[[64,53],[50,46],[36,52],[34,61],[38,70],[50,74],[64,67],[64,46],[64,74]],[[42,35]],[[58,35]]],
  ö:[[[50,46],[37,51],[34,60],[37,69],[50,74],[63,69],[66,60],[63,51],[50,46]],[[42,35]],[[58,35]]]
 };
 function sampleStroke(pts){if(pts.length===1)return[[pts[0][0],pts[0][1]]];const out=[[pts[0][0],pts[0][1]]];
- for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/3.5));
+ for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/2.5));
   for(let k=1;k<=n;k++)out.push([x0+(x1-x0)*k/n,y0+(y1-y0)*k/n])}
  return out;
 }
@@ -215,7 +215,7 @@ function startTrace(){cancelAnimationFrame(TA);const w=(S.al&&S.al.cur&&S.al.cur
 }
 function traceView(){const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
  if(T.k>=T.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>${T.ok} av ${T.qs.length} bokstäver godkända!</h2>${T.sum||''}<button class='big' onclick='startTrace()'>Rita fler</button></div>`;
- const L=T.qs[T.k].l,tot=T.qs[T.k].st.length;return b+`<div class='card' style='text-align:center'><div class='q'>Skriv den ${L===L.toLowerCase()?'lilla':'stora'} bokstaven <span style='color:var(--acc)'>${L}</span></div><p class='small'>Bokstav ${T.k+1} av ${T.qs.length} &nbsp;•&nbsp; Penndrag ${Math.min(T.si+1,tot)} av ${tot}</p><div class='qtools' style='margin-bottom:6px'><button onclick='demoT()'>💡 Visa hur</button></div><canvas id='cv' style='touch-action:none;width:100%;max-width:320px;background:var(--card);border-radius:20px;border:2px solid var(--soft)'></canvas><p class='q' id='tm' aria-live='polite'>Börja på den gröna pricken 1</p><div class='row'><button onclick='clearT()'>Rensa</button>${T.done?`<button class='big' onclick='nextT()'>Nästa bokstav →</button>`:''}</div></div>`;
+ const L=T.qs[T.k].l,tot=T.qs[T.k].st.length;return b+`<div class='card' style='text-align:center'><div class='q'>Skriv den ${L===L.toLowerCase()?'lilla':'stora'} bokstaven <span style='color:var(--acc)'>${L}</span></div><p class='small'>Bokstav ${T.k+1} av ${T.qs.length} &nbsp;•&nbsp; ${tot===1?'Hela bokstaven i ett svep!':'Drag '+Math.min(T.si+1,tot)+' av '+tot}</p><div class='qtools' style='margin-bottom:6px'><button onclick='demoT()'>💡 Visa hur</button></div><canvas id='cv' style='touch-action:none;width:100%;max-width:320px;background:var(--card);border-radius:20px;border:2px solid var(--soft)'></canvas><p class='q' id='tm' aria-live='polite'>Börja på den gröna pricken 1</p><div class='row'><button onclick='clearT()'>Rensa</button>${T.done?`<button class='big' onclick='nextT()'>Nästa bokstav →</button>`:''}</div></div>`;
 }
 function drawStar(c,x,y,r){c.save();c.fillStyle='#ffd166';c.strokeStyle='#c98a00';c.lineWidth=2;c.beginPath();
  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c[i?'lineTo':'moveTo'](x+rr*Math.cos(a),y+rr*Math.sin(a))}
@@ -238,7 +238,7 @@ function drawTrace(){if(!cx||!T||T.k>=T.qs.length)return;const S100=TS/100,px=v=
   if(T.pi>=0&&pts.length>1){cx.save();cx.strokeStyle='#ef6f9a';cx.lineWidth=26;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();
    for(let k=0;k<=T.pi;k++)cx[k?'lineTo':'moveTo'](px(pts[k][0]),px(pts[k][1]));
    if(pen&&fp)cx.lineTo(px(fp[0]),px(fp[1]));cx.stroke();cx.restore()}
-  if(pts.length>1){const s0=Math.max(0,T.pi),s1=Math.min(pts.length-1,s0+7);
+  if(pts.length>1){const s0=Math.max(0,T.pi),s1=Math.min(pts.length-1,s0+9);
    if(s1>s0){cx.save();cx.strokeStyle='#2f8f83';cx.lineWidth=3;cx.setLineDash([4,4]);cx.beginPath();
     for(let k=s0;k<=s1;k++)cx[k===s0?'moveTo':'lineTo'](px(pts[k][0]),px(pts[k][1]));cx.stroke();
     const[ax,ay]=pts[s1],[bx,by]=pts[s1-1],ang=Math.atan2(ay-by,ax-bx);cx.setLineDash([]);cx.fillStyle='#2f8f83';cx.beginPath();
@@ -254,20 +254,20 @@ function drawTrace(){if(!cx||!T||T.k>=T.qs.length)return;const S100=TS/100,px=v=
   cx.fillStyle='#ef6f9a';cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(px(pt[0]),px(pt[1]),11,0,Math.PI*2);cx.fill();cx.stroke();cx.restore()}
 }
 function demoT(){if(!T||T.k>=T.qs.length)return;cancelAnimationFrame(TA);const st=T.qs[T.k].st;let si=0,pi=0,last=0;
- const step=ts=>{if(!T||view!=='trace')return;if(ts-last>32){last=ts;T.demo={si,pi};drawTrace();pi++;
+ const step=ts=>{if(!T||view!=='trace')return;if(ts-last>24){last=ts;T.demo={si,pi};drawTrace();pi++;
   if(pi>=st[si].length){pi=0;si++;if(si>=st.length){setTimeout(()=>{if(T){T.demo=null;drawTrace()}},450);return}}}
   TA=requestAnimationFrame(step)};TA=requestAnimationFrame(step);
 }
-function finishStroke(){const st=T.qs[T.k].st;T.si++;T.pi=-1;pen=false;fp=null;
- if(T.si>=st.length){T.done=1;T.ok++;S.stars++;save();const msg='✅ '+PR[rnd(PR.length)]+' +1 ⭐';if(!cvoice(clean(msg)))beep(1);render();$('#tm').textContent=msg}
- else{beep(1);render();$('#tm').textContent=`Bra! Gör nu drag ${T.si+1} vid den gröna pricken`}
+function finishStroke(){const st=T.qs[T.k].st;T.si++;T.pi=-1;
+ if(T.si>=st.length){pen=false;fp=null;T.done=1;T.ok++;S.stars++;save();const msg='✅ '+PR[rnd(PR.length)]+' +1 ⭐';if(!cvoice(clean(msg)))beep(1);render();$('#tm').textContent=msg}
+ else{beep(1);render();$('#tm').textContent=`Bra! Dra vidare till den gröna pricken ${T.si+1}`}
 }
 function stepTrace(p){if(!T||T.done)return;const st=T.qs[T.k].st,pts=st[T.si];if(!pts)return;
- if(pts.length===1){if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=17)finishStroke();return}
- if(T.pi<0){if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=16){T.pi=0;drawTrace()}else $('#tm').textContent=`Börja på den gröna pricken ${T.si+1}!`;return}
- let best=-1,bd=999;const lim=Math.min(pts.length-1,T.pi+7);
+ if(pts.length===1){if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=21)finishStroke();return}
+ if(T.pi<0){if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=21){T.pi=0;drawTrace()}else $('#tm').textContent=`Börja på den gröna pricken ${T.si+1}!`;return}
+ let best=-1,bd=999;const lim=Math.min(pts.length-1,T.pi+9);
  for(let k=T.pi+1;k<=lim;k++){const d=Math.hypot(p[0]-pts[k][0],p[1]-pts[k][1]);if(d<bd){bd=d;best=k}}
- if(best>T.pi&&bd<=16){T.pi=best;if(T.pi>=pts.length-2&&Math.hypot(p[0]-pts[pts.length-1][0],p[1]-pts[pts.length-1][1])<=16){finishStroke();return}}
+ if(best>T.pi&&bd<=22){T.pi=best;if(T.pi>=pts.length-3&&Math.hypot(p[0]-pts[pts.length-1][0],p[1]-pts[pts.length-1][1])<=22){finishStroke();return}}
  drawTrace();
 }
 function initTrace(){CV=$('#cv');if(!CV||!T||T.k>=T.qs.length)return;CV.width=CV.height=TS;cx=CV.getContext('2d');drawTrace();
