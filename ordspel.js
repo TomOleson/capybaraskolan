@@ -796,4 +796,7 @@ window.sayPairCur=sayPairCur;
 window.pickTgPair=pickTgPair;
 window.playSpringCur=playSpringCur;
 window.finishTongue=finishTongue;
+window.playWikiTrill=playWikiTrill; 
+window.playSmackSound=playSmackSound; 
+window.playMotorSound=playMotorSound;
 })();
