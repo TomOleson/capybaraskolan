@@ -5,6 +5,11 @@ st.textContent=`
 .av-ear-r{transform-box:fill-box;transform-origin:15% 85%;animation:avEarR 3.8s ease-in-out infinite}
 .av-hold{transform-box:fill-box;transform-origin:50% 78%;animation:avHold 3.2s ease-in-out infinite}
 .av-hold-h{transform-box:fill-box;transform-origin:18% 85%;animation:avHold 3.2s ease-in-out infinite}
+.av-hold-ok{transform-box:fill-box;transform-origin:50% 82%;animation:avHoldOk .38s ease-in-out infinite}
+.av-hold-h-ok{transform-box:fill-box;transform-origin:18% 85%;animation:avHoldHOk .38s ease-in-out infinite}
+.av-tail-ok{transform-box:fill-box;transform-origin:85% 85%;animation:avTailOk .28s ease-in-out infinite}
+.av-head-think{transform-box:fill-box;transform-origin:50% 85%;animation:avHeadThink .85s ease-in-out}
+.av-spark{transform-box:fill-box;transform-origin:50% 50%;animation:avSpark .75s ease-in-out infinite}
 .sc-cloud{animation:avCloud 12s ease-in-out infinite}
 .sc-snow{animation:avSnow 4.8s linear infinite}
 .sc-twinkle{transform-box:fill-box;transform-origin:50% 50%;animation:avTwinkle 2.6s ease-in-out infinite}
@@ -12,6 +17,11 @@ st.textContent=`
 @keyframes avEarL{0%,100%{transform:rotate(0deg)}45%{transform:rotate(-4deg)}55%{transform:rotate(2deg)}}
 @keyframes avEarR{0%,100%{transform:rotate(0deg)}45%{transform:rotate(4deg)}55%{transform:rotate(-2deg)}}
 @keyframes avHold{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes avHoldOk{0%,100%{transform:rotate(-13deg) translateY(0)}50%{transform:rotate(15deg) translateY(-4px)}}
+@keyframes avHoldHOk{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(12deg)}}
+@keyframes avTailOk{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(11deg)}}
+@keyframes avHeadThink{0%,100%{transform:rotate(0deg)}35%{transform:rotate(-7deg)}70%{transform:rotate(4deg)}}
+@keyframes avSpark{0%,100%{transform:scale(.55) rotate(0deg);opacity:.35}50%{transform:scale(1.2) rotate(25deg);opacity:1}}
 @keyframes avCloud{0%,100%{transform:translateX(-6px)}50%{transform:translateX(8px)}}
 @keyframes avSnow{0%{transform:translateY(-14px);opacity:0}15%{opacity:.95}85%{opacity:.9}100%{transform:translateY(165px);opacity:0}}
 @keyframes avTwinkle{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.55);opacity:.3}}
@@ -122,7 +132,12 @@ function drawBook(cx,cy,sc=1,rot=0){return`<g transform='translate(${cx},${cy}) 
 function drawMagnifier(cx,cy,sc=1,rot=0){return`<g transform='translate(${cx},${cy}) rotate(${rot}) scale(${sc})'><rect x='-3' y='3' width='6' height='18' rx='3' fill='#9a5b25' stroke='#5c3a21' stroke-width='1.4'/><circle cx='0' cy='-7' r='11.5' fill='#e0f2fe' stroke='#d97706' stroke-width='3.2'/><circle cx='0' cy='-7' r='11.5' fill='none' stroke='#78350f' stroke-width='1.2'/><path d='M-5 -11 A6 6 0 0 1 2 -14' stroke='#fff' stroke-width='2.4' fill='none' stroke-linecap='round'/></g>`}
 function drawMustache(cx,cy,sc=1){return`<g transform='translate(${cx},${cy}) scale(${sc})'><path d='M0 0 C-5 -6 -15 -6 -20 -1 C-24 3 -22 9 -17 8 C-14 7 -15 3 -17 3 C-14 1 -7 4 0 3 C7 4 14 1 17 3 C15 3 14 7 17 8 C22 9 24 3 20 -1 C15 -6 5 -6 0 0 Z' fill='#3b2314' stroke='#1f1209' stroke-width='1.2' stroke-linejoin='round'/><path d='M-13 -2 Q-7 -4 -2 -1 M2 -1 Q7 -4 13 -2' stroke='#7c4d2b' stroke-width='1.3' fill='none' stroke-linecap='round'/></g>`}
 
-function drawHeldItem(ac,cx,cy,sc=1,rot=-22,horse=0){
+function drawHoldSparkles(cx,cy){
+ const sx=cx+8,sy=cy-24;
+ return`<g><polygon class='av-spark' points='${sx},${sy-5} ${sx+1.6},${sy-1.6} ${sx+5},${sy} ${sx+1.6},${sy+1.6} ${sx},${sy+5} ${sx-1.6},${sy+1.6} ${sx-5},${sy} ${sx-1.6},${sy-1.6}' fill='#ffd166' stroke='#c98a00' stroke-width='.7'/><circle class='av-spark' style='animation-delay:180ms' cx='${cx+17}' cy='${cy-11}' r='2.5' fill='#ef6f9a'/><circle class='av-spark' style='animation-delay:340ms' cx='${cx-7}' cy='${cy-26}' r='2.3' fill='#2ec4b6'/></g>`;
+}
+
+function drawHeldItem(ac,cx,cy,sc=1,rot=-22,horse=0,happy=0){
  if(!ac)return'';
  let inner='';
  if(ac.id==='baguette')inner=drawBaguette(cx,cy,sc,horse?46:rot);
@@ -134,7 +149,9 @@ function drawHeldItem(ac,cx,cy,sc=1,rot=-22,horse=0){
  else if(ac.id==='brush')inner=drawBrush(cx,cy,sc,horse?44:rot+12);
  else if(ac.id==='book')inner=drawBook(cx,cy,sc,horse?18:rot+18);
  else if(ac.id==='magnifier')inner=drawMagnifier(cx,cy,sc,horse?40:rot+14);
- return inner?`<g class='${horse?'av-hold-h':'av-hold'}'>${inner}</g>`:'';
+ if(!inner)return'';
+ const cls=horse?(happy?'av-hold-h-ok':'av-hold-h'):(happy?'av-hold-ok':'av-hold');
+ return`<g class='${cls}'>${inner}${happy?drawHoldSparkles(cx,cy):''}</g>`;
 }
 const isHeld=ac=>ac&&(ac.id==='baguette'||ac.id==='candycane'||ac.id==='gingerbread'||ac.id==='wand'||ac.id==='apple'||ac.id==='pencil'||ac.id==='brush'||ac.id==='book'||ac.id==='magnifier');
 
@@ -345,7 +362,7 @@ function drawScene(sc,id){
 
 function avSvg(w=240,mood=''){
  const id=++UID,it=k=>ITEMS.find(i=>i.id===S.worn[k]),sk=it('skirt'),sh=it('shoes'),ha=it('hat'),ac=it('acc');
- const H=S.av==='horse',P=S.av==='paquito',happy=mood==='ok'||avAnim==='jump'||avAnim==='pet';
+ const H=S.av==='horse',P=S.av==='paquito',happy=mood==='ok'||avAnim==='jump'||avAnim==='pet',think=mood==='bad';
  const bg=w>=120,vb=bg?'-35 0 310 192':'0 0 240 192',OUT='#5c3a21';
  const pBodyPath='M84 114 Q74 134 80 156 Q120 166 160 156 Q166 134 156 114 Z';
  const cBodyPath='M67 125 C67 98 92 86 120 86 C148 86 173 98 173 125 C173 153 150 166 120 166 C90 166 67 153 67 125 Z';
@@ -383,7 +400,7 @@ function avSvg(w=240,mood=''){
 
  if(P){
   /* --- PAQUITO (CHIHUAHUA) --- */
-  s+=`<g class='av-tail'><path d='M78 136 Q38 118 44 86 Q50 70 64 82 Q55 96 67 110 Q77 120 84 130 Z' fill='url(#pw${id})' stroke='${OUT}' stroke-width='2' stroke-linejoin='round'/><path d='M48 92 Q54 82 61 88 M52 104 Q59 95 66 101' stroke='#d9b48a' stroke-width='1.6' fill='none' stroke-linecap='round'/></g>`;
+  s+=`<g class='${happy?'av-tail-ok':'av-tail'}'><path d='M78 136 Q38 118 44 86 Q50 70 64 82 Q55 96 67 110 Q77 120 84 130 Z' fill='url(#pw${id})' stroke='${OUT}' stroke-width='2' stroke-linejoin='round'/><path d='M48 92 Q54 82 61 88 M52 104 Q59 95 66 101' stroke='#d9b48a' stroke-width='1.6' fill='none' stroke-linecap='round'/></g>`;
   if(sh)s+=drawShoeSide(sh,94,167,0,-1)+drawShoeSide(sh,146,167,0,1);
   else s+=[94,146].map((x,idx)=>`<g transform='translate(${x},166) scale(${idx?1:-1},1)'><ellipse cx='3' cy='0' rx='13.5' ry='8' fill='url(#pw${id})' stroke='${OUT}' stroke-width='2'/><path d='M7 -4 V4 M11 -3 V3' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.6'/></g>`).join('');
 
@@ -401,9 +418,8 @@ function avSvg(w=240,mood=''){
    s+=`<path d='M89 124 Q96 122 103 126 L101 134 Q95 132 88 133 Z' fill='${sc}' stroke='${OUT}' stroke-width='1.4'/>`;
   }
   if(isHeld(ac)){
-   s+=drawHeldItem(ac,156,126,0.95,-20);
-   s+=`<ellipse cx='144' cy='135' rx='8.5' ry='10.5' transform='rotate(-26 144 135)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/>`;
-   s+=`<path d='M148 131 L151 133 M149 135 L152 137' stroke='${OUT}' stroke-width='1.3' stroke-linecap='round' opacity='.6'/>`;
+   s+=drawHeldItem(ac,156,126,0.95,-20,0,happy);
+   s+=`<g ${happy?`transform='translate(0,-3) rotate(10 144 135)'`:''}><ellipse cx='144' cy='135' rx='8.5' ry='10.5' transform='rotate(-26 144 135)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/><path d='M148 131 L151 133 M149 135 L152 137' stroke='${OUT}' stroke-width='1.3' stroke-linecap='round' opacity='.6'/></g>`;
   }else{
    s+=`<g ${happy?`transform='translate(0,-4) rotate(14 145 138)'`:''}><ellipse cx='145' cy='138' rx='7.5' ry='11' transform='rotate(-12 145 138)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/><path d='M150 135 L153 137 M151 139 L154 141' stroke='${OUT}' stroke-width='1.3' stroke-linecap='round' opacity='.6'/></g>`;
   }
@@ -413,7 +429,7 @@ function avSvg(w=240,mood=''){
   }
   s+=`</g>`;
 
-  s+=`<g class='av-head'>`;
+  s+=`<g class='av-head${think?' av-head-think':''}'>`;
   s+=`<g class='av-ear-l'><path d='M86 64 L44 30 Q36 46 48 68 Q58 84 80 82 Z' fill='url(#pb${id})' stroke='${OUT}' stroke-width='2.2' stroke-linejoin='round'/><path d='M80 65 L51 41 Q47 52 56 67 Q64 76 77 75 Z' fill='#f6b4b0'/><path d='M48 68 Q38 80 46 92 Q52 84 56 94 Q62 84 68 92 Q72 82 78 82' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8' stroke-linejoin='round'/></g>`;
   s+=`<g class='av-ear-r'><path d='M154 64 L196 30 Q204 46 192 68 Q182 84 160 82 Z' fill='url(#pb${id})' stroke='${OUT}' stroke-width='2.2' stroke-linejoin='round'/><path d='M160 65 L189 41 Q193 52 184 67 Q176 76 163 75 Z' fill='#f6b4b0'/><path d='M192 68 Q202 80 194 92 Q188 84 184 94 Q178 84 172 92 Q168 82 162 82' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8' stroke-linejoin='round'/></g>`;
   s+=`<path d='M78 74 Q76 42 120 41 Q164 42 162 74 Q165 98 144 106 Q120 112 96 106 Q75 98 78 74 Z' fill='url(#pb${id})' stroke='${OUT}' stroke-width='2.2' stroke-linejoin='round'/>`;
@@ -433,7 +449,7 @@ function avSvg(w=240,mood=''){
  }else if(H){
   /* --- HÄST (PROFIL) --- */
   const HV='#4a2c18';
-  s+=`<g class='av-tail'><path d='M62 114 Q20 94 25 138 Q29 160 48 164 Q38 140 62 128 Z' fill='url(#hm${id})' stroke='#431f50' stroke-width='1.5'/></g>`;
+  s+=`<g class='${happy?'av-tail-ok':'av-tail'}'><path d='M62 114 Q20 94 25 138 Q29 160 48 164 Q38 140 62 128 Z' fill='url(#hm${id})' stroke='#431f50' stroke-width='1.5'/></g>`;
   s+=`<rect x='64' y='136' width='12' height='36' rx='5' fill='#b87b48'/><rect x='63' y='166' width='14' height='8' rx='3' fill='${HV}'/>`;
   s+=`<rect x='134' y='134' width='12' height='32' rx='5' transform='rotate(-14 134 134)' fill='#b87b48'/><rect x='140' y='162' width='14' height='8' rx='3' transform='rotate(-14 140 162)' fill='${HV}'/>`;
 
@@ -448,7 +464,7 @@ function avSvg(w=240,mood=''){
   s+=`<g ${happy?`transform='rotate(-16 128 138)'`:''}><rect x='122' y='138' width='13' height='36' rx='5' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.4'/><rect x='121' y='168' width='15' height='8' rx='3' fill='${HV}'/>${sh?drawShoeSide(sh,128,173,0,1):''}</g>`;
   if(sh)s+=drawShoeSide(sh,70,171,0,1)+drawShoeSide(sh,147,167,-14,1)+drawShoeSide(sh,84,173,0,1);
 
-  s+=`<g class='av-head'><path d='M122 114 L126 54 Q142 46 154 56 L146 118 Z' fill='url(#hb${id})'/>`;
+  s+=`<g class='av-head${think?' av-head-think':''}'><path d='M122 114 L126 54 Q142 46 154 56 L146 118 Z' fill='url(#hb${id})'/>`;
   s+=`<path d='M124 44 Q102 64 114 96 Q106 82 122 72 Q108 92 120 112 L127 56 Z' fill='url(#hm${id})'/>`;
   if(ac&&ac.id==='scarf')s+=`<path d='M116 95 Q134 102 152 93' stroke='${ac.col}' stroke-width='11' fill='none' stroke-linecap='round'/><rect x='115' y='98' width='12' height='26' rx='4' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.2'/><line x1='115' y1='107' x2='127' y2='107' stroke='#ffd166' stroke-width='3'/><line x1='115' y1='116' x2='127' y2='116' stroke='#ffd166' stroke-width='3'/>`;
   if(ac&&ac.id==='neck')s+=[119,127,135,143].map((x,i)=>`<circle cx='${x}' cy='${98+Math.sin(i/3*Math.PI)*6}' r='3.5' fill='#fff8e7' stroke='#cbb08e' stroke-width='1'/>`).join('')+`<circle cx='131' cy='108' r='4.5' fill='#ffd166' stroke='#c98a00' stroke-width='1'/>`;
@@ -463,7 +479,7 @@ function avSvg(w=240,mood=''){
 
   if(isHeld(ac)){
    const hp=ac.id==='baguette'?[186,71,0.82]:ac.id==='candycane'?[184,73,0.82]:(ac.id==='wand'||ac.id==='pencil'||ac.id==='brush'||ac.id==='magnifier')?[185,73,0.82]:[181,82,0.80];
-   s+=drawHeldItem(ac,hp[0],hp[1],hp[2],46,1);
+   s+=drawHeldItem(ac,hp[0],hp[1],hp[2],46,1,happy);
    s+=`<path d='M160 83 Q168 90 177 82' stroke='#6b4428' stroke-width='2.6' fill='none' stroke-linecap='round'/>`;
   }else{
    s+=`<path d='M160 83 Q168 90 176 83' stroke='#6b4428' stroke-width='2.4' fill='none' stroke-linecap='round'/>`;
@@ -491,9 +507,8 @@ function avSvg(w=240,mood=''){
   }
 
   if(isHeld(ac)){
-   s+=drawHeldItem(ac,163,121,1.04,-20);
-   s+=`<ellipse cx='149' cy='131' rx='10.5' ry='8.5' transform='rotate(-22 149 131)' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2'/>`;
-   s+=`<path d='M154 127 L157 129 M155 131 L158 133' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.65'/>`;
+   s+=drawHeldItem(ac,163,121,1.04,-20,0,happy);
+   s+=`<g ${happy?`transform='translate(0,-3) rotate(10 149 131)'`:''}><ellipse cx='149' cy='131' rx='10.5' ry='8.5' transform='rotate(-22 149 131)' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2'/><path d='M154 127 L157 129 M155 131 L158 133' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.65'/></g>`;
   }else{
    s+=`<g ${happy?`transform='translate(0,-5) rotate(14 149 134)'`:''}><ellipse cx='149' cy='134' rx='10.5' ry='8.5' transform='rotate(-18 149 134)' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2'/><path d='M155 130 L158 132 M156 134 L159 136' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.65'/></g>`;
   }
@@ -503,7 +518,7 @@ function avSvg(w=240,mood=''){
   }
   s+=`</g>`;
 
-  s+=`<g class='av-head'>`;
+  s+=`<g class='av-head${think?' av-head-think':''}'>`;
   s+=`<g class='av-ear-l'><ellipse cx='82' cy='50' rx='11' ry='10' fill='#73451d' stroke='${OUT}' stroke-width='2'/><circle cx='83' cy='51' r='5.2' fill='#c99358'/></g>`;
   s+=`<g class='av-ear-r'><ellipse cx='158' cy='50' rx='11' ry='10' fill='#73451d' stroke='${OUT}' stroke-width='2'/><circle cx='157' cy='51' r='5.2' fill='#c99358'/></g>`;
   s+=`<rect x='72' y='44' width='96' height='72' rx='38' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2.2'/><path d='M92 49 Q120 45 148 49' stroke='#fae5c8' stroke-width='3' fill='none' opacity='.6' stroke-linecap='round'/>`;
