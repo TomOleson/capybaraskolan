@@ -183,9 +183,57 @@ const WORD_BANK=[
  {w:'HJUL',cat:'🌍 Samhälle & SO',hint:'Runt och snurrar på cyklar, bilar och vagnar.',
   v:wordArt('hjul','1F6DE','#eaf8f5',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><circle cx='100' cy='46' r='30' fill='none' stroke='#1e293b' stroke-width='7'/><circle cx='100' cy='46' r='6' fill='#ef6f9a'/>${[0,45,90,135].map(d=>{const r=d*Math.PI/180;return`<line x1='${100-26*Math.cos(r)}' y1='${46-26*Math.sin(r)}' x2='${100+26*Math.cos(r)}' y2='${46+26*Math.sin(r)}' stroke='#64748b' stroke-width='2'/>`}).join('')}</svg>`)},
  {w:'POLIS',cat:'🌍 Samhälle & SO',hint:'Hjälper till i samhället och ser till att lagar och trafikregler följs.',
-  v:wordArt('polis','1F46E','#dbeafe',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><path d='M100 14 L128 26 V48 C128 66 100 78 100 78 C100 78 72 66 72 48 V26 Z' fill='#1d4ed8' stroke='#ffd166' stroke-width='3'/><polygon points='100,30 104,41 116,41 106,48 110,59 100,52 90,59 94,48 84,41 96,41' fill='#ffd166'/></svg>`)}
+  v:wordArt('polis','1F46E','#dbeafe',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><path d='M100 14 L128 26 V48 C128 66 100 78 100 78 C100 78 72 66 72 48 V26 Z' fill='#1d4ed8' stroke='#ffd166' stroke-width='3'/><polygon points='100,30 104,41 116,41 106,48 110,59 100,52 90,59 94,48 84,41 96,41' fill='#ffd166'/></svg>`)},
+ {w:'HÄST',cat:'🐾 Djur',hint:'Gnäggar, galopperar och gillar havre och morötter.',
+  v:wordArt('hast','1F434','#fef3c7',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><polygon points='80,34 84,12 96,28' fill='#784b22'/><polygon points='120,34 116,12 104,28' fill='#784b22'/><ellipse cx='100' cy='48' rx='22' ry='28' fill='#a16207'/><ellipse cx='100' cy='62' rx='16' ry='13' fill='#fde68a'/><circle cx='91' cy='40' r='3' fill='#222'/><circle cx='109' cy='40' r='3' fill='#222'/><circle cx='95' cy='62' r='2.2' fill='#451a03'/><circle cx='105' cy='62' r='2.2' fill='#451a03'/></svg>`)},
+ {w:'KO',cat:'🐾 Djur',hint:'Säger mu i hagen och ger mjölk.',
+  v:wordArt('ko','1F42E','#dcfce7',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dcfce7'/><path d='M76 26 Q66 16 74 12' stroke='#fde68a' stroke-width='4' fill='none' stroke-linecap='round'/><path d='M124 26 Q134 16 126 12' stroke='#fde68a' stroke-width='4' fill='none' stroke-linecap='round'/><circle cx='100' cy='48' r='27' fill='#fff' stroke='#cbd5e1' stroke-width='1.5'/><circle cx='86' cy='38' r='8' fill='#1e293b'/><ellipse cx='100' cy='58' rx='18' ry='12' fill='#fbcfe8'/><circle cx='91' cy='42' r='3' fill='#222'/><circle cx='109' cy='42' r='3' fill='#222'/><circle cx='94' cy='58' r='2.5' fill='#831843'/><circle cx='106' cy='58' r='2.5' fill='#831843'/></svg>`)},
+ {w:'FÅR',cat:'🐾 Djur',hint:'Har krullig ull på kroppen och säger bä.',
+  v:wordArt('far','1F411','#eaf8f5',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><circle cx='82' cy='34' r='13' fill='#fff'/><circle cx='100' cy='28' r='14' fill='#fff'/><circle cx='118' cy='34' r='13' fill='#fff'/><circle cx='78' cy='52' r='13' fill='#fff'/><circle cx='122' cy='52' r='13' fill='#fff'/><ellipse cx='100' cy='50' rx='17' ry='21' fill='#334155'/><circle cx='93' cy='46' r='2.8' fill='#fff'/><circle cx='107' cy='46' r='2.8' fill='#fff'/></svg>`)},
+ {w:'LEJON',cat:'🐾 Djur',hint:'Kallas djurens kung och har en stor man runt huvudet.',
+  v:wordArt('lejon','1F981','#fef3c7',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><circle cx='100' cy='48' r='34' fill='#b45309'/><circle cx='100' cy='48' r='22' fill='#fbbf24'/><circle cx='92' cy='44' r='3' fill='#222'/><circle cx='108' cy='44' r='3' fill='#222'/><polygon points='96,52 104,52 100,56' fill='#78350f'/></svg>`)},
+ {w:'BJÖRN',cat:'🌿 Natur & NO',hint:'Ett stort lurvigt skogsdjur som sover i ide på vintern.',
+  v:wordArt('bjorn','1F43B','#eaf8f5',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><circle cx='76' cy='28' r='10' fill='#78350f'/><circle cx='124' cy='28' r='10' fill='#78350f'/><circle cx='100' cy='50' r='27' fill='#78350f'/><ellipse cx='100' cy='57' rx='13' ry='10' fill='#fde68a'/><circle cx='90' cy='43' r='3' fill='#222'/><circle cx='110' cy='43' r='3' fill='#222'/><circle cx='100' cy='54' r='4' fill='#222'/></svg>`)},
+ {w:'ANKA',cat:'🐾 Djur',hint:'Simmar i dammen, har simfötter och säger kvack.',
+  v:wordArt('anka','1F986','#e0f2fe',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><ellipse cx='102' cy='56' rx='26' ry='16' fill='#facc15'/><circle cx='86' cy='36' r='14' fill='#2e9e5b'/><polygon points='62,38 74,34 74,42' fill='#f97316'/><circle cx='83' cy='33' r='2.5' fill='#222'/></svg>`)},
+ {w:'BI',cat:'🌿 Natur & NO',hint:'Gulsvart insekt som surrar mellan blommor och gör honung.',
+  v:wordArt('bi','1F41D','#fef9c3',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef9c3'/><ellipse cx='96' cy='30' rx='10' ry='14' fill='#fff' opacity='.85'/><ellipse cx='110' cy='30' rx='10' ry='14' fill='#fff' opacity='.85'/><ellipse cx='100' cy='50' rx='24' ry='16' fill='#facc15' stroke='#1e293b' stroke-width='2'/><rect x='92' y='35' width='5' height='30' fill='#1e293b'/><rect x='104' y='35' width='5' height='30' fill='#1e293b'/><circle cx='83' cy='47' r='2.5' fill='#1e293b'/></svg>`)},
+ {w:'VAL',cat:'🌿 Natur & NO',hint:'Världens största djur som simmar i havet och sprutar vatten.',
+  v:wordArt('val','1F433','#dbeafe',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><path d='M54 54 Q54 30 96 30 Q128 30 134 50 L152 38 L148 56 L156 64 L132 60 Q116 70 84 70 Q54 70 54 54 Z' fill='#3b82f6'/><path d='M96 30 Q90 16 82 20 M96 30 Q102 16 110 20' stroke='#38bdf8' stroke-width='2.5' fill='none' stroke-linecap='round'/><circle cx='72' cy='50' r='3' fill='#fff'/></svg>`)},
+ {w:'SNÖ',cat:'🌿 Natur & NO',hint:'Vita flingor som faller från himlen på vintern.',
+  v:wordArt('sno','2744','#e0f2fe',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><line x1='100' y1='16' x2='100' y2='76' stroke='#0284c7' stroke-width='4' stroke-linecap='round'/><line x1='74' y1='31' x2='126' y2='61' stroke='#0284c7' stroke-width='4' stroke-linecap='round'/><line x1='126' y1='31' x2='74' y2='61' stroke='#0284c7' stroke-width='4' stroke-linecap='round'/><circle cx='100' cy='46' r='7' fill='#fff' stroke='#0284c7' stroke-width='3'/></svg>`)},
+ {w:'REGN',cat:'🌿 Natur & NO',hint:'Vattendroppar som faller från mörka moln.',
+  v:wordArt('regn','1F327','#dbeafe',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><circle cx='80' cy='38' r='16' fill='#94a3b8'/><circle cx='100' cy='30' r='20' fill='#94a3b8'/><circle cx='122' cy='38' r='16' fill='#94a3b8'/><rect x='78' y='36' width='46' height='18' fill='#94a3b8'/><line x1='82' y1='60' x2='76' y2='74' stroke='#2563eb' stroke-width='3' stroke-linecap='round'/><line x1='100' y1='60' x2='94' y2='74' stroke='#2563eb' stroke-width='3' stroke-linecap='round'/><line x1='118' y1='60' x2='112' y2='74' stroke='#2563eb' stroke-width='3' stroke-linecap='round'/></svg>`)},
+ {w:'SKOG',cat:'🌿 Natur & NO',hint:'En plats full av granar, tallar, mossa och bär.',
+  v:wordArt('skog','1F332','#dcfce7',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dcfce7'/><rect x='72' y='64' width='8' height='16' fill='#78350f'/><polygon points='76,20 54,66 98,66' fill='#15803d'/><rect x='118' y='64' width='8' height='16' fill='#78350f'/><polygon points='122,26 102,66 142,66' fill='#22c55e'/></svg>`)},
+ {w:'BLOMMA',cat:'🌿 Natur & NO',hint:'Växer i rabatten och på ängen i många fina färger.',
+  v:wordArt('blomma','1F33B','#fef9c3',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef9c3'/><line x1='100' y1='42' x2='100' y2='82' stroke='#22c55e' stroke-width='4' stroke-linecap='round'/><circle cx='100' cy='24' r='9' fill='#f43f5e'/><circle cx='115' cy='35' r='9' fill='#f43f5e'/><circle cx='109' cy='51' r='9' fill='#f43f5e'/><circle cx='91' cy='51' r='9' fill='#f43f5e'/><circle cx='85' cy='35' r='9' fill='#f43f5e'/><circle cx='100' cy='39' r='9' fill='#facc15'/></svg>`)},
+ {w:'TÅRTA',cat:'📖 Vardag',hint:'Har glasyr, bär och ljus när någon fyller år.',
+  v:wordArt('tarta','1F382','#fce7f3',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fce7f3'/><rect x='64' y='44' width='72' height='30' rx='6' fill='#f472b6'/><rect x='64' y='40' width='72' height='10' rx='4' fill='#fff'/><line x1='100' y1='24' x2='100' y2='40' stroke='#38bdf8' stroke-width='4' stroke-linecap='round'/><ellipse cx='100' cy='18' rx='4' ry='6' fill='#fb923c'/></svg>`)},
+ {w:'GLASS',cat:'📖 Vardag',hint:'Kall och god i strut eller bägare på sommaren.',
+  v:wordArt('glass','1F366','#e0f2fe',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><polygon points='84,46 116,46 100,82' fill='#d97706'/><circle cx='100' cy='38' r='18' fill='#f472b6'/><circle cx='100' cy='22' r='12' fill='#fff'/></svg>`)},
+ {w:'CYKEL',cat:'🌍 Samhälle & SO',hint:'Har två hjul, styre, sadel och ringklocka.',
+  v:wordArt('cykel','1F6B2','#eaf8f5',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#eaf8f5'/><circle cx='68' cy='60' r='16' fill='none' stroke='#1e293b' stroke-width='4'/><circle cx='132' cy='60' r='16' fill='none' stroke='#1e293b' stroke-width='4'/><polyline points='68,60 94,38 122,38 132,60 98,60 94,38' fill='none' stroke='#ef4444' stroke-width='4' stroke-linejoin='round'/></svg>`)},
+ {w:'KRONA',cat:'📖 Sagor & Ord',hint:'Guldsmycke med ädelstenar som kungar och drottningar bär.',
+  v:wordArt('krona','1F451','#fef3c7',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef3c7'/><polygon points='62,66 58,28 84,46 100,22 116,46 142,28 138,66' fill='#facc15' stroke='#b45309' stroke-width='2.5' stroke-linejoin='round'/><circle cx='100' cy='54' r='5' fill='#ef4444'/></svg>`)},
+ {w:'STOL',cat:'📖 Vardag',hint:'Möbel med fyra ben och ryggstöd som man sitter på.',
+  v:wordArt('stol','1FA91','#fef9c3',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef9c3'/><rect x='76' y='18' width='8' height='60' rx='3' fill='#9a5b25'/><rect x='76' y='46' width='48' height='8' rx='3' fill='#b45309'/><rect x='116' y='46' width='8' height='32' rx='3' fill='#9a5b25'/></svg>`)},
+ {w:'LAMPA',cat:'📖 Vardag',hint:'Lyser upp rummet när det blir mörkt ute.',
+  v:wordArt('lampa','1F4A1','#fef9c3',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#fef9c3'/><circle cx='100' cy='38' r='20' fill='#fde047' stroke='#eab308' stroke-width='2.5'/><rect x='90' y='56' width='20' height='14' rx='4' fill='#64748b'/></svg>`)},
+ {w:'SKATT',cat:'📖 Sagor & Ord',hint:'Guld och glittrande ädelstenar som pirater letar efter.',
+  v:wordArt('skatt','1F48E','#e0f2fe',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><polygon points='82,24 118,24 134,42 100,74 66,42' fill='#38bdf8' stroke='#0284c7' stroke-width='2.5' stroke-linejoin='round'/><polygon points='82,24 118,24 100,42' fill='#bae6fd'/></svg>`)},
+ {w:'TÅG',cat:'🌍 Samhälle & SO',hint:'Rullar på räls med lok och många vagnar.',
+  v:wordArt('tag','1F686','#e0f2fe',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><rect x='54' y='24' width='92' height='42' rx='10' fill='#ef4444'/><rect x='66' y='32' width='28' height='16' rx='3' fill='#bae6fd'/><rect x='106' y='32' width='28' height='16' rx='3' fill='#bae6fd'/><circle cx='74' cy='70' r='8' fill='#1e293b'/><circle cx='126' cy='70' r='8' fill='#1e293b'/></svg>`)},
+ {w:'STJÄRNA',cat:'🌿 Natur & NO',hint:'Blinkar högt uppe på natthimlen.',
+  v:wordArt('stjarna','2B50','#1b2a4a',`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#1b2a4a'/><polygon points='100,14 110,36 134,38 116,54 122,78 100,64 78,78 84,54 66,38 90,36' fill='#facc15' stroke='#eab308' stroke-width='2' stroke-linejoin='round'/></svg>`)}
 ];
 window.WORD_BANK=WORD_BANK;
+
+const ORD_DECK={};
+function drawDeck(key,list,count){
+ if(!ORD_DECK[key]||ORD_DECK[key].length<count)ORD_DECK[key]=shuf(list.slice());
+ return ORD_DECK[key].splice(0,count);
+}
 
 function getWordPool(){
  const rList=WORD_BANK.filter(x=>x.w.includes('R'));
@@ -195,8 +243,8 @@ function getWordPool(){
 function wordModeBar(game){
  const m=S.wmode||'all',fn=game==='pop'?'startPop':'startWord';
  return`<div class='strat-grid' style='margin-bottom:8px'>
-  <button class='${m==='all'?'on':''}' onclick='${fn}("all")'>🎲 Alla ord</button>
-  <button class='${m==='r'?'on':''}' onclick='${fn}("r")'>🏍️ R-ord (övning)</button>
+  <button class='${m==='all'?'on':''}' onclick='${fn}("all")'>🎲 Alla ord (${WORD_BANK.length})</button>
+  <button class='${m==='r'?'on':''}' onclick='${fn}("r")'>🏍️ R-ord (${WORD_BANK.filter(x=>x.w.includes('R')).length})</button>
  </div>`;
 }
 
@@ -322,8 +370,9 @@ function sceneCardSvg(o){
   actor+=`<path d='M${ax-23} ${ay+2} C${ax-23} ${ay-15} ${ax-14} ${ay-20} ${ax} ${ay-20} C${ax+14} ${ay-20} ${ax+23} ${ay-15} ${ax+23} ${ay+2} C${ax+23} ${ay+17} ${ax+14} ${ay+22} ${ax} ${ay+22} C${ax-14} ${ay+22} ${ax-23} ${ay+17} ${ax-23} ${ay+2} Z' fill='#d9a66c' stroke='#8a5a2e' stroke-width='1.5'/>`;
   actor+=`<ellipse cx='${ax-15}' cy='${ay+5}' rx='4.5' ry='2.8' fill='#fb7185' opacity='.42'/>`;
   actor+=`<ellipse cx='${ax+15}' cy='${ay+5}' rx='4.5' ry='2.8' fill='#fb7185' opacity='.42'/>`;
-  actor+=`<path d='M${ax-14} ${ay-5} Q${ax-10} ${ay-9} ${ax-6} ${ay-5}' stroke='#231810' stroke-width='2.3' fill='none' stroke-linecap='round'/>`;
-  actor+=`<path d='M${ax+6} ${ay-5} Q${ax+10} ${ay-9} ${ax+14} ${ay-5}' stroke='#231810' stroke-width='2.3' fill='none' stroke-linecap='round'/>`;
+  actor+=o.sleep
+   ?`<path d='M${ax-14} ${ay-7} Q${ax-10} ${ay-3} ${ax-6} ${ay-7}' stroke='#231810' stroke-width='2.3' fill='none' stroke-linecap='round'/><path d='M${ax+6} ${ay-7} Q${ax+10} ${ay-3} ${ax+14} ${ay-7}' stroke='#231810' stroke-width='2.3' fill='none' stroke-linecap='round'/>`
+   :`<path d='M${ax-14} ${ay-5} Q${ax-10} ${ay-9} ${ax-6} ${ay-5}' stroke='#231810' stroke-width='2.3' fill='none' stroke-linecap='round'/><path d='M${ax+6} ${ay-5} Q${ax+10} ${ay-9} ${ax+14} ${ay-5}' stroke='#231810' stroke-width='2.3' fill='none' stroke-linecap='round'/>`;
   actor+=`<rect x='${ax-13}' y='${ay-1}' width='26' height='18' rx='9' fill='#784b22'/>`;
   actor+=`<circle cx='${ax-5}' cy='${ay+5}' r='1.8' fill='#2b1608'/><circle cx='${ax+5}' cy='${ay+5}' r='1.8' fill='#2b1608'/>`;
   actor+=`<path d='M${ax-4} ${ay+11} Q${ax} ${ay+14} ${ax} ${ay+10} Q${ax} ${ay+14} ${ax+4} ${ay+11}' stroke='#2b1608' stroke-width='1.8' fill='none' stroke-linecap='round'/>`;
@@ -380,6 +429,10 @@ function sceneCardSvg(o){
   fg=`<rect x='${px-1}' y='${py-27}' width='2.5' height='29' fill='#78350f'/><polygon points='${px+1},${py-26} ${px+22},${py-2} ${px+1},${py-2}' fill='#fff' stroke='#cbd5e1' stroke-width='1.2'/><polygon points='${px-1},${py-21} ${px-18},${py-2} ${px-1},${py-2}' fill='#fef08a'/><polygon points='${px+1},${py-27} ${px+10},${py-24} ${px+1},${py-21}' fill='#ef4444'/><path d='M${px-26} ${py} H${px+26} L${px+19} ${py+14} H${px-19} Z' fill='${pc}' stroke='rgba(0,0,0,.2)' stroke-width='1.2'/><line x1='${px-22}' y1='${py+5}' x2='${px+22}' y2='${py+5}' stroke='#fff' stroke-width='1.8'/>`;
  }else if(o.prop==='tree'){
   fg=shadow(px,py+22,22)+`<rect x='${px-7}' y='${py-10}' width='14' height='32' rx='3' fill='#78350f'/><circle cx='${px}' cy='${py-25}' r='23' fill='#22c55e'/><circle cx='${px-15}' cy='${py-16}' r='16' fill='#16a34a'/><circle cx='${px+15}' cy='${py-16}' r='16' fill='#16a34a'/><circle cx='${px}' cy='${py-18}' r='17' fill='#4ade80'/><circle cx='${px-8}' cy='${py-22}' r='3' fill='#ef4444'/><circle cx='${px+10}' cy='${py-14}' r='3' fill='#ef4444'/>`;
+ }else if(o.prop==='flower'){
+  fg=shadow(px,py+20,10)+`<line x1='${px}' y1='${py-6}' x2='${px}' y2='${py+20}' stroke='#15803d' stroke-width='3.5' stroke-linecap='round'/><ellipse cx='${px+7}' cy='${py+8}' rx='6' ry='3' transform='rotate(-25 ${px+7} ${py+8})' fill='#22c55e'/><circle cx='${px}' cy='${py-18}' r='6.5' fill='${pc}'/><circle cx='${px+10}' cy='${py-10}' r='6.5' fill='${pc}'/><circle cx='${px+6}' cy='${py+1}' r='6.5' fill='${pc}'/><circle cx='${px-6}' cy='${py+1}' r='6.5' fill='${pc}'/><circle cx='${px-10}' cy='${py-10}' r='6.5' fill='${pc}'/><circle cx='${px}' cy='${py-8}' r='6' fill='#facc15'/>`;
+ }else if(o.prop==='icecream'){
+  fg=shadow(px,py+21,10)+`<polygon points='${px-11},${py-2} ${px+11},${py-2} ${px},${py+21}' fill='#d97706' stroke='#92400e' stroke-width='1.2'/><circle cx='${px}' cy='${py-7}' r='12' fill='#f472b6'/><circle cx='${px}' cy='${py-17}' r='8.5' fill='#fff'/>`;
  }
  return`<svg viewBox='0 0 240 100' width='100%' style='max-width:292px;display:block;border-radius:14px'>${bg}${fg}${actor}</svg>`;
 }
@@ -412,7 +465,39 @@ const READ_BANK=[
  {s:'En gul hund äter tårta i natten.',kw:['gul','hund','tårta','natten'],tip:'Kolla att himlen är mörk (natt) och att det är en tårta.',
   opts:[{a:'dog',c:'#facc15',env:'night',ax:76,ay:58,prop:'cake',px:160,py:62},{a:'dog',c:'#facc15',env:'night',ax:76,ay:58,prop:'apple',pc:'#ef4444',px:160,py:62},{a:'dog',c:'#facc15',env:'meadow',ax:76,ay:58,prop:'cake',px:160,py:62}]},
  {s:'Räven har en grön hatt och läser en bok.',kw:['Räven','grön','hatt','bok'],tip:'Se efter räven med grön hatt och bok!',
-  opts:[{a:'fox',c:'#e66c2c',hat:'#2e9e5b',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62},{a:'fox',c:'#e66c2c',hat:'#ef4444',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62},{a:'capy',hat:'#2e9e5b',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62}]}
+  opts:[{a:'fox',c:'#e66c2c',hat:'#2e9e5b',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62},{a:'fox',c:'#e66c2c',hat:'#ef4444',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62},{a:'capy',hat:'#2e9e5b',ax:76,ay:60,prop:'book',pc:'#ef4444',px:162,py:62}]},
+ {s:'En blå groda äter tårta i snön.',kw:['blå','groda','tårta','snön'],tip:'Kolla grodans färg (blå!) och att den är i snön.',
+  opts:[{a:'frog',c:'#3b82f6',env:'snow',ax:76,ay:62,prop:'cake',px:160,py:62},{a:'frog',c:'#2e9e5b',env:'snow',ax:76,ay:62,prop:'cake',px:160,py:62},{a:'frog',c:'#3b82f6',env:'meadow',ax:76,ay:62,prop:'cake',px:160,py:62}]},
+ {s:'En gul fågel flyger i natten.',kw:['gul','fågel','natten'],tip:'Titta på fågelns färg och om det är mörk natt med måne.',
+  opts:[{a:'bird',c:'#facc15',env:'night',ax:120,ay:34},{a:'bird',c:'#ef4444',env:'night',ax:120,ay:34},{a:'bird',c:'#facc15',env:'meadow',ax:120,ay:34}]},
+ {s:'Capybaran har en röd hatt på stranden.',kw:['Capybaran','röd','hatt','stranden'],tip:'Kolla hattens färg och att Capybaran står på sandstranden.',
+  opts:[{a:'capy',hat:'#ef4444',env:'beach',ax:120,ay:60},{a:'capy',hat:'#3b82f6',env:'beach',ax:120,ay:60},{a:'capy',hat:'#ef4444',env:'snow',ax:120,ay:60}]},
+ {s:'En orange räv sover i snön.',kw:['orange','räv','sover','snön'],tip:'Leta efter räven som har zZz och ligger i snön.',
+  opts:[{a:'fox',c:'#e66c2c',sleep:1,env:'snow',ax:120,ay:60},{a:'fox',c:'#e66c2c',env:'snow',ax:120,ay:60},{a:'dog',c:'#e66c2c',sleep:1,env:'snow',ax:120,ay:60}]},
+ {s:'Tre röda fiskar simmar under en gul båt.',kw:['Tre','röda','fiskar','gul','båt'],tip:'Räkna fiskarna (1, 2, 3) och kolla båtens färg!',
+  opts:[{a:'fish',c:'#ef4444',cnt:3,env:'sea',ax:120,ay:66,prop:'boat',pc:'#facc15',px:120,py:28},{a:'fish',c:'#ef4444',cnt:2,env:'sea',ax:120,ay:66,prop:'boat',pc:'#facc15',px:120,py:28},{a:'fish',c:'#ef4444',cnt:3,env:'sea',ax:120,ay:66,prop:'boat',pc:'#3b82f6',px:120,py:28}]},
+ {s:'En svart katt läser en gul bok.',kw:['svart','katt','gul','bok'],tip:'Titta på kattens färg och bokens färg!',
+  opts:[{a:'cat',c:'#1e293b',ax:76,ay:60,prop:'book',pc:'#facc15',px:160,py:62},{a:'cat',c:'#1e293b',ax:76,ay:60,prop:'book',pc:'#3b82f6',px:160,py:62},{a:'dog',c:'#1e293b',ax:76,ay:60,prop:'book',pc:'#facc15',px:160,py:62}]},
+ {s:'Hunden har en gul krona på stranden.',kw:['Hunden','gul','krona','stranden'],tip:'Skillnad på krona och hatt – och kolla att det är på stranden!',
+  opts:[{a:'dog',c:'#c69359',crown:1,env:'beach',ax:120,ay:60},{a:'dog',c:'#c69359',hat:'#facc15',env:'beach',ax:120,ay:60},{a:'dog',c:'#c69359',crown:1,env:'meadow',ax:120,ay:60}]},
+ {s:'En lila katt leker med en grön boll.',kw:['lila','katt','grön','boll'],tip:'Kolla att katten är lila och att bollen är grön.',
+  opts:[{a:'cat',c:'#a855f7',ax:76,ay:60,prop:'ball',pc:'#22c55e',px:160,py:64},{a:'cat',c:'#a855f7',ax:76,ay:60,prop:'ball',pc:'#ef4444',px:160,py:64},{a:'cat',c:'#3b82f6',ax:76,ay:60,prop:'ball',pc:'#22c55e',px:160,py:64}]},
+ {s:'Capybaran sover under ett träd i natten.',kw:['Capybaran','sover','träd','natten'],tip:'Se efter zZz över Capybaran, ett träd och stjärnhimmel.',
+  opts:[{a:'capy',sleep:1,env:'night',ax:74,ay:60,prop:'tree',px:166,py:58},{a:'capy',sleep:1,env:'meadow',ax:74,ay:60,prop:'tree',px:166,py:58},{a:'capy',env:'night',ax:74,ay:60,prop:'tree',px:166,py:58}]},
+ {s:'En grön fågel flyger över ett träd.',kw:['grön','fågel','träd'],tip:'Kolla att fågeln är grön och flyger över ett träd (inte en båt).',
+  opts:[{a:'bird',c:'#22c55e',ax:120,ay:22,prop:'tree',px:120,py:66},{a:'bird',c:'#3b82f6',ax:120,ay:22,prop:'tree',px:120,py:66},{a:'bird',c:'#22c55e',ax:120,ay:22,prop:'boat',pc:'#ef4444',px:120,py:66}]},
+ {s:'Räven har en gul krona och ett grönt äpple.',kw:['Räven','gul','krona','grönt','äpple'],tip:'Titta på äpplets färg – det ska vara grönt!',
+  opts:[{a:'fox',c:'#e66c2c',crown:1,ax:76,ay:60,prop:'apple',pc:'#22c55e',px:160,py:64},{a:'fox',c:'#e66c2c',crown:1,ax:76,ay:60,prop:'apple',pc:'#ef4444',px:160,py:64},{a:'fox',c:'#e66c2c',hat:'#facc15',ax:76,ay:60,prop:'apple',pc:'#22c55e',px:160,py:64}]},
+ {s:'En brun hund har en röd blomma på ängen.',kw:['brun','hund','röd','blomma'],tip:'Kolla blommans färg (röd) och att djuret är en hund.',
+  opts:[{a:'dog',c:'#c69359',ax:76,ay:60,prop:'flower',pc:'#ef4444',px:160,py:62},{a:'dog',c:'#c69359',ax:76,ay:60,prop:'flower',pc:'#facc15',px:160,py:62},{a:'cat',c:'#c69359',ax:76,ay:60,prop:'flower',pc:'#ef4444',px:160,py:62}]},
+ {s:'En grön groda har en lila hatt.',kw:['grön','groda','lila','hatt'],tip:'Se efter grodan med lila hatt på huvudet!',
+  opts:[{a:'frog',c:'#2e9e5b',hat:'#a855f7',ax:120,ay:64},{a:'frog',c:'#2e9e5b',hat:'#facc15',ax:120,ay:64},{a:'frog',c:'#2e9e5b',crown:1,ax:120,ay:64}]},
+ {s:'Två röda fiskar simmar i havet.',kw:['Två','röda','fiskar'],tip:'Räkna hur många fiskar det är: bara två röda!',
+  opts:[{a:'fish',c:'#ef4444',cnt:2,env:'sea',ax:120,ay:64},{a:'fish',c:'#ef4444',cnt:3,env:'sea',ax:120,ay:64},{a:'fish',c:'#3b82f6',cnt:2,env:'sea',ax:120,ay:64}]},
+ {s:'Capybaran äter en glass på stranden.',kw:['Capybaran','glass','stranden'],tip:'Kolla att Capybaran är på stranden och har en glass.',
+  opts:[{a:'capy',env:'beach',ax:76,ay:60,prop:'icecream',px:160,py:62},{a:'capy',env:'beach',ax:76,ay:60,prop:'cake',px:160,py:62},{a:'capy',env:'snow',ax:76,ay:60,prop:'icecream',px:160,py:62}]},
+ {s:'En rosa katt sover i natten.',kw:['rosa','katt','sover','natten'],tip:'Titta på kattens färg, att den sover (zZz) och att det är natt.',
+  opts:[{a:'cat',c:'#f472b6',sleep:1,env:'night',ax:120,ay:60},{a:'cat',c:'#f472b6',env:'night',ax:120,ay:60},{a:'cat',c:'#1e293b',sleep:1,env:'night',ax:120,ay:60}]}
 ];
 
 function highlightSentence(s,kw){
@@ -422,7 +507,7 @@ function highlightSentence(s,kw){
 }
 
 function startRead(){
- const qs=shuf(READ_BANK).slice(0,5).map(item=>{
+ const qs=drawDeck('read',READ_BANK,5).map(item=>{
   const tagged=item.opts.map((o,i)=>({...o,ok:i===0}));
   return{s:item.s,kw:item.kw||[],tip:item.tip||'',opts:shuf(tagged),tries:0,done:0,pick:null,fb:null,showHelp:false};
  });
@@ -509,7 +594,8 @@ function balloonsSvg(left){
 
 function startPop(mode){
  if(mode!==undefined){S.wmode=mode;save()}
- PO={qs:shuf(getWordPool()).slice(0,5),k:0,ok:0,guessed:[],left:6,done:0,fb:null,showPic:true};
+ const dk='pop_'+(S.wmode||'all');
+ PO={qs:drawDeck(dk,getWordPool(),5),k:0,ok:0,guessed:[],left:6,done:0,fb:null,showPic:true};
  view='pop';render();
 }
 
@@ -585,7 +671,8 @@ function mkWordItem(item){
 function startWord(mode){
  if(mode!==undefined){S.wmode=mode;save()}
  clearTimeout(WT);
- WO={qs:shuf(getWordPool()).slice(0,5).map(mkWordItem),k:0,firstTry:0};
+ const dk='word_'+(S.wmode||'all');
+ WO={qs:drawDeck(dk,getWordPool(),5).map(mkWordItem),k:0,firstTry:0};
  view='word';render();
  WT=setTimeout(()=>{if(view==='word'&&WO&&WO.qs[0])playWordVoice(WO.qs[0].w,.9)},250);
 }
