@@ -1,492 +1,600 @@
 (function(){
 const st=document.createElement('style');
 st.textContent=`
-.sc-wrap{position:relative;width:244px;height:244px;margin:10px auto;border-radius:22px;background:var(--soft);border:3px solid var(--acc);overflow:hidden;touch-action:none;user-select:none}
-.sc-secret{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink)}
-.sc-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:2px;padding:3px}
-.sc-cell{background:linear-gradient(135deg,#ffd166,#f4a261);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#7a4e00;cursor:pointer;transition:transform .2s,opacity .22s;box-shadow:inset 0 2px 3px rgba(255,255,255,.65)}
-.sc-cell.open{opacity:0;transform:scale(.55);pointer-events:none}
-.mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.mem-card{aspect-ratio:1/1;border-radius:16px;font-size:21px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;background:var(--acc);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .2s,background .2s}
-.mem-card.open{background:var(--soft);color:var(--ink);border:2.5px solid var(--acc);transform:scale(1.02)}
-.mem-card.ok{background:var(--ok);color:#fff;border:2.5px solid var(--ok)}
+@keyframes dotPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.42);opacity:.2}}
+@keyframes dotShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes dotPop{0%{transform:scale(.85);opacity:0}70%{transform:scale(1.04);opacity:1}100%{transform:scale(1);opacity:1}}
+.dot-next-ring{transform-box:fill-box;transform-origin:center;animation:dotPulse 1.35s ease-in-out infinite}
+.dot-reveal{transform-box:fill-box;transform-origin:center;animation:dotPop .45s cubic-bezier(.2,1.3,.4,1) forwards}
+.dot-shake{animation:dotShake .32s ease-in-out}
+.tr-pad{touch-action:none;user-select:none;background:var(--soft);border-radius:20px;border:2.5px solid rgba(47,143,131,.28);overflow:hidden;margin:6px auto;max-width:320px}
+.sc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:320px;margin:8px auto}
+.sc-cell{position:relative;aspect-ratio:1;border-radius:14px;background:var(--card);border:2px solid rgba(47,143,131,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;user-select:none;touch-action:none;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.sc-cell.treasure{background:#fef3c7;border-color:#f59e0b}
+.sc-foil{position:absolute;inset:0;background:linear-gradient(135deg,#94a3b8,#cbd5e1 45%,#64748b);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;font-weight:700;transition:opacity .22s ease,transform .22s ease;cursor:pointer}
+.sc-foil.gone{opacity:0;transform:scale(1.15);pointer-events:none}
+.mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:8px auto}
+.mem-card{aspect-ratio:1.05;border-radius:16px;border:2.5px solid var(--acc);background:var(--acc);color:#fff;font-size:26px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;min-height:76px;box-shadow:0 3px 0 rgba(35,64,59,.25)}
+.mem-card.open{background:var(--card);color:var(--ink,#23403b)}
+.mem-card.matched{background:var(--ok);color:#fff;border-color:#1f6e3f;box-shadow:0 3px 0 #1f6e3f}
 `;
 document.head.appendChild(st);
-})();
 
 GAMES.push(
- {k:'dots',t:'⭐ Prickar',fn:'startDots()'},
- {k:'trace',t:'✏️ Rita bokstäver',fn:'startTrace()'},
- {k:'sub',t:'👀 Snabb-öga',fn:'startSub()'},
- {k:'bal',t:'⚖️ Balansvågen',fn:'startBal()'},
- {k:'scratch',t:'🎟️ Skrapkortet',fn:'startScratch()'},
- {k:'mem',t:'🃏 Memory',fn:'startMem()'}
+ {k:'dots',t:'🔢 Prickar',fn:'startDots()'},
+ {k:'trace',t:'✍️ Rita bokstäver',fn:'startTrace()'},
+ {k:'subi',t:'👀 Snabb-öga',fn:'startSubi()'},
+ {k:'scale',t:'⚖️ Balansvågen',fn:'startScale()'},
+ {k:'scratch',t:'🪙 Skrapkortet',fn:'startScratch()'},
+ {k:'mem',t:'🧠 Memory',fn:'startMem()'}
 );
 
-let D=null,T=null,Z=null,B=null,SC=null,ME=null;
-let ZT,MT,TA,CV,cx,pen=false,fp=null;
-const TS=320;
+let DT=null,TR=null,SB=null,SC=null,SR=null,MM=null,sbT=null,mmT=null;
+CLEANUPS.push(()=>{clearTimeout(sbT);clearTimeout(mmT);if(DT)DT.drag=false;if(TR)TR.drag=false;if(SR)SR.drag=false});
 
-CLEANUPS.push(()=>{clearTimeout(ZT);clearTimeout(MT);cancelAnimationFrame(TA)});
+/* --- 1. PRICKAR (FLYTANDE DRAG & NY DESIGN) --- */
+const DOT_FIGS=[
+ {n:'Stjärna',em:'⭐',close:true,stroke:'#f59e0b',fill:'#fde047',
+  bg:`<defs><linearGradient id='dbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#1e1b4b'/><stop offset='100%' stop-color='#312e81'/></linearGradient></defs>
+      <rect width='300' height='220' rx='18' fill='url(#dbg)'/>
+      <circle cx='42' cy='38' r='2' fill='#fff' opacity='.7'/><circle cx='258' cy='44' r='2.5' fill='#fde047' opacity='.8'/>
+      <circle cx='36' cy='168' r='2' fill='#fff' opacity='.6'/><circle cx='262' cy='176' r='2' fill='#fff' opacity='.75'/>
+      <circle cx='244' cy='106' r='1.8' fill='#fff' opacity='.6'/><circle cx='54' cy='102' r='1.8' fill='#fde047' opacity='.65'/>`,
+  pts:[[150,32],[171,84],[228,88],[184,123],[198,178],[150,146],[102,178],[116,123],[72,88],[129,84]],
+  rev:`<circle cx='139' cy='106' r='3.5' fill='#422006'/><circle cx='161' cy='106' r='3.5' fill='#422006'/>
+       <path d='M141 118 Q150 127 159 118' stroke='#422006' stroke-width='3' fill='none' stroke-linecap='round'/>
+       <circle cx='131' cy='114' r='4.5' fill='#fb7185' opacity='.6'/><circle cx='169' cy='114' r='4.5' fill='#fb7185' opacity='.6'/>`},
 
-/* --- 1. PRICK-TILL-PRICK --- */
-const DOT_SHAPES=[
- {id:'star',n:'⭐ Stjärna',bg:'sky',fill:'#ffd166',hi:'#fff3b0',sh:'#c98a00',anim:'dot-pop',pts:Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?48:106;return[Math.round(150+r*Math.cos(a)),Math.round(155+r*Math.sin(a))]}),
-  art:`<circle cx='137' cy='148' r='4.2' fill='#2b1d12'/><circle cx='138.5' cy='146.5' r='1.5' fill='#fff'/><circle cx='163' cy='148' r='4.2' fill='#2b1d12'/><circle cx='164.5' cy='146.5' r='1.5' fill='#fff'/><path d='M141 163 Q150 173 159 163' stroke='#2b1d12' stroke-width='2.6' fill='none' stroke-linecap='round'/><ellipse cx='130' cy='158' rx='5.5' ry='3.5' fill='#f4a6a0' opacity='.8'/><ellipse cx='170' cy='158' rx='5.5' ry='3.5' fill='#f4a6a0' opacity='.8'/>`},
- {id:'santa',n:'🎅 Tomte',bg:'snow',fill:'#e63946',hi:'#ff7580',sh:'#9e1924',anim:'dot-pop',pts:[[150,36],[114,78],[88,108],[82,142],[92,194],[122,238],[150,254],[178,238],[208,194],[218,142],[212,108],[186,78]],
-  art:`<path d='M86 146 Q150 162 214 146 L208 194 L178 238 L150 254 L122 238 L92 194 Z' fill='#fff'/><ellipse cx='150' cy='132' rx='46' ry='24' fill='#f8dec4'/><rect x='84' y='100' width='132' height='15' rx='7' fill='#fff'/><circle cx='150' cy='34' r='10.5' fill='#fff'/><circle cx='135' cy='128' r='3.5' fill='#2b1d12'/><circle cx='165' cy='128' r='3.5' fill='#2b1d12'/><circle cx='150' cy='139' r='6.5' fill='#ef5b5b'/><circle cx='148' cy='137' r='2' fill='#ffb8b8'/>`},
- {id:'horse',n:'🐴 Häst',bg:'meadow',fill:'#d99b66',hi:'#f5cc9e',sh:'#9e6534',anim:'dot-pop',pts:[[64,116],[124,116],[144,62],[154,36],[172,56],[212,78],[208,100],[172,106],[168,144],[174,234],[154,234],[144,166],[96,166],[88,234],[68,234],[54,154]],
-  art:`<path d='M60 118 Q28 106 34 148 Q40 166 56 160 Z' fill='#6d3b7c'/><path d='M144 58 Q122 76 130 110 L142 108 Z' fill='#6d3b7c'/><circle cx='172' cy='72' r='4' fill='#2b1d12'/><circle cx='173.5' cy='70.5' r='1.4' fill='#fff'/><circle cx='203' cy='87' r='2.5' fill='#6b4428'/><rect x='68' y='226' width='20' height='8' fill='#4a2c18'/><rect x='154' y='226' width='20' height='8' fill='#4a2c18'/>`},
- {id:'elephant',n:'🐘 Elefant',bg:'meadow',fill:'#9db4c0',hi:'#c9dce6',sh:'#627a87',anim:'dot-pop',pts:[[58,112],[124,96],[174,94],[210,116],[226,164],[246,188],[234,204],[202,174],[184,152],[180,236],[156,236],[148,182],[104,182],[96,236],[72,236],[52,156]],
-  art:`<ellipse cx='162' cy='132' rx='22' ry='28' fill='#7c98a6'/><circle cx='192' cy='120' r='4' fill='#2b1d12'/><circle cx='193.5' cy='118.5' r='1.4' fill='#fff'/><path d='M202 152 Q222 158 226 146' stroke='#fff' stroke-width='4.5' fill='none' stroke-linecap='round'/><path d='M54 128 Q38 134 42 152' stroke='#627a87' stroke-width='3' fill='none' stroke-linecap='round'/>`},
- {id:'ship',n:'🏴‍☠️ Piratskepp',bg:'sea',fill:'#9e6534',hi:'#c99359',sh:'#5e3818',anim:'dot-rock',pts:[[46,170],[74,224],[220,224],[254,170],[186,170],[164,154],[164,70],[146,42],[114,54],[138,68],[100,112],[118,154],[138,170],[76,170]],
-  art:`<polygon points='138,68 164,70 164,154 118,154 100,112' fill='#fff'/><polygon points='146,42 138,68 114,54' fill='#2b2d42'/><circle cx='138' cy='112' r='10' fill='#2b2d42'/><path d='M130 124 L146 102 M130 102 L146 124' stroke='#2b2d42' stroke-width='2.5'/><circle cx='106' cy='196' r='6' fill='#ffd166'/><circle cx='148' cy='196' r='6' fill='#ffd166'/><circle cx='190' cy='196' r='6' fill='#ffd166'/>`},
- {id:'capy',n:'🦫 Capybara',bg:'meadow',fill:'#c69359',hi:'#e3b57e',sh:'#8c5d32',anim:'dot-pop',pts:[[56,146],[96,116],[144,106],[160,76],[192,76],[232,94],[230,126],[196,136],[192,216],[168,216],[158,178],[98,178],[88,216],[64,216]],
-  art:`<circle cx='178' cy='66' r='9.5' fill='#ff9f1c' stroke='#d96b00' stroke-width='1.2'/><circle cx='175' cy='63' r='3.5' fill='#ffd166' opacity='.8'/><ellipse cx='183' cy='56' rx='5.5' ry='2.5' transform='rotate(-25 183 56)' fill='#2ec4b6'/><ellipse cx='216' cy='110' rx='16' ry='14' fill='#8c5d32'/><line x1='184' y1='96' x2='196' y2='96' stroke='#2b1d12' stroke-width='3.2' stroke-linecap='round'/><circle cx='222' cy='104' r='2.5' fill='#2b1d12'/>`},
- {id:'crown',n:'👑 Krona',bg:'sky',fill:'#ffd166',hi:'#fff3b0',sh:'#c98a00',anim:'dot-pop',pts:[[56,196],[44,96],[92,140],[118,74],[150,132],[182,74],[208,140],[256,96],[244,196],[150,206]],
-  art:`<circle cx='96' cy='172' r='7.5' fill='#e63946' stroke='#fff' stroke-width='1.5'/><circle cx='150' cy='168' r='9.5' fill='#4a90e2' stroke='#fff' stroke-width='1.5'/><circle cx='204' cy='172' r='7.5' fill='#2e9e5b' stroke='#fff' stroke-width='1.5'/>`},
- {id:'rocket',n:'🚀 Raket',bg:'sky',fill:'#f8fafc',hi:'#ffffff',sh:'#94a3b8',anim:'dot-pop',pts:[[150,36],[182,88],[186,168],[222,208],[182,204],[170,224],[150,252],[130,224],[118,204],[78,208],[114,168],[118,88]],
-  art:`<polygon points='150,36 182,88 118,88' fill='#ef5b5b'/><polygon points='78,208 114,168 118,204' fill='#ef5b5b'/><polygon points='222,208 186,168 182,204' fill='#ef5b5b'/><polygon class='dot-flame' points='170,224 150,262 130,224' fill='#ff9f1c'/><polygon class='dot-flame' points='161,224 150,248 139,224' fill='#ffd166'/><circle cx='150' cy='134' r='19' fill='#4a90e2' stroke='#2b2d42' stroke-width='3'/><circle cx='144' cy='128' r='5' fill='#fff' opacity='.6'/>`},
- {id:'heart',n:'❤️ Hjärta',bg:'sky',fill:'#ef6f9a',hi:'#ff9ebb',sh:'#b83b66',anim:'dot-pop',pts:[[150,94],[188,60],[232,78],[242,124],[210,176],[150,236],[90,176],[58,124],[68,78],[112,60]],
-  art:`<ellipse cx='106' cy='96' rx='14' ry='8' transform='rotate(-32 106 96)' fill='#fff' opacity='.45'/><circle cx='126' cy='134' r='4.5' fill='#2b1d12'/><circle cx='174' cy='134' r='4.5' fill='#2b1d12'/><path d='M138 152 Q150 164 162 152' stroke='#2b1d12' stroke-width='3' fill='none' stroke-linecap='round'/>`},
- {id:'castle',n:'🏰 Slott',bg:'meadow',fill:'#f2c94c',hi:'#fff099',sh:'#c99a1e',anim:'dot-pop',pts:[[64,230],[64,116],[84,116],[84,138],[116,138],[116,86],[150,44],[184,86],[184,138],[216,138],[216,116],[236,116],[236,230],[172,230],[150,192],[128,230]],
-  art:`<polygon points='116,86 150,44 184,86' fill='#ef6f9a'/><rect x='143' y='108' width='14' height='22' rx='7' fill='#4a90e2'/><rect x='70' y='148' width='10' height='16' rx='5' fill='#4a90e2'/><rect x='220' y='148' width='10' height='16' rx='5' fill='#4a90e2'/>`},
- {id:'butterfly',n:'🦋 Fjäril',bg:'meadow',fill:'#ff9f1c',hi:'#ffd166',sh:'#c96b00',anim:'dot-pop',pts:[[150,92],[196,54],[242,88],[220,140],[232,192],[178,216],[150,194],[122,216],[68,192],[80,140],[58,88],[104,54]],
-  art:`<rect x='145' y='88' width='10' height='106' rx='5' fill='#6b4428'/><path d='M147 88 Q136 66 128 68 M153 88 Q164 66 172 68' stroke='#6b4428' stroke-width='2.5' fill='none' stroke-linecap='round'/><circle cx='104' cy='96' r='13' fill='#ef6f9a'/><circle cx='196' cy='96' r='13' fill='#ef6f9a'/><circle cx='102' cy='174' r='9.5' fill='#4ecdc4'/><circle cx='198' cy='174' r='9.5' fill='#4ecdc4'/>`},
- {id:'dino',n:'🦖 Dinosaurie',bg:'meadow',fill:'#4caf7a',hi:'#82e0ad',sh:'#2b7a50',anim:'dot-pop',pts:[[44,188],[92,152],[128,112],[162,56],[196,46],[224,64],[214,86],[184,88],[176,148],[180,226],[156,226],[148,184],[112,184],[104,226],[80,226],[74,182]],
-  art:`<polygon points='102,140 112,118 122,120' fill='#ffd166'/><polygon points='128,112 134,90 144,94' fill='#ffd166'/><polygon points='146,84 150,64 160,68' fill='#ffd166'/><circle cx='194' cy='62' r='4' fill='#2b1d12'/><circle cx='195.5' cy='60.5' r='1.4' fill='#fff'/><path d='M202 76 Q210 81 218 75' stroke='#2b1d12' stroke-width='2.2' fill='none' stroke-linecap='round'/>`}
+ {n:'Hus',em:'🏠',close:true,stroke:'#dc2626',fill:'#fca5a5',
+  bg:`<defs><linearGradient id='dbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#bae6fd'/><stop offset='100%' stop-color='#e0f2fe'/></linearGradient></defs>
+      <rect width='300' height='220' rx='18' fill='url(#dbg)'/>
+      <circle cx='252' cy='40' r='18' fill='#fbbf24'/>
+      <path d='M0 176 Q150 164 300 176 V220 H0 Z' fill='#4ade80'/>`,
+  pts:[[86,182],[86,110],[54,110],[150,38],[246,110],[214,110],[214,182],[150,182]],
+  rev:`<polygon points='54,110 150,38 246,110' fill='#dc2626'/>
+       <rect x='136' y='136' width='28' height='46' rx='4' fill='#78350f'/>
+       <circle cx='158' cy='160' r='2.5' fill='#fde047'/>
+       <rect x='100' y='124' width='24' height='24' rx='4' fill='#e0f2fe' stroke='#78350f' stroke-width='2.5'/>
+       <rect x='176' y='124' width='24' height='24' rx='4' fill='#e0f2fe' stroke='#78350f' stroke-width='2.5'/>
+       <circle cx='150' cy='80' r='11' fill='#fef08a' stroke='#78350f' stroke-width='2'/>`},
+
+ {n:'Segelbåt',em:'⛵',close:true,stroke:'#0284c7',fill:'#ffffff',
+  bg:`<defs><linearGradient id='dbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#e0f2fe'/><stop offset='66%' stop-color='#bae6fd'/><stop offset='66%' stop-color='#38bdf8'/><stop offset='100%' stop-color='#0284c7'/></linearGradient></defs>
+      <rect width='300' height='220' rx='18' fill='url(#dbg)'/>
+      <circle cx='46' cy='40' r='16' fill='#fbbf24'/>
+      <path d='M0 158 Q38 150 76 158 T152 158 T228 158 T300 158' stroke='#fff' stroke-width='2.5' fill='none' opacity='.6'/>`,
+  pts:[[148,30],[214,124],[148,124],[236,136],[204,176],[96,176],[64,136],[136,124],[136,52]],
+  rev:`<path d='M64 136 H236 L204 176 H96 Z' fill='#ef4444'/>
+       <polygon points='148,30 214,124 148,124' fill='#fef08a'/>
+       <polygon points='136,52 136,124 84,124' fill='#fff'/>
+       <circle cx='124' cy='155' r='5' fill='#bae6fd'/><circle cx='150' cy='155' r='5' fill='#bae6fd'/><circle cx='176' cy='155' r='5' fill='#bae6fd'/>`},
+
+ {n:'Hjärta',em:'❤️',close:true,stroke:'#e11d48',fill:'#fb7185',
+  bg:`<defs><linearGradient id='dbg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#fff1f2'/><stop offset='100%' stop-color='#ffe4e6'/></linearGradient></defs>
+      <rect width='300' height='220' rx='18' fill='url(#dbg)'/>
+      <circle cx='48' cy='46' r='6' fill='#fda4af' opacity='.45'/><circle cx='252' cy='52' r='8' fill='#fda4af' opacity='.45'/>
+      <circle cx='56' cy='174' r='7' fill='#fda4af' opacity='.45'/><circle cx='244' cy='170' r='5' fill='#fda4af' opacity='.45'/>`,
+  pts:[[150,68],[184,38],[226,62],[224,108],[190,150],[150,186],[110,150],[76,108],[74,62],[116,38]],
+  rev:`<path d='M104 66 Q116 52 132 58' stroke='#fff' stroke-width='4' fill='none' stroke-linecap='round' opacity='.75'/>
+       <circle cx='136' cy='106' r='3.5' fill='#881337'/><circle cx='164' cy='106' r='3.5' fill='#881337'/>
+       <path d='M140 120 Q150 130 160 120' stroke='#881337' stroke-width='3' fill='none' stroke-linecap='round'/>`},
+
+ {n:'Glass',em:'🍦',close:true,stroke:'#d97706',fill:'#f9a8d4',
+  bg:`<defs><linearGradient id='dbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#fef3c7'/><stop offset='100%' stop-color='#fde68a'/></linearGradient></defs>
+      <rect width='300' height='220' rx='18' fill='url(#dbg)'/>`,
+  pts:[[106,104],[150,192],[194,104],[204,70],[182,42],[150,32],[118,42],[96,70]],
+  rev:`<polygon points='106,104 194,104 150,192' fill='#f59e0b'/>
+       <line x1='124' y1='104' x2='162' y2='168' stroke='#b45309' stroke-width='2' opacity='.5'/>
+       <line x1='176' y1='104' x2='138' y2='168' stroke='#b45309' stroke-width='2' opacity='.5'/>
+       <circle cx='150' cy='24' r='9' fill='#ef4444'/>
+       <rect x='132' y='64' width='8' height='3.5' rx='2' transform='rotate(-20 132 64)' fill='#38bdf8'/>
+       <rect x='162' y='58' width='8' height='3.5' rx='2' transform='rotate(25 162 58)' fill='#fde047'/>
+       <rect x='146' y='80' width='8' height='3.5' rx='2' transform='rotate(10 146 80)' fill='#4ade80'/>`},
+
+ {n:'Raket',em:'🚀',close:true,stroke:'#ef4444',fill:'#f8fafc',
+  bg:`<defs><linearGradient id='dbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#0f172a'/><stop offset='100%' stop-color='#1e293b'/></linearGradient></defs>
+      <rect width='300' height='220' rx='18' fill='url(#dbg)'/>
+      <circle cx='44' cy='42' r='2' fill='#fff'/><circle cx='252' cy='38' r='2.5' fill='#fde047'/>
+      <circle cx='52' cy='150' r='2' fill='#fff'/><circle cx='248' cy='144' r='2' fill='#fff'/>`,
+  pts:[[150,24],[184,68],[184,126],[218,166],[176,156],[124,156],[82,166],[116,126],[116,68]],
+  rev:`<polygon points='150,24 184,68 116,68' fill='#ef4444'/>
+       <polygon points='116,126 82,166 124,156' fill='#ef4444'/>
+       <polygon points='184,126 218,166 176,156' fill='#ef4444'/>
+       <circle cx='150' cy='102' r='16' fill='#38bdf8' stroke='#1e293b' stroke-width='3'/>
+       <polygon points='132,158 168,158 150,198' fill='#f97316'/>
+       <polygon points='139,158 161,158 150,184' fill='#fde047'/>`},
+
+ {n:'Krona',em:'👑',close:true,stroke:'#d97706',fill:'#facc15',
+  bg:`<defs><linearGradient id='dbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#f3e8ff'/><stop offset='100%' stop-color='#e9d5ff'/></linearGradient></defs>
+      <rect width='300' height='220' rx='18' fill='url(#dbg)'/>`,
+  pts:[[68,166],[56,74],[104,114],[150,48],[196,114],[244,74],[232,166],[150,166]],
+  rev:`<circle cx='150' cy='134' r='10' fill='#ef4444' stroke='#fff' stroke-width='2'/>
+       <circle cx='104' cy='140' r='7.5' fill='#38bdf8' stroke='#fff' stroke-width='1.5'/>
+       <circle cx='196' cy='140' r='7.5' fill='#22c55e' stroke='#fff' stroke-width='1.5'/>
+       <circle cx='150' cy='44' r='6' fill='#fde047'/><circle cx='56' cy='70' r='5' fill='#fde047'/><circle cx='244' cy='70' r='5' fill='#fde047'/>`},
+
+ {n:'Fisk',em:'🐟',close:true,stroke:'#ea580c',fill:'#fb923c',
+  bg:`<defs><linearGradient id='dbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#bae6fd'/><stop offset='100%' stop-color='#38bdf8'/></linearGradient></defs>
+      <rect width='300' height='220' rx='18' fill='url(#dbg)'/>
+      <circle cx='44' cy='78' r='5' fill='none' stroke='#fff' stroke-width='2'/>
+      <circle cx='34' cy='54' r='3.5' fill='none' stroke='#fff' stroke-width='2'/>`,
+  pts:[[60,110],[102,68],[156,64],[198,94],[244,60],[228,110],[244,160],[198,126],[156,156],[102,152]],
+  rev:`<circle cx='96' cy='98' r='6' fill='#fff'/><circle cx='94' cy='98' r='3' fill='#1e293b'/>
+       <path d='M132 88 Q148 110 132 132' stroke='#fff' stroke-width='3' fill='none' stroke-linecap='round' opacity='.75'/>
+       <path d='M156 92 Q170 110 156 128' stroke='#fff' stroke-width='3' fill='none' stroke-linecap='round' opacity='.75'/>`}
 ];
-const DOT_MODES=[
- {id:'1',n:'1, 2, 3...',lbl:i=>String(i+1)},
- {id:'2',n:'2:an (2, 4...)',lbl:i=>String((i+1)*2)},
- {id:'3',n:'3:an (3, 6...)',lbl:i=>String((i+1)*3)},
- {id:'4',n:'4:an (4, 8...)',lbl:i=>String((i+1)*4)},
- {id:'5',n:'5:an (5, 10...)',lbl:i=>String((i+1)*5)},
- {id:'10',n:'10:an (10, 20...)',lbl:i=>String((i+1)*10)},
- {id:'rev',n:'Baklänges',lbl:(i,n)=>String(n-i)},
- {id:'ABC',n:'A, B, C...',lbl:i=>AL[i%AL.length]},
- {id:'abc',n:'a, b, c...',lbl:i=>AL[i%AL.length].toLowerCase()}
-];
-function dotBgSvg(bg){
- if(bg==='sky')return`<rect width='300' height='300' rx='18' fill='#1b2a4a'/><circle cx='42' cy='46' r='16' fill='#ffd166' opacity='.9'/><circle cx='49' cy='41' r='14' fill='#1b2a4a'/>${[[95,38],[242,48],[265,112],[34,142],[258,236],[46,252]].map(([x,y])=>`<circle cx='${x}' cy='${y}' r='2' fill='#fff' opacity='.75'/>`).join('')}`;
- if(bg==='sea')return`<rect width='300' height='300' rx='18' fill='#dff4fb'/><circle cx='252' cy='46' r='18' fill='#ffd166' opacity='.85'/><path d='M0 226 Q75 212 150 226 T300 226 V300 H0 Z' fill='#74c0fc' opacity='.5'/><path d='M0 246 Q75 234 150 246 T300 246 V300 H0 Z' fill='#4a90e2' opacity='.55'/>`;
- if(bg==='snow')return`<rect width='300' height='300' rx='18' fill='#e3f2fd'/><path d='M0 242 Q90 222 180 242 T300 236 V300 H0 Z' fill='#fff'/>${[[44,44],[252,52],[38,148],[262,158],[62,210],[244,212]].map(([x,y])=>`<circle cx='${x}' cy='${y}' r='3.5' fill='#fff' opacity='.9'/>`).join('')}`;
- return`<rect width='300' height='300' rx='18' fill='#eaf8f5'/><path d='M0 224 Q90 202 180 224 T300 218 V300 H0 Z' fill='#b7e4c7' opacity='.65'/>`;
+
+function startDots(){
+ DT={qs:shuf(DOT_FIGS).slice(0,5),k:0,cur:1,done:0,drag:false,fb:null};
+ view='dots';render();
 }
-function dotLabels(pts){const n=pts.length,area=pts.reduce((s,p,i)=>{const q=pts[(i+1)%n];return s+(q[0]-p[0])*(q[1]+p[1])},0),sgn=area<0?1:-1;
- const L=pts.map((p,i)=>{const a=pts[(i-1+n)%n],b=pts[(i+1)%n];
-  let nx1=sgn*(p[1]-a[1]),ny1=-sgn*(p[0]-a[0]),l1=Math.hypot(nx1,ny1)||1;nx1/=l1;ny1/=l1;
-  let nx2=sgn*(b[1]-p[1]),ny2=-sgn*(b[0]-p[0]),l2=Math.hypot(nx2,ny2)||1;nx2/=l2;ny2/=l2;
-  let bx=nx1+nx2,by=ny1+ny2,bl=Math.hypot(bx,by);
-  if(bl<.15){bx=nx1;by=ny1;bl=1}
-  return[Math.max(18,Math.min(282,p[0]+bx/bl*20)),Math.max(20,Math.min(286,p[1]+by/bl*20+4))]});
- for(let pass=0;pass<2;pass++)for(let i=0;i<n;i++){
-  for(let j=0;j<n;j++){const d=Math.hypot(L[i][0]-pts[j][0],L[i][1]-pts[j][1]);
-   if(d<18){const a=Math.atan2(L[i][1]-pts[j][1],L[i][0]-pts[j][0]);L[i][0]=Math.max(18,Math.min(282,pts[j][0]+Math.cos(a)*21));L[i][1]=Math.max(20,Math.min(286,pts[j][1]+Math.sin(a)*21))}}
-  for(let j=0;j<i;j++){const d=Math.hypot(L[i][0]-L[j][0],L[i][1]-L[j][1]);
-   if(d<16){const a=Math.atan2(L[i][1]-L[j][1],L[i][0]-L[j][0])||.5;L[i][0]=Math.max(18,Math.min(282,L[i][0]+Math.cos(a)*10));L[i][1]=Math.max(20,Math.min(286,L[i][1]+Math.sin(a)*10))}}}
- return L;
-}
-function startDots(si,mi){
- if(si===undefined)si=S.dotSi!==undefined?S.dotSi:0;
- if(mi===undefined)mi=S.dotMi!==undefined?S.dotMi:0;
- S.dotSi=si;S.dotMi=mi;save();
- const sh=DOT_SHAPES[si],md=DOT_MODES[mi],lbls=sh.pts.map((_,i)=>md.lbl(i,sh.pts.length)),lpos=dotLabels(sh.pts);
- D={si,mi,sh,md,P:sh.pts,lbls,lpos,k:-1,done:0,drag:null,dragging:false,sparks:[],bad:-1,msg:`Börja på ${lbls[0]}!`};view='dots';render();
-}
-function randDots(){let si=rnd(DOT_SHAPES.length);if(si===D.si)si=(si+1)%DOT_SHAPES.length;startDots(si,D.mi)}
-function dot(i){if(!D||D.done)return false;const nx=D.k+1,N=D.P.length;
- if(nx<N&&i===nx){D.k=nx;D.bad=-1;D.sparks=D.P[i];beep(1);
-  D.msg=nx<N-1?`Bra! Dra eller tryck till ${D.lbls[nx+1]}!`:`Nästan klart! Dra till ${D.lbls[0]} för att stänga bilden!`;
-  render();return true}
- if(nx===N&&i===0){D.done=1;D.drag=null;D.dragging=false;D.bad=-1;D.sparks=D.P[0];beep(1);
-  const nm=D.sh.n.replace(/^[^\p{L}]+/u,'').toLowerCase();D.msg=`Du ritade en ${nm}! +2 ⭐`;S.stars+=2;D.sum=dayInc()+weekInc('dots');
-  render();return true}
- D.bad=i;beep(0);D.msg=nx<N?`Leta efter ${D.lbls[nx]}!`:`Dra eller tryck på ${D.lbls[0]} igen!`;render();return false;
-}
-function svgPt(e,id,w,h){const svg=$(id);if(!svg)return null;const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]}
-function initDots(){const svg=$('#dsvg');if(!svg||!D||D.done)return;
- svg.onpointerdown=e=>{e.preventDefault();const p=svgPt(e,'#dsvg',300,300);if(!p)return;
-  const N=D.P.length,nx=(D.k+1)%N;
-  if(Math.hypot(p[0]-D.P[nx][0],p[1]-D.P[nx][1])<=26){D.dragging=true;D.drag=p;dot(nx);return}
-  if(D.k>=0&&Math.hypot(p[0]-D.P[D.k][0],p[1]-D.P[D.k][1])<=26){D.dragging=true;D.drag=p;render();return}
-  let nearI=-1,bd=26;D.P.forEach((pt,idx)=>{const d=Math.hypot(p[0]-pt[0],p[1]-pt[1]);if(d<bd){bd=d;nearI=idx}});
-  if(nearI>=0)dot(nearI)};
-}
-document.addEventListener('pointermove',e=>{
- if(view==='dots'&&D&&D.dragging&&!D.done){const p=svgPt(e,'#dsvg',300,300);if(!p)return;
-  D.drag=p;const N=D.P.length,nx=(D.k+1)%N;
-  if(Math.hypot(p[0]-D.P[nx][0],p[1]-D.P[nx][1])<=22){dot(nx);return}
-  const ln=$('#dprev');if(ln){ln.setAttribute('x2',p[0]);ln.setAttribute('y2',p[1])}}
-});
-document.addEventListener('pointerup',()=>{
- if(view==='dots'&&D&&D.dragging){D.dragging=false;D.drag=null;render()}
-});
-function dotsView(){const{P,k,done,sh,lbls,lpos,si,mi,drag,sparks,bad}=D,pts=P.slice(0,k+1).map(p=>p[0]+','+p[1]).join(' '),dark=sh.bg==='sky';
- const so=DOT_SHAPES.map((x,i)=>`<option value='${i}' ${i===si?'selected':''}>${x.n}</option>`).join('');
- const mo=DOT_MODES.map((x,i)=>`<option value='${i}' ${i===mi?'selected':''}>${x.n}</option>`).join('');
- let s=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div><div class='card' style='text-align:center'><div class='row' style='margin-bottom:6px'><select aria-label='Välj figur' onchange='startDots(+this.value,${mi})'>${so}</select><select aria-label='Välj följd' onchange='startDots(${si},+this.value)'>${mo}</select></div><div class='row' style='margin-bottom:6px'><button onclick='randDots()'>🎲 Slumpa figur</button><button onclick='startDots(${si},${mi})'>🔄 Börja om</button></div><div class='sketch'><svg id='dsvg' viewBox='0 0 300 300' width='100%' style='display:block;touch-action:none;user-select:none'>${dotBgSvg(sh.bg)}`;
- s+=`<defs><linearGradient id='dfill' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='${sh.hi}'/><stop offset='55%' stop-color='${sh.fill}'/><stop offset='100%' stop-color='${sh.sh}'/></linearGradient></defs>`;
- if(done){s+=`<g class='${sh.anim}'><polygon points='${P.map(p=>p[0]+','+p[1]).join(' ')}' fill='url(#dfill)' stroke='${sh.sh}' stroke-width='4' stroke-linejoin='round'/>${sh.art||''}</g>`;
-  if(sh.bg==='sea')s+=`<path d='M0 226 Q75 212 150 226 T300 226 V300 H0 Z' fill='#4a90e2' opacity='.65'/>`}
- else{
-  if(k>0)s+=`<polyline points='${pts}' fill='none' stroke='rgba(239,111,154,.3)' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/><polyline points='${pts}' fill='none' stroke='#ef6f9a' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/>`;
-  if(drag&&k>=0)s+=`<line id='dprev' x1='${P[k][0]}' y1='${P[k][1]}' x2='${drag[0]}' y2='${drag[1]}' stroke='#2f8f83' stroke-width='4' stroke-dasharray='6 5' stroke-linecap='round'/>`;
-  P.forEach((p,i)=>{const[lx,ly]=lpos[i],cur=i===k,startHint=k===-1&&i===0;
-   s+=`<g class='${bad===i?'dot-bad':''}'>`;
-   if(cur||startHint)s+=`<circle class='dot-pulse' cx='${p[0]}' cy='${p[1]}' r='13' fill='${cur?'#ef6f9a':'#2e9e5b'}'/>`;
-   s+=`<circle cx='${p[0]}' cy='${p[1]+2}' r='8.5' fill='rgba(0,0,0,.22)'/><circle cx='${p[0]}' cy='${p[1]}' r='8.5' fill='${i<=k?'#2e9e5b':'#ffd166'}' stroke='#fff' stroke-width='2'/><circle cx='${p[0]-2.5}' cy='${p[1]-2.5}' r='2.5' fill='#fff' opacity='.75'/>`;
-   s+=`<text x='${lx}' y='${ly}' font-size='14.5' font-weight='600' text-anchor='middle' fill='${dark?'#fff':'#23403b'}' stroke='${dark?'#1b2a4a':'#fff'}' stroke-width='3' paint-order='stroke'>${lbls[i]}</text></g>`});
+
+function advanceDot(idx){
+ if(!DT||DT.done)return;
+ const fig=DT.qs[DT.k];
+ if(idx!==DT.cur){
+  const svg=$('#dotsvg');
+  if(svg){svg.classList.remove('dot-shake');void svg.offsetWidth;svg.classList.add('dot-shake')}
+  beep(0);
+  DT.fb=`💛 Börja på nummer ${DT.cur} och dra till ${DT.cur+1}!`;
+  render();
+  return;
  }
- if(sparks&&sparks.length){const[sx,sy]=sparks;s+=`<g class='dot-spark'>${[[-16,-14],[16,-12],[-14,14],[15,13]].map(([dx,dy])=>`<text x='${sx+dx}' y='${sy+dy}' font-size='13' text-anchor='middle'>✨</text>`).join('')}</g>`}
- s+=`</svg></div><p class='q' aria-live='polite'>${D.msg}</p>${done?`<div class='stage'>${avStage(130,'ok')}</div>${D.sum||''}<button class='big' onclick='startDots(${(si+1)%DOT_SHAPES.length},${mi})'>Nästa figur →</button>`:'<p class="small">Dra med fingret mellan prickarna eller tryck på nästa i ordning</p>'}</div>`;return s;
+ DT.cur++;
+ DT.fb=null;
+ beep(1);
+ if(DT.cur>=fig.pts.length){
+  DT.done=1;
+  DT.drag=false;
+  S.stars++;save();
+  DT.fb=`✅ ${PR[rnd(PR.length)]} Det blev en ${fig.n.toLowerCase()}! +1 ⭐`;
+  cvoice(clean(DT.fb),1);
+ }
+ render();
+}
+
+function nextDotFig(){
+ DT.k++;DT.cur=1;DT.done=0;DT.drag=false;DT.fb=null;
+ if(DT.k>=DT.qs.length){
+  DT.sum=dayInc()+weekInc('dots');
+  S.stars+=2;save();DT.bonus=1;burst();fanfare(1);
+ }
+ render();
+}
+
+function initDots(){
+ const svg=$('#dotsvg');
+ if(!svg||!DT||DT.done)return;
+ const fig=DT.qs[DT.k];
+ svg.onpointerdown=e=>{
+  e.preventDefault();
+  const p=svgPt(e,'#dotsvg',300,220);
+  if(!p)return;
+  const prev=fig.pts[DT.cur-1],nxt=fig.pts[DT.cur];
+  if(Math.hypot(p[0]-nxt[0],p[1]-nxt[1])<=26){
+   DT.drag=true;
+   advanceDot(DT.cur);
+   return;
+  }
+  if(Math.hypot(p[0]-prev[0],p[1]-prev[1])<=32){
+   DT.drag=true;
+   const live=$('#dot-live');
+   if(live){live.setAttribute('x2',p[0].toFixed(1));live.setAttribute('y2',p[1].toFixed(1));live.style.opacity='1'}
+   return;
+  }
+  for(let i=0;i<fig.pts.length;i++){
+   if(Math.hypot(p[0]-fig.pts[i][0],p[1]-fig.pts[i][1])<=22){
+    advanceDot(i);
+    return;
+   }
+  }
+ };
+}
+
+document.addEventListener('pointermove',e=>{
+ if(view==='dots'&&DT&&DT.drag&&!DT.done){
+  const p=svgPt(e,'#dotsvg',300,220);
+  if(!p)return;
+  const fig=DT.qs[DT.k],prev=fig.pts[DT.cur-1],nxt=fig.pts[DT.cur];
+  const live=$('#dot-live');
+  if(live){
+   live.setAttribute('x1',prev[0]);live.setAttribute('y1',prev[1]);
+   live.setAttribute('x2',p[0].toFixed(1));live.setAttribute('y2',p[1].toFixed(1));
+   live.style.opacity='1';
+  }
+  if(nxt&&Math.hypot(p[0]-nxt[0],p[1]-nxt[1])<=24){
+   advanceDot(DT.cur);
+  }
+ }
+ if(view==='trace'&&TR&&TR.drag){
+  const p=svgPt(e,'#trsvg',260,220);
+  if(!p)return;
+  TR.curPts.push([Math.round(p[0]),Math.round(p[1])]);
+  const pl=$('#tr-cur');
+  if(pl)pl.setAttribute('points',TR.curPts.map(x=>x[0]+','+x[1]).join(' '));
+ }
+ if(view==='scratch'&&SR&&SR.drag){
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  if(el&&el.dataset&&el.dataset.sc!==undefined)scratchCell(Number(el.dataset.sc));
+ }
+});
+
+document.addEventListener('pointerup',()=>{
+ if(view==='dots'&&DT&&DT.drag){
+  DT.drag=false;
+  const live=$('#dot-live');
+  if(live)live.style.opacity='0';
+ }
+ if(view==='trace'&&TR&&TR.drag){
+  TR.drag=false;
+  if(TR.curPts.length>1)TR.strokes.push(TR.curPts);
+  TR.curPts=[];
+  render();
+ }
+ if(view==='scratch'&&SR&&SR.drag)SR.drag=false;
+});
+
+function dotsView(){
+ const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
+ if(DT.k>=DT.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Alla ${DT.qs.length} prickbilder klara!</h2>${DT.sum||''}${DT.bonus?'<p>🎉 Alla figurer avtäckta! +2 extra ⭐</p>':''}<button class='big' onclick='startDots()'>Rita fler prickbilder</button></div>`;
+ const fig=DT.qs[DT.k],pts=fig.pts;
+ const allPoly=pts.map(p=>p[0]+','+p[1]).join(' ');
+ const donePts=pts.slice(0,DT.cur).map(p=>p[0]+','+p[1]).join(' ');
+ const lastPt=pts[DT.cur-1];
+ const shapeLayer=DT.done
+  ?`<g class='dot-reveal'><polygon points='${allPoly}' fill='${fig.fill}' stroke='${fig.stroke}' stroke-width='6' stroke-linejoin='round'/>${fig.rev||''}</g>`
+  :`<polygon points='${allPoly}' fill='none' stroke='rgba(100,116,139,.25)' stroke-width='3' stroke-dasharray='6 6' stroke-linejoin='round'/>
+    ${DT.cur>1?`<polyline points='${donePts}' fill='none' stroke='${fig.stroke}' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>`:''}
+    <line id='dot-live' x1='${lastPt[0]}' y1='${lastPt[1]}' x2='${lastPt[0]}' y2='${lastPt[1]}' stroke='#fbbf24' stroke-width='6' stroke-linecap='round' style='opacity:0;pointer-events:none'/>`;
+ const dotsSvg=pts.map((p,i)=>{
+  const done=DT.done||i<DT.cur,isNext=!DT.done&&i===DT.cur;
+  const r=DT.done?7:isNext?15:12;
+  const fill=done?'#22c55e':isNext?'#ffd166':'#ffffff';
+  const stroke=done?'#15803d':isNext?'#d97706':'#475569';
+  return`<g style='cursor:pointer'>
+   ${isNext?`<circle class='dot-next-ring' cx='${p[0]}' cy='${p[1]}' r='20' fill='none' stroke='#fbbf24' stroke-width='3'/>`:''}
+   <circle cx='${p[0]}' cy='${p[1]}' r='${r}' fill='${fill}' stroke='${stroke}' stroke-width='2.5'/>
+   ${DT.done?'':`<text x='${p[0]}' y='${p[1]+4.5}' font-size='${isNext?13:11}' font-weight='700' text-anchor='middle' fill='${done?'#fff':'#1e293b'}'>${i+1}</text>`}
+  </g>`;
+ }).join('');
+ return b+`<div class='bar'><i style='width:${DT.k/DT.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
+  <div class='tag'>Figur ${DT.k+1} av ${DT.qs.length} • ${DT.done?fig.em+' '+fig.n:'Hemlig figur'}</div>
+  <div class='q'>${DT.done?`Tadaa! En ${fig.n.toLowerCase()}!`:`Dra från ${DT.cur} till ${DT.cur+1} (upp till ${pts.length})`}</div>
+  <div style='max-width:330px;margin:6px auto;border-radius:20px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.1)'>
+   <svg id='dotsvg' viewBox='0 0 300 220' width='100%' style='display:block;touch-action:none;user-select:none'>
+    ${fig.bg}
+    ${shapeLayer}
+    ${dotsSvg}
+   </svg>
+  </div>
+  ${DT.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:6px'>${avStage(70,DT.done?'ok':'bad')}<p class='q' style='margin:0;font-size:18px'>${DT.fb}</p></div>`:`<p class='small' style='margin:4px 0'>Håll fingret på <b>${DT.cur}</b> och dra hela vägen längs siffrorna!</p>`}
+  ${DT.done?`<button class='big' style='width:100%;margin-top:8px' onclick='nextDotFig()'>Nästa figur →</button>`:''}
+ </div>`;
 }
 CUSTOM_VIEWS.dots={render:dotsView,init:initDots};
 
-/* --- 2. RITA BOKSTÄVER (Rundade vändningar & mjuk spårning) --- */
-const STROKES={
- A:[[[26,74],[50,22],[74,74]],[[35,55],[65,55]]],
- B:[[[30,74],[30,24],[34,22],[54,22],[64,34],[54,46],[35,47],[57,48],[68,60],[56,74],[33,74]]],
- C:[[[68,32],[52,22],[32,32],[28,48],[32,64],[52,74],[68,64]]],
- D:[[[30,74],[30,24],[34,22],[54,22],[70,36],[70,60],[54,74],[33,74]]],
- E:[[[68,22],[34,22],[32,25],[32,71],[34,74],[68,74]],[[32,47],[62,47]]],
- F:[[[68,22],[34,22],[32,25],[32,74]],[[32,47],[62,47]]],
- G:[[[68,32],[52,22],[32,32],[28,48],[32,64],[52,74],[68,64],[68,50],[52,50]]],
- H:[[[30,22],[30,74]],[[70,22],[70,74]],[[30,47],[70,47]]],
- I:[[[50,22],[50,74]]],
- J:[[[60,22],[60,60],[54,72],[42,74],[32,66]]],
- K:[[[32,22],[32,74]],[[68,22],[36,48],[68,74]]],
- L:[[[32,22],[32,71],[35,74],[68,74]]],
- M:[[[24,74],[24,25],[27,24],[50,56],[73,24],[76,25],[76,74]]],
- N:[[[28,74],[28,25],[31,24],[69,72],[72,71],[72,22]]],
- O:[[[50,22],[32,30],[26,48],[32,66],[50,74],[68,66],[74,48],[68,30],[50,22]]],
- P:[[[32,74],[32,25],[36,22],[56,22],[68,34],[56,48],[35,48]]],
- Q:[[[50,22],[32,30],[26,48],[32,66],[50,74],[68,66],[74,48],[68,30],[50,22]],[[56,60],[74,76]]],
- R:[[[32,74],[32,25],[36,22],[56,22],[68,34],[56,48],[35,48],[48,50],[68,74]]],
- S:[[[66,30],[50,22],[34,30],[38,44],[62,52],[66,66],[50,74],[32,66]]],
- T:[[[50,22],[50,74]],[[26,22],[74,22]]],
- U:[[[30,22],[30,58],[38,72],[50,74],[62,72],[70,58],[70,22]]],
- V:[[[28,22],[50,74],[72,22]]],
- W:[[[20,22],[35,74],[50,40],[65,74],[80,22]]],
- X:[[[28,22],[72,74]],[[72,22],[28,74]]],
- Y:[[[28,22],[50,48],[72,22]],[[50,48],[50,74]]],
- Z:[[[28,22],[72,22],[28,74],[72,74]]],
- Å:[[[26,74],[50,26],[74,74]],[[35,57],[65,57]],[[50,11],[45,15],[50,20],[55,15],[50,11]]],
- Ä:[[[26,74],[50,26],[74,74]],[[35,57],[65,57]],[[40,15]],[[60,15]]],
- Ö:[[[50,26],[32,33],[26,50],[32,67],[50,74],[68,67],[74,50],[68,33],[50,26]],[[40,15]],[[60,15]]],
- a:[[[62,51],[50,46],[36,52],[34,61],[38,70],[50,74],[61,68],[64,48],[65,74]]],
- b:[[[36,22],[36,72],[39,55],[50,46],[64,52],[66,61],[62,70],[50,74],[39,69]]],
- c:[[[64,52],[50,46],[36,52],[34,61],[38,70],[50,74],[64,68]]],
- d:[[[62,51],[50,46],[36,52],[34,61],[38,70],[50,74],[61,68],[64,22],[65,74]]],
- e:[[[35,60],[65,60],[63,51],[50,46],[37,51],[34,61],[38,70],[50,74],[63,69]]],
- f:[[[60,26],[52,22],[45,27],[45,74]],[[34,46],[58,46]]],
- g:[[[62,51],[50,46],[36,52],[34,61],[38,70],[50,74],[61,68],[64,48],[64,83],[58,91],[46,92],[38,87]]],
- h:[[[36,22],[36,72],[39,55],[49,46],[60,48],[64,57],[64,74]]],
- i:[[[50,46],[50,74]],[[50,35]]],
- j:[[[54,46],[54,83],[48,91],[38,92],[32,87]],[[54,35]]],
- k:[[[36,22],[36,74]],[[62,46],[38,60],[64,74]]],
- l:[[[50,22],[50,74]]],
- m:[[[26,46],[26,72],[29,55],[37,46],[47,48],[50,57],[50,72],[53,55],[61,46],[71,48],[74,57],[74,74]]],
- n:[[[36,46],[36,72],[39,55],[49,46],[60,48],[64,57],[64,74]]],
- o:[[[50,46],[37,51],[34,60],[37,69],[50,74],[63,69],[66,60],[63,51],[50,46]]],
- p:[[[36,46],[36,92],[39,55],[50,46],[64,52],[66,61],[62,70],[50,74],[39,69]]],
- q:[[[62,51],[50,46],[36,52],[34,61],[38,70],[50,74],[61,68],[64,48],[64,92]]],
- r:[[[40,46],[40,72],[43,55],[50,46],[60,47],[64,52]]],
- s:[[[61,51],[50,46],[38,51],[41,59],[59,63],[62,70],[50,74],[37,69]]],
- t:[[[48,30],[48,74]],[[35,46],[63,46]]],
- u:[[[36,46],[36,64],[41,72],[50,74],[59,71],[63,62],[64,48],[65,74]]],
- v:[[[34,46],[50,74],[66,46]]],
- w:[[[24,46],[37,74],[50,52],[63,74],[76,46]]],
- x:[[[35,46],[65,74]],[[65,46],[35,74]]],
- y:[[[35,46],[50,72],[65,46],[40,92]]],
- z:[[[35,46],[65,46],[35,74],[65,74]]],
- å:[[[62,51],[50,46],[36,52],[34,61],[38,70],[50,74],[61,68],[64,48],[65,74]],[[50,29],[45,34],[50,39],[55,34],[50,29]]],
- ä:[[[62,51],[50,46],[36,52],[34,61],[38,70],[50,74],[61,68],[64,48],[65,74]],[[42,35]],[[58,35]]],
- ö:[[[50,46],[37,51],[34,60],[37,69],[50,74],[63,69],[66,60],[63,51],[50,46]],[[42,35]],[[58,35]]]
-};
-function sampleStroke(pts){if(pts.length===1)return[[pts[0][0],pts[0][1]]];const out=[[pts[0][0],pts[0][1]]];
- for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/2.5));
-  for(let k=1;k<=n;k++)out.push([x0+(x1-x0)*k/n,y0+(y1-y0)*k/n])}
- return out;
+/* --- 2. RITA BOKSTÄVER --- */
+function startTrace(){
+ TR={qs:shuf(AL).slice(0,5),k:0,strokes:[],curPts:[],drag:false,done:0};
+ view='trace';render();
 }
-function prepLetter(l){return(STROKES[l]||STROKES.A).map(sampleStroke)}
-function startTrace(){cancelAnimationFrame(TA);const w=(S.al&&S.al.cur&&S.al.cur.wrong)||[],pool=w.length?w:AL;
- T={qs:Array.from({length:5},()=>{const l=pool[rnd(pool.length)],ch=rnd(2)?l:l.toLowerCase();return{l:ch,st:prepLetter(ch)}}),k:0,ok:0,si:0,pi:-1,done:0,demo:null};view='trace';render();
+function clearTrace(){
+ if(!TR)return;
+ TR.strokes=[];TR.curPts=[];render();
 }
-function traceView(){const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
- if(T.k>=T.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>${T.ok} av ${T.qs.length} bokstäver godkända!</h2>${T.sum||''}<button class='big' onclick='startTrace()'>Rita fler</button></div>`;
- const L=T.qs[T.k].l,tot=T.qs[T.k].st.length;return b+`<div class='card' style='text-align:center'><div class='q'>Skriv den ${L===L.toLowerCase()?'lilla':'stora'} bokstaven <span style='color:var(--acc)'>${L}</span></div><p class='small'>Bokstav ${T.k+1} av ${T.qs.length} &nbsp;•&nbsp; ${tot===1?'Hela bokstaven i ett svep!':'Drag '+Math.min(T.si+1,tot)+' av '+tot}</p><div class='qtools' style='margin-bottom:6px'><button onclick='demoT()'>💡 Visa hur</button></div><canvas id='cv' style='touch-action:none;width:100%;max-width:320px;background:var(--card);border-radius:20px;border:2px solid var(--soft)'></canvas><p class='q' id='tm' aria-live='polite'>Börja på den gröna pricken 1</p><div class='row'><button onclick='clearT()'>Rensa</button>${T.done?`<button class='big' onclick='nextT()'>Nästa bokstav →</button>`:''}</div></div>`;
+function finishTraceLetter(){
+ if(!TR||TR.done)return;
+ TR.done=1;S.stars++;save();beep(1);render();
 }
-function drawStar(c,x,y,r){c.save();c.fillStyle='#ffd166';c.strokeStyle='#c98a00';c.lineWidth=2;c.beginPath();
- for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c[i?'lineTo':'moveTo'](x+rr*Math.cos(a),y+rr*Math.sin(a))}
- c.closePath();c.fill();c.stroke();c.restore();
+function nextTrace(){
+ TR.k++;TR.strokes=[];TR.curPts=[];TR.done=0;
+ if(TR.k>=TR.qs.length){
+  TR.sum=dayInc()+weekInc('trace');
+  S.stars+=2;save();TR.bonus=1;burst();fanfare(1);
+ }
+ render();
 }
-function drawTrace(){if(!cx||!T||T.k>=T.qs.length)return;const S100=TS/100,px=v=>v*S100,st=T.qs[T.k].st;
- cx.clearRect(0,0,TS,TS);
- [[22,'Tak',1],[46,'Midja',1],[74,'Golv',0],[92,'Källare',1]].forEach(([y,lbl,dash])=>{
-  cx.save();cx.strokeStyle=dash?'rgba(122,169,163,.38)':'rgba(47,143,131,.55)';cx.lineWidth=dash?1.5:2.2;
-  if(dash)cx.setLineDash([6,5]);cx.beginPath();cx.moveTo(14,px(y));cx.lineTo(TS-14,px(y));cx.stroke();
-  cx.setLineDash([]);cx.fillStyle='rgba(122,169,163,.75)';cx.font='600 10px Fredoka,sans-serif';cx.fillText(lbl,16,px(y)-3);cx.restore()});
- st.forEach((pts,i)=>{
-  cx.save();cx.lineCap='round';cx.lineJoin='round';
-  if(pts.length===1){cx.fillStyle=i<T.si?'#ef6f9a':'rgba(122,169,163,.45)';cx.beginPath();cx.arc(px(pts[0][0]),px(pts[0][1]),15,0,Math.PI*2);cx.fill()}
-  else{cx.strokeStyle=i<T.si?'#ef6f9a':'rgba(122,169,163,.35)';cx.lineWidth=30;cx.beginPath();
-   pts.forEach(([x,y],k)=>cx[k?'lineTo':'moveTo'](px(x),px(y)));cx.stroke();
-   cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=2;cx.setLineDash([4,6]);cx.stroke()}
-  cx.restore()});
- if(!T.done&&st[T.si]){const pts=st[T.si];
-  if(T.pi>=0&&pts.length>1){cx.save();cx.strokeStyle='#ef6f9a';cx.lineWidth=26;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();
-   for(let k=0;k<=T.pi;k++)cx[k?'lineTo':'moveTo'](px(pts[k][0]),px(pts[k][1]));
-   if(pen&&fp)cx.lineTo(px(fp[0]),px(fp[1]));cx.stroke();cx.restore()}
-  if(pts.length>1){const s0=Math.max(0,T.pi),s1=Math.min(pts.length-1,s0+7);
-   if(s1>s0){cx.save();cx.strokeStyle='#2f8f83';cx.lineWidth=3;cx.setLineDash([4,4]);cx.beginPath();
-    for(let k=s0;k<=s1;k++)cx[k===s0?'moveTo':'lineTo'](px(pts[k][0]),px(pts[k][1]));cx.stroke();
-    const[ax,ay]=pts[s1],[bx,by]=pts[s1-1],ang=Math.atan2(ay-by,ax-bx);cx.setLineDash([]);cx.fillStyle='#2f8f83';cx.beginPath();
-    cx.moveTo(px(ax)+6*Math.cos(ang),px(ay)+6*Math.sin(ang));cx.lineTo(px(ax)-7*Math.cos(ang-.5),px(ay)-7*Math.sin(ang-.5));cx.lineTo(px(ax)-7*Math.cos(ang+.5),px(ay)-7*Math.sin(ang+.5));cx.closePath();cx.fill();cx.restore()}
-   const[ex,ey]=pts[pts.length-1];drawStar(cx,px(ex),px(ey),11)}
-  if(T.pi<0){const[sx,sy]=pts[0];cx.save();cx.fillStyle='#2e9e5b';cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(px(sx),px(sy),16,0,Math.PI*2);cx.fill();cx.stroke();
-   cx.fillStyle='#fff';cx.font='600 15px Fredoka,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(String(T.si+1),px(sx),px(sy)+1);cx.restore()}}
- if(T.demo){const{si,pi}=T.demo;cx.save();cx.strokeStyle='#ffd166';cx.lineWidth=14;cx.lineCap='round';cx.lineJoin='round';
-  for(let s=0;s<=si&&s<st.length;s++){const pts=st[s],lim=s<si?pts.length-1:Math.min(pts.length-1,pi);
-   if(pts.length===1){cx.fillStyle='#ffd166';cx.beginPath();cx.arc(px(pts[0][0]),px(pts[0][1]),12,0,Math.PI*2);cx.fill()}
-   else{cx.beginPath();for(let k=0;k<=lim;k++)cx[k?'lineTo':'moveTo'](px(pts[k][0]),px(pts[k][1]));cx.stroke()}}
-  const cur=st[Math.min(si,st.length-1)],pt=cur[Math.min(pi,cur.length-1)];
-  cx.fillStyle='#ef6f9a';cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(px(pt[0]),px(pt[1]),11,0,Math.PI*2);cx.fill();cx.stroke();cx.restore()}
+function initTrace(){
+ const svg=$('#trsvg');
+ if(!svg||!TR)return;
+ svg.onpointerdown=e=>{
+  e.preventDefault();
+  const p=svgPt(e,'#trsvg',260,220);
+  if(!p)return;
+  TR.drag=true;
+  TR.curPts=[[Math.round(p[0]),Math.round(p[1])]];
+ };
 }
-function demoT(){if(!T||T.k>=T.qs.length)return;cancelAnimationFrame(TA);const st=T.qs[T.k].st;let si=0,pi=0,last=0;
- const step=ts=>{if(!T||view!=='trace')return;if(ts-last>24){last=ts;T.demo={si,pi};drawTrace();pi++;
-  if(pi>=st[si].length){pi=0;si++;if(si>=st.length){setTimeout(()=>{if(T){T.demo=null;drawTrace()}},450);return}}}
-  TA=requestAnimationFrame(step)};TA=requestAnimationFrame(step);
+function traceView(){
+ const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
+ if(TR.k>=TR.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Alla ${TR.qs.length} bokstäver ritade!</h2>${TR.sum||''}${TR.bonus?'<p>🎉 Snyggt skrivet! +2 extra ⭐</p>':''}<button class='big' onclick='startTrace()'>Rita fler bokstäver</button></div>`;
+ const ch=TR.qs[TR.k],pair=ch+ch.toLowerCase();
+ const lines=TR.strokes.map(st=>`<polyline points='${st.map(p=>p[0]+','+p[1]).join(' ')}' fill='none' stroke='var(--acc)' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/>`).join('');
+ return b+`<div class='bar'><i style='width:${TR.k/TR.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
+  <div class='tag'>Bokstav ${TR.k+1} av ${TR.qs.length}</div>
+  <div class='q'>Följ bokstäverna med fingret: <b>${pair}</b></div>
+  <div class='qtools'><button onclick='say("${ch.toLowerCase()}")'>🔊 Lyssna på ljudet</button><button onclick='clearTrace()'>🔄 Sudda</button></div>
+  <div class='tr-pad'><svg id='trsvg' viewBox='0 0 260 220' width='100%' style='display:block'>
+   <line x1='16' y1='52' x2='244' y2='52' stroke='#cbd5e1' stroke-width='2'/>
+   <line x1='16' y1='110' x2='244' y2='110' stroke='#94a3b8' stroke-width='2' stroke-dasharray='6 6'/>
+   <line x1='16' y1='168' x2='244' y2='168' stroke='#cbd5e1' stroke-width='2'/>
+   <text x='130' y='162' font-size='134' font-weight='700' text-anchor='middle' fill='none' stroke='#94a3b8' stroke-width='2.5' stroke-dasharray='6 5'>${pair}</text>
+   ${lines}
+   <polyline id='tr-cur' points='' fill='none' stroke='var(--pink)' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/>
+  </svg></div>
+  ${!TR.done?`<button class='big' style='width:100%;margin-top:8px;${TR.strokes.length?'':'opacity:.6'}' onclick='finishTraceLetter()'>⭐ Klar med ${pair}! (+1 ⭐)</button>`:`<p class='q'>✅ Snyggt ritat! +1 ⭐</p><button class='big' style='width:100%' onclick='nextTrace()'>Nästa bokstav →</button>`}
+ </div>`;
 }
-function finishStroke(){const st=T.qs[T.k].st;T.si++;T.pi=-1;
- if(T.si>=st.length){pen=false;fp=null;T.done=1;T.ok++;S.stars++;save();const msg='✅ '+PR[rnd(PR.length)]+' +1 ⭐';if(!cvoice(clean(msg)))beep(1);render();$('#tm').textContent=msg}
- else{beep(1);render();$('#tm').textContent=`Bra! Dra vidare till den gröna pricken ${T.si+1}`}
-}
-function stepTrace(p){if(!T||T.done)return;const st=T.qs[T.k].st,pts=st[T.si];if(!pts)return;
- if(pts.length===1){if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=17)finishStroke();return}
- if(T.pi<0){if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=17){T.pi=0;drawTrace()}else $('#tm').textContent=`Börja på den gröna pricken ${T.si+1}!`;return}
- let best=-1,bd=999;const lim=Math.min(pts.length-1,T.pi+6);
- for(let k=T.pi+1;k<=lim;k++){const d=Math.hypot(p[0]-pts[k][0],p[1]-pts[k][1]);if(d<bd){bd=d;best=k}}
- if(best>T.pi&&bd<=16){T.pi=best;if(T.pi>=pts.length-3&&Math.hypot(p[0]-pts[pts.length-1][0],p[1]-pts[pts.length-1][1])<=16){finishStroke();return}}
- drawTrace();
-}
-function initTrace(){CV=$('#cv');if(!CV||!T||T.k>=T.qs.length)return;CV.width=CV.height=TS;cx=CV.getContext('2d');drawTrace();
- const pos=e=>{const r=CV.getBoundingClientRect();return[(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height]};
- CV.onpointerdown=e=>{e.preventDefault();cancelAnimationFrame(TA);T.demo=null;try{CV.setPointerCapture(e.pointerId)}catch(x){}pen=true;fp=pos(e);stepTrace(fp)};
- CV.onpointermove=e=>{if(!pen)return;fp=pos(e);stepTrace(fp)};
- CV.onpointerup=CV.onpointercancel=()=>{pen=false;fp=null;drawTrace()};
-}
-function clearT(){if(!T)return;cancelAnimationFrame(TA);T.si=0;T.pi=-1;T.done=0;T.demo=null;pen=false;fp=null;render()}
-function nextT(){cancelAnimationFrame(TA);T.k++;T.si=0;T.pi=-1;T.done=0;T.demo=null;if(T.k>=T.qs.length)T.sum=dayInc()+weekInc('trace');render()}
 CUSTOM_VIEWS.trace={render:traceView,init:initTrace};
 
-/* --- 3. SNABB-ÖGA --- */
-function mkSubQ(i){
- if(i%2===0){const t=OBJK[rnd(OBJK.length)],n=i===0?3+rnd(3):5+rnd(5),vis=objGridSvg(t,n),
-  tx=n<=5?`Du ser <b>${n}</b> ${OBJ[t].n} i en blink utan att behöva räkna ett i taget!`:`En hel rad med <b>5</b> ${OBJ[t].n} + <b>${n-5}</b> under = <b>${n}</b>!`;
-  return{q:`Hur många ${OBJ[t].n} såg du?`,vis,a:String(n),o:near(n).map(String),how:{t:'subi',vis,tx}}}
- const t=rnd(2)?'cherry':'coin',g=2+rnd(4),tot=g*2,vis=groupRowSvg(t,g,2),
-  tx=`<b>${g} par</b> med 2 ${OBJ[t].n} i varje: ${Array(g).fill(2).join(' + ')} = <b>${tot}</b>!`;
- return{q:`Hur många ${OBJ[t].n} såg du?`,vis,a:String(tot),o:near(tot).map(String),how:{t:'subi',vis,tx}};
-}
-function flashSub(ms=1800){clearTimeout(ZT);Z.shown=true;render();ZT=setTimeout(()=>{Z.shown=false;render()},ms)}
-function startSub(){Z={qs:Array.from({length:6},(_,i)=>mkSubQ(i)),k:0,ok:0,shown:true,fb:null,pick:null,showHow:false};view='sub';lock=false;flashSub(1800)}
-function nextSub(){clearTimeout(ZT);Z.k++;Z.fb=null;Z.pick=null;Z.showHow=false;lock=false;
- if(Z.k>=Z.qs.length){Z.sum=dayInc()+weekInc('sub');if(Z.ok===Z.qs.length){S.stars+=2;save();Z.bonus=1}render()}else flashSub(1800);
-}
-function ansSub(v){if(lock)return;lock=true;clearTimeout(ZT);Z.shown=true;const q=Z.qs[Z.k],ok=v===q.a;
- if(ok){Z.ok++;S.stars++;save()}else Z.showHow=true;
- Z.fb=ok?'✅ '+PR[rnd(PR.length)]:`💛 Nästan! Det var ${q.a}`;Z.pick=v;if(!cvoice(clean(Z.fb)))beep(ok);render();
- if(ok)setTimeout(nextSub,900);
-}
-function subView(){const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
- if(Z.k>=Z.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>${Z.ok} av ${Z.qs.length} rätt!</h2>${Z.sum||''}${Z.bonus?'<p>🎉 Alla rätt! +2 extra ⭐</p>':''}<button class='big' onclick='startSub()'>Kör igen</button></div>`;
- const q=Z.qs[Z.k];return b+`<div class='bar'><i style='width:${Z.k/Z.qs.length*100}%'></i></div><div class='card'><div class='q'>${q.q}</div><div class='qtools'><button onclick='flashSub(1500)'>👀 Titta snabbt igen</button><button onclick='Z.showHow=!Z.showHow;render()'>💡 ${Z.showHow?'Dölj hur':'Visa hur'}</button></div>${Z.shown||Z.showHow?`<div style='text-align:center;margin:10px 0'>${q.vis}</div>`:`<div class='curtain'>🦫<br><b>Hur många var det?</b><br><span class='small'>Tryck på svaret eller titta snabbt igen</span></div>`}<div class='opts'>${q.o.map(o=>`<button class='${Z.fb&&o===q.a?'r':Z.pick===o&&Z.fb?'w':''}' onclick='ansSub(this.textContent)'>${o}</button>`).join('')}</div>${Z.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px'>${avStage(76,Z.pick===q.a?'ok':'bad')}<p class='q' style='margin:0'>${Z.fb}</p></div>`:''}${Z.showHow?howBox(q,!!Z.fb):''}${Z.fb&&Z.pick!==q.a?`<button class='big' style='width:100%;margin-top:10px' onclick='nextSub()'>Nästa fråga →</button>`:''}</div>`;
-}
-CUSTOM_VIEWS.sub={render:subView};
-
-/* --- 4. BALANSVÅGEN --- */
-function mkBalQ(i){const a=2+rnd(5),b=1+rnd(5),tot=a+b,rf=i===0?0:1+rnd(Math.min(5,tot-2));return{l:[a,b],rf,tot}}
-function startBal(){B={qs:Array.from({length:5},(_,i)=>mkBalQ(i)),k:0,ok:0,add:[],done:0,fb:null,showHow:false};view='bal';render()}
-function addBal(w){if(!B||B.done)return;if(B.add.length>=4){B.fb='Max 4 vikter i skålen – tryck på en vikt för att ta bort den.';render();return}
- B.add.push(w);B.fb=null;beep(1);render();
-}
-function remBal(idx){if(!B||B.done)return;B.add.splice(idx,1);B.fb=null;render()}
-function checkBal(){if(!B||B.done)return;const q=B.qs[B.k],rSum=q.rf+B.add.reduce((s,x)=>s+x,0);
- if(rSum===q.tot){B.done=1;B.ok++;S.stars++;save();B.fb='✅ '+PR[rnd(PR.length)]+' Vågen väger jämnt! +1 ⭐';if(!cvoice(clean(B.fb)))beep(1)}
- else{B.showHow=true;B.fb=rSum<q.tot?`💛 Höger sida är lite för lätt (${rSum}). Lägg på mer!`:`💛 Höger sida är lite för tung (${rSum}). Ta bort en vikt!`;if(!cvoice(clean(B.fb)))beep(0)}
- render();
-}
-function nextBal(){B.k++;B.add=[];B.done=0;B.fb=null;B.showHow=false;
- if(B.k>=B.qs.length){B.sum=dayInc()+weekInc('bal');if(B.ok===B.qs.length){S.stars+=2;save();B.bonus=1}}
- render();
-}
-function balSvg(q,add){const lSum=q.l[0]+q.l[1],rSum=q.rf+add.reduce((s,x)=>s+x,0),diff=rSum-lSum,ang=Math.max(-16,Math.min(16,diff*3.2)),eq=diff===0;
- const wBlock=(cx,by,val,col,txCol,idx)=>{const w=26+val*3,h=22;
-  return`<g ${idx>=0?`onclick="remBal(${idx})" style="cursor:pointer"`:''}><rect x='${cx-w/2}' y='${by-h}' width='${w}' height='${h}' rx='6' fill='${col}' stroke='#23403b' stroke-width='1.5'/><text x='${cx}' y='${by-6}' font-size='13' font-weight='600' text-anchor='middle' fill='${txCol}'>${val}</text></g>`};
- let lW='',ly=116;q.l.forEach((v,i)=>{lW+=wBlock(64,ly,v,i?'#ef6f9a':'#2f8f83','#fff',-1);ly-=24});
- let rW='',ry=116;if(q.rf){rW+=wBlock(256,ry,q.rf,'#2f8f83','#fff',-1);ry-=24}
- add.forEach((v,idx)=>{rW+=wBlock(256,ry,v,'#ffd166','#4a3600',idx);ry-=24});
- return`<svg viewBox='0 0 320 174' width='100%' style='max-width:330px' role='img' aria-label='Balansvåg'>
-  <rect x='106' y='156' width='108' height='12' rx='6' fill='#8a5a2e'/>
-  <path d='M148 156 L155 72 H165 L172 156 Z' fill='#b87b48' stroke='#6b4428' stroke-width='1.5'/>
-  <g style='transform:rotate(${ang}deg);transform-origin:160px 72px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)'>
-   <rect x='50' y='68' width='220' height='8' rx='4' fill='${eq?'#2e9e5b':'#2f8f83'}'/>
-   <g style='transform:rotate(${-ang}deg);transform-origin:64px 72px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)'>
-    <line x1='64' y1='72' x2='44' y2='116' stroke='#64748b' stroke-width='2'/><line x1='64' y1='72' x2='84' y2='116' stroke='#64748b' stroke-width='2'/>
-    <path d='M32 116 H96 L88 126 H40 Z' fill='#ffd166' stroke='#c98a00' stroke-width='1.5'/>${lW}
-   </g>
-   <g style='transform:rotate(${-ang}deg);transform-origin:256px 72px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)'>
-    <line x1='256' y1='72' x2='236' y2='116' stroke='#64748b' stroke-width='2'/><line x1='256' y1='72' x2='276' y2='116' stroke='#64748b' stroke-width='2'/>
-    <path d='M224 116 H288 L280 126 H232 Z' fill='#ffd166' stroke='#c98a00' stroke-width='1.5'/>${rW}
-   </g>
-  </g>
-  <circle cx='160' cy='72' r='9' fill='${eq?'#2e9e5b':'#ffd166'}' stroke='#23403b' stroke-width='2'/>
+/* --- 3. SNABB-ÖGA (SUBITISERING) --- */
+function subiPattern(n){
+ const P={
+  1:[[130,65]],
+  2:[[95,65],[165,65]],
+  3:[[85,85],[130,45],[175,85]],
+  4:[[95,42],[165,42],[95,88],[165,88]],
+  5:[[90,40],[170,40],[130,65],[90,90],[170,90]],
+  6:[[85,42],[130,42],[175,42],[85,88],[130,88],[175,88]],
+  7:[[85,42],[130,42],[175,42],[85,88],[130,88],[175,88],[130,18]],
+  8:[[75,42],[112,42],[148,42],[185,42],[75,88],[112,88],[148,88],[185,88]],
+  9:[[70,42],[100,42],[130,42],[160,42],[190,42],[70,88],[100,88],[130,88],[160,88]],
+  10:[[70,42],[100,42],[130,42],[160,42],[190,42],[70,88],[100,88],[130,88],[160,88],[190,88]]
+ }[n]||[];
+ const cols=['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7'];
+ const c=cols[n%cols.length];
+ return`<svg viewBox='0 0 260 130' width='250' style='display:block;margin:6px auto;background:var(--soft);border-radius:18px;border:2.5px solid var(--acc)' role='img' aria-label='${n} prickar'>
+  ${n>=6?`<rect x='50' y='24' width='160' height='36' rx='10' fill='none' stroke='rgba(47,143,131,.25)' stroke-width='2' stroke-dasharray='4 4'/>`:''}
+  ${P.map(([x,y])=>`<circle cx='${x}' cy='${y}' r='12' fill='${c}' stroke='#fff' stroke-width='2'/>`).join('')}
  </svg>`;
 }
-function balView(){const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
- if(B.k>=B.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>${B.ok} av ${B.qs.length} vågar i balans!</h2>${B.sum||''}${B.bonus?'<p>🎉 Alla rätt! +2 extra ⭐</p>':''}<button class='big' onclick='startBal()'>Spela igen</button></div>`;
- const q=B.qs[B.k],lSum=q.l[0]+q.l[1],rSum=q.rf+B.add.reduce((s,x)=>s+x,0),eq=lSum===rSum,sign=eq?'=':lSum<rSum?'<':'>';
- const rParts=[...(q.rf?[q.rf]:[]),...B.add];
- const eqTxt=`${q.l[0]} plus ${q.l[1]} ska väga lika mycket som ${q.rf?q.rf+' plus vad?':'vad?'}`;
- const hintTx=`Vänster vågskål väger <b>${q.l[0]} + ${q.l[1]} = ${lSum}</b>. Höger skål har just nu <b>${rSum}</b>, så du behöver lägga till <b>${Math.max(0,lSum-q.rf)}</b> totalt i gula vikter.`;
- return b+`<div class='bar'><i style='width:${B.k/B.qs.length*100}%'></i></div><div class='card' style='text-align:center'><div class='q'>Få vågen att väga jämnt!</div><div class='qtools'><button onclick="say('${eqTxt}')">🔊 Läs upp</button><button onclick='B.showHow=!B.showHow;render()'>💡 ${B.showHow?'Dölj hur':'Visa hur'}</button></div>${balSvg(q,B.add)}<div class='eqbox'><span>${q.l[0]} + ${q.l[1]}</span><span class='eqsign ${eq?'ok':''}'>${sign}</span><span>${rParts.length?rParts.join(' + '):'?'}</span></div>${!B.done?`<p class='small' style='margin:4px 0'>Tryck på vikterna för att lägga i höger skål:</p><div class='row'>${[1,2,3,4,5].map(w=>`<button class='wbtn' onclick='addBal(${w})'>+${w}</button>`).join('')}</div><div class='row' style='margin-top:8px'><button onclick='B.add=[];B.fb=null;render()'>Töm skålen</button><button class='big' onclick='checkBal()'>⚖️ Kontrollera!</button></div>`:''}${B.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px'>${avStage(76,B.done?'ok':'bad')}<p class='q' style='margin:0'>${B.fb}</p></div>`:''}${B.showHow?`<div class='how'><p>${hintTx}</p><div class='tip'>💬 <b>Tips till vuxen:</b> Likhetstecknet (=) betyder "väger lika mycket som" – inte bara "nu kommer svaret".</div></div>`:''}${B.done?`<button class='big' style='width:100%;margin-top:10px' onclick='nextBal()'>Nästa våg →</button>`:''}</div>`;
+function startSubi(){
+ clearTimeout(sbT);
+ const qs=Array.from({length:5},()=>{
+  const n=2+rnd(9);
+  const o=new Set([n]);
+  for(const d of shuf([1,-1,2,-2,3]))if(o.size<4&&n+d>=1&&n+d<=12)o.add(n+d);
+  return{n,o:shuf([...o]),show:true,pick:null,done:0,tries:0,showHow:false};
+ });
+ SB={qs,k:0,firstTry:0};
+ view='subi';render();
+ sbT=setTimeout(()=>{if(view==='subi'&&SB&&SB.qs[0]){SB.qs[0].show=false;render()}},1250);
 }
-CUSTOM_VIEWS.bal={render:balView};
+function flashSubi(){
+ if(!SB||!SB.qs[SB.k])return;
+ clearTimeout(sbT);
+ SB.qs[SB.k].show=true;render();
+ sbT=setTimeout(()=>{if(view==='subi'&&SB&&SB.qs[SB.k]){SB.qs[SB.k].show=false;render()}},1150);
+}
+function pickSubi(val){
+ if(!SB)return;
+ const q=SB.qs[SB.k];
+ if(!q||q.done)return;
+ q.pick=val;
+ if(val===q.n){
+  q.done=1;q.show=true;
+  if(q.tries===0)SB.firstTry++;
+  S.stars++;save();
+  q.fb=`✅ ${PR[rnd(PR.length)]} Det var ${q.n}! +1 ⭐`;
+  cvoice(clean(q.fb),1);
+ }else{
+  q.tries++;beep(0);
+  q.fb='💛 Inte riktigt! Tryck på ”Visa blinket igen” och leta efter grupper om 2, 3 eller 5.';
+ }
+ render();
+}
+function nextSubi(){
+ clearTimeout(sbT);
+ SB.k++;
+ if(SB.k>=SB.qs.length){
+  SB.sum=dayInc()+weekInc('subi');
+  if(SB.firstTry===SB.qs.length){S.stars+=2;save();SB.bonus=1;burst();fanfare(1)}
+ }else{
+  sbT=setTimeout(()=>{if(view==='subi'&&SB&&SB.qs[SB.k]){SB.qs[SB.k].show=false;render()}},1250);
+ }
+ render();
+}
+function subiView(){
+ const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
+ if(SB.k>=SB.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Snabb-öga klart!</h2>${SB.sum||''}${SB.bonus?'<p>🎉 Alla på första försöket! +2 extra ⭐</p>':''}<button class='big' onclick='startSubi()'>Spela igen</button></div>`;
+ const q=SB.qs[SB.k];
+ const hintTx=q.n<=5?`Se tärningsmönstret direkt utan att peka och räkna en och en!`:`Översta raden har <b>5</b> prickar, och under ligger <b>${q.n-5}</b> till → 5 + ${q.n-5} = <b>${q.n}</b>.`;
+ return b+`<div class='bar'><i style='width:${SB.k/SB.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
+  <div class='tag'>Snabb-öga • ${SB.k+1} av ${SB.qs.length}</div>
+  <div class='q'>Hur många prickar såg du?</div>
+  <div class='qtools'><button onclick='flashSubi()'>👁️ Visa blinket igen</button><button onclick='SB.qs[SB.k].showHow=!SB.qs[SB.k].showHow;render()'>💡 Visa hur</button></div>
+  ${q.show?subiPattern(q.n):`<div style='width:250px;height:130px;margin:6px auto;border-radius:18px;background:var(--soft);border:2.5px dashed var(--acc);display:flex;align-items:center;justify-content:center;font-size:42px'>👀</div>`}
+  <div class='opts'>${q.o.map(v=>`<button class='${q.done&&v===q.n?'r':(q.pick===v&&v!==q.n?'w':'')}' onclick='pickSubi(${v})'>${v}</button>`).join('')}</div>
+  ${q.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px'>${avStage(72,q.done?'ok':'bad')}<p class='q' style='margin:0;font-size:18px'>${q.fb}</p></div>`:''}
+  ${q.showHow?`<div class='how'>${subiPattern(q.n)}<p>${hintTx}</p></div>`:''}
+  ${q.done?`<button class='big' style='width:100%;margin-top:8px' onclick='nextSubi()'>Nästa →</button>`:''}
+ </div>`;
+}
+CUSTOM_VIEWS.subi={render:subiView};
 
-/* --- 5. SKRAPKORTET (Bild & Ord + Utspridda Skatter i 4x4) --- */
-function mkScratchQ(type){
- if(type==='word'){
-  const item=WORD_BANK[rnd(WORD_BANK.length)];
-  const wrong=shuf(WORD_BANK.filter(x=>x.w!==item.w)).slice(0,3).map(x=>x.w);
-  const vis=`<div style='width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box'>${item.v.replace("width='190'","width='222'")}</div>`;
-  return{q:'Vilket ord gömmer sig på bilden?',vis,a:item.w,o:shuf([item.w,...wrong]),hint:`${item.hint} Ordet har ${item.w.length} bokstäver och börjar på ${item.w[0]}.`,kind:'ordet'};
- }
- const t=OBJK[rnd(OBJK.length)],target=5+rnd(7),pts=[];
- let guard=0;
- while(pts.length<target&&guard<400){
-  guard++;
-  const x=30+rnd(180),y=30+rnd(180);
-  if(pts.every(([px,py])=>Math.hypot(x-px,y-py)>=38))pts.push([x,y]);
- }
- const cnt=pts.length;
- let svg=`<svg viewBox='0 0 240 240' width='236' height='236' role='img' aria-label='Skrapkort med ${cnt} ${OBJ[t].n}'><rect width='240' height='240' rx='18' fill='var(--soft)'/>`;
- pts.forEach(([x,y])=>{svg+=itemIcon(t,x,y,15)});
- svg+='</svg>';
- return{q:`Hur många ${OBJ[t].n} gömmer sig under kortet?`,vis:svg,a:String(cnt),o:near(cnt).map(String),hint:`Skrapa alla hörn noga! Det är mellan ${Math.max(1,cnt-2)} och ${cnt+2} ${OBJ[t].n} utspridda över kortet.`,kind:'svaret'};
+/* --- 4. BALANSVÅGEN (LIKHETSTECKNET) --- */
+function scaleSvg(lTxt,rTxt,balanced){
+ const tilt=balanced?0:-7;
+ return`<svg viewBox='0 0 280 124' width='270' style='display:block;margin:4px auto' role='img' aria-label='Balansvåg ${lTxt} lika med ${rTxt}'>
+  <polygon points='140,36 116,112 164,112' fill='var(--acc)'/>
+  <rect x='96' y='108' width='88' height='10' rx='5' fill='#1e293b'/>
+  <g transform='rotate(${tilt} 140 42)'>
+   <line x1='46' y1='42' x2='234' y2='42' stroke='#475569' stroke-width='5' stroke-linecap='round'/>
+   <rect x='14' y='52' width='76' height='34' rx='10' fill='var(--card)' stroke='var(--acc)' stroke-width='2.5'/>
+   <text x='52' y='74' font-size='16' font-weight='700' text-anchor='middle' fill='currentColor'>${lTxt}</text>
+   <rect x='190' y='52' width='76' height='34' rx='10' fill='${balanced?'var(--ok)':'var(--sun)'}' stroke='${balanced?'#15803d':'#c98a00'}' stroke-width='2.5'/>
+   <text x='228' y='74' font-size='16' font-weight='700' text-anchor='middle' fill='${balanced?'#fff':'#4a3600'}'>${rTxt}</text>
+  </g>
+  <circle cx='140' cy='42' r='8' fill='var(--sun)' stroke='#475569' stroke-width='2'/>
+ </svg>`;
 }
+function startScale(){
+ const qs=Array.from({length:5},()=>{
+  const a=2+rnd(6),b=2+rnd(6),tot=a+b;
+  let c=1+rnd(tot-2);if(c===a)c=Math.max(1,c-1);
+  const ans=tot-c;
+  const o=new Set([ans]);
+  for(const d of shuf([1,-1,2,-2,3]))if(o.size<4&&ans+d>=1)o.add(ans+d);
+  return{a,b,c,tot,ans,o:shuf([...o]),pick:null,done:0,tries:0,showHow:false};
+ });
+ SC={qs,k:0,firstTry:0};
+ view='scale';render();
+}
+function pickScale(v){
+ if(!SC)return;
+ const q=SC.qs[SC.k];
+ if(!q||q.done)return;
+ q.pick=v;
+ if(v===q.ans){
+  q.done=1;
+  if(q.tries===0)SC.firstTry++;
+  S.stars++;save();
+  q.fb=`✅ ${PR[rnd(PR.length)]} ${q.a} + ${q.b} = ${q.c} + ${q.ans} (båda blir ${q.tot})! +1 ⭐`;
+  cvoice(clean(q.fb),1);
+ }else{
+  q.tries++;beep(0);
+  q.fb=`💛 Vågen väger inte jämnt än! Vänstra sidan blir ${q.tot}.`;
+ }
+ render();
+}
+function nextScale(){
+ SC.k++;
+ if(SC.k>=SC.qs.length){
+  SC.sum=dayInc()+weekInc('scale');
+  if(SC.firstTry===SC.qs.length){S.stars+=2;save();SC.bonus=1;burst();fanfare(1)}
+ }
+ render();
+}
+function scaleView(){
+ const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
+ if(SC.k>=SC.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Balansvågen klarad!</h2>${SC.sum||''}${SC.bonus?'<p>🎉 Alla på första försöket! +2 extra ⭐</p>':''}<button class='big' onclick='startScale()'>Spela igen</button></div>`;
+ const q=SC.qs[SC.k];
+ return b+`<div class='bar'><i style='width:${SC.k/SC.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
+  <div class='tag'>Balansvågen • ${SC.k+1} av ${SC.qs.length}</div>
+  <div class='q'>Gör vågen helt rak! Vilket tal saknas?</div>
+  <div class='qtools'><button onclick='SC.qs[SC.k].showHow=!SC.qs[SC.k].showHow;render()'>💡 Visa hur</button></div>
+  ${scaleSvg(`${q.a} + ${q.b}`,`${q.c} + ${q.done?q.ans:'?'}`,!!q.done)}
+  <div style='font-size:24px;font-weight:700;margin:4px 0'>${q.a} + ${q.b} = ${q.c} + ${q.done?q.ans:'?'}</div>
+  <div class='opts'>${q.o.map(v=>`<button class='${q.done&&v===q.ans?'r':(q.pick===v&&v!==q.ans?'w':'')}' onclick='pickScale(${v})'>${v}</button>`).join('')}</div>
+  ${q.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px'>${avStage(72,q.done?'ok':'bad')}<p class='q' style='margin:0;font-size:18px'>${q.fb}</p></div>`:''}
+  ${q.showHow?`<div class='how'><p>Likhetstecknet (<b>=</b>) betyder att båda sidor väger lika mycket.<br>Vänster sida är <b>${q.a} + ${q.b} = ${q.tot}</b>. Då måste höger sida också bli <b>${q.tot}</b>: ${q.c} + <b>${q.done?q.ans:'?'}</b> = ${q.tot}.</p></div>`:''}
+  ${q.done?`<button class='big' style='width:100%;margin-top:8px' onclick='nextScale()'>Nästa →</button>`:''}
+ </div>`;
+}
+CUSTOM_VIEWS.scale={render:scaleView};
+
+/* --- 5. SKRAPKORTET (4x4 MED UTSPRIDDA SKATTER) --- */
+const SCRATCH_ITEMS=[
+ ['SOL','☀️'],['MÅNE','🌙'],['RÄV','🦊'],['FISK','🐟'],['BÅT','⛵'],['ÄPPLE','🍎'],
+ ['KATT','🐱'],['HUND','🐶'],['GRODA','🐸'],['MOLN','☁️'],['BUSS','🚌'],['TRÄD','🌳'],
+ ['DRAKE','🐉'],['BRÖD','🍞'],['ROS','🌹'],['GRIS','🐷'],['RAKET','🚀'],['BOK','📖']
+];
 function startScratch(){
- const types=shuf(['word','word','count','count',rnd(2)?'word':'count']);
- SC={qs:types.map(mkScratchQ),k:0,stars:0,open:Array(16).fill(false),done:0,pick:null,fb:null,showHow:false};
+ const picks=shuf(SCRATCH_ITEMS).slice(0,13).map(([w,em])=>({w,em,tr:0}));
+ const treasures=[0,1,2].map(()=>({w:'SKATT!',em:'💎',tr:1}));
+ SR={cells:shuf([...picks,...treasures]).map(x=>({...x,rev:0})),found:0,drag:false,done:0};
  view='scratch';render();
 }
 function scratchCell(idx){
- if(!SC||SC.done||SC.open[idx])return;
- SC.open[idx]=true;beep(1);
- const el=document.querySelector(`.sc-cell[data-sc="${idx}"]`);
- if(el)el.classList.add('open');
- const cnt=SC.open.filter(Boolean).length,pot=cnt<=4?3:cnt<=9?2:1;
- const m=$('#sc-meter');
- if(m)m.innerHTML=`Skrapade rutor: <b>${cnt} av 16</b> &nbsp;•&nbsp; Vinst just nu: <b>${pot} ⭐</b>`;
-}
-function ansScratch(v){
- if(!SC||SC.done)return;
- const q=SC.qs[SC.k],cnt=SC.open.filter(Boolean).length,pot=cnt<=4?3:cnt<=9?2:1,ok=v===q.a;
- SC.done=1;SC.pick=v;SC.open=Array(16).fill(true);
- if(ok){SC.stars+=pot;S.stars+=pot;save();SC.fb=`✅ ${PR[rnd(PR.length)]} +${pot} ⭐`}
- else{SC.fb=`💛 Nästan! Rätt svar var ${q.a}`}
- if(!cvoice(clean(SC.fb)))beep(ok);
- render();
-}
-function nextScratch(){
- SC.k++;SC.open=Array(16).fill(false);SC.done=0;SC.pick=null;SC.fb=null;SC.showHow=false;
- if(SC.k>=SC.qs.length)SC.sum=dayInc()+weekInc('scratch');
+ if(!SR||!SR.cells[idx]||SR.cells[idx].rev)return;
+ const c=SR.cells[idx];
+ c.rev=1;
+ if(c.tr){
+  SR.found++;S.stars++;save();beep(1);
+  say('Skatt! Plus en stjärna!');
+  if(SR.found>=3&&!SR.done){
+   SR.done=1;
+   SR.sum=dayInc()+weekInc('scratch');
+   save();burst();fanfare(1);
+  }
+ }else{
+  beep(1);
+  say(c.w.toLowerCase());
+ }
  render();
 }
 function initScratch(){
- const box=$('#sc-box');if(!box||!SC||SC.done)return;
- let down=false;
- const hit=(x,y)=>{const el=document.elementFromPoint(x,y);if(el&&el.dataset&&el.dataset.sc!==undefined)scratchCell(+el.dataset.sc)};
- box.onpointerdown=e=>{e.preventDefault();down=true;hit(e.clientX,e.clientY)};
- box.onpointermove=e=>{if(down){e.preventDefault();hit(e.clientX,e.clientY)}};
- box.onpointerup=box.onpointercancel=()=>{down=false};
- box.ontouchmove=e=>{if(e.touches&&e.touches[0]){e.preventDefault();hit(e.touches[0].clientX,e.touches[0].clientY)}};
+ const g=$('#scgrid');
+ if(!g||!SR)return;
+ g.onpointerdown=e=>{
+  SR.drag=true;
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  if(el&&el.dataset&&el.dataset.sc!==undefined)scratchCell(Number(el.dataset.sc));
+ };
 }
 function scratchView(){
  const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
- if(SC.k>=SC.qs.length)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Klart! Du samlade ${SC.stars} ⭐</h2>${SC.sum||''}<button class='big' onclick='startScratch()'>Skrapa fler</button></div>`;
- const q=SC.qs[SC.k],cnt=SC.open.filter(Boolean).length,pot=cnt<=4?3:cnt<=9?2:1;
- return b+`<div class='bar'><i style='width:${SC.k/SC.qs.length*100}%'></i></div><div class='card' style='text-align:center'>
-  <div class='q'>${q.q}</div>
-  <div class='qtools'><button onclick='SC.showHow=!SC.showHow;render()'>💡 ${SC.showHow?'Dölj ledtråd':'Ledtråd'}</button></div>
-  <p id='sc-meter' class='small' style='margin:6px 0'>Skrapade rutor: <b>${cnt} av 16</b> &nbsp;•&nbsp; Vinst just nu: <b>${pot} ⭐</b></p>
-  <div class='sc-wrap' id='sc-box'>
-   <div class='sc-secret'>${q.vis}</div>
-   <div class='sc-grid'>${SC.open.map((o,i)=>`<div class='sc-cell ${o?'open':''}' data-sc='${i}' onclick='scratchCell(${i})'>✨</div>`).join('')}</div>
-  </div>
-  <div class='opts'>${q.o.map(o=>`<button class='${SC.done&&o===q.a?'r':SC.pick===o&&SC.done?'w':''}' onclick='ansScratch(this.textContent)'>${esc(o)}</button>`).join('')}</div>
-  ${SC.fb?`<div style='display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px'>${avStage(76,SC.pick===q.a?'ok':'bad')}<p class='q' style='margin:0'>${SC.fb}</p></div>`:''}
-  ${SC.showHow?`<div class='how'><p>🔎 <b>Ledtråd:</b> ${q.hint}</p></div>`:''}
-  ${SC.done?`<button class='big' style='width:100%;margin-top:10px' onclick='nextScratch()'>Nästa kort →</button>`:'<p class="small">Dra med fingret över guldrutorna för att skrapa fram bilden!</p>'}
+ return b+`<div class='card' style='text-align:center'>
+  <div class='tag'>Skrapkortet • ${SR.found} av 3 skatter hittade</div>
+  <div class='q'>Skrapa med fingret och hitta de 3 diamanterna!</div>
+  <div id='scgrid' class='sc-grid'>${SR.cells.map((c,i)=>`<div class='sc-cell ${c.tr?'treasure':''}'><div style='font-size:28px;line-height:1'>${c.em}</div><div style='font-size:12px;font-weight:700;margin-top:3px'>${c.w}</div><div class='sc-foil ${c.rev?'gone':''}' data-sc='${i}'>?</div></div>`).join('')}</div>
+  ${SR.done?`<div style='margin-top:8px'>${avStage(120,'ok')}<h3>🎉 Alla 3 diamanter hittade!</h3>${SR.sum||''}<button class='big' onclick='startScratch()'>Nytt skrapkort</button></div>`:`<p class='small'>Dra fingret över rutorna för att skrapa bort folien och läsa orden!</p>`}
  </div>`;
 }
 CUSTOM_VIEWS.scratch={render:scratchView,init:initScratch};
 
 /* --- 6. MEMORY --- */
-const MEM_EMOJI={häst:'🐴',katt:'🐱',hund:'🐶',äpple:'🍎',bok:'📘',röd:'🔴',blå:'🔵',skola:'🏫',vatten:'💧',vän:'🤝'};
-function mkMemDeck(mode){
- let pairs=[];
- if(mode==='alpha'){
-  shuf(AL).slice(0,6).forEach((l,i)=>pairs.push({id:i,t:l},{id:i,t:l.toLowerCase()}));
- }else if(mode==='math'){
-  const used=new Set();
-  while(pairs.length<12){
-   const a=2+rnd(8),b=1+rnd(9),sum=a+b;
-   if(!used.has(sum)){used.add(sum);const id=pairs.length/2;pairs.push({id,t:`${a} + ${b}`},{id,t:String(sum)})}
-  }
- }else{
-  shuf(EN).slice(0,6).forEach(([sv,en],i)=>pairs.push({id:i,t:`${MEM_EMOJI[sv]||'⭐'} ${sv}`},{id:i,t:en}));
- }
- return shuf(pairs).map((c,idx)=>({...c,idx,open:false,ok:false}));
-}
-function startMem(mode){
- mode=mode||(ME&&ME.mode)||'alpha';
- clearTimeout(MT);
- ME={mode,cards:mkMemDeck(mode),sel:[],moves:0,lock:false,sum:null};
+function startMem(){
+ const pairs=shuf(SCRATCH_ITEMS).slice(0,6);
+ const deck=[];
+ pairs.forEach(([w,em],id)=>{
+  deck.push({id,kind:'em',txt:em,say:w.toLowerCase(),open:0,ok:0});
+  deck.push({id,kind:'w',txt:w,say:w.toLowerCase(),open:0,ok:0});
+ });
+ MM={cards:shuf(deck),open:[],lock:false,pairs:0,moves:0};
  view='mem';render();
 }
 function flipMem(idx){
- if(!ME||ME.lock)return;
- const c=ME.cards[idx];
+ if(!MM||MM.lock)return;
+ const c=MM.cards[idx];
  if(!c||c.open||c.ok)return;
- c.open=true;ME.sel.push(c);beep(1);render();
- if(ME.sel.length===2){
-  ME.moves++;ME.lock=true;
-  const[a,b]=ME.sel;
-  if(a.id===b.id){
-   a.ok=b.ok=true;ME.sel=[];ME.lock=false;
-   if(ME.cards.every(x=>x.ok)){
-    const bonus=ME.moves<=10?4:3;
-    S.stars+=bonus;save();
-    ME.bonus=bonus;
-    ME.sum=dayInc()+weekInc('mem');
-    if(!cvoice('Grattis, du hittade alla par!'))beep(1);
+ c.open=1;MM.open.push(idx);
+ say(c.say);
+ if(MM.open.length===2){
+  MM.moves++;MM.lock=true;
+  const[i1,i2]=MM.open,c1=MM.cards[i1],c2=MM.cards[i2];
+  if(c1.id===c2.id){
+   c1.ok=c2.ok=1;MM.open=[];MM.lock=false;MM.pairs++;
+   S.stars++;save();beep(1);
+   if(MM.pairs===6){
+    MM.sum=dayInc()+weekInc('mem');
+    S.stars+=2;save();burst();fanfare(1);
    }
-   render();
   }else{
-   MT=setTimeout(()=>{a.open=b.open=false;ME.sel=[];ME.lock=false;render()},950);
+   beep(0);
+   mmT=setTimeout(()=>{c1.open=c2.open=0;MM.open=[];MM.lock=false;render()},950);
   }
  }
+ render();
 }
 function memView(){
  const b=`<div class='nav'><button onclick='home()'>← Tillbaka</button></div>`;
- const done=ME.cards.every(x=>x.ok);
- const modes=[['alpha','🔤 A – a'],['math','➕ Matte'],['en','🇬🇧 Engelska']];
+ if(MM.pairs===6)return b+`<div class='card' style='text-align:center'><div class='stage'>${avStage(180,'ok')}</div><h2>Alla 6 par hittade på ${MM.moves} drag!</h2>${MM.sum||''}<p>🎉 +2 extra ⭐ för full omgång!</p><button class='big' onclick='startMem()'>Spela Memory igen</button></div>`;
  return b+`<div class='card' style='text-align:center'>
-  <div class='row' style='margin-bottom:8px'>${modes.map(([m,lbl])=>`<button style='padding:8px 6px;font-size:16px;${ME.mode===m?'background:var(--acc);color:#fff':''}' onclick='startMem("${m}")'>${lbl}</button>`).join('')}</div>
-  <p class='small' style='margin:4px 0'>Hitta alla 6 par! &nbsp;•&nbsp; Försök: <b>${ME.moves}</b></p>
-  <div class='mem-grid'>${ME.cards.map(c=>`<button class='mem-card ${c.ok?'ok':c.open?'open':''}' onclick='flipMem(${c.idx})'>${c.open||c.ok?esc(c.t):'🦫'}</button>`).join('')}</div>
-  ${done?`<div class='stage'>${avStage(150,'ok')}</div><h2>Alla par hittade på ${ME.moves} försök! +${ME.bonus} ⭐</h2>${ME.sum||''}<button class='big' onclick='startMem("${ME.mode}")'>Spela igen</button>`:''}
+  <div class='tag'>Memory • ${MM.pairs} av 6 par</div>
+  <div class='q'>Para ihop bild och ord!</div>
+  <div class='mem-grid'>${MM.cards.map((c,i)=>{
+   const show=c.open||c.ok;
+   return`<button class='mem-card ${c.ok?'matched':c.open?'open':''}' onclick='flipMem(${i})'>${show?`<span style='font-size:${c.kind==='em'?'34px':'17px'}'>${c.txt}</span>`:'🐾'}</button>`;
+  }).join('')}</div>
  </div>`;
 }
 CUSTOM_VIEWS.mem={render:memView};
+
+window.startDots=startDots;
+window.nextDotFig=nextDotFig;
+window.startTrace=startTrace;
+window.clearTrace=clearTrace;
+window.finishTraceLetter=finishTraceLetter;
+window.nextTrace=nextTrace;
+window.startSubi=startSubi;
+window.flashSubi=flashSubi;
+window.pickSubi=pickSubi;
+window.nextSubi=nextSubi;
+window.startScale=startScale;
+window.pickScale=pickScale;
+window.nextScale=nextScale;
+window.startScratch=startScratch;
+window.startMem=startMem;
+window.flipMem=flipMem;
+})();
