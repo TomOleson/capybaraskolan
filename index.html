@@ -252,14 +252,17 @@ function pickVoice(){
  try{
   const vs=speechSynthesis.getVoices().filter(v=>/^sv/i.test(v.lang));
   if(!vs.length)return;
-  svVoice=vs.find(v=>/enhanced|förbättrad|premium|natural|neural|klara|alva/i.test(v.name))||vs.find(v=>!v.localService)||vs[0];
+  svVoice=vs.find(v=>/klara/i.test(v.name)&&/enhanced|förbättrad|premium/i.test(v.name))
+   ||vs.find(v=>/klara/i.test(v.name))
+   ||vs.find(v=>/enhanced|förbättrad|premium|natural|neural/i.test(v.name))
+   ||vs.find(v=>!v.localService)||vs[0];
  }catch(e){}
 }
 try{if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}}catch(e){}
 
 const stripEmoji=s=>String(s).replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F\u200D]/gu,'').replace(/\s+/g,' ').trim();
 const clean=s=>stripEmoji(String(s).split('+')[0]).replace(/[^\p{L}\p{N}\s,!.?]/gu,'').trim();
-function speak(txt,pitch=1.05,rate=.96,delay=0){
+function speak(txt,pitch=1.18,rate=.95,delay=0){
  clearTimeout(spTimer);stopPraise();
  try{
   if(!window.speechSynthesis)return false;
@@ -271,19 +274,19 @@ function speak(txt,pitch=1.05,rate=.96,delay=0){
  }catch(e){return false}
 }
 function playPraise(idx){
- const file=`berom${idx+1}.mp3`;
- if(badPraise[file])return;
+ const base=`berom${idx+1}`;
+ if(badPraise[base])return;
  clearTimeout(spTimer);stopPraise();
- let done=false;
  spTimer=setTimeout(()=>{
-  try{
-   const a=new Audio(file);
+  const tryExt=exts=>{
+   if(!exts.length){badPraise[base]=1;return}
+   const a=new Audio(`${base}.${exts[0]}`);
    praiseAudio=a;
-   const fail=()=>{if(done)return;done=true;badPraise[file]=1;stopPraise()};
-   a.onerror=fail;
+   a.onerror=()=>tryExt(exts.slice(1));
    const p=a.play();
-   if(p&&typeof p.catch==='function')p.catch(fail);
-  }catch(e){badPraise[file]=1}
+   if(p&&p.catch)p.catch(()=>tryExt(exts.slice(1)));
+  };
+  tryExt(['m4a','mp3']);
  },220);
 }
 function cvoice(t,ok){
@@ -299,7 +302,7 @@ function cvoice(t,ok){
 }
 function say(t){
  const s=String(t).replace(/__/g,' vilket tal ').replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/·/g,' gånger ').replace(/=/g,' är lika med ').replace(/\?/g,' vad? ');
- speak(s,1.0,.92);
+ speak(s,1.18,.94);
 }
 
 function pause(){
