@@ -1,3 +1,5 @@
+SUBJ.push(['money','🪙 Pengar & växel']);
+
 const OBJ={coin:{n:'guldmynt',sg:'guldmynt'},apple:{n:'äpplen',sg:'äpple'},banana:{n:'bananer',sg:'banan'},cherry:{n:'körsbär',sg:'körsbär'},capy:{n:'capybaror',sg:'capybara'}};
 const OBJK=Object.keys(OBJ);
 
@@ -68,6 +70,80 @@ function clockSvg(h24,m){
  return`<svg viewBox="0 0 188 104" width="276" role="img" aria-label="Analog klocka, ${day?'dag':'natt'}"><circle cx="52" cy="52" r="46" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${t}${L((h%12+m/60)*30,21,4)}${L(m*6,33,2.5)}<circle cx="52" cy="52" r="3" fill="currentColor"/>${sky}</svg>`;
 }
 
+/* --- PENGAR & VÄXEL (SVENSKA MYNT) --- */
+const KIOSK_ITEMS=[
+ {n:'ett äpple',em:'🍎',p:4},
+ {n:'en banan',em:'🍌',p:5},
+ {n:'en klubba',em:'🍭',p:6},
+ {n:'en bulle',em:'🥐',p:7},
+ {n:'en festis',em:'🧃',p:8},
+ {n:'en glass',em:'🍦',p:12},
+ {n:'en munk',em:'🍩',p:14},
+ {n:'en tårtbit',em:'🍰',p:15}
+];
+
+function coinSvg(v,cx,cy){
+ const cfg={
+  1:{r:15,bg:'#d97706',bd:'#92400e',tx:'#fff',fs:13},
+  2:{r:17,bg:'#c26d1f',bd:'#78350f',tx:'#fff',fs:14},
+  5:{r:19,bg:'#facc15',bd:'#a16207',tx:'#422006',fs:15},
+  10:{r:20,bg:'#fde047',bd:'#ca8a04',tx:'#422006',fs:14}
+ }[v]||{r:16,bg:'#facc15',bd:'#a16207',tx:'#422006',fs:13};
+ return`<circle cx='${cx}' cy='${cy+2}' r='${cfg.r}' fill='rgba(0,0,0,.15)'/>
+  <circle cx='${cx}' cy='${cy}' r='${cfg.r}' fill='${cfg.bg}' stroke='${cfg.bd}' stroke-width='2.2'/>
+  <circle cx='${cx}' cy='${cy}' r='${cfg.r-3.5}' fill='none' stroke='${cfg.bd}' stroke-width='1' opacity='.45'/>
+  <text x='${cx}' y='${cy+cfg.fs*0.36}' font-size='${cfg.fs}' font-weight='700' text-anchor='middle' fill='${cfg.tx}'>${v}</text>`;
+}
+
+function coinsRowSvg(coins,lbl=''){
+ const step=46,W=Math.max(150,coins.length*step+24),H=lbl?76:56;
+ let s=`<svg viewBox='0 0 ${W} ${H}' width='${Math.min(310,W*1.15)}' style='display:block;margin:4px auto;background:var(--soft);border-radius:16px;border:2px solid rgba(47,143,131,.25)' role='img' aria-label='${coins.join(' kr, ')} kr'>`;
+ if(lbl)s+=`<text x='${W/2}' y='16' font-size='12' font-weight='600' text-anchor='middle' fill='currentColor'>${lbl}</text>`;
+ const cy=lbl?46:28,ox=(W-(coins.length-1)*step)/2;
+ coins.forEach((v,i)=>s+=coinSvg(v,ox+i*step,cy));
+ return s+'</svg>';
+}
+
+function priceCardSvg(item,coins){
+ const hasCoins=coins&&coins.length>0;
+ const W=hasCoins?290:180;
+ let s=`<svg viewBox='0 0 ${W} 86' width='${hasCoins?286:176}' style='display:block;margin:4px auto;background:var(--soft);border-radius:18px;border:2px solid rgba(47,143,131,.25)' role='img' aria-label='${item.n} ${item.p} kr'>`;
+ s+=`<rect x='10' y='10' width='112' height='66' rx='14' fill='var(--card)' stroke='var(--acc)' stroke-width='2'/>`;
+ s+=`<text x='38' y='54' font-size='34' text-anchor='middle'>${item.em}</text>`;
+ s+=`<rect x='62' y='24' width='50' height='36' rx='10' fill='var(--sun)' stroke='#c98a00' stroke-width='1.8'/>`;
+ s+=`<text x='87' y='47' font-size='16' font-weight='700' text-anchor='middle' fill='#4a3600'>${item.p} kr</text>`;
+ if(hasCoins){
+  s+=`<text x='206' y='21' font-size='12' font-weight='600' text-anchor='middle' fill='currentColor'>Dina mynt:</text>`;
+  const step=Math.min(44,148/Math.max(1,coins.length)),ox=206-(coins.length-1)*step/2;
+  coins.forEach((v,i)=>s+=coinSvg(v,ox+i*step,52));
+ }
+ return s+'</svg>';
+}
+
+function twoItemsSvg(a,b){
+ return`<svg viewBox='0 0 280 82' width='272' style='display:block;margin:4px auto;background:var(--soft);border-radius:18px;border:2px solid rgba(47,143,131,.25)' role='img' aria-label='${a.p} kr och ${b.p} kr'>
+  <rect x='10' y='10' width='112' height='62' rx='14' fill='var(--card)' stroke='var(--acc)' stroke-width='2'/>
+  <text x='38' y='52' font-size='32' text-anchor='middle'>${a.em}</text>
+  <rect x='62' y='23' width='48' height='34' rx='9' fill='var(--sun)'/><text x='86' y='45' font-size='15' font-weight='700' text-anchor='middle' fill='#4a3600'>${a.p} kr</text>
+  <text x='140' y='49' font-size='24' font-weight='700' text-anchor='middle' fill='currentColor'>+</text>
+  <rect x='158' y='10' width='112' height='62' rx='14' fill='var(--card)' stroke='var(--acc)' stroke-width='2'/>
+  <text x='186' y='52' font-size='32' text-anchor='middle'>${b.em}</text>
+  <rect x='210' y='23' width='48' height='34' rx='9' fill='var(--sun)'/><text x='234' y='45' font-size='15' font-weight='700' text-anchor='middle' fill='#4a3600'>${b.p} kr</text>
+ </svg>`;
+}
+
+function makeCoins(sum){
+ const res=[];let r=sum;
+ for(const c of [10,5,2,1])while(r>=c){res.push(c);r-=c}
+ return res;
+}
+
+const nearKr=ans=>{
+ const o=new Set([ans]);
+ for(const d of shuf([1,-1,2,-2,3,5,-5]))if(o.size<4&&ans+d>=1)o.add(ans+d);
+ return shuf([...o]).map(x=>x+' kr');
+};
+
 function tfSvg(a,b,mv){const frame=(ox,n1,n2,dash)=>{let s=`<rect x='${ox}' y='4' width='132' height='54' rx='8' fill='var(--card)' stroke='var(--acc)' stroke-width='2'/>`;
  for(let i=0;i<10;i++){const c=i%5,r=Math.floor(i/5),cx=ox+15+c*25,cy=18+r*26;
   s+=`<circle cx='${cx}' cy='${cy}' r='9' fill='${i<n1?'var(--acc)':i<n1+n2?'var(--pink)':'none'}' stroke='${i<n1?'var(--acc)':i<n1+n2?'var(--pink)':'currentColor'}' stroke-width='1.5' ${i>=n1&&i<n1+n2&&dash?"stroke-dasharray='3 2'":i>=n1+n2?"opacity='.25'":''}/>`}
@@ -135,6 +211,7 @@ function howBox(q,done){const w=q.how;if(!w)return'';let v='',tx='',tip='';
   tx=`Korta visaren pekar på <b>${h12}</b> och långa visaren pekar rakt ${w.m===0?'upp på <b>12</b> (hel timme, :00)':'ner på <b>6</b> (halv, :30)'}. ${rule} → <b>${res}</b>.`;
   tip=`Använd knepet "+ 12" när visaren passerat lunch (13–17 på dagen) och på kvällen (18–23 med måne)!`;
  }
+ else if(w.t==='money'){v=w.vis||'';tx=w.tx;tip=w.tip}
  else if(w.t==='en'){
   tx=`<b>${esc(w.sv)}</b> heter <b>${esc(w.en)}</b> på engelska. ${w.tip}`;
   tip=`Säg det engelska ordet "${w.en}" högt tillsammans några gånger och peka på bilden!`;
@@ -180,6 +257,32 @@ const GEN={
   const o=new Set([a,f((h+12)%24,m)]);
   while(o.size<4)o.add(f(rnd(24),[0,30][rnd(2)]));
   return{q:'Vad är klockan? (24-timmarsklocka)',v:clockSvg(h,m),o:shuf([...o]),a,how:{t:'clock',h,m,a}};
+ },
+ money(){
+  const k=rnd(4);
+  if(k===0){
+   const n=3+rnd(3),coins=Array.from({length:n},()=>[1,2,5,10][rnd(4)]);
+   const sum=coins.reduce((s,x)=>s+x,0),sorted=[...coins].sort((a,b)=>b-a);
+   return{q:'Hur mycket pengar ligger på bordet?',v:coinsRowSvg(coins),o:nearKr(sum),a:sum+' kr',
+    how:{t:'money',vis:coinsRowSvg(sorted,'Från störst till minst:'),tx:`Börja med de största mynten först: <b>${sorted.join(' + ')} = ${sum} kr</b>.`,tip:'Lär henne att alltid räkna de största mynten (10 kr och 5 kr) först!'}};
+  }
+  if(k===1){
+   const item=KIOSK_ITEMS[rnd(KIOSK_ITEMS.length)];
+   const have=Math.max(1,item.p-(1+rnd(Math.min(6,item.p-1))));
+   const diff=item.p-have,coins=makeCoins(have);
+   return{q:`Du vill köpa ${item.n} för ${item.p} kr. Hur många kronor fattas?`,v:priceCardSvg(item,coins),o:nearKr(diff),a:diff+' kr',
+    how:{t:'money',vis:coinsRowSvg(makeCoins(diff),'Mynten som fattas:'),tx:`Du har <b>${have} kr</b> i handen och varan kostar <b>${item.p} kr</b>. ${item.p} − ${have} = <b>${diff} kr</b> fattas.`,tip:`Räkna uppåt tillsammans från ${have} kr upp till ${item.p} kr!`}};
+  }
+  if(k===2){
+   const item=KIOSK_ITEMS[rnd(KIOSK_ITEMS.length)];
+   const pay=item.p<10?10:20,back=pay-item.p,payCoins=pay===10?[10]:[10,10];
+   return{q:`Du köper ${item.n} (${item.p} kr) och betalar med ${pay} kr. Hur mycket får du tillbaka i växel?`,v:priceCardSvg(item,payCoins),o:nearKr(back),a:back+' kr',
+    how:{t:'money',vis:coinsRowSvg(makeCoins(back),'Växel tillbaka:'),tx:`Du betalar <b>${pay} kr</b> och varan kostar <b>${item.p} kr</b>. Växeln blir ${pay} − ${item.p} = <b>${back} kr</b>.`,tip:`Tänk tiokompisar: vad fattas från ${item.p} kr upp till ${pay} kr?`}};
+  }
+  const pool=shuf(KIOSK_ITEMS.slice(0,6));
+  const a=pool[0],b=pool[1],tot=a.p+b.p;
+  return{q:`Hur mycket kostar ${a.n} (${a.p} kr) och ${b.n} (${b.p} kr) tillsammans?`,v:twoItemsSvg(a,b),o:nearKr(tot),a:tot+' kr',
+   how:{t:'money',vis:coinsRowSvg(makeCoins(tot),'Du kan betala med:'),tx:`Lägg ihop priserna: <b>${a.p} kr + ${b.p} kr = ${tot} kr</b>.`,tip:'Börja på det dyraste priset och lägg till det andra!'}};
  },
  matte(){const st=S.mstrat||'all',obj=OBJK[rnd(OBJK.length)],story=rnd(2);
   if(st==='ten'){if(rnd(2)){const x=1+rnd(9),y=10-x;return{q:story?`Du har ${x} ${OBJ[obj].n}. Hur många fler behövs för att få 10?`:`${x} + ? = 10`,v:story?objGridSvg(obj,x):'',o:near(y).map(String),a:String(y),how:{t:'add',x,y}}}
