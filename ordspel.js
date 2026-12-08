@@ -44,7 +44,7 @@ function playCustomTg(base,fb){
  if(badTgAudio[base]){if(fb)fb();return}
  const tryExt=exts=>{
   if(!exts.length){badTgAudio[base]=1;if(fb)fb();return}
-  const a=new Audio(base+'.'+exts[0]);
+  const a=new Audio('ljud/'+base+'.'+exts[0]);
   if(PITCH_UP[base]){
    a.preservesPitch=false;
    a.webkitPreservesPitch=false;
