@@ -143,7 +143,7 @@ function dotsView(){const{P,k,done,sh,lbls,lpos,si,mi,drag,sparks,bad}=D,pts=P.s
 }
 CUSTOM_VIEWS.dots={render:dotsView,init:initDots};
 
-/* --- 2. RITA BOKSTÄVER (Sammanhängande drag & mjuk spårning) --- */
+/* --- 2. RITA BOKSTÄVER (Sammanhängande drag & precis spårning) --- */
 const STROKES={
  A:[[[26,74],[50,22],[74,74]],[[35,55],[65,55]]],
  B:[[[30,74],[30,22],[54,22],[64,34],[54,47],[30,47],[57,47],[68,60],[56,74],[30,74]]],
@@ -238,7 +238,7 @@ function drawTrace(){if(!cx||!T||T.k>=T.qs.length)return;const S100=TS/100,px=v=
   if(T.pi>=0&&pts.length>1){cx.save();cx.strokeStyle='#ef6f9a';cx.lineWidth=26;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();
    for(let k=0;k<=T.pi;k++)cx[k?'lineTo':'moveTo'](px(pts[k][0]),px(pts[k][1]));
    if(pen&&fp)cx.lineTo(px(fp[0]),px(fp[1]));cx.stroke();cx.restore()}
-  if(pts.length>1){const s0=Math.max(0,T.pi),s1=Math.min(pts.length-1,s0+9);
+  if(pts.length>1){const s0=Math.max(0,T.pi),s1=Math.min(pts.length-1,s0+7);
    if(s1>s0){cx.save();cx.strokeStyle='#2f8f83';cx.lineWidth=3;cx.setLineDash([4,4]);cx.beginPath();
     for(let k=s0;k<=s1;k++)cx[k===s0?'moveTo':'lineTo'](px(pts[k][0]),px(pts[k][1]));cx.stroke();
     const[ax,ay]=pts[s1],[bx,by]=pts[s1-1],ang=Math.atan2(ay-by,ax-bx);cx.setLineDash([]);cx.fillStyle='#2f8f83';cx.beginPath();
@@ -263,11 +263,11 @@ function finishStroke(){const st=T.qs[T.k].st;T.si++;T.pi=-1;
  else{beep(1);render();$('#tm').textContent=`Bra! Dra vidare till den gröna pricken ${T.si+1}`}
 }
 function stepTrace(p){if(!T||T.done)return;const st=T.qs[T.k].st,pts=st[T.si];if(!pts)return;
- if(pts.length===1){if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=21)finishStroke();return}
- if(T.pi<0){if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=21){T.pi=0;drawTrace()}else $('#tm').textContent=`Börja på den gröna pricken ${T.si+1}!`;return}
- let best=-1,bd=999;const lim=Math.min(pts.length-1,T.pi+9);
+ if(pts.length===1){if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=16)finishStroke();return}
+ if(T.pi<0){if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=16){T.pi=0;drawTrace()}else $('#tm').textContent=`Börja på den gröna pricken ${T.si+1}!`;return}
+ let best=-1,bd=999;const lim=Math.min(pts.length-1,T.pi+3);
  for(let k=T.pi+1;k<=lim;k++){const d=Math.hypot(p[0]-pts[k][0],p[1]-pts[k][1]);if(d<bd){bd=d;best=k}}
- if(best>T.pi&&bd<=22){T.pi=best;if(T.pi>=pts.length-3&&Math.hypot(p[0]-pts[pts.length-1][0],p[1]-pts[pts.length-1][1])<=22){finishStroke();return}}
+ if(best>T.pi&&bd<=14){T.pi=best;if(T.pi>=pts.length-2&&Math.hypot(p[0]-pts[pts.length-1][0],p[1]-pts[pts.length-1][1])<=13){finishStroke();return}}
  drawTrace();
 }
 function initTrace(){CV=$('#cv');if(!CV||!T||T.k>=T.qs.length)return;CV.width=CV.height=TS;cx=CV.getContext('2d');drawTrace();
