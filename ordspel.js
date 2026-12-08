@@ -56,7 +56,6 @@ function playCustomTg(base,fallback){
 
 CLEANUPS.push(()=>{clearTimeout(WT);stopTgAudio()});
 
-/* --- GEMENSAM ORDBANK MED BILDSTÖD --- */
 const WORD_BANK=[
  {w:'SOL',cat:'🌿 Natur & NO',hint:'Lyser och värmer jorden på dagen.',
   v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#e0f2fe'/><circle cx='100' cy='46' r='22' fill='#ffd166' stroke='#f59e0b' stroke-width='2.5'/>${[0,45,90,135,180,225,270,315].map(d=>{const r=d*Math.PI/180;return`<line x1='${100+28*Math.cos(r)}' y1='${46+28*Math.sin(r)}' x2='${100+38*Math.cos(r)}' y2='${46+38*Math.sin(r)}' stroke='#f59e0b' stroke-width='3.5' stroke-linecap='round'/>`}).join('')}</svg>`},
@@ -96,7 +95,6 @@ const WORD_BANK=[
   v:`<svg viewBox='0 0 200 92' width='190'><rect width='200' height='92' rx='14' fill='#dbeafe'/><path d='M100 14 L128 26 V48 C128 66 100 78 100 78 C100 78 72 66 72 48 V26 Z' fill='#1d4ed8' stroke='#ffd166' stroke-width='3'/><polygon points='100,30 104,41 116,41 106,48 110,59 100,52 90,59 94,48 84,41 96,41' fill='#ffd166'/></svg>`}
 ];
 
-/* --- 1. PANGA BALLONGER --- */
 function balloonsSvg(left){
  const cols=['#ef6f9a','#ffd166','#4caf7a','#4a90e2','#a066d3','#ff9f1c'];
  let s=`<svg viewBox='0 0 260 76' width='250' role='img' aria-label='${left} ballonger kvar'>`;
@@ -171,7 +169,6 @@ function popView(){
 }
 CUSTOM_VIEWS.pop={render:popView};
 
-/* --- 2. ORDPUSSEL MED BILDSTÖD --- */
 function mkWordItem(item){
  let scr=shuf([...item.w]);
  if(scr.join('')===item.w&&item.w.length>1)scr.push(scr.shift());
@@ -264,7 +261,6 @@ function wordView(){
 }
 CUSTOM_VIEWS.word={render:wordView};
 
-/* --- 3. CAPYS TUNGGYMPA & MOTORBANA (Talpedagogik för rullande R) --- */
 const TG_TRACKS=[
  {id:'moto',n:'🏍️ Motorcykel',icon:'🏍️',bg:'#eaf8f5',road:'#64748b',pts:[[32,130],[64,76],[104,132],[146,56],[186,128],[226,64],[268,118]]},
  {id:'rocket',n:'🚀 Raketbana',icon:'🚀',bg:'#1b2a4a',road:'#94a3b8',pts:[[34,142],[56,82],[108,42],[166,54],[144,108],[196,136],[252,82],[268,36]]},
