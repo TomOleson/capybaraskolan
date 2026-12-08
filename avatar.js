@@ -651,4 +651,4 @@ function avSvg(w=240,mood=''){
  return s+'</svg>'}
 
 function avStage(w=240,mood='',tap=0){const cls=mood==='ok'?'av-jump':mood==='bad'?'av-nod':avAnim?'av-'+avAnim:'';
- return`<div class='${cls}' style='position:relative;display:inline-block'><div class='av-box' ${tap?'onclick="petAv()"':''}>${avSvg(w,mood)}</div>${avAnim==='pet'?`<div class='hearts' key='${avHeart}'>💖 ✨ 💖</div>`:''}</div>`}
+ return`<div class='${cls}' style='position:relative;display:inline-block'><div class='av-box' ${tap?'onclick="petAv()"':''}>${avSvg(w,mood)}</div>${avAnim==='pet'?`<div class='hearts' key='${avHeart}'>💖 ✨ 💖</div>`:''}</div>`
