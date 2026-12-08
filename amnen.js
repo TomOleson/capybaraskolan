@@ -2,11 +2,11 @@ const OBJ={coin:{n:'guldmynt',sg:'guldmynt'},apple:{n:'äpplen',sg:'äpple'},ban
 const OBJK=Object.keys(OBJ);
 
 function itemIcon(t,cx,cy,r){
- if(t==='coin')return`<circle cx='${cx}' cy='${cy}' r='${r}' fill='#ffd166' stroke='#c98a00' stroke-width='1.5'/><circle cx='${cx}' cy='${cy}' r='${r*.6}' fill='none' stroke='#d49b00' stroke-width='1'/>`;
- if(t==='apple')return`<circle cx='${cx}' cy='${cy+1}' r='${r*.9}' fill='#ef5b5b'/><ellipse cx='${cx+r*.25}' cy='${cy-r*.85}' rx='${r*.45}' ry='${r*.22}' transform='rotate(-25 ${cx+r*.25} ${cy-r*.85})' fill='#4caf7a'/>`;
+ if(t==='coin')return`<circle cx='${cx}' cy='${cy}' r='${r}' fill='#ffd166' stroke='#c98a00' stroke-width='1.5'/><circle cx='${cx}' cy='${cy}' r='${r*.6}' fill='none' stroke='#d49b00' stroke-width='1'/><circle cx='${cx-r*.28}' cy='${cy-r*.28}' r='${r*.16}' fill='#fff' opacity='.75'/>`;
+ if(t==='apple')return`<circle cx='${cx}' cy='${cy+1}' r='${r*.9}' fill='#ef5b5b'/><ellipse cx='${cx-r*.3}' cy='${cy-r*.18}' rx='${r*.16}' ry='${r*.3}' transform='rotate(-20 ${cx-r*.3} ${cy-r*.18})' fill='#fca5a5' opacity='.7'/><ellipse cx='${cx+r*.25}' cy='${cy-r*.85}' rx='${r*.45}' ry='${r*.22}' transform='rotate(-25 ${cx+r*.25} ${cy-r*.85})' fill='#4caf7a'/>`;
  if(t==='banana')return`<path d='M${cx-r*.7} ${cy-r*.6} Q${cx+r*.95} ${cy-r*.15} ${cx-r*.45} ${cy+r*.85} Q${cx+r*.2} ${cy} ${cx-r*.7} ${cy-r*.6}Z' fill='#ffe066' stroke='#c99a00' stroke-width='1.2'/>`;
- if(t==='cherry')return`<circle cx='${cx-r*.38}' cy='${cy+r*.25}' r='${r*.45}' fill='#d8315b'/><circle cx='${cx+r*.38}' cy='${cy+r*.35}' r='${r*.45}' fill='#b51d44'/><path d='M${cx-r*.35} ${cy-r*.15} Q${cx} ${cy-r*.95} ${cx+r*.35} ${cy-r*.05}' fill='none' stroke='#4caf7a' stroke-width='1.6'/>`;
- return`<ellipse cx='${cx}' cy='${cy+r*.1}' rx='${r*.95}' ry='${r*.8}' fill='#c99a62'/><circle cx='${cx-r*.55}' cy='${cy-r*.6}' r='${r*.26}' fill='#8a5a2e'/><circle cx='${cx+r*.55}' cy='${cy-r*.6}' r='${r*.26}' fill='#8a5a2e'/><ellipse cx='${cx}' cy='${cy+r*.3}' rx='${r*.5}' ry='${r*.34}' fill='#8a5a2e'/><circle cx='${cx-r*.38}' cy='${cy-r*.05}' r='${r*.14}' fill='#222'/><circle cx='${cx+r*.38}' cy='${cy-r*.05}' r='${r*.14}' fill='#222'/>`;
+ if(t==='cherry')return`<circle cx='${cx-r*.38}' cy='${cy+r*.25}' r='${r*.45}' fill='#d8315b'/><circle cx='${cx-r*.5}' cy='${cy+r*.12}' r='${r*.13}' fill='#fda4af' opacity='.75'/><circle cx='${cx+r*.38}' cy='${cy+r*.35}' r='${r*.45}' fill='#b51d44'/><circle cx='${cx+r*.26}' cy='${cy+r*.22}' r='${r*.13}' fill='#fda4af' opacity='.7'/><path d='M${cx-r*.35} ${cy-r*.15} Q${cx} ${cy-r*.95} ${cx+r*.35} ${cy-r*.05}' fill='none' stroke='#4caf7a' stroke-width='1.6'/>`;
+ return`<ellipse cx='${cx}' cy='${cy+r*.1}' rx='${r*.95}' ry='${r*.8}' fill='#c99a62'/><circle cx='${cx-r*.55}' cy='${cy-r*.58}' r='${r*.26}' fill='#8a5a2e'/><circle cx='${cx+r*.55}' cy='${cy-r*.58}' r='${r*.26}' fill='#8a5a2e'/><circle cx='${cx}' cy='${cy-r*.82}' r='${r*.25}' fill='#ff9f1c'/><ellipse cx='${cx}' cy='${cy+r*.3}' rx='${r*.5}' ry='${r*.34}' fill='#8a5a2e'/><circle cx='${cx-r*.38}' cy='${cy-r*.05}' r='${r*.14}' fill='#222'/><circle cx='${cx+r*.38}' cy='${cy-r*.05}' r='${r*.14}' fill='#222'/>`;
 }
 
 function objGridSvg(t,n){const cols=Math.min(n,5),rows=Math.ceil(n/5),W=cols*36+12,H=rows*36+10;
@@ -27,9 +27,19 @@ function groupRowSvg(t,g,per){const cols=Math.min(g,5),rows=Math.ceil(g/5),bw=56
 
 function tunnelSvg(tot,vis,t,rev){const hid=tot-vis;
  let s=`<svg viewBox='0 0 300 84' width='100%' style='max-width:310px' role='img' aria-label='Skattkista med ${tot} ${OBJ[t].n} totalt'>`;
- s+=`<path d='M12 76 V36 A46 30 0 0 1 104 36 V76 Z' fill='var(--acc)'/><path d='M20 76 V40 A38 24 0 0 1 96 40 V76 Z' fill='#14302c'/>`;
- if(!rev)s+=`<text x='58' y='60' font-size='28' font-weight='600' text-anchor='middle' fill='#ffd166'>?</text>`;
- else for(let i=0;i<hid;i++)s+=itemIcon(t,33+(i%3)*25,44+Math.floor(i/3)*20,8);
+ if(!rev){
+  s+=`<rect x='12' y='38' width='90' height='38' rx='6' fill='#8a5a2e' stroke='#4a2c18' stroke-width='2'/>`;
+  s+=`<path d='M12 38 Q12 18 57 18 Q102 18 102 38 Z' fill='#a66e38' stroke='#4a2c18' stroke-width='2'/>`;
+  s+=`<rect x='24' y='19' width='8' height='57' fill='#ffd166' opacity='.85'/><rect x='82' y='19' width='8' height='57' fill='#ffd166' opacity='.85'/>`;
+  s+=`<rect x='43' y='32' width='28' height='28' rx='7' fill='#ffd166' stroke='#b45309' stroke-width='2'/>`;
+  s+=`<text x='57' y='52' font-size='20' font-weight='700' text-anchor='middle' fill='#4a3600'>?</text>`;
+ }else{
+  s+=`<path d='M14 26 Q14 10 57 10 Q100 10 100 26 Z' fill='#a66e38' stroke='#4a2c18' stroke-width='2'/>`;
+  s+=`<rect x='14' y='24' width='86' height='36' rx='5' fill='#2b180a' stroke='#4a2c18' stroke-width='2'/>`;
+  for(let i=0;i<hid;i++)s+=itemIcon(t,28+(i%4)*19,35+Math.floor(i/4)*15,7.2);
+  s+=`<rect x='12' y='54' width='90' height='22' rx='5' fill='#8a5a2e' stroke='#4a2c18' stroke-width='2'/>`;
+  s+=`<rect x='24' y='54' width='8' height='22' fill='#ffd166' opacity='.85'/><rect x='82' y='54' width='8' height='22' fill='#ffd166' opacity='.85'/>`;
+ }
  s+=`<rect x='116' y='4' width='178' height='22' rx='8' fill='var(--soft)'/><text x='205' y='19' font-size='13' font-weight='600' text-anchor='middle' fill='currentColor'>Totalt: ${tot} ${OBJ[t].n}</text>`;
  for(let i=0;i<vis;i++)s+=itemIcon(t,134+(i%5)*34,42+Math.floor(i/5)*24,10);
  return s+'</svg>';
@@ -159,6 +169,7 @@ function sumA(){if(R.k==='alphap'){const c=S.al.cur;let x='';if(c&&!c.rd){c.rd=1
 }
 
 const DECK={};
+const SV_PIC={häst:'🐴',skola:'🏫',vänner:'🤝',kanin:'🐰',fågel:'🐦',sjö:'🏞️',tjej:'👧',glass:'🍦',stjärna:'⭐',lekplats:'🛝'};
 function pickFact(k,bank){if(!DECK[k]||!DECK[k].length)DECK[k]=shuf(bank.slice());const x=DECK[k].pop();
  return{q:x.q,v:x.v,o:shuf([x.a,...x.w]),a:x.a,how:{t:'fact',tx:x.tx,hint:x.hint,tip:x.tip}};
 }
@@ -181,7 +192,11 @@ const GEN={
   if(k===0){const tot=10,vis=2+rnd(7),ans=tot-vis;return{q:`Det finns ${tot} ${OBJ[obj].n} totalt. ${vis} syns utanför skattkistan. Hur många är gömda inuti?`,v:tunnelSvg(tot,vis,obj,0),o:near(ans).map(String),a:String(ans),how:{t:'tun',tot,vis,obj}}}
   if(k===1){const x=2+rnd(8),y=2+rnd(9);return{q:story?`Du har ${x} ${OBJ[obj].n} och får ${y} till. Hur många ${OBJ[obj].n} har du nu?`:`${x} + ${y} = ?`,o:near(x+y).map(String),a:String(x+y),how:{t:'add',x,y}}}
   const x=6+rnd(13),y=1+rnd(x-2);return{q:story?`Det låg ${x} ${OBJ[obj].n} i korgen, men capybaran åt upp ${y}. Hur många är kvar?`:`${x} − ${y} = ?`,o:near(x-y).map(String),a:String(x-y),how:{t:'sub',x,y}}},
- svenska(){const w=SV[rnd(SV.length)];return{q:'Vilket ord är rätt stavat?',o:shuf(w.slice(0,3)),a:w[0]}},
+ svenska(){
+  const w=SV[rnd(SV.length)],em=SV_PIC[w[0]]||'📖';
+  const v=`<div style='width:84px;height:84px;margin:4px auto;border-radius:20px;background:var(--soft);border:2.5px solid rgba(47,143,131,.25);display:flex;align-items:center;justify-content:center;font-size:48px'>${em}</div>`;
+  return{q:'Vilket ord är rätt stavat?',v,o:shuf(w.slice(0,3)),a:w[0]};
+ },
  engelska(){
   if(!DECK.en||!DECK.en.length)DECK.en=shuf(EN.slice());
   const w=DECK.en.pop();
