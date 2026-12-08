@@ -659,7 +659,7 @@ function render(){
    <input id="pq" placeholder="Fråga, t.ex. Vad heter fjäril på franska?"><input id="pa" placeholder="Rätt svar, t.ex. papillon"><button class="big" style="width:100%" onclick="addQ()">Lägg till</button></div>
    <div class="card"><h2>Sparade läxor (${S.custom.length})</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join('')+`<button style="width:100%;margin-top:8px;background:var(--soft);color:var(--bad);font-weight:600" onclick="clearCustom()">${confirmClear?`⚠️ Tryck igen för att radera alla ${S.custom.length}`:`🗑️ Rensa veckans läxa (${S.custom.length})`}</button>`:'<p class="small">Inga läxor ännu.</p>'}</div>${rwForm()}
    <div class="card"><h2>💾 Säkerhetskopiera &amp; flytta</h2><p class="small">Spara en kod i Anteckningar eller skicka den till en annan iPad/mobil så att stjärnor, godis och kläder aldrig försvinner:</p><button class="big" style="width:100%" onclick="copyBackup()">📋 Kopiera sparningskod</button><textarea id="bkout" rows="2" readonly onclick="this.select()">${esc(makeBackupCode())}</textarea><p class="small" style="margin-top:10px"><b>Återställ från sparad kod:</b></p><textarea id="bkin" rows="2" placeholder="Klistra in sparningskoden (CAPY1:...) här"></textarea><button style="width:100%;background:var(--soft);font-weight:600" onclick="restoreBackup()">♻️ Återställ poäng &amp; läxor</button>${bkMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${bkMsg}</p>`:''}</div>`;
- }
+
  $('#app').innerHTML=h;
  if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
 }
