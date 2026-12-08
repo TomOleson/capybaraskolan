@@ -17,33 +17,67 @@ function objGridSvg(t,n){const cols=Math.min(n,5),rows=Math.ceil(n/5),W=cols*36+
  return s+'</svg>';
 }
 
-function groupRowSvg(t,g,per){const cols=Math.min(g,5),rows=Math.ceil(g/5),bw=56,bh=per>4?58:44,W=cols*60+4,H=rows*(bh+6)+4;
+function groupRowSvg(t,g,per,hlFirst=false){const cols=Math.min(g,5),rows=Math.ceil(g/5),bw=56,bh=per>4?58:44,W=cols*60+4,H=rows*(bh+6)+4;
  let s=`<svg viewBox='0 0 ${W} ${H}' width='100%' style='max-width:${Math.min(330,W*1.1)}px' role='img' aria-label='${g} grupper med ${per} ${OBJ[t].n}'>`;
- for(let i=0;i<g;i++){const gx=3+(i%5)*60,gy=3+Math.floor(i/5)*(bh+6);
-  s+=`<rect x='${gx}' y='${gy}' width='${bw}' height='${bh}' rx='10' fill='var(--card)' stroke='var(--acc)' stroke-width='2'/>`;
+ for(let i=0;i<g;i++){const gx=3+(i%5)*60,gy=3+Math.floor(i/5)*(bh+6),hl=hlFirst&&i===0;
+  s+=`<rect x='${gx}' y='${gy}' width='${bw}' height='${bh}' rx='10' fill='${hl?'#fef3c7':'var(--card)'}' stroke='${hl?'#f59e0b':'var(--acc)'}' stroke-width='${hl?3:2}'/>`;
   if(per<=2){for(let j=0;j<per;j++)s+=itemIcon(t,gx+(per===1?28:18+j*20),gy+bh/2,8.5)}
   else{const dc=2,dr=Math.ceil(per/2),r=per>6?5.5:6.8;
    for(let j=0;j<per;j++)s+=itemIcon(t,gx+18+(j%dc)*20,gy+bh/2+(Math.floor(j/dc)-(dr-1)/2)*(r*2.2),r)}}
  return s+'</svg>';
 }
 
+function arraySvg(g,per,flip=false){
+ const rows=flip?per:g,cols=flip?g:per;
+ const step=cols>8?22:cols>6?25:28,r=cols>8?7.5:9;
+ const W=Math.max(170,cols*step+34),H=rows*step+36;
+ let s=`<svg viewBox='0 0 ${W} ${H}' width='${Math.min(310,W*1.1)}' style='display:block;margin:6px auto' role='img' aria-label='Rutnät ${rows} gånger ${cols}'>`;
+ s+=`<text x='${W/2}' y='15' font-size='12' font-weight='700' text-anchor='middle' fill='currentColor'>${rows} rader × ${cols} i varje rad</text>`;
+ const ox=(W-(cols-1)*step)/2;
+ for(let rr=0;rr<rows;rr++){
+  const cy=32+rr*step;
+  s+=`<rect x='${ox-r-5}' y='${cy-r-3}' width='${(cols-1)*step+r*2+10}' height='${r*2+6}' rx='9' fill='var(--card)' stroke='var(--acc)' stroke-width='1.5' opacity='.85'/>`;
+  for(let cc=0;cc<cols;cc++){
+   s+=`<circle cx='${ox+cc*step}' cy='${cy}' r='${r}' fill='${flip?'var(--pink)':'var(--acc)'}'/>`;
+  }
+ }
+ return s+'</svg>';
+}
+
+function bondSvg(whole,p1,p2,hideIdx,done){
+ const wTxt=(hideIdx===0&&!done)?'?':whole;
+ const p1Txt=(hideIdx===1&&!done)?'?':p1;
+ const p2Txt=(hideIdx===2&&!done)?'?':p2;
+ const box=(cx,cy,r,txt,hi)=>`<circle cx='${cx}' cy='${cy}' r='${r}' fill='${hi?'var(--sun)':'var(--card)'}' stroke='${hi?'#c98a00':'var(--acc)'}' stroke-width='2.5'/><text x='${cx}' y='${cy+6}' font-size='17' font-weight='700' text-anchor='middle' fill='${hi?'#4a3600':'currentColor'}'>${txt}</text>`;
+ return`<svg viewBox='0 0 220 96' width='205' style='display:block;margin:4px auto' role='img' aria-label='Del och helhet'>
+  <line x1='110' y1='26' x2='62' y2='70' stroke='var(--acc)' stroke-width='3'/>
+  <line x1='110' y1='26' x2='158' y2='70' stroke='var(--acc)' stroke-width='3'/>
+  ${box(110,24,20,wTxt,hideIdx===0)}
+  ${box(62,72,18,p1Txt,hideIdx===1)}
+  ${box(158,72,18,p2Txt,hideIdx===2)}
+  <text x='110' y='92' font-size='11' font-weight='600' text-anchor='middle' fill='currentColor' opacity='.8'>Helhet (överst) = Del + Del</text>
+ </svg>`;
+}
+
 function tunnelSvg(tot,vis,t,rev){const hid=tot-vis;
- let s=`<svg viewBox='0 0 300 84' width='100%' style='max-width:310px' role='img' aria-label='Skattkista med ${tot} ${OBJ[t].n} totalt'>`;
+ let s=`<svg viewBox='0 0 300 94' width='100%' style='max-width:310px' role='img' aria-label='Skattkista med ${tot} ${OBJ[t].n} totalt'>`;
  if(!rev){
-  s+=`<rect x='12' y='38' width='90' height='38' rx='6' fill='#8a5a2e' stroke='#4a2c18' stroke-width='2'/>`;
-  s+=`<path d='M12 38 Q12 18 57 18 Q102 18 102 38 Z' fill='#a66e38' stroke='#4a2c18' stroke-width='2'/>`;
-  s+=`<rect x='24' y='19' width='8' height='57' fill='#ffd166' opacity='.85'/><rect x='82' y='19' width='8' height='57' fill='#ffd166' opacity='.85'/>`;
-  s+=`<rect x='43' y='32' width='28' height='28' rx='7' fill='#ffd166' stroke='#b45309' stroke-width='2'/>`;
-  s+=`<text x='57' y='52' font-size='20' font-weight='700' text-anchor='middle' fill='#4a3600'>?</text>`;
+  s+=`<rect x='12' y='42' width='90' height='42' rx='6' fill='#8a5a2e' stroke='#4a2c18' stroke-width='2'/>`;
+  s+=`<path d='M12 42 Q12 20 57 20 Q102 20 102 42 Z' fill='#a66e38' stroke='#4a2c18' stroke-width='2'/>`;
+  s+=`<rect x='24' y='21' width='8' height='63' fill='#ffd166' opacity='.85'/><rect x='82' y='21' width='8' height='63' fill='#ffd166' opacity='.85'/>`;
+  s+=`<rect x='43' y='36' width='28' height='28' rx='7' fill='#ffd166' stroke='#b45309' stroke-width='2'/>`;
+  s+=`<text x='57' y='56' font-size='20' font-weight='700' text-anchor='middle' fill='#4a3600'>?</text>`;
  }else{
-  s+=`<path d='M14 26 Q14 10 57 10 Q100 10 100 26 Z' fill='#a66e38' stroke='#4a2c18' stroke-width='2'/>`;
-  s+=`<rect x='14' y='24' width='86' height='36' rx='5' fill='#2b180a' stroke='#4a2c18' stroke-width='2'/>`;
-  for(let i=0;i<hid;i++)s+=itemIcon(t,28+(i%4)*19,35+Math.floor(i/4)*15,7.2);
-  s+=`<rect x='12' y='54' width='90' height='22' rx='5' fill='#8a5a2e' stroke='#4a2c18' stroke-width='2'/>`;
-  s+=`<rect x='24' y='54' width='8' height='22' fill='#ffd166' opacity='.85'/><rect x='82' y='54' width='8' height='22' fill='#ffd166' opacity='.85'/>`;
+  s+=`<path d='M14 24 Q14 8 57 8 Q100 8 100 24 Z' fill='#a66e38' stroke='#4a2c18' stroke-width='2'/>`;
+  s+=`<rect x='14' y='22' width='86' height='44' rx='5' fill='#2b180a' stroke='#4a2c18' stroke-width='2'/>`;
+  const dc=hid>8?5:4,dx=hid>8?15:19,dy=hid>8?11:14,dr=hid>8?5.2:6.8;
+  for(let i=0;i<hid;i++)s+=itemIcon(t,26+(i%dc)*dx,31+Math.floor(i/dc)*dy,dr);
+  s+=`<rect x='12' y='62' width='90' height='22' rx='5' fill='#8a5a2e' stroke='#4a2c18' stroke-width='2'/>`;
+  s+=`<rect x='24' y='62' width='8' height='22' fill='#ffd166' opacity='.85'/><rect x='82' y='62' width='8' height='22' fill='#ffd166' opacity='.85'/>`;
  }
  s+=`<rect x='116' y='4' width='178' height='22' rx='8' fill='var(--soft)'/><text x='205' y='19' font-size='13' font-weight='600' text-anchor='middle' fill='currentColor'>Totalt: ${tot} ${OBJ[t].n}</text>`;
- for(let i=0;i<vis;i++)s+=itemIcon(t,134+(i%5)*34,42+Math.floor(i/5)*24,10);
+ const vc=vis>10?6:5,vdx=vis>10?28:34,vdy=vis>10?18:21,vr=vis>10?8:9.5;
+ for(let i=0;i<vis;i++)s+=itemIcon(t,130+(i%vc)*vdx,39+Math.floor(i/vc)*vdy,vr);
  return s+'</svg>';
 }
 
@@ -52,9 +86,15 @@ function nearDblSvg(m){const box=(ox)=>{let s=`<rect x='${ox}' y='4' width='104'
  return`<svg viewBox='0 0 264 62' width='254' role='img' aria-label='Nära dubblor'>${box(4)}${box(116)}<circle cx='242' cy='31' r='13' fill='var(--sun)' stroke='currentColor' stroke-width='1.5'/><text x='242' y='36' font-size='13' font-weight='600' text-anchor='middle' fill='#4a3600'>+1</text></svg>`;
 }
 
-function clockSvg(h24,m){
+function clockSvg(h24,m,showSlice=false){
  const h=h24%12||12,day=h24>=6&&h24<18;
  const L=(d,l,w)=>`<line x1="52" y1="52" x2="${52+l*Math.sin(d*Math.PI/180)}" y2="${52-l*Math.cos(d*Math.PI/180)}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/>`;
+ let slice='';
+ if(showSlice){
+  if(m===15)slice=`<path d="M52 52 L52 6 A46 46 0 0 1 98 52 Z" fill="rgba(255,209,102,.55)"/>`;
+  else if(m===30)slice=`<path d="M52 52 L52 6 A46 46 0 0 1 52 98 Z" fill="rgba(47,143,131,.25)"/>`;
+  else if(m===45)slice=`<path d="M52 52 L6 52 A46 46 0 0 1 52 6 Z" fill="rgba(239,111,154,.42)"/>`;
+ }
  let t='';
  for(let i=1;i<=12;i++){const d=i*30*Math.PI/180;t+=`<text x="${52+36*Math.sin(d)}" y="${55.5-36*Math.cos(d)}" font-size="9" font-weight="600" text-anchor="middle" fill="currentColor">${i}</text>`}
  const sky=day
@@ -67,10 +107,10 @@ function clockSvg(h24,m){
     <circle cx="149" cy="37" r="12" fill="#1e293b"/>
     <circle cx="163" cy="27" r="1.8" fill="#fff"/><circle cx="123" cy="30" r="1.5" fill="#fff"/><circle cx="161" cy="54" r="1.5" fill="#fff"/>
     <text x="144" y="81" font-size="13" font-weight="600" text-anchor="middle" fill="#fde047">Natt</text>`;
- return`<svg viewBox="0 0 188 104" width="276" role="img" aria-label="Analog klocka, ${day?'dag':'natt'}"><circle cx="52" cy="52" r="46" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${t}${L((h%12+m/60)*30,21,4)}${L(m*6,33,2.5)}<circle cx="52" cy="52" r="3" fill="currentColor"/>${sky}</svg>`;
+ return`<svg viewBox="0 0 188 104" width="276" role="img" aria-label="Analog klocka, ${day?'dag':'natt'}"><circle cx="52" cy="52" r="46" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${slice}${t}${L((h%12+m/60)*30,21,4)}${L(m*6,33,2.5)}<circle cx="52" cy="52" r="3" fill="currentColor"/>${sky}</svg>`;
 }
 
-/* --- PENGAR & VÄXEL (SVENSKA MYNT) --- */
+/* --- PENGAR & VÄXEL (SVENSKA MYNT & SEDLAR) --- */
 const KIOSK_ITEMS=[
  {n:'ett äpple',em:'🍎',p:4},
  {n:'en banan',em:'🍌',p:5},
@@ -79,15 +119,24 @@ const KIOSK_ITEMS=[
  {n:'en festis',em:'🧃',p:8},
  {n:'en glass',em:'🍦',p:12},
  {n:'en munk',em:'🍩',p:14},
- {n:'en tårtbit',em:'🍰',p:15}
+ {n:'en tårtbit',em:'🍰',p:15},
+ {n:'en målarbok',em:'📘',p:24},
+ {n:'en liten nalle',em:'🧸',p:35}
 ];
 
-function coinSvg(v,cx,cy){
+function moneyPieceSvg(v,cx,cy){
+ if(v>=20){
+  const is50=v===50,bg=is50?'#fed7aa':'#e9d5ff',bd=is50?'#c2410c':'#7e22ce',tx=is50?'#7c2d12':'#4c1d95';
+  return`<rect x='${cx-22}' y='${cy-13}' width='44' height='28' rx='5' fill='rgba(0,0,0,.12)'/>
+   <rect x='${cx-22}' y='${cy-15}' width='44' height='28' rx='5' fill='${bg}' stroke='${bd}' stroke-width='2'/>
+   <rect x='${cx-18}' y='${cy-11}' width='36' height='20' rx='3' fill='none' stroke='${bd}' stroke-width='1' opacity='.45'/>
+   <text x='${cx}' y='${cy+4}' font-size='13' font-weight='700' text-anchor='middle' fill='${tx}'>${v}</text>`;
+ }
  const cfg={
-  1:{r:15,bg:'#d97706',bd:'#92400e',tx:'#fff',fs:13},
-  2:{r:17,bg:'#c26d1f',bd:'#78350f',tx:'#fff',fs:14},
-  5:{r:19,bg:'#facc15',bd:'#a16207',tx:'#422006',fs:15},
-  10:{r:20,bg:'#fde047',bd:'#ca8a04',tx:'#422006',fs:14}
+  1:{r:14,bg:'#d97706',bd:'#92400e',tx:'#fff',fs:12},
+  2:{r:16,bg:'#c26d1f',bd:'#78350f',tx:'#fff',fs:13},
+  5:{r:18,bg:'#facc15',bd:'#a16207',tx:'#422006',fs:14},
+  10:{r:19,bg:'#fde047',bd:'#ca8a04',tx:'#422006',fs:13}
  }[v]||{r:16,bg:'#facc15',bd:'#a16207',tx:'#422006',fs:13};
  return`<circle cx='${cx}' cy='${cy+2}' r='${cfg.r}' fill='rgba(0,0,0,.15)'/>
   <circle cx='${cx}' cy='${cy}' r='${cfg.r}' fill='${cfg.bg}' stroke='${cfg.bd}' stroke-width='2.2'/>
@@ -96,26 +145,26 @@ function coinSvg(v,cx,cy){
 }
 
 function coinsRowSvg(coins,lbl=''){
- const step=46,W=Math.max(150,coins.length*step+24),H=lbl?76:56;
- let s=`<svg viewBox='0 0 ${W} ${H}' width='${Math.min(310,W*1.15)}' style='display:block;margin:4px auto;background:var(--soft);border-radius:16px;border:2px solid rgba(47,143,131,.25)' role='img' aria-label='${coins.join(' kr, ')} kr'>`;
+ const step=coins.some(v=>v>=20)?52:45,W=Math.max(160,coins.length*step+24),H=lbl?76:56;
+ let s=`<svg viewBox='0 0 ${W} ${H}' width='${Math.min(310,W*1.12)}' style='display:block;margin:4px auto;background:var(--soft);border-radius:16px;border:2px solid rgba(47,143,131,.25)' role='img' aria-label='${coins.join(' kr, ')} kr'>`;
  if(lbl)s+=`<text x='${W/2}' y='16' font-size='12' font-weight='600' text-anchor='middle' fill='currentColor'>${lbl}</text>`;
  const cy=lbl?46:28,ox=(W-(coins.length-1)*step)/2;
- coins.forEach((v,i)=>s+=coinSvg(v,ox+i*step,cy));
+ coins.forEach((v,i)=>s+=moneyPieceSvg(v,ox+i*step,cy));
  return s+'</svg>';
 }
 
 function priceCardSvg(item,coins){
  const hasCoins=coins&&coins.length>0;
- const W=hasCoins?290:180;
- let s=`<svg viewBox='0 0 ${W} 86' width='${hasCoins?286:176}' style='display:block;margin:4px auto;background:var(--soft);border-radius:18px;border:2px solid rgba(47,143,131,.25)' role='img' aria-label='${item.n} ${item.p} kr'>`;
+ const W=hasCoins?296:180;
+ let s=`<svg viewBox='0 0 ${W} 86' width='${hasCoins?290:176}' style='display:block;margin:4px auto;background:var(--soft);border-radius:18px;border:2px solid rgba(47,143,131,.25)' role='img' aria-label='${item.n} ${item.p} kr'>`;
  s+=`<rect x='10' y='10' width='112' height='66' rx='14' fill='var(--card)' stroke='var(--acc)' stroke-width='2'/>`;
  s+=`<text x='38' y='54' font-size='34' text-anchor='middle'>${item.em}</text>`;
  s+=`<rect x='62' y='24' width='50' height='36' rx='10' fill='var(--sun)' stroke='#c98a00' stroke-width='1.8'/>`;
  s+=`<text x='87' y='47' font-size='16' font-weight='700' text-anchor='middle' fill='#4a3600'>${item.p} kr</text>`;
  if(hasCoins){
-  s+=`<text x='206' y='21' font-size='12' font-weight='600' text-anchor='middle' fill='currentColor'>Dina mynt:</text>`;
-  const step=Math.min(44,148/Math.max(1,coins.length)),ox=206-(coins.length-1)*step/2;
-  coins.forEach((v,i)=>s+=coinSvg(v,ox+i*step,52));
+  s+=`<text x='209' y='21' font-size='12' font-weight='600' text-anchor='middle' fill='currentColor'>Dina pengar:</text>`;
+  const step=Math.min(48,150/Math.max(1,coins.length)),ox=209-(coins.length-1)*step/2;
+  coins.forEach((v,i)=>s+=moneyPieceSvg(v,ox+i*step,52));
  }
  return s+'</svg>';
 }
@@ -132,15 +181,32 @@ function twoItemsSvg(a,b){
  </svg>`;
 }
 
+function changeLineSvg(from,to,done){
+ const diff=to-from,mid=(from<10&&to>10)?10:(from<20&&to>20)?20:null;
+ let s=`<svg viewBox='0 0 300 78' width='290' style='display:block;margin:4px auto;background:var(--soft);border-radius:14px' role='img' aria-label='Växeltallinje från ${from} till ${to}'>`;
+ s+=`<line x1='34' y1='52' x2='266' y2='52' stroke='currentColor' stroke-width='2.5'/>`;
+ const dot=(x,lbl,col)=>`<circle cx='${x}' cy='52' r='6' fill='${col}'/><text x='${x}' y='70' font-size='12' font-weight='700' text-anchor='middle' fill='currentColor'>${lbl} kr</text>`;
+ const arc=(x1,x2,lbl,col)=>{const xm=(x1+x2)/2;return`<path d='M${x1} 49 Q${xm} 14 ${x2} 49' fill='none' stroke='${col}' stroke-width='2.5'/><polygon points='${x2},49 ${x2-6},43 ${x2-5},50' fill='${col}'/><text x='${xm}' y='22' font-size='12' font-weight='700' text-anchor='middle' fill='${col}'>${lbl}</text>`};
+ if(mid){
+  const mx=150;
+  s+=arc(34,mx,'+'+(mid-from)+' kr','var(--acc)')+arc(mx,266,'+'+(to-mid)+' kr','var(--pink)');
+  s+=dot(34,from,'var(--acc)')+dot(mx,mid,'var(--sun)')+dot(266,to,'var(--ok)');
+ }else{
+  s+=arc(34,266,done?`+${diff} kr`:'+? kr','var(--pink)');
+  s+=dot(34,from,'var(--acc)')+dot(266,to,'var(--ok)');
+ }
+ return s+'</svg>';
+}
+
 function makeCoins(sum){
  const res=[];let r=sum;
- for(const c of [10,5,2,1])while(r>=c){res.push(c);r-=c}
+ for(const c of [50,20,10,5,2,1])while(r>=c){res.push(c);r-=c}
  return res;
 }
 
 const nearKr=ans=>{
  const o=new Set([ans]);
- for(const d of shuf([1,-1,2,-2,3,5,-5]))if(o.size<4&&ans+d>=1)o.add(a+d);
+ for(const d of shuf([1,-1,2,-2,3,5,-5,10,-10]))if(o.size<4&&ans+d>=1)o.add(ans+d);
  return shuf([...o]).map(x=>x+' kr');
 };
 
@@ -187,31 +253,44 @@ function howBox(q,done){const w=q.how;if(!w)return'';let v='',tx='',tip='';
   else if(x===y&&x<=9){v=pilesSvg(x);tx=`<b>Dubblor!</b> Två lika stora högar med ${x} i varje: ${x} + ${x} = <b>${res}</b>.`;tip=`Dubblor är superbra hållpunkter att lära sig utantill.`}
   else if(x>=10&&ans<=20){const o1=x-10;v=tfSvg(o1,y,0);tx=`<b>Tänk tiotalet för sig:</b> 10 + (${o1} + ${y}) = 10 + ${o1+y} = <b>${res}</b>.`;tip=`Visa att tiotalet (10) ligger kvar medan ni lägger ihop entalen ${o1} och ${y}.`}
   else{const bg=Math.max(x,y),sm=Math.min(x,y);v=tfSvg(bg,sm,0);tx=`Börja på det största talet (<b>${bg}</b>) och lägg till <b>${sm}</b> prickar i tiobrädan → <b>${res}</b>.`;tip=`Uppmuntra henne att börja från ${bg} i stället för att räkna om från 1.`}}
- else if(w.t==='sub'){const{x,y}=w,ans=x-y,res=done?ans:'?';v=nlSvg(x,y,ans,done);
+ else if(w.t==='sub'){const{x,y}=w,ans=x-y,res=done?ans:'?';v=nlSvg(x,y,ans,done)+bondSvg(x,y,ans,2,done);
   if(x>10&&ans<10){const t1=x-10,t2=y-t1;tx=`<b>Mellanlanda på 10!</b> Hoppa först bakåt <b>${t1}</b> steg från ${x} till 10. Hoppa sedan <b>${t2}</b> steg till → <b>${res}</b>.`;tip=`Dela upp hoppet vid 10: "Hur många steg är det från ${x} ner till 10?"`}
   else if(x===10){tx=`<b>Tiokompisar!</b> 10 minus <b>${y}</b> ger tiokompisen <b>${res}</b> (eftersom ${y} + ${ans} = 10).`;tip=`Koppla ihop plus och minus: "Vilken tiokompis har ${y}?"`}
   else{tx=`Börja på <b>${x}</b> på tallinjen och hoppa <b>${y}</b> steg bakåt → <b>${res}</b>.`;tip=`Peka på ${x} på tallinjen och räkna hoppen bakåt tillsammans.`}}
- else if(w.t==='tun'){v=tunnelSvg(w.tot,w.vis,w.obj,done);tx=`Det finns <b>${w.tot}</b> ${OBJ[w.obj].n} totalt och <b>${w.vis}</b> syns utanför. Inne i skattkistan gömmer sig <b>${done?w.tot-w.vis:'?'}</b> stycken.`;tip=`Fråga: "Hur många fattas från ${w.vis} upp till ${w.tot}?" (Subtraktion som del–helhet).`}
- else if(w.t==='mul'){const{g,per,miss,obj='coin',pirate}=w,tot=g*per,res=done?(miss?g:tot):'?';v=groupRowSvg(obj,g,per);
-  tx=miss?`Räkna hur många grupper med <b>${per}</b> ${OBJ[obj].n} som blir <b>${tot}</b> tillsammans → <b>${res}</b> grupper.`:`<b>${g} grupper</b> med <b>${per}</b> ${OBJ[obj].n} i varje: ${Array(g).fill(per).join(' + ')} = <b>${res}</b>.`;
-  tip=pirate?`Talen du multiplicerar (${g} och ${per}) kallas för <b>faktorer</b>, och svaret (${tot}) kallas <b>produkt</b>.`:`Använd ordet "grupper": "${g} grupper med ${per} i varje" så kopplas gånger ihop med plus.`}
+ else if(w.t==='tun'){v=tunnelSvg(w.tot,w.vis,w.obj,done)+bondSvg(w.tot,w.vis,w.tot-w.vis,2,done);tx=`Helheten är <b>${w.tot}</b> ${OBJ[w.obj].n} och <b>${w.vis}</b> syns utanför. Inne i skattkistan gömmer sig <b>${done?w.tot-w.vis:'?'}</b> stycken.`;tip=`Fråga: "Hur många fattas från ${w.vis} upp till ${w.tot}?" (Subtraktion som del–helhet).`}
+ else if(w.t==='mul'){const{g,per,miss,obj='coin',pirate,flip}=w,tot=g*per,res=done?(miss?g:tot):'?';
+  const r=flip?per:g,c=flip?g:per;
+  v=arraySvg(g,per,!!flip)+`<button type='button' class='small' style='margin:2px 0 6px;padding:6px 12px;min-height:38px;background:var(--sun);color:#4a3600;font-weight:600' onclick='R.qs[R.i].how.flip=!R.qs[R.i].how.flip;render()'>🔄 Vänd rutnätet (${r}·${c} ↔ ${c}·${r})</button>`;
+  tx=miss
+   ?`Räkna hur många rader med <b>${per}</b> i varje som blir <b>${tot}</b> rutor tillsammans → <b>${res}</b>.`
+   :(flip?`<b>Vänt rutnät (kommutativa lagen)!</b> ${per} rader med ${g} i varje ger exakt lika många som ${g} · ${per} = <b>${res}</b>.`:`<b>${g} rader</b> med <b>${per}</b> i varje: ${Array(g).fill(per).join(' + ')} = <b>${res}</b>.`);
+  tip=pirate?`Talen du multiplicerar (${g} och ${per}) kallas för <b>faktorer</b>, och svaret (${tot}) kallas <b>produkt</b>. Tryck på ”Vänd rutnätet” för att se att ordningen inte ändrar svaret!`:`Tryck på ”Vänd rutnätet” tillsammans – att se att 3·4 och 4·3 har lika många prickar halverar antalet tabeller att lära sig!`}
  else if(w.t==='place'){v=rodsSvg(w.tens,w.ones);tx=`Talet <b>${w.n}</b> består av <b>${w.tens}</b> tiostav${w.tens>1?'ar':''} (tiotal) och <b>${w.ones}</b> lös${w.ones!==1?'a':''} prick${w.ones!==1?'ar':''} (ental).`;tip=`Peka på siffrorna i ${w.n}: första siffran visar tiostavarna, andra visar entalen.`}
  else if(w.t==='hd'){v=pilesSvg(w.h);tx=w.mode==='dbl'?`<b>Dubbelt</b> så mycket som ${w.h} är två lika stora högar med ${w.h} i varje: ${w.h} + ${w.h} = <b>${done?w.h*2:'?'}</b>.`:`Dela <b>${w.h*2}</b> i två lika stora högar. I varje hög hamnar <b>${done?w.h:'?'}</b>.`;tip=`Jämför med att dela rättvist i två lika stora högar.`}
  else if(w.t==='frac'){tx=`Cirkeln är delad i <b>${w.p}</b> lika stora delar och <b>${w.s}</b> av dem är färgade → <b>${done?w.a:'?'}</b>.`;tip=`Räkna först hur många delar hela cirkeln är delad i, och sedan hur många som är färgade.`}
+ else if(w.t==='fracset'){v=groupRowSvg(w.obj,w.den,w.per,true);tx=`Dela upp alla <b>${w.tot}</b> ${OBJ[w.obj].n} i <b>${w.den} lika stora högar</b>. I den gula högen (en ${w.den===2?'halv':w.den===3?'tredjedel':'fjärdedel'}) ligger <b>${done?w.per:'?'}</b> stycken.`;tip=`Tänk rättvis delning: "Om ${w.den} kompisar delar lika på ${w.tot} ${OBJ[w.obj].n}, hur många får var och en?"`}
  else if(w.t==='seq'){tx=`Varje steg ${w.dn?'minskar':'ökar'} med <b>${w.d}</b>. ${w.f2} ${w.dn?'−':'+'} ${w.d} = <b>${done?w.f3:'?'}</b>.`;tip=`Fråga: "Hur mycket hoppar vi mellan ${w.f0} och ${w.f1}?"`}
- else if(w.t==='open'){const kn=w.w===0?w.b:w.a,ans=w.w===0?w.a:w.b;tx=`Helheten är <b>${w.c}</b> och den ena delen är <b>${kn}</b>. Det som fattas upp till ${w.c} är <b>${done?ans:'?'}</b>.`;tip=`Tänk delar och helhet: vad fattas för att nå upp till ${w.c}?`}
+ else if(w.t==='open'){const kn=w.w===0?w.b:w.a,ans=w.w===0?w.a:w.b;v=bondSvg(w.c,w.a,w.b,w.w===0?1:2,done);tx=`Helheten är <b>${w.c}</b> och den ena delen är <b>${kn}</b>. Det som fattas upp till ${w.c} är <b>${done?ans:'?'}</b>.`;tip=`Tänk delar och helhet: vad fattas för att nå upp till ${w.c}?`}
+ else if(w.t==='geo'){v=w.vis||'';tx=w.tx;tip=w.tip}
+ else if(w.t==='sym'){v=w.vis||'';tx=w.tx;tip=w.tip}
  else if(w.t==='clock'){
-  const h12=w.h%12||12,res=done?w.a:'?',hh=String(w.h).padStart(2,'0');
+  const h12=w.h%12||12,nx12=(w.h+1)%12||12,res=done?w.a:'?',hh=String(w.h).padStart(2,'0');
+  v=clockSvg(w.h,w.m,true);
+  let mRule='';
+  if(w.m===0)mRule=`långa visaren pekar rakt upp på <b>12</b> (hel timme, <b>:00</b>)`;
+  else if(w.m===15)mRule=`långa visaren pekar på <b>3</b> – den gula tårtbiten är en fjärdedels timme (<b>15 min = kvart över</b>, <b>:15</b>)`;
+  else if(w.m===30)mRule=`långa visaren pekar rakt ner på <b>6</b> – ett halvt varv (<b>30 min = halv</b>, <b>:30</b>)`;
+  else mRule=`långa visaren pekar på <b>9</b> – det är en fjärdedel kvar till nästa hela timme (<b>45 min = kvart i ${nx12}</b>, <b>:45</b>). Timvisaren är nästan framme vid ${nx12}, men klockan är fortfarande på timme <b>${hh}</b>`;
   let rule='';
-  if(w.h>=13&&w.h<=17)rule=`<b>Solen (☀️ Dag)</b> visar att det är eftermiddag. Då lägger vi till 12: <b>12 + ${h12} = ${hh}</b>`;
-  else if(w.h>=6&&w.h<=12)rule=`<b>Solen (☀️ Dag)</b> visar att det är förmiddag eller mitt på dagen, så timmen heter <b>${hh}</b>`;
-  else if(w.h>=18&&w.h<=23)rule=`<b>Månen (🌙 Natt)</b> visar att det är kväll. Då lägger vi till 12: <b>12 + ${h12} = ${hh}</b>`;
-  else if(w.h===0)rule=`<b>Månen (🌙 Natt)</b> visar att det är midnatt, då börjar dygnet om på <b>00</b>`;
-  else rule=`<b>Månen (🌙 Natt)</b> visar att det är mitt i natten, så vi skriver <b>${hh}</b>`;
-  tx=`Korta visaren pekar på <b>${h12}</b> och långa visaren pekar rakt ${w.m===0?'upp på <b>12</b> (hel timme, :00)':'ner på <b>6</b> (halv, :30)'}. ${rule} → <b>${res}</b>.`;
-  tip=`Använd knepet "+ 12" när visaren passerat lunch (13–17 på dagen) och på kvällen (18–23 med måne)!`;
+  if(w.h>=13&&w.h<=17)rule=`<b>Solen (☀️ Dag)</b> visar eftermiddag (+12): <b>12 + ${h12} = ${hh}</b>`;
+  else if(w.h>=6&&w.h<=12)rule=`<b>Solen (☀️ Dag)</b> visar förmiddag/mitt på dagen, så timmen heter <b>${hh}</b>`;
+  else if(w.h>=18&&w.h<=23)rule=`<b>Månen (🌙 Natt)</b> visar kväll (+12): <b>12 + ${h12} = ${hh}</b>`;
+  else if(w.h===0)rule=`<b>Månen (🌙 Natt)</b> visar midnatt, då heter timmen <b>00</b>`;
+  else rule=`<b>Månen (🌙 Natt)</b> visar natt, så timmen heter <b>${hh}</b>`;
+  tx=`Korta visaren visar timmen (<b>${h12}</b>) och ${mRule}. ${rule} → <b>${res}</b>.`;
+  tip=`Vid kvart i (:45) brukar många vilja skriva nästa timme – peka på den rosa tårtbiten som visar att det fortfarande fattas 15 minuter till ${String((w.h+1)%24).padStart(2,'0')}:00!`;
  }
- else if(w.t==='money'){v=w.vis||'';tx=w.tx;tip=w.tip}
+ else if(w.t==='money'){v=w.visFn?w.visFn(done):(w.vis||'');tx=w.tx;tip=w.tip}
  else if(w.t==='sv'){
   const boxHtml=w.boxes.map(b=>{
    const multi=b.length>1,show=done?b:(multi?'?':b);
@@ -239,6 +318,53 @@ function howBox(q,done){const w=q.how;if(!w)return'';let v='',tx='',tip='';
  return`<div class='how'>${v}<p>${tx}</p><button class='small' style='padding:6px 12px;min-height:38px;background:var(--card)' onclick="say('${plain.replace(/'/g,'')}')">🔊 Läs förklaringen</button><div class='tip'>💬 <b>Tips till vuxen:</b> ${tip}</div></div>`;
 }
 
+/* --- GEOMETRI & SYMMETRI (LGR22 ÅK 1-3) --- */
+const GEO_SHAPES=[
+ {n:'en triangel',corners:3,sides:3,
+  svg:`<svg viewBox='0 0 140 110' width='136'><polygon points='70,14 122,94 18,94' fill='#ffd166' stroke='#23403b' stroke-width='3' stroke-linejoin='round'/></svg>`,
+  vSvg:`<svg viewBox='0 0 140 110' width='136'><polygon points='70,14 122,94 18,94' fill='#ffd166' stroke='#23403b' stroke-width='3' stroke-linejoin='round'/><circle cx='70' cy='14' r='6' fill='#ef6f9a'/><circle cx='122' cy='94' r='6' fill='#ef6f9a'/><circle cx='18' cy='94' r='6' fill='#ef6f9a'/></svg>`,
+  tx:'En <b>triangel</b> har <b>3 hörn</b> (markerade i rosa) och <b>3 raka sidor</b>.'},
+ {n:'en kvadrat',corners:4,sides:4,
+  svg:`<svg viewBox='0 0 140 110' width='136'><rect x='34' y='19' width='72' height='72' fill='#5cc8b9' stroke='#23403b' stroke-width='3'/></svg>`,
+  vSvg:`<svg viewBox='0 0 140 110' width='136'><rect x='34' y='19' width='72' height='72' fill='#5cc8b9' stroke='#23403b' stroke-width='3'/><circle cx='34' cy='19' r='6' fill='#ef6f9a'/><circle cx='106' cy='19' r='6' fill='#ef6f9a'/><circle cx='34' cy='91' r='6' fill='#ef6f9a'/><circle cx='106' cy='91' r='6' fill='#ef6f9a'/></svg>`,
+  tx:'En <b>kvadrat</b> har <b>4 hörn</b> och <b>4 lika långa sidor</b>.'},
+ {n:'en rektangel',corners:4,sides:4,
+  svg:`<svg viewBox='0 0 140 110' width='136'><rect x='16' y='28' width='108' height='54' fill='#ef6f9a' stroke='#23403b' stroke-width='3'/></svg>`,
+  vSvg:`<svg viewBox='0 0 140 110' width='136'><rect x='16' y='28' width='108' height='54' fill='#ef6f9a' stroke='#23403b' stroke-width='3'/><circle cx='16' cy='28' r='6' fill='#ffd166'/><circle cx='124' cy='28' r='6' fill='#ffd166'/><circle cx='16' cy='82' r='6' fill='#ffd166'/><circle cx='124' cy='82' r='6' fill='#ffd166'/></svg>`,
+  tx:'En <b>rektangel</b> har <b>4 hörn</b> och <b>4 sidor</b> där motstående sidor är lika långa.'},
+ {n:'en cirkel',corners:0,sides:0,
+  svg:`<svg viewBox='0 0 140 110' width='136'><circle cx='70' cy='55' r='38' fill='#a78bfa' stroke='#23403b' stroke-width='3'/></svg>`,
+  vSvg:`<svg viewBox='0 0 140 110' width='136'><circle cx='70' cy='55' r='38' fill='#a78bfa' stroke='#23403b' stroke-width='3'/><circle cx='70' cy='55' r='4' fill='#fff'/></svg>`,
+  tx:'En <b>cirkel</b> är helt rund och har <b>0 hörn</b>.'},
+ {n:'ett klot',corners:0,sides:0,
+  svg:`<svg viewBox='0 0 140 110' width='136'><circle cx='70' cy='55' r='38' fill='#38bdf8' stroke='#23403b' stroke-width='3'/><ellipse cx='70' cy='55' rx='38' ry='13' fill='none' stroke='#fff' stroke-width='2' stroke-dasharray='5 4'/><circle cx='57' cy='40' r='7' fill='#fff' opacity='.55'/></svg>`,
+  vSvg:`<svg viewBox='0 0 140 110' width='136'><circle cx='70' cy='55' r='38' fill='#38bdf8' stroke='#23403b' stroke-width='3'/><ellipse cx='70' cy='55' rx='38' ry='13' fill='none' stroke='#fff' stroke-width='2' stroke-dasharray='5 4'/></svg>`,
+  tx:'Ett <b>klot</b> är ett tredimensionellt (3D) föremål som är runt åt alla håll – precis som en fotboll eller jordglob!'},
+ {n:'en kub',corners:8,sides:6,
+  svg:`<svg viewBox='0 0 140 110' width='136'><polygon points='42,36 86,36 86,80 42,80' fill='#fbbf24' stroke='#23403b' stroke-width='2.5'/><polygon points='42,36 62,20 106,20 86,36' fill='#fde68a' stroke='#23403b' stroke-width='2.5'/><polygon points='86,36 106,20 106,64 86,80' fill='#f59e0b' stroke='#23403b' stroke-width='2.5'/></svg>`,
+  vSvg:`<svg viewBox='0 0 140 110' width='136'><polygon points='42,36 86,36 86,80 42,80' fill='#fbbf24' stroke='#23403b' stroke-width='2.5'/><polygon points='42,36 62,20 106,20 86,36' fill='#fde68a' stroke='#23403b' stroke-width='2.5'/><polygon points='86,36 106,20 106,64 86,80' fill='#f59e0b' stroke='#23403b' stroke-width='2.5'/></svg>`,
+  tx:'En <b>kub</b> är en 3D-kropp med 6 lika stora kvadratiska sidor och 8 hörn – precis som en tärning!'},
+ {n:'en cylinder',corners:0,sides:2,
+  svg:`<svg viewBox='0 0 140 110' width='136'><rect x='42' y='28' width='56' height='54' fill='#4caf7a' stroke='#23403b' stroke-width='2.5'/><ellipse cx='70' cy='82' rx='28' ry='10' fill='#4caf7a' stroke='#23403b' stroke-width='2.5'/><ellipse cx='70' cy='28' rx='28' ry='10' fill='#86efac' stroke='#23403b' stroke-width='2.5'/></svg>`,
+  vSvg:`<svg viewBox='0 0 140 110' width='136'><rect x='42' y='28' width='56' height='54' fill='#4caf7a' stroke='#23403b' stroke-width='2.5'/><ellipse cx='70' cy='82' rx='28' ry='10' fill='#4caf7a' stroke='#23403b' stroke-width='2.5'/><ellipse cx='70' cy='28' rx='28' ry='10' fill='#86efac' stroke='#23403b' stroke-width='2.5'/></svg>`,
+  tx:'En <b>cylinder</b> är en 3D-kropp med två platta runda ändar och en rund mantelyta – som en konservburk eller hushållsrulle!'}
+];
+
+const SYM_CASES=[
+ {ok:true,
+  svg:`<svg viewBox='0 0 160 110' width='154'><ellipse cx='58' cy='42' rx='24' ry='16' fill='#ef6f9a'/><ellipse cx='102' cy='42' rx='24' ry='16' fill='#ef6f9a'/><ellipse cx='62' cy='68' rx='18' ry='13' fill='#ffd166'/><ellipse cx='98' cy='68' rx='18' ry='13' fill='#ffd166'/><rect x='77' y='26' width='6' height='56' rx='3' fill='#23403b'/><line x1='80' y1='8' x2='80' y2='102' stroke='#2f8f83' stroke-width='3' stroke-dasharray='6 4'/></svg>`,
+  tx:'<b>Ja!</b> Fjärilens vänstra och högra vingar är exakta spegelbilder av varandra längs symmetrilinjen.'},
+ {ok:true,
+  svg:`<svg viewBox='0 0 160 110' width='154'><path d='M80 90 C30 60 30 22 60 22 C72 22 80 32 80 32 C80 32 88 22 100 22 C130 22 130 60 80 90 Z' fill='#ef4444'/><line x1='80' y1='8' x2='80' y2='102' stroke='#2f8f83' stroke-width='3' stroke-dasharray='6 4'/></svg>`,
+  tx:'<b>Ja!</b> Om du viker hjärtat längs den streckade linjen hamnar halvorna exakt ovanpå varandra.'},
+ {ok:false,
+  svg:`<svg viewBox='0 0 160 110' width='154'><rect x='46' y='24' width='34' height='62' fill='#38bdf8'/><polygon points='80,24 126,86 80,86' fill='#fbbf24'/><line x1='80' y1='8' x2='80' y2='102' stroke='#2f8f83' stroke-width='3' stroke-dasharray='6 4'/></svg>`,
+  tx:'<b>Nej!</b> Vänstra sidan är en rektangel och högra sidan är en triangel – de är inte spegelbilder.'},
+ {ok:false,
+  svg:`<svg viewBox='0 0 160 110' width='154'><circle cx='58' cy='42' rx='20' r='20' fill='#4caf7a'/><rect x='80' y='52' width='36' height='32' rx='6' fill='#4caf7a'/><line x1='80' y1='8' x2='80' y2='102' stroke='#2f8f83' stroke-width='3' stroke-dasharray='6 4'/></svg>`,
+  tx:'<b>Nej!</b> Halvorna sitter på olika höjd och har olika form, så linjen är inte en symmetrilinje.'}
+];
+
 function aq(l){const up=rnd(2),a=up?l:l.toLowerCase(),c=up?l.toLowerCase():l,lo=c===c.toLowerCase(),o=new Set([c]),cf=CF[c.toLowerCase()];if(cf)o.add(lo?cf:cf.toUpperCase());for(const x of shuf(AL.filter(z=>z!==l)))if(o.size<4)o.add(lo?x.toLowerCase():x);
  return{q:up?'Vilken liten bokstav hör ihop med den stora?':'Vilken stor bokstav hör ihop med den lilla?',v:`<div style='font-size:90px;font-weight:600;text-align:center'>${a}</div>`,o:shuf([...o]),a:c,l};
 }
@@ -262,33 +388,38 @@ function pickFact(k,bank){if(!DECK[k]||!DECK[k].length)DECK[k]=shuf(bank.slice()
 const near=(a)=>{const o=new Set([a]);for(const d of shuf([1,-1,2,-2,3,10,-10]))if(o.size<4&&a+d>=0)o.add(a+d);return shuf([...o])};
 const GEN={
  klockan(){
-  const f=(h,m)=>String(h).padStart(2,'0')+':'+(m?'30':'00'),h=rnd(24),m=[0,30][rnd(2)],a=f(h,m);
+  const mins=[0,15,30,45];
+  const f=(h,m)=>String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'),h=rnd(24),m=mins[rnd(4)],a=f(h,m);
   const o=new Set([a,f((h+12)%24,m)]);
-  while(o.size<4)o.add(f(rnd(24),[0,30][rnd(2)]));
-  return{q:'Vad är klockan? (24-timmarsklocka)',v:clockSvg(h,m),o:shuf([...o]),a,how:{t:'clock',h,m,a}};
+  if(m===45)o.add(f((h+1)%24,45));
+  if(m===15)o.add(f(h,45));
+  while(o.size<4)o.add(f(rnd(24),mins[rnd(4)]));
+  return{q:'Vad är klockan? (24-timmarsklocka)',v:clockSvg(h,m,false),o:shuf([...o]),a,how:{t:'clock',h,m,a}};
  },
  money(){
   const k=rnd(4);
   if(k===0){
-   const n=3+rnd(3),coins=Array.from({length:n},()=>[1,2,5,10][rnd(4)]);
+   const useBill=rnd(2),coins=useBill
+    ?[[20,5,2],[20,10,5],[50,10,5],[20,20,5,1],[50,20,2]][rnd(5)]
+    :Array.from({length:3+rnd(3)},()=>[1,2,5,10][rnd(4)]);
    const sum=coins.reduce((s,x)=>s+x,0),sorted=[...coins].sort((a,b)=>b-a);
    return{q:'Hur mycket pengar ligger på bordet?',v:coinsRowSvg(coins),o:nearKr(sum),a:sum+' kr',
-    how:{t:'money',vis:coinsRowSvg(sorted,'Från störst till minst:'),tx:`Börja med de största mynten först: <b>${sorted.join(' + ')} = ${sum} kr</b>.`,tip:'Lär henne att alltid räkna de största mynten (10 kr och 5 kr) först!'}};
+    how:{t:'money',vis:coinsRowSvg(sorted,'Från störst till minst:'),tx:`Börja med de största sedlarna och mynten först: <b>${sorted.join(' + ')} = ${sum} kr</b>.`,tip:'Lär henne att alltid räkna de största valörerna (50 kr, 20 kr, 10 kr) först!'}};
   }
   if(k===1){
    const item=KIOSK_ITEMS[rnd(KIOSK_ITEMS.length)];
-   const have=Math.max(1,item.p-(1+rnd(Math.min(6,item.p-1))));
+   const have=Math.max(1,item.p-(1+rnd(Math.min(8,item.p-1))));
    const diff=item.p-have,coins=makeCoins(have);
    return{q:`Du vill köpa ${item.n} för ${item.p} kr. Hur många kronor fattas?`,v:priceCardSvg(item,coins),o:nearKr(diff),a:diff+' kr',
-    how:{t:'money',vis:coinsRowSvg(makeCoins(diff),'Mynten som fattas:'),tx:`Du har <b>${have} kr</b> i handen och varan kostar <b>${item.p} kr</b>. ${item.p} − ${have} = <b>${diff} kr</b> fattas.`,tip:`Räkna uppåt tillsammans från ${have} kr upp till ${item.p} kr!`}};
+    how:{t:'money',visFn:done=>changeLineSvg(have,item.p,done)+coinsRowSvg(makeCoins(diff),'Pengar som fattas:'),tx:`Du har <b>${have} kr</b> och varan kostar <b>${item.p} kr</b>. Räkna uppåt från ${have} till ${item.p}: <b>${diff} kr</b> fattas.`,tip:`Använd växeltallinjen och räkna uppåt tillsammans från ${have} kr upp till ${item.p} kr!`}};
   }
   if(k===2){
    const item=KIOSK_ITEMS[rnd(KIOSK_ITEMS.length)];
-   const pay=item.p<10?10:20,back=pay-item.p,payCoins=pay===10?[10]:[10,10];
+   const pay=item.p<10?10:item.p<20?20:50,back=pay-item.p,payCoins=[pay];
    return{q:`Du köper ${item.n} (${item.p} kr) och betalar med ${pay} kr. Hur mycket får du tillbaka i växel?`,v:priceCardSvg(item,payCoins),o:nearKr(back),a:back+' kr',
-    how:{t:'money',vis:coinsRowSvg(makeCoins(back),'Växel tillbaka:'),tx:`Du betalar <b>${pay} kr</b> och varan kostar <b>${item.p} kr</b>. Växeln blir ${pay} − ${item.p} = <b>${back} kr</b>.`,tip:`Tänk tiokompisar: vad fattas från ${item.p} kr upp till ${pay} kr?`}};
+    how:{t:'money',visFn:done=>changeLineSvg(item.p,pay,done)+coinsRowSvg(makeCoins(back),'Växel tillbaka:'),tx:`Räkna uppåt från priset <b>${item.p} kr</b> till <b>${pay} kr</b> på tallinjen → <b>${back} kr</b> tillbaka i växel.`,tip:`Att räkna uppåt från priset till betalningen (och mellanlanda på 10 eller 20) är det säkraste sättet att räkna växel!`}};
   }
-  const pool=shuf(KIOSK_ITEMS.slice(0,6));
+  const pool=shuf(KIOSK_ITEMS.slice(0,8));
   const a=pool[0],b=pool[1],tot=a.p+b.p;
   return{q:`Hur mycket kostar ${a.n} (${a.p} kr) och ${b.n} (${b.p} kr) tillsammans?`,v:twoItemsSvg(a,b),o:nearKr(tot),a:tot+' kr',
    how:{t:'money',vis:coinsRowSvg(makeCoins(tot),'Du kan betala med:'),tx:`Lägg ihop priserna: <b>${a.p} kr + ${b.p} kr = ${tot} kr</b>.`,tip:'Börja på det dyraste priset och lägg till det andra!'}};
@@ -301,7 +432,7 @@ const GEN={
   if(st==='over'){if(rnd(2)){const x=6+rnd(4),y=11-x+rnd(x-1);return{q:story?`Piraten har ${x} ${OBJ[obj].n} och hittar ${y} till. Hur många har piraten nu?`:`${x} + ${y} = ?`,o:near(x+y).map(String),a:String(x+y),how:{t:'add',x,y}}}
    const x=11+rnd(7),y=(x-10)+1+rnd(8-(x-10));return{q:`${x} − ${y} = ?`,o:near(x-y).map(String),a:String(x-y),how:{t:'sub',x,y}}}
   const k=rnd(3);
-  if(k===0){const tot=10,vis=2+rnd(7),ans=tot-vis;return{q:`Det finns ${tot} ${OBJ[obj].n} totalt. ${vis} syns utanför skattkistan. Hur många är gömda inuti?`,v:tunnelSvg(tot,vis,obj,0),o:near(ans).map(String),a:String(ans),how:{t:'tun',tot,vis,obj}}}
+  if(k===0){const tot=[10,12,15,20][rnd(4)],vis=2+rnd(tot-3),ans=tot-vis;return{q:`Det finns ${tot} ${OBJ[obj].n} totalt. ${vis} syns utanför skattkistan. Hur många är gömda inuti?`,v:tunnelSvg(tot,vis,obj,0),o:near(ans).map(String),a:String(ans),how:{t:'tun',tot,vis,obj}}}
   if(k===1){const x=2+rnd(8),y=2+rnd(9);return{q:story?`Du har ${x} ${OBJ[obj].n} och får ${y} till. Hur många ${OBJ[obj].n} har du nu?`:`${x} + ${y} = ?`,o:near(x+y).map(String),a:String(x+y),how:{t:'add',x,y}}}
   const x=6+rnd(13),y=1+rnd(x-2);return{q:story?`Det låg ${x} ${OBJ[obj].n} i korgen, men capybaran åt upp ${y}. Hur många är kvar?`:`${x} − ${y} = ?`,o:near(x-y).map(String),a:String(x-y),how:{t:'sub',x,y}}},
  svenska(){
@@ -351,12 +482,29 @@ const GEN={
   if(k===1){const m=1+rnd(8);return{q:`Räkna grupperna! Hur många ${OBJ[obj].n} blir ${m} · ${t}?`,v:groupRowSvg(obj,m,t),o:near(m*t).map(String),a:String(m*t),how:{t:'mul',g:m,per:t,miss:0,obj}}}
   if(k===2)return{badge:'🏴‍☠️ Piraten har stulit produkten!',q:`Fyll i det som fattas: ${n} · ${t} = ?`,o:near(n*t).map(String),a:String(n*t),how:{t:'mul',g:n,per:t,miss:0,obj,pirate:1}};
   const left=rnd(2);return{badge:'🏴‍☠️ Piraten har stulit en faktor!',q:left?`Vilken faktor saknas? ? · ${t} = ${n*t}`:`Vilken faktor saknas? ${n} · ? = ${n*t}`,o:near(left?n:t).map(String),a:String(left?n:t),how:{t:'mul',g:n,per:t,miss:1,obj,pirate:1}}},
- plan(){const k=rnd(5),N=x=>near(x).map(String);
+ plan(){const k=rnd(8),N=x=>near(x).map(String);
   if(k===0){const t=1+rnd(9),e=rnd(10),n=t*10+e,how={t:'place',n,tens:t,ones:e};return rnd(2)?{q:`Hur många tiotal är det i ${n}?`,o:N(t),a:String(t),how}:{q:`Hur många ental är det i ${n}?`,o:N(e),a:String(e),how}}
   if(k===1){const h=1+rnd(10);return rnd(2)?{q:`Vad är dubbelt så mycket som ${h}?`,o:N(h*2),a:String(h*2),how:{t:'hd',h,mode:'dbl'}}:{q:`Vad är hälften av ${h*2}?`,o:N(h),a:String(h),how:{t:'hd',h,mode:'hlf'}}}
   if(k===2){const W={'1/2':'en halv','1/3':'en tredjedel','2/3':'två tredjedelar','1/4':'en fjärdedel','3/4':'tre fjärdedelar'},p=[2,3,4][rnd(3)];let s=1+rnd(p-1);if(p===4&&s===2)s=3;const a=W[s+'/'+p],o=shuf([a,...shuf(Object.values(W).filter(x=>x!==a)).slice(0,3)]);
    let v=`<svg viewBox='0 0 120 120' width='140' role='img' aria-label='Cirkel i delar'>`;for(let i=0;i<p;i++){const A=-Math.PI/2+i*2*Math.PI/p,B=-Math.PI/2+(i+1)*2*Math.PI/p,P=(g)=>(60+52*Math.cos(g)).toFixed(1)+' '+(60+52*Math.sin(g)).toFixed(1);v+=`<path d='M60 60 L${P(A)} A52 52 0 0 1 ${P(B)} Z' fill='${i<s?'#ef6f9a':'#fff'}' stroke='currentColor' stroke-width='3' stroke-linejoin='round'/>`}
-   return{q:'Hur stor del är färgad?',v:v+'</svg>',o,a,how:{t:'frac',s,p,a}}}
+   return{q:'Hur stor del av cirkeln är färgad?',v:v+'</svg>',o,a,how:{t:'frac',s,p,a}}}
   if(k===3){const d=[1,2,3,5,10][rnd(5)],dn=rnd(2),s=dn?45+rnd(10):rnd(10),f=i=>s+(dn?-1:1)*d*i;return{q:`Vilket tal saknas? ${f(0)}, ${f(1)}, ${f(2)}, __, ${f(4)}`,o:N(f(3)),a:String(f(3)),how:{t:'seq',f0:f(0),f1:f(1),f2:f(2),f3:f(3),d,dn}}}
-  const a=1+rnd(9),b=1+rnd(9),c=a+b,w=rnd(3),how={t:'open',a,b,c,w};return w===0?{q:`? + ${b} = ${c}`,o:N(a),a:String(a),how}:w===1?{q:`${a} + ? = ${c}`,o:N(b),a:String(b),how}:{q:`${c} − ? = ${a}`,o:N(b),a:String(b),how}}
+  if(k===4){const a=1+rnd(9),b=1+rnd(9),c=a+b,w=rnd(3),how={t:'open',a,b,c,w};return w===0?{q:`? + ${b} = ${c}`,o:N(a),a:String(a),how}:w===1?{q:`${a} + ? = ${c}`,o:N(b),a:String(b),how}:{q:`${c} − ? = ${a}`,o:N(b),a:String(b),how}}
+  if(k===5){
+   const sh=GEO_SHAPES[rnd(GEO_SHAPES.length)];
+   if(rnd(2)===0||sh.corners===0){
+    const o=shuf([sh.n,...shuf(GEO_SHAPES.filter(x=>x!==sh)).slice(0,3).map(x=>x.n)]);
+    return{q:'Vilken geometrisk figur visas på bilden?',v:sh.svg,o,a:sh.n,how:{t:'geo',vis:sh.vSvg,tx:sh.tx,tip:'Titta på om figuren är platt (2D) eller har djup som går att hålla i (3D), och räkna hörnen!'}};
+   }
+   return{q:`Hur många hörn har ${sh.n}?`,v:sh.svg,o:shuf(['0','3','4','6','8'].filter(x=>x!==String(sh.corners)).slice(0,3).concat([String(sh.corners)])),a:String(sh.corners),how:{t:'geo',vis:sh.vSvg,tx:sh.tx,tip:'Peka på varje spetsigt hörn på figuren och räkna tillsammans!'}};
+  }
+  if(k===6){
+   const sc=SYM_CASES[rnd(SYM_CASES.length)];
+   const yes='Ja, halvorna är spegelbilder',no='Nej, halvorna är olika';
+   return{q:'Är figuren symmetrisk längs den streckade linjen?',v:sc.svg,o:[yes,no],a:sc.ok?yes:no,how:{t:'sym',vis:sc.svg,tx:sc.tx,tip:'Tänk att den streckade linjen är en spegel – eller att ni viker pappret längs linjen!'}};
+  }
+  const den=[2,3,4][rnd(3)],per=2+rnd(4),tot=den*per,obj=OBJK[rnd(OBJK.length)];
+  const name=den===2?'hälften (1/2)':den===3?'en tredjedel (1/3)':'en fjärdedel (1/4)';
+  return{q:`Hur mycket är ${name} av ${tot} ${OBJ[obj].n}?`,v:objGridSvg(obj,tot),o:N(per),a:String(per),how:{t:'fracset',den,per,tot,obj}};
+ }
 };
