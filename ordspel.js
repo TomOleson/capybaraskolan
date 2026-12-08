@@ -295,7 +295,7 @@ function nextRead(){
  RD.k++;
  if(RD.k>=RD.qs.length){
   RD.sum=dayInc()+weekInc('read');
-  if(RD.firstTry===RD.qs.length){S.stars+=2;save();RD.bonus=1}
+  if(RD.firstTry===RD.qs.length){S.stars+=2;save();RD.bonus=1;burst();fanfare(1)}
  }
  render();
 }
@@ -380,7 +380,7 @@ function nextPop(){
  PO.k++;PO.guessed=[];PO.left=6;PO.done=0;PO.fb=null;
  if(PO.k>=PO.qs.length){
   PO.sum=dayInc()+weekInc('pop');
-  if(PO.ok===PO.qs.length){S.stars+=2;save();PO.bonus=1}
+  if(PO.ok===PO.qs.length){S.stars+=2;save();PO.bonus=1;burst();fanfare(1)}
  }
  render();
 }
@@ -472,7 +472,7 @@ function nextWord(){
  WO.k++;
  if(WO.k>=WO.qs.length){
   WO.sum=dayInc()+weekInc('word');
-  if(WO.firstTry===WO.qs.length){S.stars+=2;save();WO.bonus=1}
+  if(WO.firstTry===WO.qs.length){S.stars+=2;save();WO.bonus=1;burst();fanfare(1)}
  }else{
   const nx=WO.qs[WO.k];
   WT=setTimeout(()=>{if(view==='word'&&WO)playWordVoice(nx.w,.9)},250);
