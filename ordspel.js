@@ -42,24 +42,53 @@ function stopTgAudio(){
  try{if(tgCtx){tgCtx.close();tgCtx=null}}catch(e){}
 }
 
-function playCustomTg(base,fb){
+function playCustomTg(base,fb,exts=['m4a','mp3','mp4']){
  stopTgAudio();
  try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
  if(badTgAudio[base]){if(fb)fb();return}
- const tryExt=exts=>{
-  if(!exts.length){badTgAudio[base]=1;if(fb)fb();return}
-  const a=new Audio('ljud/'+base+'.'+exts[0]);
+ const tryExt=list=>{
+  if(!list.length){badTgAudio[base]=1;if(fb)fb();return}
+  const a=new Audio('ljud/'+base+'.'+list[0]);
   if(PITCH_UP[base]){
    a.preservesPitch=false;
    a.webkitPreservesPitch=false;
    a.playbackRate=1.09;
   }
   tgAudio=a;
-  a.onerror=()=>tryExt(exts.slice(1));
+  a.onerror=()=>tryExt(list.slice(1));
   const p=a.play();
-  if(p&&p.catch)p.catch(()=>tryExt(exts.slice(1)));
+  if(p&&p.catch)p.catch(()=>tryExt(list.slice(1)));
  };
- tryExt(['m4a','mp3']);
+ tryExt(exts);
+}
+
+function playSynthPop(){
+ if(S.mute)return;
+ stopTgAudio();
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return;
+  const ctx=new C();tgCtx=ctx;
+  const now=ctx.currentTime,len=Math.floor(ctx.sampleRate*0.14);
+  const buf=ctx.createBuffer(1,len,ctx.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+  const src=ctx.createBufferSource();src.buffer=buf;
+  const flt=ctx.createBiquadFilter();flt.type='bandpass';
+  flt.frequency.setValueAtTime(1400,now);flt.frequency.exponentialRampToValueAtTime(220,now+0.12);
+  flt.Q.value=0.9;
+  const ng=ctx.createGain();ng.gain.setValueAtTime(0.45,now);ng.gain.exponentialRampToValueAtTime(0.001,now+0.13);
+  src.connect(flt);flt.connect(ng);ng.connect(ctx.destination);
+  const osc=ctx.createOscillator(),og=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(175,now);osc.frequency.exponentialRampToValueAtTime(38,now+0.08);
+  og.gain.setValueAtTime(0.4,now);og.gain.exponentialRampToValueAtTime(0.001,now+0.09);
+  osc.connect(og);og.connect(ctx.destination);
+  src.start(now);osc.start(now);osc.stop(now+0.1);
+ }catch(e){}
+}
+
+function playPopSound(){
+ if(S.mute)return;
+ playCustomTg('ballong',playSynthPop,['mp3','m4a','mp4']);
 }
 
 const wordSlug=w=>String(w).toLowerCase().replace(/å/g,'a').replace(/ä/g,'a').replace(/ö/g,'o').replace(/[^a-z0-9]/g,'');
@@ -338,11 +367,10 @@ function guessPop(ch){
   }
  }else{
   PO.left=Math.max(0,PO.left-1);
-  beep(0);
+  playPopSound();
   if(PO.left===0){
    PO.done=-1;
    PO.fb=`🎈 Hoppsan, alla ballonger flög iväg! Ordet var ${q.w}.`;
-   cvoice(clean(PO.fb),0);
   }
  }
  render();
