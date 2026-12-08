@@ -246,6 +246,26 @@ function drawHorseBlanket(sk,clipId){
  return s+'</g>';
 }
 
+/* --- MANTEL DRAPERAD ÖVER HÄSTENS RYGG & BOG --- */
+function drawHorseMantle(sk,id){
+ if(!sk||(sk.id!=='cape'&&sk.id!=='royal'))return'';
+ const mp='M127 97 Q94 91 62 107 Q42 122 36 153 Q68 151 98 144 Q120 139 133 130 Q137 112 127 97 Z';
+ let s=`<g><defs><clipPath id='clm${id}'><path d='${mp}'/></clipPath></defs>`;
+ s+=`<path d='${mp}' fill='${sk.col}'/>`;
+ s+=`<g clip-path='url(#clm${id})'>`;
+ s+=`<path d='M118 100 Q88 112 52 146' stroke='${sk.hi}' stroke-width='9' fill='none' opacity='.32' stroke-linecap='round'/>`;
+ s+=`<path d='M98 102 Q74 116 42 148' stroke='${sk.sh}' stroke-width='5' fill='none' opacity='.25' stroke-linecap='round'/>`;
+ if(sk.id==='royal'){
+  s+=`<path d='M42 122 Q38 138 36 153 Q68 151 98 144 Q120 139 133 130' stroke='#fff' stroke-width='13' fill='none' stroke-linecap='round'/>`;
+  s+=`<path d='M44 121 Q40 136 39 148 Q69 146 97 139 Q118 134 131 125' stroke='#ffd166' stroke-width='2.2' fill='none'/>`;
+  s+=[[45,147],[58,147],[72,145],[86,143],[100,140],[114,136],[126,131]].map(([x,y])=>`<circle cx='${x}' cy='${y}' r='1.7' fill='#1e293b'/>`).join('');
+ }else{
+  s+=`<path d='M36 153 Q68 151 98 144 Q120 139 133 130' stroke='#ffd166' stroke-width='4.5' fill='none'/>`;
+ }
+ s+=`</g><path d='${mp}' fill='none' stroke='${sk.sh}' stroke-width='1.6' stroke-linejoin='round'/></g>`;
+ return s;
+}
+
 function drawChibiAccFront(ac,eyeY=74){
  let s='';
  if(ac&&ac.id==='scarf')s+=`<path d='M84 105 Q120 113 156 105' stroke='${ac.col}' stroke-width='12' fill='none' stroke-linecap='round'/><path d='M84 105 Q120 113 156 105' stroke='${ac.sh}' stroke-width='1.5' fill='none' opacity='.35'/><rect x='132' y='109' width='13' height='26' rx='4' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.5'/><line x1='132' y1='117' x2='145' y2='117' stroke='#ffd166' stroke-width='3'/><line x1='132' y1='126' x2='145' y2='126' stroke='#ffd166' stroke-width='3'/>`;
@@ -384,19 +404,14 @@ function avSvg(w=240,mood=''){
  if(bg)s+=drawScene(S.scene||'winter',id);
  s+=`<ellipse cx='${H?110:120}' cy='177' rx='${H?62:54}' ry='8.5' fill='${bg?'rgba(15,23,42,.22)':'rgba(35,64,59,.16)'}'/>`;
 
- /* --- ÄLVAVINGAR & MANTLAR BAKOM KROPPEN --- */
+ /* --- ÄLVAVINGAR & MANTLAR BAKOM KROPPEN (CAPY & PAQUITO) --- */
  if(ac&&ac.id==='wing')s+=H
   ?`<g class='av-wing'><path d='M92 102 Q46 52 62 104 Q46 130 88 122 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M108 100 Q72 44 86 96 Q74 122 104 116 Z' fill='${ac.hi}' stroke='${ac.sh}' stroke-width='1.8' opacity='.85'/><path d='M86 106 L64 82 M84 112 L62 112' stroke='#fff' stroke-width='1.5' opacity='.7'/></g>`
   :`<g class='av-wing'><path d='M80 112 Q28 70 44 120 Q28 146 76 138 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M160 112 Q212 70 196 120 Q212 146 164 138 Z' fill='${ac.col}' stroke='${ac.sh}' stroke-width='2' opacity='.92'/><path d='M74 118 L46 96 M72 126 L44 124 M166 118 L194 96 M168 126 L196 124' stroke='#fff' stroke-width='1.5' opacity='.7'/></g>`;
 
- if(sk&&(sk.id==='cape'||sk.id==='royal')){
-  if(H){
-   s+=`<path d='M122 94 Q82 92 48 114 L42 152 Q84 150 124 142 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.6'/>`;
-   if(sk.id==='royal')s+=`<path d='M48 114 L42 152 L52 151 L57 114 Z' fill='#fff'/><circle cx='51' cy='124' r='2' fill='#222'/><circle cx='49' cy='139' r='2' fill='#222'/>`;
-  }else{
-   s+=`<path d='M78 108 Q120 102 162 108 L176 164 H64 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.6'/>`;
-   if(sk.id==='royal')s+=`<path d='M64 156 H176 V164 H64 Z' fill='#fff'/><circle cx='84' cy='160' r='2' fill='#222'/><circle cx='120' cy='160' r='2' fill='#222'/><circle cx='156' cy='160' r='2' fill='#222'/>`;
-  }
+ if(!H&&sk&&(sk.id==='cape'||sk.id==='royal')){
+  s+=`<path d='M78 108 Q120 102 162 108 L176 164 H64 Z' fill='${sk.col}' stroke='${sk.sh}' stroke-width='1.6'/>`;
+  if(sk.id==='royal')s+=`<path d='M64 156 H176 V164 H64 Z' fill='#fff'/><circle cx='84' cy='160' r='2' fill='#222'/><circle cx='120' cy='160' r='2' fill='#222'/><circle cx='156' cy='160' r='2' fill='#222'/>`;
  }
 
  if(P){
@@ -459,6 +474,7 @@ function avSvg(w=240,mood=''){
   s+=`<ellipse cx='104' cy='132' rx='32' ry='15' fill='#f7e1c6' opacity='.85'/>`;
   s+=drawHorseBlanket(sk,`clh${id}`);
   s+=`<ellipse cx='104' cy='122' rx='47' ry='28' fill='none' stroke='#9e6534' stroke-width='1.6'/>`;
+  s+=drawHorseMantle(sk,id);
   s+=`</g>`;
 
   s+=`<rect x='78' y='138' width='13' height='36' rx='5' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.4'/><rect x='77' y='168' width='15' height='8' rx='3' fill='${HV}'/>`;
@@ -467,6 +483,11 @@ function avSvg(w=240,mood=''){
 
   s+=`<g class='av-head${think?' av-head-think':''}'><path d='M122 114 L126 54 Q142 46 154 56 L146 118 Z' fill='url(#hb${id})'/>`;
   s+=`<path d='M124 44 Q102 64 114 96 Q106 82 122 72 Q108 92 120 112 L127 56 Z' fill='url(#hm${id})'/>`;
+  if(sk&&(sk.id==='cape'||sk.id==='royal')&&(!ac||ac.id!=='scarf')){
+   s+=`<path d='M118 96 Q134 103 149 95' stroke='${sk.col}' stroke-width='7' fill='none' stroke-linecap='round'/>`;
+   if(sk.id==='royal')s+=`<path d='M119 94 Q134 101 148 93' stroke='#fff' stroke-width='2.5' fill='none' stroke-linecap='round'/>`;
+   s+=`<circle cx='143' cy='100' r='4.2' fill='#ffd166' stroke='#8a5a2e' stroke-width='1.2'/>`;
+  }
   if(ac&&ac.id==='scarf')s+=`<path d='M116 95 Q134 102 152 93' stroke='${ac.col}' stroke-width='11' fill='none' stroke-linecap='round'/><rect x='115' y='98' width='12' height='26' rx='4' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.2'/><line x1='115' y1='107' x2='127' y2='107' stroke='#ffd166' stroke-width='3'/><line x1='115' y1='116' x2='127' y2='116' stroke='#ffd166' stroke-width='3'/>`;
   if(ac&&ac.id==='neck')s+=[119,127,135,143].map((x,i)=>`<circle cx='${x}' cy='${98+Math.sin(i/3*Math.PI)*6}' r='3.5' fill='#fff8e7' stroke='#cbb08e' stroke-width='1'/>`).join('')+`<circle cx='131' cy='108' r='4.5' fill='#ffd166' stroke='#c98a00' stroke-width='1'/>`;
   s+=`<polygon points='128,42 126,14 142,34' fill='#d99b66' stroke='#9e6534' stroke-width='1.2'/><polygon points='146,42 154,14 158,36' fill='#d99b66' stroke='#9e6534' stroke-width='1.2'/><polygon points='131,38 130,21 139,34' fill='#f4a6a0'/><polygon points='148,38 153,21 155,35' fill='#f4a6a0'/>`;
