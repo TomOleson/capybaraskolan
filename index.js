@@ -664,17 +664,22 @@ function render(){
  if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
 }
 </script>
- if(view==='quiz'&&typeof R!=='undefined'&&R&&R.qs&&R.qs[R.i]){
- const sub=SUBJ.find(x=>x[0]===R.k);
- const badge=sub?`<div style='text-align:center;margin-bottom:4px'><span class='tag'>${sub[1]}</span></div>`:'';
- const wide=(R.qs[R.i].o||[]).some(x=>String(x).length>13);
- h=h.replace(/<div class=['"]card['"]>/,`<div class='card'>${badge}`);
- if(wide)h=h.replace(/class=['"]opts['"]/,`class='opts wide'`);
+if(view==='quiz'&&typeof R!=='undefined'&&R&&R.qs&&R.qs[R.i]){
+  const sub=SUBJ.find(x=>x[0]===R.k);
+  const badge=sub?`<div style='text-align:center;margin-bottom:4px'><span class='tag'>${sub[1]}</span></div>`:'';
+  const wide=(R.qs[R.i].o||[]).some(x=>String(x).length>13);
+  h=h.replace(/<div class=['"]card['"]>/,`<div class='card'>${badge}`);
+  if(wide)h=h.replace(/class=['"]opts['"]/,`class='opts wide'`);
+ }
+ $('#app').innerHTML=h;
+ if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
 }
+</script>
 <script src="avatar.js?v=7"></script>
 <script src="fakta.js?v=4"></script>
 <script src="amnen.js?v=11"></script>
 <script src="spel.js?v=11"></script>
 <script src="ordspel.js?v=18"></script>
 <script>render();</script>
+</body></html>
 </body></html>
