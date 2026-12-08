@@ -88,7 +88,8 @@ function nearDblSvg(m){const box=(ox)=>{let s=`<rect x='${ox}' y='4' width='104'
 }
 
 function clockSvg(h24,m,showSlice=false){
- const h=h24%12||12,day=h24>=6&&h24<18;
+ const h=h24%12||12;
+ const tod=h24<6?'natt':h24<12?'morgon':h24<18?'dag':'kvall';
  const L=(d,l,w)=>`<line x1="52" y1="52" x2="${52+l*Math.sin(d*Math.PI/180)}" y2="${52-l*Math.cos(d*Math.PI/180)}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/>`;
  let slice='';
  if(showSlice){
@@ -98,17 +99,35 @@ function clockSvg(h24,m,showSlice=false){
  }
  let t='';
  for(let i=1;i<=12;i++){const d=i*30*Math.PI/180;t+=`<text x="${52+36*Math.sin(d)}" y="${55.5-36*Math.cos(d)}" font-size="9" font-weight="600" text-anchor="middle" fill="currentColor">${i}</text>`}
- const sky=day
-  ?`<rect x="108" y="10" width="72" height="84" rx="16" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>
-    <circle cx="144" cy="42" r="14" fill="#fbbf24"/>
-    ${[0,45,90,135,180,225,270,315].map(deg=>{const r=deg*Math.PI/180;return`<line x1="${144+18*Math.cos(r)}" y1="${42+18*Math.sin(r)}" x2="${144+23*Math.cos(r)}" y2="${42+23*Math.sin(r)}" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>`}).join('')}
-    <text x="144" y="81" font-size="13" font-weight="600" text-anchor="middle" fill="#0369a1">Dag</text>`
-  :`<rect x="108" y="10" width="72" height="84" rx="16" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
-    <circle cx="142" cy="42" r="14" fill="#fde047"/>
-    <circle cx="149" cy="37" r="12" fill="#1e293b"/>
-    <circle cx="163" cy="27" r="1.8" fill="#fff"/><circle cx="123" cy="30" r="1.5" fill="#fff"/><circle cx="161" cy="54" r="1.5" fill="#fff"/>
-    <text x="144" y="81" font-size="13" font-weight="600" text-anchor="middle" fill="#fde047">Natt</text>`;
- return`<svg viewBox="0 0 188 104" width="276" role="img" aria-label="Analog klocka, ${day?'dag':'natt'}"><circle cx="52" cy="52" r="46" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${slice}${t}${L((h%12+m/60)*30,21,4)}${L(m*6,33,2.5)}<circle cx="52" cy="52" r="3" fill="currentColor"/>${sky}</svg>`;
+ let sky='';
+ if(tod==='natt'){
+  sky=`<rect x="108" y="10" width="72" height="84" rx="16" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+   <circle cx="142" cy="40" r="13" fill="#fde047"/>
+   <circle cx="149" cy="35" r="11" fill="#1e293b"/>
+   <circle cx="163" cy="26" r="1.8" fill="#fff"/><circle cx="123" cy="29" r="1.5" fill="#fff"/><circle cx="161" cy="52" r="1.5" fill="#fff"/>
+   <text x="144" y="81" font-size="13" font-weight="700" text-anchor="middle" fill="#fde047">Natt</text>`;
+ }else if(tod==='morgon'){
+  sky=`<rect x="108" y="10" width="72" height="84" rx="16" fill="#ffedd5" stroke="#fb923c" stroke-width="2.5"/>
+   <path d="M130 56 A14 14 0 0 1 158 56 Z" fill="#facc15" stroke="#f97316" stroke-width="1.5"/>
+   <line x1="144" y1="33" x2="144" y2="38" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
+   <line x1="127" y1="40" x2="131" y2="43" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
+   <line x1="161" y1="40" x2="157" y2="43" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
+   <path d="M109.5 56 Q144 51 178.5 56 V63 H109.5 Z" fill="#86efac"/>
+   <text x="144" y="81" font-size="13" font-weight="700" text-anchor="middle" fill="#c2410c">Morgon</text>`;
+ }else if(tod==='dag'){
+  sky=`<rect x="108" y="10" width="72" height="84" rx="16" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>
+   <circle cx="144" cy="41" r="13" fill="#fbbf24"/>
+   ${[0,45,90,135,180,225,270,315].map(deg=>{const r=deg*Math.PI/180;return`<line x1="${144+17*Math.cos(r)}" y1="${41+17*Math.sin(r)}" x2="${144+22*Math.cos(r)}" y2="${41+22*Math.sin(r)}" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>`}).join('')}
+   <text x="144" y="81" font-size="13" font-weight="700" text-anchor="middle" fill="#0369a1">Dag</text>`;
+ }else{
+  sky=`<rect x="108" y="10" width="72" height="84" rx="16" fill="#312e81" stroke="#a855f7" stroke-width="2.5"/>
+   <circle cx="163" cy="24" r="1.8" fill="#fde047"/><circle cx="124" cy="28" r="1.4" fill="#fff"/>
+   <path d="M131 56 A13 13 0 0 1 157 56 Z" fill="#fb7185"/>
+   <rect x="109.5" y="56" width="69" height="6" rx="2" fill="#f97316" opacity=".85"/>
+   <text x="144" y="81" font-size="13" font-weight="700" text-anchor="middle" fill="#f5d0fe">Kväll</text>`;
+ }
+ const todLbl=tod==='kvall'?'kväll':tod;
+ return`<svg viewBox="0 0 188 104" width="276" role="img" aria-label="Analog klocka, ${todLbl}"><circle cx="52" cy="52" r="46" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${slice}${t}${L((h%12+m/60)*30,21,4)}${L(m*6,33,2.5)}<circle cx="52" cy="52" r="3" fill="currentColor"/>${sky}</svg>`;
 }
 
 /* --- PENGAR & VÄXEL (SVENSKA MYNT & SEDLAR) --- */
@@ -283,13 +302,16 @@ function howBox(q,done){const w=q.how;if(!w)return'';let v='',tx='',tip='';
   else if(w.m===30)mRule=`långa visaren pekar rakt ner på <b>6</b> – ett halvt varv (<b>30 min = halv</b>, <b>:30</b>)`;
   else mRule=`långa visaren pekar på <b>9</b> – det är en fjärdedel kvar till nästa hela timme (<b>45 min = kvart i ${nx12}</b>, <b>:45</b>). Timvisaren är nästan framme vid ${nx12}, men klockan är fortfarande på timme <b>${hh}</b>`;
   let rule='';
-  if(w.h>=13&&w.h<=17)rule=`<b>Solen (☀️ Dag)</b> visar eftermiddag (+12): <b>12 + ${h12} = ${hh}</b>`;
-  else if(w.h>=6&&w.h<=12)rule=`<b>Solen (☀️ Dag)</b> visar förmiddag/mitt på dagen, så timmen heter <b>${hh}</b>`;
-  else if(w.h>=18&&w.h<=23)rule=`<b>Månen (🌙 Natt)</b> visar kväll (+12): <b>12 + ${h12} = ${hh}</b>`;
-  else if(w.h===0)rule=`<b>Månen (🌙 Natt)</b> visar midnatt, då heter timmen <b>00</b>`;
-  else rule=`<b>Månen (🌙 Natt)</b> visar natt, så timmen heter <b>${hh}</b>`;
+  if(w.h===0)rule=`<b>🌙 Natt</b> är dygnets början (första varvet), då heter midnattstimmen <b>00</b>`;
+  else if(w.h>=1&&w.h<=5)rule=`<b>🌙 Natt</b> är på dygnets första varv, så vi skriver timmen direkt: <b>${hh}</b>`;
+  else if(w.h>=6&&w.h<=11)rule=`<b>🌅 Morgon</b> är på dygnets första varv (före lunch), så vi skriver timmen direkt: <b>${hh}</b>`;
+  else if(w.h===12)rule=`<b>☀️ Dag</b> klockan 12 är mitt på dagen, då skriver vi <b>12</b>`;
+  else if(w.h>=13&&w.h<=17)rule=`<b>☀️ Dag</b> efter lunch är på dygnets andra varv (+12): <b>12 + ${h12} = ${hh}</b>`;
+  else rule=`<b>🌆 Kväll</b> är på dygnets andra varv (+12): <b>12 + ${h12} = ${hh}</b>`;
   tx=`Korta visaren visar timmen (<b>${h12}</b>) och ${mRule}. ${rule} → <b>${res}</b>.`;
-  tip=`Vid kvart i (:45) brukar många vilja skriva nästa timme – peka på den rosa tårtbiten som visar att det fortfarande fattas 15 minuter till ${String((w.h+1)%24).padStart(2,'0')}:00!`;
+  tip=w.m===45
+   ?`Vid kvart i (:45) brukar många vilja skriva nästa timme – peka på den rosa tårtbiten som visar att det fortfarande fattas 15 minuter till ${String((w.h+1)%24).padStart(2,'0')}:00!`
+   :`Kom-ihåg-knepet: Under 🌙 Natt och 🌅 Morgon (första varvet) skriver vi siffran direkt, men under ☀️ Dag (efter 12) och 🌆 Kväll (andra varvet) lägger vi till +12!`;
  }
  else if(w.t==='money'){v=w.visFn?w.visFn(done):(w.vis||'');tx=w.tx;tip=w.tip}
  else if(w.t==='sv'){
