@@ -428,7 +428,7 @@ const SYM_CASES=[
   svg:`<svg viewBox='0 0 160 110' width='154'><rect x='46' y='24' width='34' height='62' fill='#38bdf8'/><polygon points='80,24 126,86 80,86' fill='#fbbf24'/><line x1='80' y1='8' x2='80' y2='102' stroke='#2f8f83' stroke-width='3' stroke-dasharray='6 4'/></svg>`,
   tx:'<b>Nej!</b> Vänstra sidan är en rektangel och högra sidan är en triangel – de är inte spegelbilder.'},
  {ok:false,
-  svg:`<svg viewBox='0 0 160 110' width='154'><circle cx='58' cy='42' rx='20' r='20' fill='#4caf7a'/><rect x='80' y='52' width='36' height='32' rx='6' fill='#4caf7a'/><line x1='80' y1='8' x2='80' y2='102' stroke='#2f8f83' stroke-width='3' stroke-dasharray='6 4'/></svg>`,
+  svg:`<svg viewBox='0 0 160 110' width='154'><circle cx='58' cy='42' r='20' fill='#4caf7a'/><rect x='80' y='52' width='36' height='32' rx='6' fill='#4caf7a'/><line x1='80' y1='8' x2='80' y2='102' stroke='#2f8f83' stroke-width='3' stroke-dasharray='6 4'/></svg>`,
   tx:'<b>Nej!</b> Halvorna sitter på olika höjd och har olika form, så linjen är inte en symmetrilinje.'}
 ];
 
@@ -491,17 +491,23 @@ const GEN={
   return{q:`Hur mycket kostar ${a.n} (${a.p} kr) och ${b.n} (${b.p} kr) tillsammans?`,v:twoItemsSvg(a,b),o:nearKr(tot),a:tot+' kr',
    how:{t:'money',vis:coinsRowSvg(makeCoins(tot),'Du kan betala med:'),tx:`Lägg ihop priserna: <b>${a.p} kr + ${b.p} kr = ${tot} kr</b>.`,tip:'Börja på det dyraste priset och lägg till det andra!'}};
  },
- matte(){const st=S.mstrat||'all',obj=OBJK[rnd(OBJK.length)],story=rnd(2);
-  if(st==='ten'){if(rnd(2)){const x=1+rnd(9),y=10-x;return{q:story?`Du har ${x} ${OBJ[obj].n}. Hur många fler behövs för att få 10?`:`${x} + ? = 10`,v:story?objGridSvg(obj,x):'',o:near(y).map(String),a:String(y),how:{t:'add',x,y}}}
-   const y=1+rnd(9),a=10-y;return{q:`10 − ${y} = ?`,o:near(a).map(String),a:String(a),how:{t:'sub',x:10,y}}}
-  if(st==='dbl'){const m=2+rnd(8);if(rnd(2))return{q:story?`Två kompisar har ${m} ${OBJ[obj].n} var. Hur många har de tillsammans?`:`${m} + ${m} = ?`,v:story?groupRowSvg(obj,2,m):'',o:near(m*2).map(String),a:String(m*2),how:{t:'add',x:m,y:m}};
-   const x=m,y=m+1;return{q:`${x} + ${y} = ?`,o:near(x+y).map(String),a:String(x+y),how:{t:'add',x,y}}}
-  if(st==='over'){if(rnd(2)){const x=6+rnd(4),y=11-x+rnd(x-1);return{q:story?`Piraten har ${x} ${OBJ[obj].n} och hittar ${y} till. Hur många har piraten nu?`:`${x} + ${y} = ?`,o:near(x+y).map(String),a:String(x+y),how:{t:'add',x,y}}}
-   const x=11+rnd(7),y=(x-10)+1+rnd(8-(x-10));return{q:`${x} − ${y} = ?`,o:near(x-y).map(String),a:String(x-y),how:{t:'sub',x,y}}}
-  const k=rnd(3);
-  if(k===0){const tot=[10,12,15,20][rnd(4)],vis=2+rnd(tot-3),ans=tot-vis;return{q:`Det finns ${tot} ${OBJ[obj].n} totalt. ${vis} syns utanför skattkistan. Hur många är gömda inuti?`,v:tunnelSvg(tot,vis,obj,0),o:near(ans).map(String),a:String(ans),how:{t:'tun',tot,vis,obj}}}
-  if(k===1){const x=2+rnd(8),y=2+rnd(9);return{q:story?`Du har ${x} ${OBJ[obj].n} och får ${y} till. Hur många ${OBJ[obj].n} har du nu?`:`${x} + ${y} = ?`,o:near(x+y).map(String),a:String(x+y),how:{t:'add',x,y}}}
-  const x=6+rnd(13),y=1+rnd(x-2);return{q:story?`Det låg ${x} ${OBJ[obj].n} i korgen, men capybaran åt upp ${y}. Hur många är kvar?`:`${x} − ${y} = ?`,o:near(x-y).map(String),a:String(x-y),how:{t:'sub',x,y}}},
+ matte(){const st=S.mstrat||'all',obj=OBJK[rnd(OBJK.length)],story=rnd(2),N=x=>near(x).map(String);
+  if(st==='ten'){if(rnd(2)){const x=1+rnd(9),y=10-x;return{q:story?`Du har ${x} ${OBJ[obj].n}. Hur många fler behövs för att få 10?`:`${x} + ? = 10`,v:story?objGridSvg(obj,x):'',o:N(y),a:String(y),how:{t:'add',x,y}}}
+   const y=1+rnd(9),a=10-y;return{q:`10 − ${y} = ?`,o:N(a),a:String(a),how:{t:'sub',x:10,y}}}
+  if(st==='dbl'){const m=2+rnd(8);if(rnd(2))return{q:story?`Två kompisar har ${m} ${OBJ[obj].n} var. Hur många har de tillsammans?`:`${m} + ${m} = ?`,v:story?groupRowSvg(obj,2,m):'',o:N(m*2),a:String(m*2),how:{t:'add',x:m,y:m}};
+   const x=m,y=m+1;return{q:`${x} + ${y} = ?`,o:N(x+y),a:String(x+y),how:{t:'add',x,y}}}
+  if(st==='over'){if(rnd(2)){const x=6+rnd(4),y=11-x+rnd(x-1);return{q:story?`Piraten har ${x} ${OBJ[obj].n} och hittar ${y} till. Hur många har piraten nu?`:`${x} + ${y} = ?`,o:N(x+y),a:String(x+y),how:{t:'add',x,y}}}
+   const x=11+rnd(7),y=(x-10)+1+rnd(8-(x-10));return{q:`${x} − ${y} = ?`,o:N(x-y),a:String(x-y),how:{t:'sub',x,y}}}
+  const k=rnd(7);
+  if(k===0){const tot=[10,12,15,20][rnd(4)],vis=2+rnd(tot-3),ans=tot-vis;return{q:`Det finns ${tot} ${OBJ[obj].n} totalt. ${vis} syns utanför skattkistan. Hur många är gömda inuti?`,v:tunnelSvg(tot,vis,obj,0),o:N(ans),a:String(ans),how:{t:'tun',tot,vis,obj}}}
+  if(k===1){const x=2+rnd(8),y=2+rnd(9);return{q:story?`Du har ${x} ${OBJ[obj].n} och får ${y} till. Hur många ${OBJ[obj].n} har du nu?`:`${x} + ${y} = ?`,o:N(x+y),a:String(x+y),how:{t:'add',x,y}}}
+  if(k===2){const x=6+rnd(13),y=1+rnd(x-2);return{q:story?`Det låg ${x} ${OBJ[obj].n} i korgen, men capybaran åt upp ${y}. Hur många är kvar?`:`${x} − ${y} = ?`,o:N(x-y),a:String(x-y),how:{t:'sub',x,y}}}
+  if(k===3){const t=1+rnd(9),e=rnd(10),n=t*10+e,how={t:'place',n,tens:t,ones:e};return rnd(2)?{q:`Hur många tiotal är det i ${n}?`,o:N(t),a:String(t),how}:{q:`Hur många ental är det i ${n}?`,o:N(e),a:String(e),how}}
+  if(k===4){const h=1+rnd(10);return rnd(2)?{q:`Vad är dubbelt så mycket som ${h}?`,o:N(h*2),a:String(h*2),how:{t:'hd',h,mode:'dbl'}}:{q:`Vad är hälften av ${h*2}?`,o:N(h),a:String(h),how:{t:'hd',h,mode:'hlf'}}}
+  if(k===5){const d=[1,2,3,5,10][rnd(5)],dn=rnd(2),s=dn?45+rnd(10):rnd(10),f=i=>s+(dn?-1:1)*d*i;return{q:`Vilket tal saknas? ${f(0)}, ${f(1)}, ${f(2)}, __, ${f(4)}`,o:N(f(3)),a:String(f(3)),how:{t:'seq',f0:f(0),f1:f(1),f2:f(2),f3:f(3),d,dn}}}
+  const a=1+rnd(9),b=1+rnd(9),c=a+b,w=rnd(3),how={t:'open',a,b,c,w};
+  return w===0?{q:`? + ${b} = ${c}`,o:N(a),a:String(a),how}:w===1?{q:`${a} + ? = ${c}`,o:N(b),a:String(b),how}:{q:`${c} − ? = ${a}`,o:N(b),a:String(b),how};
+ },
  svenska(){
   if(!DECK.sv||!DECK.sv.length)DECK.sv=shuf(SV.slice());
   const w=DECK.sv.pop();
@@ -559,15 +565,8 @@ const GEN={
   if(k===1){const m=1+rnd(8);return{q:`Räkna grupperna! Hur många ${OBJ[obj].n} blir ${m} · ${t}?`,v:groupRowSvg(obj,m,t),o:near(m*t).map(String),a:String(m*t),how:{t:'mul',g:m,per:t,miss:0,obj}}}
   if(k===2)return{badge:'🏴‍☠️ Piraten har stulit produkten!',q:`Fyll i det som fattas: ${n} · ${t} = ?`,v:pirateBoatSvg(),o:near(n*t).map(String),a:String(n*t),how:{t:'mul',g:n,per:t,miss:0,obj,pirate:1}};
   const left=rnd(2);return{badge:'🏴‍☠️ Piraten har stulit en faktor!',q:left?`Vilken faktor saknas? ? · ${t} = ${n*t}`:`Vilken faktor saknas? ${n} · ? = ${n*t}`,v:pirateBoatSvg(),o:near(left?n:t).map(String),a:String(left?n:t),how:{t:'mul',g:n,per:t,miss:1,obj,pirate:1}}},
- plan(){const k=rnd(8),N=x=>near(x).map(String);
-  if(k===0){const t=1+rnd(9),e=rnd(10),n=t*10+e,how={t:'place',n,tens:t,ones:e};return rnd(2)?{q:`Hur många tiotal är det i ${n}?`,o:N(t),a:String(t),how}:{q:`Hur många ental är det i ${n}?`,o:N(e),a:String(e),how}}
-  if(k===1){const h=1+rnd(10);return rnd(2)?{q:`Vad är dubbelt så mycket som ${h}?`,o:N(h*2),a:String(h*2),how:{t:'hd',h,mode:'dbl'}}:{q:`Vad är hälften av ${h*2}?`,o:N(h),a:String(h),how:{t:'hd',h,mode:'hlf'}}}
-  if(k===2){const W={'1/2':'en halv','1/3':'en tredjedel','2/3':'två tredjedelar','1/4':'en fjärdedel','3/4':'tre fjärdedelar'},p=[2,3,4][rnd(3)];let s=1+rnd(p-1);if(p===4&&s===2)s=3;const a=W[s+'/'+p],o=shuf([a,...shuf(Object.values(W).filter(x=>x!==a)).slice(0,3)]);
-   let v=`<svg viewBox='0 0 120 120' width='140' role='img' aria-label='Cirkel i delar'>`;for(let i=0;i<p;i++){const A=-Math.PI/2+i*2*Math.PI/p,B=-Math.PI/2+(i+1)*2*Math.PI/p,P=(g)=>(60+52*Math.cos(g)).toFixed(1)+' '+(60+52*Math.sin(g)).toFixed(1);v+=`<path d='M60 60 L${P(A)} A52 52 0 0 1 ${P(B)} Z' fill='${i<s?'#ef6f9a':'#fff'}' stroke='currentColor' stroke-width='3' stroke-linejoin='round'/>`}
-   return{q:'Hur stor del av cirkeln är färgad?',v:v+'</svg>',o,a,how:{t:'frac',s,p,a}}}
-  if(k===3){const d=[1,2,3,5,10][rnd(5)],dn=rnd(2),s=dn?45+rnd(10):rnd(10),f=i=>s+(dn?-1:1)*d*i;return{q:`Vilket tal saknas? ${f(0)}, ${f(1)}, ${f(2)}, __, ${f(4)}`,o:N(f(3)),a:String(f(3)),how:{t:'seq',f0:f(0),f1:f(1),f2:f(2),f3:f(3),d,dn}}}
-  if(k===4){const a=1+rnd(9),b=1+rnd(9),c=a+b,w=rnd(3),how={t:'open',a,b,c,w};return w===0?{q:`? + ${b} = ${c}`,o:N(a),a:String(a),how}:w===1?{q:`${a} + ? = ${c}`,o:N(b),a:String(b),how}:{q:`${c} − ? = ${a}`,o:N(b),a:String(b),how}}
-  if(k===5){
+ plan(){const k=rnd(4),N=x=>near(x).map(String);
+  if(k===0){
    const sh=GEO_SHAPES[rnd(GEO_SHAPES.length)];
    if(rnd(2)===0||sh.corners===0){
     const o=shuf([sh.n,...shuf(GEO_SHAPES.filter(x=>x!==sh)).slice(0,3).map(x=>x.n)]);
@@ -575,11 +574,14 @@ const GEN={
    }
    return{q:`Hur många hörn har ${sh.n}?`,v:sh.svg,o:shuf(['0','3','4','6','8'].filter(x=>x!==String(sh.corners)).slice(0,3).concat([String(sh.corners)])),a:String(sh.corners),how:{t:'geo',vis:sh.vSvg,tx:sh.tx,tip:'Peka på varje spetsigt hörn på figuren och räkna tillsammans!'}};
   }
-  if(k===6){
+  if(k===1){
    const sc=SYM_CASES[rnd(SYM_CASES.length)];
    const yes='Ja, halvorna är spegelbilder',no='Nej, halvorna är olika';
    return{q:'Är figuren symmetrisk längs den streckade linjen?',v:sc.svg,o:[yes,no],a:sc.ok?yes:no,how:{t:'sym',vis:sc.svg,tx:sc.tx,tip:'Tänk att den streckade linjen är en spegel – eller att ni viker pappret längs linjen!'}};
   }
+  if(k===2){const W={'1/2':'en halv','1/3':'en tredjedel','2/3':'två tredjedelar','1/4':'en fjärdedel','3/4':'tre fjärdedelar'},p=[2,3,4][rnd(3)];let s=1+rnd(p-1);if(p===4&&s===2)s=3;const a=W[s+'/'+p],o=shuf([a,...shuf(Object.values(W).filter(x=>x!==a)).slice(0,3)]);
+   let v=`<svg viewBox='0 0 120 120' width='140' role='img' aria-label='Cirkel i delar'>`;for(let i=0;i<p;i++){const A=-Math.PI/2+i*2*Math.PI/p,B=-Math.PI/2+(i+1)*2*Math.PI/p,P=(g)=>(60+52*Math.cos(g)).toFixed(1)+' '+(60+52*Math.sin(g)).toFixed(1);v+=`<path d='M60 60 L${P(A)} A52 52 0 0 1 ${P(B)} Z' fill='${i<s?'#ef6f9a':'#fff'}' stroke='currentColor' stroke-width='3' stroke-linejoin='round'/>`}
+   return{q:'Hur stor del av cirkeln är färgad?',v:v+'</svg>',o,a,how:{t:'frac',s,p,a}}}
   const den=[2,3,4][rnd(3)],per=2+rnd(4),tot=den*per,obj=OBJK[rnd(OBJK.length)];
   const name=den===2?'hälften (1/2)':den===3?'en tredjedel (1/3)':'en fjärdedel (1/4)';
   return{q:`Hur mycket är ${name} av ${tot} ${OBJ[obj].n}?`,v:objGridSvg(obj,tot),o:N(per),a:String(per),how:{t:'fracset',den,per,tot,obj}};
