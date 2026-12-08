@@ -494,8 +494,8 @@ function ans(v){
  if(ok||!q.how)setTimeout(nextQ,ok?950:1800);
 }
 
-function buy(id){const i=ITEMS.find(x=>x.id===id);if(S.stars<i.c)return;S.stars-=i.c;S.owned.push(id);S.worn[i.slot]=id;save();setAvAnim('jump',750);burst();fanfare(1);render()}
-function wear(id){const i=ITEMS.find(x=>x.id===id);S.worn[i.slot]=S.worn[i.slot]===id?null:id;save();if(S.worn[i.slot])setAvAnim('pet',600);render()}
+function buy(id){const i=ITEMS.find(x=>x.id===id);if(S.stars<i.c)return;S.stars-=i.c;S.owned.push(id);if(i.slot==='hand'&&S.worn.acc===id)S.worn.acc=null;S.worn[i.slot]=id;save();setAvAnim('jump',750);burst();fanfare(1);render()}
+function wear(id){const i=ITEMS.find(x=>x.id===id);if(i.slot==='hand'&&S.worn.acc===id)S.worn.acc=null;S.worn[i.slot]=S.worn[i.slot]===id?null:id;save();if(S.worn[i.slot])setAvAnim('pet',600);render()}
 function setAv(a){S.av=a;save();setAvAnim('jump',700);render()}
 function setScene(sc){S.scene=sc;save();render()}
 
@@ -642,8 +642,8 @@ function render(){
  else if(view==='pause')h+=pauseView();
  else if(CUSTOM_VIEWS[view])h+=CUSTOM_VIEWS[view].render();
  else if(view==='shop'){
-  h+=nav()+`<div class="stage">${avStage(280,'',1)}<p class="small" style="margin:6px 0 2px">Samla stjärnor i övningarna för att köpa kläder och accessoarer!</p></div>`;
-  for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Mantlar'],['shoes','👟 Skor'],['acc','✨ Accessoarer']]){
+  h+=nav()+`<div class="stage">${avStage(280,'',1)}<p class="small" style="margin:6px 0 2px">Samla stjärnor i övningarna för att köpa kläder, prylar och accessoarer!</p></div>`;
+  for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Mantlar'],['shoes','👟 Skor'],['hand','🪄 I handen'],['acc','✨ Accessoarer']]){
    h+=`<div class="card"><h2>${t}</h2>`+ITEMS.filter(i=>i.slot===sl).map(i=>{
     const own=S.owned.includes(i.id),pct=Math.min(100,S.stars/i.c*100);
     return`<div class="item">${itemThumbSvg(i)}<span><b>${i.n}</b>${!own?`<div class="bar" style="margin-top:4px"><i style="width:${pct}%"></i></div>`:''}</span>${own?`<button style="${S.worn[sl]===i.id?'background:var(--acc);color:#fff':''}" onclick="wear('${i.id}')">${S.worn[sl]===i.id?'Ta av':'Ta på'}</button>`:`<button ${S.stars<i.c?'disabled style="opacity:.55"':''} onclick="buy('${i.id}')">⭐ ${i.c} Köp</button>`}</div>`;
@@ -672,8 +672,8 @@ function render(){
  if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
 }
 </script>
-<script src="avatar.js?v=10"></script>
-<script src="fakta.js?v=6"></script>
+<script src="avatar.js?v=11"></script>
+<script src="fakta.js?v=7"></script>
 <script src="amnen.js?v=14"></script>
 <script src="spel.js?v=11"></script>
 <script src="ordspel.js?v=21"></script>
