@@ -130,6 +130,50 @@ function clockSvg(h24,m,showSlice=false){
  return`<svg viewBox="0 0 188 104" width="276" role="img" aria-label="Analog klocka, ${todLbl}"><circle cx="52" cy="52" r="46" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${slice}${t}${L((h%12+m/60)*30,21,4)}${L(m*6,33,2.5)}<circle cx="52" cy="52" r="3" fill="currentColor"/>${sky}</svg>`;
 }
 
+function pirateBoatSvg(){
+ return`<svg viewBox='0 0 280 104' width='272' style='display:block;margin:4px auto' role='img' aria-label='Pirat i båt som seglar iväg med siffror'>
+  <defs>
+   <linearGradient id='psky' x1='0' y1='0' x2='0' y2='1'>
+    <stop offset='0%' stop-color='#bae6fd'/>
+    <stop offset='100%' stop-color='#e0f2fe'/>
+   </linearGradient>
+  </defs>
+  <rect width='280' height='104' rx='16' fill='url(#psky)'/>
+  <circle cx='38' cy='23' r='12' fill='#fde047'/>
+  <path d='M74 22 Q79 17 84 22 Q89 17 94 22' fill='none' stroke='#64748b' stroke-width='1.8' stroke-linecap='round'/>
+  <path d='M224 18 Q228 14 232 18 Q236 14 240 18' fill='none' stroke='#64748b' stroke-width='1.6' stroke-linecap='round'/>
+  <g>
+   <animateTransform attributeName='transform' type='translate' values='0 0; 3 -3; 0 0' dur='2.3s' repeatCount='indefinite'/>
+   <rect x='152' y='13' width='3.5' height='55' rx='1.5' fill='#78350f'/>
+   <path d='M152 15 L116 23 L152 33 Z' fill='#1e293b'/>
+   <circle cx='139' cy='24' r='3.2' fill='#fff'/>
+   <path d='M134 28 L144 20 M134 20 L144 28' stroke='#fff' stroke-width='1.4' stroke-linecap='round'/>
+   <path d='M155.5 18 Q186 36 184 62 L155.5 62 Z' fill='#fff' stroke='#cbd5e1' stroke-width='1.5' stroke-linejoin='round'/>
+   <text x='98' y='44' font-size='11' font-weight='700' fill='#d97706' transform='rotate(-18 98 44)'>7</text>
+   <text x='115' y='42' font-size='11' font-weight='700' fill='#ef4444' transform='rotate(15 115 42)'>4</text>
+   <path d='M93 66 Q89 47 103 45 L115 45 Q129 47 125 66 Z' fill='#f59e0b' stroke='#b45309' stroke-width='1.8'/>
+   <path d='M100 45 L97 40 L121 40 L118 45 Z' fill='#d97706'/>
+   <text x='109' y='61' font-size='13' font-weight='700' text-anchor='middle' fill='#fff'>?</text>
+   <rect x='131' y='54' width='18' height='14' rx='5' fill='#ef4444'/>
+   <line x1='132' y1='60' x2='148' y2='60' stroke='#fff' stroke-width='2.5'/>
+   <circle cx='140' cy='45' r='11' fill='#fbd3b6' stroke='#d49b76' stroke-width='1.5'/>
+   <path d='M129 42 Q140 32 151 42 Z' fill='#dc2626'/>
+   <path d='M129 42 L122 39 L124 46 Z' fill='#dc2626'/>
+   <circle cx='136' cy='38' r='1.3' fill='#fff'/><circle cx='143' cy='38' r='1.3' fill='#fff'/>
+   <line x1='130' y1='42' x2='150' y2='45' stroke='#1e293b' stroke-width='1.5'/>
+   <circle cx='136' cy='44' r='2.6' fill='#1e293b'/>
+   <circle cx='144' cy='44' r='2.4' fill='#fff'/><circle cx='143.3' cy='44' r='1.4' fill='#1e293b'/>
+   <path d='M136 50 Q140 53 145 49' stroke='#78350f' stroke-width='1.8' fill='none' stroke-linecap='round'/>
+   <path d='M84 65 H198 L184 84 H98 Z' fill='#9a5b25' stroke='#5c3416' stroke-width='2' stroke-linejoin='round'/>
+   <line x1='90' y1='72' x2='192' y2='72' stroke='#fde047' stroke-width='2'/>
+   <path d='M52 74 Q66 71 78 75' stroke='#fff' stroke-width='2.2' fill='none' stroke-linecap='round'/>
+   <path d='M42 80 Q58 77 72 81' stroke='#fff' stroke-width='1.8' fill='none' stroke-linecap='round' opacity='.8'/>
+  </g>
+  <path d='M0 80 Q35 74 70 80 T140 80 T210 80 T280 80 V104 H0 Z' fill='#38bdf8'/>
+  <path d='M0 88 Q45 82 90 88 T180 88 T280 88 V104 H0 Z' fill='#0284c7' opacity='.75'/>
+ </svg>`;
+}
+
 /* --- PENGAR & VÄXEL (SVENSKA MYNT & SEDLAR) --- */
 const KIOSK_ITEMS=[
  {n:'ett äpple',em:'🍎',p:4},
@@ -513,8 +557,8 @@ const GEN={
    const o=new Set([a]);while(o.size<4){const g=1+rnd(9);o.add(`${g} · ${t}`)}
    return{q:`I tabell ${t} tar du ${t} i taget. Vilket gångertal passar till bilden?`,v:`${groupRowSvg(obj,m,t)}<div style='font-size:21px;font-weight:600;margin-top:4px'>${addStr}</div>`,o:shuf([...o]),a,how:{t:'mul',g:m,per:t,miss:1,obj}}}
   if(k===1){const m=1+rnd(8);return{q:`Räkna grupperna! Hur många ${OBJ[obj].n} blir ${m} · ${t}?`,v:groupRowSvg(obj,m,t),o:near(m*t).map(String),a:String(m*t),how:{t:'mul',g:m,per:t,miss:0,obj}}}
-  if(k===2)return{badge:'🏴‍☠️ Piraten har stulit produkten!',q:`Fyll i det som fattas: ${n} · ${t} = ?`,o:near(n*t).map(String),a:String(n*t),how:{t:'mul',g:n,per:t,miss:0,obj,pirate:1}};
-  const left=rnd(2);return{badge:'🏴‍☠️ Piraten har stulit en faktor!',q:left?`Vilken faktor saknas? ? · ${t} = ${n*t}`:`Vilken faktor saknas? ${n} · ? = ${n*t}`,o:near(left?n:t).map(String),a:String(left?n:t),how:{t:'mul',g:n,per:t,miss:1,obj,pirate:1}}},
+  if(k===2)return{badge:'🏴‍☠️ Piraten har stulit produkten!',q:`Fyll i det som fattas: ${n} · ${t} = ?`,v:pirateBoatSvg(),o:near(n*t).map(String),a:String(n*t),how:{t:'mul',g:n,per:t,miss:0,obj,pirate:1}};
+  const left=rnd(2);return{badge:'🏴‍☠️ Piraten har stulit en faktor!',q:left?`Vilken faktor saknas? ? · ${t} = ${n*t}`:`Vilken faktor saknas? ${n} · ? = ${n*t}`,v:pirateBoatSvg(),o:near(left?n:t).map(String),a:String(left?n:t),how:{t:'mul',g:n,per:t,miss:1,obj,pirate:1}}},
  plan(){const k=rnd(8),N=x=>near(x).map(String);
   if(k===0){const t=1+rnd(9),e=rnd(10),n=t*10+e,how={t:'place',n,tens:t,ones:e};return rnd(2)?{q:`Hur många tiotal är det i ${n}?`,o:N(t),a:String(t),how}:{q:`Hur många ental är det i ${n}?`,o:N(e),a:String(e),how}}
   if(k===1){const h=1+rnd(10);return rnd(2)?{q:`Vad är dubbelt så mycket som ${h}?`,o:N(h*2),a:String(h*2),how:{t:'hd',h,mode:'dbl'}}:{q:`Vad är hälften av ${h*2}?`,o:N(h),a:String(h),how:{t:'hd',h,mode:'hlf'}}}
