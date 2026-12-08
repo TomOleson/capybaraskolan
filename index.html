@@ -22,6 +22,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .big{background:linear-gradient(180deg,#39a396 0%,var(--acc) 100%);color:#fff;font-weight:600;border-radius:20px;padding:15px 10px;box-shadow:0 4px 0 var(--acc2)}
 .big:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--acc2)}
+.cat-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px 10px;min-height:92px;text-align:center;line-height:1.2}
+.cat-ico{font-size:30px;line-height:1}
+.cat-lbl{font-size:18px;font-weight:600}
+.cat-sub{font-size:13px;font-weight:600;background:rgba(0,0,0,.16);padding:2px 9px;border-radius:10px;margin-top:2px}
+.cat-sub.done{background:var(--sun);color:#4a3600}
 .card{background:var(--card);border-radius:22px;padding:14px;margin:10px 0;box-shadow:0 5px 16px rgba(20,48,44,.07)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .opts button{background:var(--soft);font-size:20px;font-weight:600;box-shadow:0 3px 0 rgba(47,143,131,.25)}
@@ -32,6 +37,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 input,select,textarea{font:inherit;color:inherit;background:var(--soft);border:2px solid var(--acc);border-radius:14px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
 textarea{font-size:15px;line-height:1.35;resize:vertical}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:60px}
+.tab-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tab-grid button{padding:7px 2px;min-height:38px;font-size:15px;font-weight:600;border-radius:12px;background:var(--soft)}
+.tab-grid button.on,.strat-grid button.on{background:var(--acc);color:#fff;box-shadow:0 3px 0 var(--acc2)}
+.strat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.strat-grid button{padding:8px 6px;min-height:40px;font-size:15px;font-weight:600;border-radius:12px;background:var(--soft)}
 .sc-bar{display:flex;gap:6px;margin:6px 0 8px}
 .sc-pill{flex:1;padding:6px 4px;min-height:38px;font-size:14px;font-weight:600;border-radius:13px;background:var(--card)}
 .sc-pill.on{background:var(--pink);color:#fff;box-shadow:0 3px 0 #b83b66}
@@ -120,8 +130,17 @@ function dayInc(){const t=today();if(!S.day||S.day.d!==t)S.day={d:t,n:0,b:0};S.d
 function dayBar(){const n=(S.day&&S.day.d===today())?S.day.n:0;return`<div class="card"><b>🎯 Dagens mål:</b> ${Math.min(n,3)} av 3 omgångar<div class="bar"><i style="width:${Math.min(100,n/3*100)}%"></i></div>${n>=3?'<p>🦫 Wow, du klarade dagens mål!</p>':''}</div>`}
 const SUBJ=[['klockan','🕒 Klockan'],['matte','➕ Matte'],['svenska','📖 Svenska'],['engelska','🇬🇧 Engelska'],['franska','🇫🇷 Franska'],['mult','✖️ Gångertabellen'],['alpha','🔤 Alfabetet'],['no','🌿 NO'],['so','🌍 SO'],['mix','🎲 Blandat'],['plan','📚 Skolplan åk 1–3']];
 const GAMES=[],CUSTOM_VIEWS={},CLEANUPS=[];
+const CATS=[
+ {id:'math',ico:'🔢',t:'Matte & Klockan',desc:'Siffror, klockan, gångertabellen & vågen',keys:['matte','mult','klockan','sub','bal']},
+ {id:'sv',ico:'📖',t:'Svenska & Ord',desc:'Bokstäver, stavning & ordpussel',keys:['svenska','alpha','trace','word','pop']},
+ {id:'lang',ico:'🌍',t:'Franska & Engelska',desc:'Glosor med uttal och bildstöd',keys:['franska','engelska']},
+ {id:'world',ico:'🌿',t:'Upptäck världen',desc:'Natur, djur, trafik & samhälle',keys:['no','so','plan']},
+ {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Prickar, skrapkort, memory & tunggympa',keys:['dots','scratch','mem','tongue']},
+ {id:'mix',ico:'🎲',t:'Blandat',desc:'En mix av alla ämnen',keys:['mix'],direct:'mix'}
+];
 const allWList=()=>[...SUBJ,...GAMES.map(g=>[g.k,g.t])];
-const NUM_SV=['noll','en','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton','fjorton','femton','sexton','sjutton','arton','nitton'];
+const itemMeta=k=>{const s=SUBJ.find(x=>x[0]===k);if(s)return{t:s[1],fn:`start('${k}')`};const g=GAMES.find(x=>x.k===k);return g?{t:g.t,fn:g.fn}:null};
+const NUM_SV=['noll','en','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton','fjorton','femton','sexton','sjutton','arton','nitton','tjugo'];
 function weekKey(){const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+Math.ceil((((t-y)/86400000)+1)/7)}
 function weekData(){const w=weekKey();if(!S.wk||S.wk.w!==w)S.wk={w,done:{},b:0};return S.wk}
 function weekInc(k){const wl=allWList(),wk=weekData();if(!wl.some(x=>x[0]===k)||wk.done[k])return'';wk.done[k]=1;const rem=wl.length-Object.keys(wk.done).length;let m='';
@@ -184,9 +203,10 @@ function cvoice(t,ok){if(S.mute||!t)return true;
  }
  beep(0);return true}
 function say(t){const s=String(t).replace(/__/g,' vilket tal ').replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/·/g,' gånger ').replace(/=/g,' är lika med ').replace(/\?/g,' vad? ');speak(s,1.0,.92)}
-function pause(){PX=['Hoppa 10 hopp','Gör 5 kycklingvingar','Sträck dig högt mot taket','Spring på stället i 20 sekunder'][rnd(4)];view='pause';let t=120;clearInterval(PT);const d=()=>{const e=$('#pt');if(e)e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};render();d();PT=setInterval(()=>{t--;d();if(t<=0){clearInterval(PT);go('home')}},1000)}
-function pauseView(){return`<div class="card" style="text-align:center"><h2>🤸 Rörelsepaus</h2><div class="stage">${avStage(180)}</div><p class="q">${PX}</p><div class="q" id="pt" style="font-size:48px"></div><button onclick="go('home')">Klar</button></div>`}
-function home(){go('home')}
+function pause(){PX=['Hoppa 10 hopp','Gör 5 kycklingvingar','Sträck dig högt mot taket','Spring på stället i 20 sekunder'][rnd(4)];view='pause';let t=120;clearInterval(PT);const d=()=>{const e=$('#pt');if(e)e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};render();d();PT=setInterval(()=>{t--;d();if(t<=0){clearInterval(PT);home()}},1000)}
+function pauseView(){return`<div class="card" style="text-align:center"><h2>🤸 Rörelsepaus</h2><div class="stage">${avStage(180)}</div><p class="q">${PX}</p><div class="q" id="pt" style="font-size:48px"></div><button onclick="home()">Klar</button></div>`}
+function home(){go(curCat?'cat':'home')}
+function openCat(id){curCat=id;go('cat')}
 function sumG(){if(R.rep){const c=S.h[R.k].cur;let m='<p>Bra jobbat! Tryck Kör igen och se hur mycket du har blivit bättre.</p>';if(!c.rd){c.rd=1;S.kp=(S.kp||0)+1;m+='<p>+1 🍬 för att du övade extra!</p>';save()}R.sum=m;return}
  const H=S.h=S.h||{},o=H[R.k]&&H[R.k].cur,n=R.qs.length,wq=R.wq||[];
  H[R.k]={prev:o&&{r:o.r,n:o.n},cur:{r:R.right,n,miss:wq}};
@@ -206,9 +226,9 @@ function delR(i){S.rw.splice(i,1);save();render()}
 function prog(){const H=S.h||{},r=[];for(const [k,t] of SUBJ.concat([['custom','📝 Mina läxor']])){const e=H[k];if(e&&e.prev&&e.prev.n===e.cur.n)r.push(`<div>${t}: ${e.prev.r} → <b>${e.cur.r}</b> av ${e.cur.n} ${e.cur.r>e.prev.r?'📈':''}</div>`)}
  if(S.al&&S.al.prev)r.push(`<div>🔤 Alfabetet: ${S.al.prev.wrong.length} fel → <b>${S.al.cur.wrong.length}</b> fel ${S.al.cur.wrong.length<S.al.prev.wrong.length?'📈':''}</div>`);
  return r.length?`<div class="card"><h2>Din utveckling</h2>${r.join('')}</div>`:''}
-let view='home',R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',confirmClear=false;
-function nav(){return`<div class="nav">${[['home','Hem'],['shop','Affär'],['parent','🔒 Läxor']].map(([v,t])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${t}</button>`).join('')}</div>`}
-function go(v){clearInterval(PT);clearTimeout(spTimer);stopPraise();CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});if(v!=='parent'){unlocked=false;impMsg='';readMsg='';confirmClear=false}pinErr='';avAnim='';view=v;R=null;render()}
+let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',confirmClear=false;
+function nav(){return`<div class="nav">${[['home','Hem'],['shop','Affär'],['parent','🔒 Läxor']].map(([v,t])=>`<button class="${view===v||(v==='home'&&view==='cat')?'on':''}" onclick="go('${v}')">${t}</button>`).join('')}</div>`}
+function go(v){clearInterval(PT);clearTimeout(spTimer);stopPraise();CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});if(v==='home')curCat=null;if(v!=='parent'){unlocked=false;impMsg='';readMsg='';confirmClear=false}pinErr='';avAnim='';view=v;R=null;render()}
 function checkPin(){const p=($('#epin').value||'').trim();if(p===PIN){unlocked=true;pinErr='';render()}else{pinErr='Fel kod, försök igen.';render()}}
 function start(k){if(k.startsWith('alpha'))return startA(k);
  if(k==='custom'){const qs=shuf(S.custom).slice(0,8);R={k,qs,i:0,right:0}}
@@ -294,16 +314,30 @@ function readDone(){
 function delQ(i){S.custom.splice(i,1);confirmClear=false;save();render()}
 function render(){
  let h=`<div class="top"><h2>🦫 Capybaraskolan</h2><div class="stars" aria-label="Poäng">⭐ ${S.stars} &nbsp; 🍬 ${S.kp||0}</div></div>`;
- if(view==='home'){const wk=weekData().done,sc=S.scene||'winter';h+=nav()+`<div class="stage">${avStage(300,'',1)}</div>
- <div class="sc-bar">${[['winter','❄️ Vinter'],['meadow','🌲 Glänta'],['beach','🏝️ Strand'],['space','🌌 Natt']].map(([k,t])=>`<button class="sc-pill ${sc===k?'on':''}" onclick="setScene('${k}')">${t}</button>`).join('')}</div>
- <div class="row"><button style="${S.av==='capy'?'background:var(--acc);color:#fff':''}" onclick="setAv('capy')">🦫 Capy</button><button style="${S.av==='paquito'?'background:var(--acc);color:#fff':''}" onclick="setAv('paquito')">🐶 Paquito</button><button style="${S.av==='horse'?'background:var(--acc);color:#fff':''}" onclick="setAv('horse')">🐴 Häst</button><button onclick="S.mute=!S.mute;save();render()" aria-label="Ljud">${S.mute?'🔇':'🔊'}</button></div>
- <h2>Vad vill du öva på?</h2><div class="grid">${SUBJ.map(([k,t])=>`<button class="big" onclick="start('${k}')">${t}${wk[k]?' ✓':''}</button>`).join('')}${S.custom.length?`<button class="big" style="grid-column:1/-1;background:var(--pink)" onclick="start('custom')">📝 Mina läxor (${S.custom.length})</button>`:''}</div>
- ${GAMES.length?`<div class="grid" style="margin-top:10px">${GAMES.map(g=>`<button class="big" onclick="${g.fn}">${g.t}${wk[g.k]?' ✓':''}</button>`).join('')}</div>`:''}${dayBar()}${weekBar()}${sug()}${prog()}${rwd()}
- <div class="card"><p class="small" style="margin:0 0 6px"><b>Gångertabell:</b></p><div class="row">${[2,3,4,5,10].map(t=>`<button style="${(S.tab||2)===t?'background:var(--acc);color:#fff':''}" onclick="S.tab=${t};save();render()">${t}:an</button>`).join('')}</div>
- <p class="small" style="margin:10px 0 6px"><b>Strategi i Matte:</b></p><div class="row">${[['all','Blandat'],['ten','Tiokompisar'],['dbl','Dubblor'],['over','Över 10']].map(([k,t])=>`<button style="font-size:15px;padding:8px 6px;${(S.mstrat||'all')===k?'background:var(--acc);color:#fff':''}" onclick="S.mstrat='${k}';save();render()">${t}</button>`).join('')}</div></div>
- <p class="small">Rätt svar ger 1 ⭐. Alla rätt i en omgång ger 2 extra!</p>`}
- else if(view==='quiz'){const q=R.qs[R.i];h+=`<div class="nav"><button onclick="go('home')">← Tillbaka</button></div>`;
-  if(!q)h+=`<div class="card" style="text-align:center"><div class="stage">${avStage(240,'ok')}</div><h2>${R.right} av ${R.qs.length} rätt!</h2>${R.sum||''}${R.bonus?'<p>🎉 Alla rätt! +2 extra ⭐</p>':''}<button class="big" onclick="start('${R.k}')">Kör igen</button> <button onclick="go('shop')">Till affären</button></div>`;
+ if(view==='home'){const wk=weekData().done,sc=S.scene||'winter';
+  const catBtns=CATS.map(c=>{
+   const valid=c.keys.filter(k=>itemMeta(k)),tot=valid.length,done=valid.filter(k=>wk[k]).length,allOk=tot>0&&done===tot;
+   const act=c.direct?`start('${c.direct}')`:`openCat('${c.id}')`;
+   const sub=tot>1?(allOk?'✅ Klar!':`${done}/${tot} ✓`):(allOk?'✅ Klar!':'Snabbstart');
+   return`<button class="big cat-btn" onclick="${act}"><span class="cat-ico">${c.ico}</span><span class="cat-lbl">${c.t}</span><span class="cat-sub ${allOk?'done':''}">${sub}</span></button>`;
+  }).join('');
+  h+=nav()+`<div class="stage">${avStage(300,'',1)}</div>
+  <div class="sc-bar">${[['winter','❄️ Vinter'],['meadow','🌲 Glänta'],['beach','🏝️ Strand'],['space','🌌 Natt']].map(([k,t])=>`<button class="sc-pill ${sc===k?'on':''}" onclick="setScene('${k}')">${t}</button>`).join('')}</div>
+  <div class="row"><button style="${S.av==='capy'?'background:var(--acc);color:#fff':''}" onclick="setAv('capy')">🦫 Capy</button><button style="${S.av==='paquito'?'background:var(--acc);color:#fff':''}" onclick="setAv('paquito')">🐶 Paquito</button><button style="${S.av==='horse'?'background:var(--acc);color:#fff':''}" onclick="setAv('horse')">🐴 Häst</button><button onclick="S.mute=!S.mute;save();render()" aria-label="Ljud">${S.mute?'🔇':'🔊'}</button></div>
+  <h2>Vad vill du öva på?</h2>
+  ${S.custom.length?`<button class="big" style="width:100%;margin-bottom:10px;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="start('custom')">📝 Mina läxor (${S.custom.length})</button>`:''}
+  <div class="grid">${catBtns}</div>
+  ${dayBar()}${weekBar()}${sug()}${prog()}${rwd()}
+  <p class="small">Rätt svar ger 1 ⭐. Alla rätt i en omgång ger 2 extra!</p>`}
+ else if(view==='cat'){const wk=weekData().done,cat=CATS.find(x=>x.id===curCat)||CATS[0];
+  const items=cat.keys.map(k=>({k,...itemMeta(k)})).filter(x=>x.t);
+  h+=`<div class="nav"><button onclick="go('home')">← Tillbaka</button></div>
+  <div class="card" style="text-align:center;padding:12px 14px"><h2 style="margin:2px 0">${cat.ico} ${cat.t}</h2><p class="small" style="margin:2px 0 0">${cat.desc}</p></div>
+  <div class="grid">${items.map(x=>`<button class="big" ${items.length===1?'style="grid-column:1/-1"':''} onclick="${x.fn}">${x.t}${wk[x.k]?' ✓':''}</button>`).join('')}</div>`}
+ else if(view==='quiz'){const q=R.qs[R.i];h+=`<div class="nav"><button onclick="home()">← Tillbaka</button></div>`;
+  if(R.k==='mult')h+=`<div class="card" style="padding:10px 12px"><p class="small" style="margin:0 0 6px;font-weight:600">Välj gångertabell (1–10):</p><div class="tab-grid">${[1,2,3,4,5,6,7,8,9,10].map(t=>`<button class="${(S.tab||2)===t?'on':''}" onclick="S.tab=${t};save();start('mult')">${t}:an</button>`).join('')}</div></div>`;
+  if(R.k==='matte'&&!R.rep)h+=`<div class="card" style="padding:10px 12px"><p class="small" style="margin:0 0 6px;font-weight:600">Välj räknestrategi:</p><div class="strat-grid">${[['all','🎲 Blandat'],['ten','🔟 Tiokompisar'],['dbl','👯 Dubblor'],['over','🚀 Över 10']].map(([k,t])=>`<button class="${(S.mstrat||'all')===k?'on':''}" onclick="S.mstrat='${k}';save();start('matte')">${t}</button>`).join('')}</div></div>`;
+  if(!q)h+=`<div class="card" style="text-align:center"><div class="stage">${avStage(240,'ok')}</div><h2>${R.right} av ${R.qs.length} rätt!</h2>${R.sum||''}${R.bonus?'<p>🎉 Alla rätt! +2 extra ⭐</p>':''}<button class="big" onclick="start('${R.k}')">Kör igen</button> <button class="big" onclick="go('shop')">Till affären</button></div>`;
   else{h+=`<div class="bar" aria-hidden="true"><i style="width:${R.i/R.qs.length*100}%"></i></div><div class="card" style="text-align:center">${q.badge?`<div class="pirate">${q.badge}</div>`:''}<div class="q">${esc(q.q)}</div><div class="qtools"><button aria-label="Läs upp" onclick="say(R.qs[R.i].q+' . '+(R.qs[R.i].o||[]).join(' , '))">🔊 Läs upp</button>${q.how?`<button onclick="R.showHow=!R.showHow;render()">💡 ${R.showHow?'Dölj hur':'Visa hur'}</button>`:''}</div>${q.v?`<div style="text-align:center;margin-top:8px">${q.v}</div>`:''}`;
    if(q.t)h+=`<input id="ans" placeholder="Skriv ditt svar" autocomplete="off"><button class="big" style="width:100%" onclick="ans($('#ans').value)">Svara</button>`;
    else h+=`<div class="opts">${q.o.map(o=>`<button class="${R.fb&&o===q.a?'r':R.pick===o&&R.fb?'w':''}" onclick="ans(this.textContent)">${esc(o)}</button>`).join('')}</div>`;
