@@ -32,7 +32,7 @@ st.textContent=`
 `;
 document.head.appendChild(st);
 
-const VOWELS='AEOUYÅÄÖ';
+const VOWELS='AEIOUYÅÄÖ';
 const isVowel=ch=>VOWELS.includes(String(ch).toUpperCase());
 const PHONEME_MAP={R:'rrr',S:'sss',F:'fff',M:'mmm',N:'nnn',L:'lll',V:'vvv',H:'hhh',J:'jjj',K:'k',P:'p',T:'t',B:'b',D:'d',G:'g',C:'s',Z:'sss',X:'ks',W:'v',Q:'k'};
 
