@@ -3,12 +3,14 @@ const st=document.createElement('style');
 st.textContent=`
 .av-ear-l{transform-box:fill-box;transform-origin:85% 85%;animation:avEarL 3.8s ease-in-out infinite}
 .av-ear-r{transform-box:fill-box;transform-origin:15% 85%;animation:avEarR 3.8s ease-in-out infinite}
+.av-hold{transform-box:fill-box;transform-origin:50% 78%;animation:avHold 3.2s ease-in-out infinite}
 .sc-cloud{animation:avCloud 12s ease-in-out infinite}
 .sc-snow{animation:avSnow 4.8s linear infinite}
 .sc-twinkle{transform-box:fill-box;transform-origin:50% 50%;animation:avTwinkle 2.6s ease-in-out infinite}
 .sc-wave{animation:avWave 3.4s ease-in-out infinite}
 @keyframes avEarL{0%,100%{transform:rotate(0deg)}45%{transform:rotate(-4deg)}55%{transform:rotate(2deg)}}
 @keyframes avEarR{0%,100%{transform:rotate(0deg)}45%{transform:rotate(4deg)}55%{transform:rotate(-2deg)}}
+@keyframes avHold{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
 @keyframes avCloud{0%,100%{transform:translateX(-6px)}50%{transform:translateX(8px)}}
 @keyframes avSnow{0%{transform:translateY(-14px);opacity:0}15%{opacity:.95}85%{opacity:.9}100%{transform:translateY(165px);opacity:0}}
 @keyframes avTwinkle{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.55);opacity:.3}}
@@ -111,11 +113,12 @@ function drawMustache(cx,cy,sc=1){return`<g transform='translate(${cx},${cy}) sc
 
 function drawHeldItem(ac,cx,cy,sc=1,rot=-22){
  if(!ac)return'';
- if(ac.id==='baguette')return drawBaguette(cx,cy,sc,rot);
- if(ac.id==='candycane')return drawCandyCane(cx,cy,sc,rot+12);
- if(ac.id==='gingerbread')return drawGingerbread(cx,cy,sc,rot+16);
- if(ac.id==='wand')return drawWand(cx,cy,sc,rot+24);
- return'';
+ let inner='';
+ if(ac.id==='baguette')inner=drawBaguette(cx,cy,sc,rot);
+ else if(ac.id==='candycane')inner=drawCandyCane(cx,cy,sc,rot+12);
+ else if(ac.id==='gingerbread')inner=drawGingerbread(cx,cy,sc,rot+16);
+ else if(ac.id==='wand')inner=drawWand(cx,cy,sc,rot+24);
+ return inner?`<g class='av-hold'>${inner}</g>`:'';
 }
 const isHeld=ac=>ac&&(ac.id==='baguette'||ac.id==='candycane'||ac.id==='gingerbread'||ac.id==='wand');
 
@@ -360,7 +363,6 @@ function avSvg(w=240,mood=''){
  if(P){
   /* --- PAQUITO (CHIHUAHUA) --- */
   s+=`<g class='av-tail'><path d='M78 136 Q38 118 44 86 Q50 70 64 82 Q55 96 67 110 Q77 120 84 130 Z' fill='url(#pw${id})' stroke='${OUT}' stroke-width='2' stroke-linejoin='round'/><path d='M48 92 Q54 82 61 88 M52 104 Q59 95 66 101' stroke='#d9b48a' stroke-width='1.6' fill='none' stroke-linecap='round'/></g>`;
-  /* Bakfötter / sidoställda skor */
   if(sh)s+=drawShoeSide(sh,94,167,0,-1)+drawShoeSide(sh,146,167,0,1);
   else s+=[94,146].map((x,idx)=>`<g transform='translate(${x},166) scale(${idx?1:-1},1)'><ellipse cx='3' cy='0' rx='13.5' ry='8' fill='url(#pw${id})' stroke='${OUT}' stroke-width='2'/><path d='M7 -4 V4 M11 -3 V3' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.6'/></g>`).join('');
 
@@ -372,8 +374,8 @@ function avSvg(w=240,mood=''){
   if(!sk||sk.id==='cape'||sk.id==='royal'){
    s+=`<path d='M86 108 Q94 126 104 117 Q112 132 120 121 Q128 132 136 117 Q146 126 154 108 Q144 102 120 105 Q96 102 86 108 Z' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8' stroke-linejoin='round'/>`;
   }
-  /* Vänster framtass (alltid vilande) */
-  s+=`<ellipse cx='95' cy='138' rx='7.5' ry='11' transform='rotate(12 95 138)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/>`;
+  /* Vänster framtass */
+  s+=`<g ${happy?`transform='translate(0,-4) rotate(-14 95 138)'`:''}><ellipse cx='95' cy='138' rx='7.5' ry='11' transform='rotate(12 95 138)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/><path d='M90 135 L87 137 M89 139 L86 141' stroke='${OUT}' stroke-width='1.3' stroke-linecap='round' opacity='.6'/></g>`;
   if(sk&&(sk.id==='mariniere'||sk.id==='santa_suit'||sk.id==='rbow')){
    const sc=sk.id==='mariniere'?'#fff':sk.id==='santa_suit'?sk.col:'#4caf7a';
    s+=`<path d='M89 124 Q96 122 103 126 L101 134 Q95 132 88 133 Z' fill='${sc}' stroke='${OUT}' stroke-width='1.4'/>`;
@@ -384,7 +386,7 @@ function avSvg(w=240,mood=''){
    s+=`<ellipse cx='144' cy='135' rx='8.5' ry='10.5' transform='rotate(-26 144 135)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/>`;
    s+=`<path d='M148 131 L151 133 M149 135 L152 137' stroke='${OUT}' stroke-width='1.3' stroke-linecap='round' opacity='.6'/>`;
   }else{
-   s+=`<ellipse cx='145' cy='138' rx='7.5' ry='11' transform='rotate(-12 145 138)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/>`;
+   s+=`<g ${happy?`transform='translate(0,-4) rotate(14 145 138)'`:''}><ellipse cx='145' cy='138' rx='7.5' ry='11' transform='rotate(-12 145 138)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/><path d='M150 135 L153 137 M151 139 L154 141' stroke='${OUT}' stroke-width='1.3' stroke-linecap='round' opacity='.6'/></g>`;
   }
   if(sk&&(sk.id==='mariniere'||sk.id==='santa_suit'||sk.id==='rbow')){
    const sc=sk.id==='mariniere'?'#fff':sk.id==='santa_suit'?sk.col:'#4caf7a';
@@ -413,11 +415,9 @@ function avSvg(w=240,mood=''){
   /* --- HÄST (PROFIL) --- */
   const HV='#4a2c18';
   s+=`<g class='av-tail'><path d='M62 114 Q20 94 25 138 Q29 160 48 164 Q38 140 62 128 Z' fill='url(#hm${id})' stroke='#431f50' stroke-width='1.5'/></g>`;
-  /* Bakre benpar */
   s+=`<rect x='64' y='136' width='12' height='36' rx='5' fill='#b87b48'/><rect x='63' y='166' width='14' height='8' rx='3' fill='${HV}'/>`;
   s+=`<rect x='134' y='134' width='12' height='32' rx='5' transform='rotate(-14 134 134)' fill='#b87b48'/><rect x='140' y='162' width='14' height='8' rx='3' transform='rotate(-14 140 162)' fill='${HV}'/>`;
 
-  /* Bål + Hästtäcke (ritas BAKOM främre benparet!) */
   s+=`<g class='av-body'>`;
   s+=`<ellipse cx='104' cy='122' rx='47' ry='28' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.6'/>`;
   s+=`<ellipse cx='104' cy='132' rx='32' ry='15' fill='#f7e1c6' opacity='.85'/>`;
@@ -425,12 +425,10 @@ function avSvg(w=240,mood=''){
   s+=`<ellipse cx='104' cy='122' rx='47' ry='28' fill='none' stroke='#9e6534' stroke-width='1.6'/>`;
   s+=`</g>`;
 
-  /* Främre benpar + sidoställda skor */
   s+=`<rect x='78' y='138' width='13' height='36' rx='5' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.4'/><rect x='77' y='168' width='15' height='8' rx='3' fill='${HV}'/>`;
-  s+=`<rect x='122' y='138' width='13' height='36' rx='5' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.4'/><rect x='121' y='168' width='15' height='8' rx='3' fill='${HV}'/>`;
-  if(sh)s+=drawShoeSide(sh,70,171,0,1)+drawShoeSide(sh,147,167,-14,1)+drawShoeSide(sh,84,173,0,1)+drawShoeSide(sh,128,173,0,1);
+  s+=`<g ${happy?`transform='rotate(-16 128 138)'`:''}><rect x='122' y='138' width='13' height='36' rx='5' fill='url(#hb${id})' stroke='#9e6534' stroke-width='1.4'/><rect x='121' y='168' width='15' height='8' rx='3' fill='${HV}'/>${sh?drawShoeSide(sh,128,173,0,1):''}</g>`;
+  if(sh)s+=drawShoeSide(sh,70,171,0,1)+drawShoeSide(sh,147,167,-14,1)+drawShoeSide(sh,84,173,0,1);
 
-  /* Huvud & Hals */
   s+=`<g class='av-head'><path d='M122 114 L126 54 Q142 46 154 56 L146 118 Z' fill='url(#hb${id})'/>`;
   s+=`<path d='M124 44 Q102 64 114 96 Q106 82 122 72 Q108 92 120 112 L127 56 Z' fill='url(#hm${id})'/>`;
   if(ac&&ac.id==='scarf')s+=`<path d='M116 95 Q134 102 152 93' stroke='${ac.col}' stroke-width='11' fill='none' stroke-linecap='round'/><rect x='115' y='98' width='12' height='26' rx='4' fill='${ac.col}' stroke='${ac.sh}' stroke-width='1.2'/><line x1='115' y1='107' x2='127' y2='107' stroke='#ffd166' stroke-width='3'/><line x1='115' y1='116' x2='127' y2='116' stroke='#ffd166' stroke-width='3'/>`;
@@ -444,7 +442,6 @@ function avSvg(w=240,mood=''){
   s+=`<ellipse cx='152' cy='68' rx='6.5' ry='4.2' fill='#f4a6a0' opacity='.78'/>`;
   s+=`<circle cx='175' cy='74' r='2.5' fill='#6b4428'/>`;
 
-  /* Hästen håller baguetten / polkagrisen / pepparkakan / trollspöet i munnen! */
   if(isHeld(ac)){
    s+=drawHeldItem(ac,186,86,0.82,-34);
    s+=`<path d='M160 83 Q168 90 177 82' stroke='#6b4428' stroke-width='2.6' fill='none' stroke-linecap='round'/>`;
@@ -458,7 +455,6 @@ function avSvg(w=240,mood=''){
 
  }else{
   /* --- CAPYBARA --- */
-  /* Sidoställda skor / fötter */
   if(sh)s+=drawShoeSide(sh,92,167,0,-1)+drawShoeSide(sh,148,167,0,1);
   else s+=[92,148].map((x,idx)=>`<g transform='translate(${x},166) scale(${idx?1:-1},1)'><ellipse cx='3' cy='0' rx='14' ry='8' fill='#94602c' stroke='${OUT}' stroke-width='2'/><path d='M7 -4 V4 M11 -3 V3' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.6'/></g>`).join('');
 
@@ -467,15 +463,25 @@ function avSvg(w=240,mood=''){
   s+=`<ellipse cx='120' cy='135' rx='33' ry='24' fill='url(#cl${id})'/>`;
   s+=drawChibiOutfitClipped(sk,`clc${id}`,0);
   s+=`<path d='${cBodyPath}' fill='none' stroke='${OUT}' stroke-width='2.2'/>`;
+
   /* Vänster tass */
-  s+=`<path d='M78 124 Q86 142 97 137' stroke='${OUT}' stroke-width='2.2' fill='none' stroke-linecap='round' opacity='.55'/>`;
+  s+=`<g ${happy?`transform='translate(0,-5) rotate(-14 91 134)'`:''}><ellipse cx='91' cy='134' rx='10.5' ry='8.5' transform='rotate(18 91 134)' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2'/><path d='M85 130 L82 132 M84 134 L81 136' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.65'/></g>`;
+  if(sk&&(sk.id==='mariniere'||sk.id==='santa_suit'||sk.id==='rbow')){
+   const sc=sk.id==='mariniere'?'#fff':sk.id==='santa_suit'?sk.col:'#4caf7a';
+   s+=`<path d='M81 115 Q89 112 97 117 L95 126 Q88 123 80 125 Z' fill='${sc}' stroke='${OUT}' stroke-width='1.5'/>`;
+  }
+
   /* Accessoar i höger tass + Capys tass ritad ÖVER så den kramar saken */
   if(isHeld(ac)){
-   s+=drawHeldItem(ac,163,122,1.02,-22);
-   s+=`<ellipse cx='150' cy='132' rx='10' ry='8.5' transform='rotate(-22 150 132)' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2'/>`;
-   s+=`<path d='M155 128 L158 130 M156 132 L159 134' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.65'/>`;
+   s+=drawHeldItem(ac,163,121,1.04,-20);
+   s+=`<ellipse cx='149' cy='131' rx='10.5' ry='8.5' transform='rotate(-22 149 131)' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2'/>`;
+   s+=`<path d='M154 127 L157 129 M155 131 L158 133' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.65'/>`;
   }else{
-   s+=`<path d='M162 124 Q154 142 143 137' stroke='${OUT}' stroke-width='2.2' fill='none' stroke-linecap='round' opacity='.55'/>`;
+   s+=`<g ${happy?`transform='translate(0,-5) rotate(14 149 134)'`:''}><ellipse cx='149' cy='134' rx='10.5' ry='8.5' transform='rotate(-18 149 134)' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2'/><path d='M155 130 L158 132 M156 134 L159 136' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.65'/></g>`;
+  }
+  if(sk&&(sk.id==='mariniere'||sk.id==='santa_suit'||sk.id==='rbow')){
+   const sc=sk.id==='mariniere'?'#fff':sk.id==='santa_suit'?sk.col:'#4caf7a';
+   s+=`<path d='M143 117 Q151 112 159 115 L160 125 Q152 123 145 126 Z' fill='${sc}' stroke='${OUT}' stroke-width='1.5'/>`;
   }
   s+=`</g>`;
 
@@ -483,6 +489,7 @@ function avSvg(w=240,mood=''){
   s+=`<g class='av-ear-l'><ellipse cx='82' cy='50' rx='11' ry='10' fill='#73451d' stroke='${OUT}' stroke-width='2'/><circle cx='83' cy='51' r='5.2' fill='#c99358'/></g>`;
   s+=`<g class='av-ear-r'><ellipse cx='158' cy='50' rx='11' ry='10' fill='#73451d' stroke='${OUT}' stroke-width='2'/><circle cx='157' cy='51' r='5.2' fill='#c99358'/></g>`;
   s+=`<rect x='72' y='44' width='96' height='72' rx='38' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2.2'/><path d='M92 49 Q120 45 148 49' stroke='#fae5c8' stroke-width='3' fill='none' opacity='.6' stroke-linecap='round'/>`;
+  s+=`<path d='M73 82 Q65 86 71 93' stroke='${OUT}' stroke-width='1.8' fill='none' stroke-linecap='round'/><path d='M167 82 Q175 86 169 93' stroke='${OUT}' stroke-width='1.8' fill='none' stroke-linecap='round'/>`;
   s+=`<path d='M116 44 Q120 38 124 44' stroke='${OUT}' stroke-width='1.8' fill='none' stroke-linecap='round'/>`;
   s+=`<ellipse cx='120' cy='93' rx='29' ry='18.5' fill='url(#cm${id})' stroke='${OUT}' stroke-width='1.8'/><ellipse cx='110' cy='86' rx='3.3' ry='2.4' fill='#2b1708'/><ellipse cx='130' cy='86' rx='3.3' ry='2.4' fill='#2b1708'/><path d='M120 91 V99.5 M110 98.5 Q115 105.5 120 99.5 Q125 105.5 130 98.5' stroke='#2b1708' stroke-width='2.5' fill='none' stroke-linecap='round'/>`;
   if(ac&&ac.id==='mustache')s+=drawMustache(120,94,1.08);
