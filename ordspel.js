@@ -32,10 +32,26 @@ GAMES.push(
 
 let PO=null,WO=null,TG=null;
 let WT,tgAudio=null,tgCtx=null;
+const badTgAudio={};
 
 function stopTgAudio(){
- try{if(tgAudio){tgAudio.pause();tgAudio.currentTime=0}}catch(e){}
+ try{if(tgAudio){tgAudio.pause();tgAudio.currentTime=0;tgAudio=null}}catch(e){}
  try{if(tgCtx){tgCtx.close();tgCtx=null}}catch(e){}
+}
+
+function playCustomTg(base,fallback){
+ stopTgAudio();
+ try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+ if(badTgAudio[base]){if(fallback)fallback();return}
+ const tryExt=exts=>{
+  if(!exts.length){badTgAudio[base]=1;if(fallback)fallback();return}
+  const ext=exts[0],a=new Audio(`${base}.${ext}`);
+  tgAudio=a;
+  a.onerror=()=>tryExt(exts.slice(1));
+  const p=a.play();
+  if(p&&typeof p.catch==='function')p.catch(()=>tryExt(exts.slice(1)));
+ };
+ tryExt(['mp3','m4a']);
 }
 
 CLEANUPS.push(()=>{clearTimeout(WT);stopTgAudio()});
@@ -268,10 +284,10 @@ const TG_PAIRS=[
 ];
 
 const TG_SPRING=[
- {w:'TRÄD',say:'t-d-räd, träd',tip:'Säg ett snabbt D precis före R: t-d-räd!'},
- {w:'DRAKE',say:'d-d-rake, drake',tip:'Studsa lätt på D:et: d-d-rake!'},
- {w:'GRODA',say:'g-d-roda, groda',tip:'Låt tungan studsa uppe bakom framtänderna: g-d-roda!'},
- {w:'BRÖD',say:'b-d-röd, bröd',tip:'Mjukt B och ett snabbt D: b-d-röd!'}
+ {id:'trad',w:'TRÄD',say:'t-d-räd, träd',tip:'Säg ett snabbt D precis före R: t-d-räd!'},
+ {id:'drake',w:'DRAKE',say:'d-d-rake, drake',tip:'Studsa lätt på D:et: d-d-rake!'},
+ {id:'groda',w:'GRODA',say:'g-d-roda, groda',tip:'Låt tungan studsa uppe bakom framtänderna: g-d-roda!'},
+ {id:'brod',w:'BRÖD',say:'b-d-röd, bröd',tip:'Mjukt B och ett snabbt D: b-d-röd!'}
 ];
 
 function playSynthTrill(dur=1.45){
@@ -314,15 +330,23 @@ function playTongueClick(){
 }
 
 function playWikiTrill(){
- stopTgAudio();
- try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
- try{
-  const a=new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Alveolar_trill.ogg');
-  tgAudio=a;
-  a.onerror=()=>playSynthTrill(1.5);
-  const p=a.play();
-  if(p&&typeof p.catch==='function')p.catch(()=>playSynthTrill(1.5));
- }catch(e){playSynthTrill(1.5)}
+ playCustomTg('rullande_r',()=>{
+  try{
+   const a=new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Alveolar_trill.ogg');
+   tgAudio=a;
+   a.onerror=()=>playSynthTrill(1.5);
+   const p=a.play();
+   if(p&&typeof p.catch==='function')p.catch(()=>playSynthTrill(1.5));
+  }catch(e){playSynthTrill(1.5)}
+ });
+}
+
+function playMotorSound(){
+ playCustomTg('motor',()=>playCustomTg('rullande_r',()=>playSynthTrill(1.8)));
+}
+
+function playSpringSound(id,sayTxt){
+ playCustomTg(id,()=>speak(sayTxt,1.05,.85));
 }
 
 function startTongue(ti){
@@ -358,10 +382,10 @@ function initTongue(){
  const svg=$('#tgsvg');if(!svg||!TG||TG.step!==2||TG.trackDone)return;
  svg.onpointerdown=e=>{e.preventDefault();const p=svgPt(e,'#tgsvg',300,170);if(!p)return;
   const tr=TG_TRACKS[TG.ti],cur=tr.pts[TG.prog];
-  if(Math.hypot(p[0]-cur[0],p[1]-cur[1])<=36){TG.dragging=true;return}
+  if(Math.hypot(p[0]-cur[0],p[1]-cur[1])<=36){TG.dragging=true;if(!S.mute)playMotorSound();return}
   const nx=TG.prog+1;
   if(nx<tr.pts.length&&Math.hypot(p[0]-tr.pts[nx][0],p[1]-tr.pts[nx][1])<=32){
-   TG.dragging=true;TG.prog=nx;
+   TG.dragging=true;if(!S.mute)playMotorSound();TG.prog=nx;
    if(TG.prog>=tr.pts.length-1){TG.trackDone=true;TG.dragging=false;beep(1)}
    render();
   }
@@ -392,7 +416,7 @@ function tongueView(){
    <div class='q'>🐴 Hästsmack &amp; R-punkten</div>
    <div class='qtools'>
     <button onclick='playWikiTrill()'>🔊 Lyssna på rullande R</button>
-    <button onclick='playTongueClick()'>🐴 Hästsmack-ljud</button>
+    <button onclick='playCustomTg("hastsmack",playTongueClick)'>🐴 Hästsmack-ljud</button>
    </div>
    ${mouthGuideHtml()}
    <p style='font-size:17px;margin:6px 0'>Titta på genomskärningen: den <b>röda tungspetsen</b> lyfts upp mot lilla åsen (tandvallen) precis bakom övre framtänderna.<br>Gör hästsmack: <b>smack, smack, smack!</b></p>
@@ -400,14 +424,18 @@ function tongueView(){
   </div>`;
  }
  if(TG.step===1){
-  const labels=['tda – tda – tda','bda – bda – bda','pda – pda – pda'];
+  const pads=[
+   {id:'tda',lbl:'tda – tda – tda'},
+   {id:'bda',lbl:'bda – bda – bda'},
+   {id:'pda',lbl:'pda – pda – pda'}
+  ];
   const allTried=TG.pads.every(Boolean);
   return b+`<div class='bar'><i style='width:${pct}%'></i></div><div class='card' style='text-align:center'>
    <div class='tag'>Steg 2 av 4 • Startmotorn</div>
    <div class='q'>🥁 Studsa igång tungspetsen!</div>
    <div class='qtools'><button onclick='playWikiTrill()'>🔊 Lyssna på rullande R</button></div>
    <p class='small' style='margin:6px 0'>Tryck på knapparna och säg ljudet snabbt 3 gånger med mjuk tunga. Ett snabbt D hjälper tungan att börja vibrera!</p>
-   ${labels.map((lbl,i)=>`<button class='tg-pad ${TG.pads[i]?'done':''}' onclick='TG.pads[${i}]=1;playSynthTrill(.55);render()'>${TG.pads[i]?'✅':'🥁'} ${lbl}</button>`).join('')}
+   ${pads.map((p,i)=>`<button class='tg-pad ${TG.pads[i]?'done':''}' onclick='TG.pads[${i}]=1;playCustomTg("${p.id}",()=>playSynthTrill(.55));render()'>${TG.pads[i]?'✅':'🥁'} ${p.lbl}</button>`).join('')}
    <button class='big' style='width:100%;margin-top:10px;${allTried?'':'opacity:.85'}' onclick='stopTgAudio();TG.step=2;beep(1);render()'>${allTried?'🏍️ Motorn är varm! Till banan →':'Hoppa vidare till motorbanan →'}</button>
   </div>`;
  }
@@ -417,7 +445,10 @@ function tongueView(){
   return b+`<div class='bar'><i style='width:${pct}%'></i></div><div class='card' style='text-align:center'>
    <div class='tag'>Steg 3 av 4 • Motorbanan</div>
    <div class='q'>Brumma ”rrrrr” hela vägen i mål!</div>
-   <div class='qtools'><button onclick='playWikiTrill()'>🔊 Lyssna på rullande R</button></div>
+   <div class='qtools'>
+    <button onclick='playMotorSound()'>🔊 Motorbrum</button>
+    <button onclick='playWikiTrill()'>🔊 Rullande R</button>
+   </div>
    <div class='row' style='margin:6px 0'>${TG_TRACKS.map((x,i)=>`<button style='padding:6px 4px;min-height:38px;font-size:15px;${TG.ti===i?'background:var(--acc);color:#fff':''}' onclick='TG.ti=${i};TG.prog=0;TG.trackDone=false;render()'>${x.n}</button>`).join('')}</div>
    <div class='sketch' style='max-width:330px'><svg id='tgsvg' viewBox='0 0 300 170' width='100%' style='display:block;touch-action:none;user-select:none'>
     <rect width='300' height='170' rx='16' fill='${tr.bg}'/>
@@ -454,7 +485,7 @@ function tongueView(){
    <p style='margin:2px 0'><b>🗣️ Språngbräde-ordet:</b> Prova att säga</p>
    <div style='font-size:30px;font-weight:600;color:var(--acc);margin:4px 0'>${sp.w}</div>
    <p class='small' style='margin:4px 0'>${sp.tip}</p>
-   <button class='small' style='padding:6px 12px;min-height:38px;background:var(--card)' onclick="speak('${sp.say}',1.05,.85)">🔊 Lyssna på studsen</button>
+   <button class='small' style='padding:6px 12px;min-height:38px;background:var(--card)' onclick="playSpringSound('${sp.id}','${sp.say}')">🔊 Lyssna på studsen</button>
   </div>
   <button class='big' style='width:100%;margin-top:10px' onclick='stopTgAudio();TG.done=1;S.stars+=2;TG.sum=dayInc()+weekInc("tongue");save();if(typeof burst==="function")burst();beep(1);render()'>⭐ Klart! Vi övade tillsammans!</button>
  </div>`;
