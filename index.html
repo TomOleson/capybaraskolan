@@ -677,5 +677,7 @@ function render(){
 <script src="amnen.js?v=14"></script>
 <script src="spel.js?v=11"></script>
 <script src="ordspel.js?v=21"></script>
-<script>render();</script>
+<script>
+try{render()}catch(e){document.getElementById('app').innerHTML='<div style="padding:20px;color:#fff">Fel: '+e.message+'</div>'}
+</script>
 </body></html>
