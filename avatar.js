@@ -55,20 +55,20 @@ const ITEMS=[
 {id:'glitter',slot:'shoes',n:'Glitterskor',c:30,col:'#e056fd',hi:'#f8a5ff',sh:'#9c27b0'},
 {id:'skate',slot:'shoes',n:'Rullskridskor',c:42,col:'#38ada9',hi:'#82e8e4',sh:'#1e6e6b'},
 {id:'scarf',slot:'acc',n:'Randig halsduk',c:14,col:'#ef6f9a',hi:'#ffa3c2',sh:'#b53b64'},
-{id:'gingerbread',slot:'acc',n:'Pepparkaka',c:15,col:'#b5651d',hi:'#d98a3c',sh:'#6e380a'},
-{id:'apple',slot:'acc',n:'Rött äpple',c:15,col:'#ef4444',hi:'#fca5a5',sh:'#991b1b'},
 {id:'mustache',slot:'acc',n:'Fransk mustasch',c:16,col:'#3b2314',hi:'#7c4d2b',sh:'#1f1209'},
 {id:'beard',slot:'acc',n:'Tomteskägg',c:18,col:'#ffffff',hi:'#f8fafc',sh:'#cbd5e1'},
-{id:'pencil',slot:'acc',n:'Blyertspenna',c:18,col:'#facc15',hi:'#fef08a',sh:'#ca8a04'},
-{id:'baguette',slot:'acc',n:'Baguette',c:20,col:'#e09f3e',hi:'#f7d08a',sh:'#9e5a14'},
-{id:'candycane',slot:'acc',n:'Polkagris',c:22,col:'#ef4444',hi:'#ffffff',sh:'#991b1b'},
 {id:'shades',slot:'acc',n:'Stjärnglasögon',c:22,col:'#ff5e9c',hi:'#ff9ec4',sh:'#bd2b64'},
-{id:'brush',slot:'acc',n:'Målarpensel',c:22,col:'#2ec4b6',hi:'#a8f5ee',sh:'#1b5e36'},
-{id:'book',slot:'acc',n:'Stjärnbok',c:26,col:'#2f8f83',hi:'#82e0ad',sh:'#1b5e36'},
 {id:'neck',slot:'acc',n:'Pärlhalsband',c:28,col:'#fff5e4',hi:'#ffffff',sh:'#d6bfa3'},
-{id:'magnifier',slot:'acc',n:'Förstoringsglas',c:32,col:'#d97706',hi:'#e0f2fe',sh:'#78350f'},
-{id:'wand',slot:'acc',n:'Trollspö',c:38,col:'#ffd166',hi:'#fff2b2',sh:'#c98a00'},
-{id:'wing',slot:'acc',n:'Älvavingar',c:50,col:'#a8edea',hi:'#e8ffff',sh:'#5cc8b9'}];
+{id:'wing',slot:'acc',n:'Älvavingar',c:50,col:'#a8edea',hi:'#e8ffff',sh:'#5cc8b9'},
+{id:'gingerbread',slot:'hand',n:'Pepparkaka',c:15,col:'#b5651d',hi:'#d98a3c',sh:'#6e380a'},
+{id:'apple',slot:'hand',n:'Rött äpple',c:15,col:'#ef4444',hi:'#fca5a5',sh:'#991b1b'},
+{id:'pencil',slot:'hand',n:'Blyertspenna',c:18,col:'#facc15',hi:'#fef08a',sh:'#ca8a04'},
+{id:'baguette',slot:'hand',n:'Baguette',c:20,col:'#e09f3e',hi:'#f7d08a',sh:'#9e5a14'},
+{id:'candycane',slot:'hand',n:'Polkagris',c:22,col:'#ef4444',hi:'#ffffff',sh:'#991b1b'},
+{id:'brush',slot:'hand',n:'Målarpensel',c:22,col:'#2ec4b6',hi:'#a8f5ee',sh:'#1b5e36'},
+{id:'book',slot:'hand',n:'Stjärnbok',c:26,col:'#2f8f83',hi:'#82e0ad',sh:'#1b5e36'},
+{id:'magnifier',slot:'hand',n:'Förstoringsglas',c:32,col:'#d97706',hi:'#e0f2fe',sh:'#78350f'},
+{id:'wand',slot:'hand',n:'Trollspö',c:38,col:'#ffd166',hi:'#fff2b2',sh:'#c98a00'}];
 
 let UID=0,avAnim='',avHeart=0;
 function petAv(){avAnim='pet';avHeart++;render();setTimeout(()=>{if(avAnim==='pet'){avAnim='';render()}},700)}
@@ -120,7 +120,7 @@ function drawShoeSide(sh,x,y,ang=0,dir=1){if(!sh)return'';const c=sh.col,hi=sh.h
  }
  return s+'</g>'}
 
-/* --- ACCESSOARER --- */
+/* --- ACCESSOARER & HANDHÅLLNA PRYLAR --- */
 function drawGingerbread(cx,cy,sc=1,rot=0){return`<g transform='translate(${cx},${cy}) rotate(${rot}) scale(${sc})'><path d='M-11 -4 H11 M-6 14 L-3 4 H3 L6 14' stroke='#b5651d' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/><path d='M-11 -4 H11 M-6 14 L-3 4 H3 L6 14' stroke='#6e380a' stroke-width='1.2' stroke-linecap='round' fill='none' opacity='.35'/><rect x='-4.5' y='-6' width='9' height='12' rx='4' fill='#b5651d'/><circle cx='0' cy='-12' r='7.5' fill='#b5651d' stroke='#6e380a' stroke-width='1.2'/><circle cx='-2.5' cy='-13.5' r='1.2' fill='#fff'/><circle cx='2.5' cy='-13.5' r='1.2' fill='#fff'/><path d='M-2.8 -10 Q0 -7.5 2.8 -10' stroke='#fff' stroke-width='1.3' fill='none' stroke-linecap='round'/><path d='M-3 -5 L3 -3 M3 -5 L-3 -3' stroke='#ef4444' stroke-width='1.8' stroke-linecap='round'/><circle cx='0' cy='0' r='1.3' fill='#2e9e5b'/><circle cx='0' cy='3.5' r='1.3' fill='#ffd166'/></g>`}
 function drawCandyCane(cx,cy,sc=1,rot=0){return`<g transform='translate(${cx},${cy}) rotate(${rot}) scale(${sc})'><path d='M-4 18 V-6 A9 9 0 0 1 14 -6 V-2' fill='none' stroke='#fff' stroke-width='6.5' stroke-linecap='round'/><path d='M-4 18 V-6 A9 9 0 0 1 14 -6 V-2' fill='none' stroke='#ef4444' stroke-width='6.5' stroke-dasharray='4.5 4.5' stroke-linecap='round'/><path d='M-4 18 V-6 A9 9 0 0 1 14 -6 V-2' fill='none' stroke='#991b1b' stroke-width='1.1' opacity='.4'/></g>`}
 function drawBaguette(cx,cy,sc=1,rot=-26){return`<g transform='translate(${cx},${cy}) rotate(${rot}) scale(${sc})'><rect x='-8' y='-26' width='16' height='52' rx='8' fill='#e09f3e' stroke='#8a4b08' stroke-width='1.5'/><rect x='-5' y='-23' width='6' height='46' rx='3' fill='#f7d08a' opacity='.65'/><path d='M-4 -15 L4 -11 M-4 -4 L4 0 M-4 7 L4 11 M-4 17 L3 20' stroke='#9e5a14' stroke-width='2.2' stroke-linecap='round'/></g>`}
@@ -137,23 +137,22 @@ function drawHoldSparkles(cx,cy){
  return`<g><polygon class='av-spark' points='${sx},${sy-5} ${sx+1.6},${sy-1.6} ${sx+5},${sy} ${sx+1.6},${sy+1.6} ${sx},${sy+5} ${sx-1.6},${sy+1.6} ${sx-5},${sy} ${sx-1.6},${sy-1.6}' fill='#ffd166' stroke='#c98a00' stroke-width='.7'/><circle class='av-spark' style='animation-delay:180ms' cx='${cx+17}' cy='${cy-11}' r='2.5' fill='#ef6f9a'/><circle class='av-spark' style='animation-delay:340ms' cx='${cx-7}' cy='${cy-26}' r='2.3' fill='#2ec4b6'/></g>`;
 }
 
-function drawHeldItem(ac,cx,cy,sc=1,rot=-22,horse=0,happy=0){
- if(!ac)return'';
+function drawHeldItem(hd,cx,cy,sc=1,rot=-22,horse=0,happy=0){
+ if(!hd)return'';
  let inner='';
- if(ac.id==='baguette')inner=drawBaguette(cx,cy,sc,horse?46:rot);
- else if(ac.id==='candycane')inner=drawCandyCane(cx,cy,sc,horse?38:rot+12);
- else if(ac.id==='gingerbread')inner=drawGingerbread(cx,cy,sc,horse?22:rot+16);
- else if(ac.id==='wand')inner=drawWand(cx,cy,sc,horse?44:rot+24);
- else if(ac.id==='apple')inner=drawApple(cx,cy,sc,horse?16:rot+18);
- else if(ac.id==='pencil')inner=drawPencil(cx,cy,sc,horse?44:rot+12);
- else if(ac.id==='brush')inner=drawBrush(cx,cy,sc,horse?44:rot+12);
- else if(ac.id==='book')inner=drawBook(cx,cy,sc,horse?18:rot+18);
- else if(ac.id==='magnifier')inner=drawMagnifier(cx,cy,sc,horse?40:rot+14);
+ if(hd.id==='baguette')inner=drawBaguette(cx,cy,sc,horse?46:rot);
+ else if(hd.id==='candycane')inner=drawCandyCane(cx,cy,sc,horse?38:rot+12);
+ else if(hd.id==='gingerbread')inner=drawGingerbread(cx,cy,sc,horse?22:rot+16);
+ else if(hd.id==='wand')inner=drawWand(cx,cy,sc,horse?44:rot+24);
+ else if(hd.id==='apple')inner=drawApple(cx,cy,sc,horse?16:rot+18);
+ else if(hd.id==='pencil')inner=drawPencil(cx,cy,sc,horse?44:rot+12);
+ else if(hd.id==='brush')inner=drawBrush(cx,cy,sc,horse?44:rot+12);
+ else if(hd.id==='book')inner=drawBook(cx,cy,sc,horse?18:rot+18);
+ else if(hd.id==='magnifier')inner=drawMagnifier(cx,cy,sc,horse?40:rot+14);
  if(!inner)return'';
  const cls=horse?(happy?'av-hold-h-ok':'av-hold-h'):(happy?'av-hold-ok':'av-hold');
  return`<g class='${cls}'>${inner}${happy?drawHoldSparkles(cx,cy):''}</g>`;
 }
-const isHeld=ac=>ac&&(ac.id==='baguette'||ac.id==='candycane'||ac.id==='gingerbread'||ac.id==='wand'||ac.id==='apple'||ac.id==='pencil'||ac.id==='brush'||ac.id==='book'||ac.id==='magnifier');
 
 function itemThumbSvg(i){
  let s=`<svg viewBox='0 0 64 48' width='56' height='42' role='img' aria-hidden='true'>`;
@@ -166,10 +165,8 @@ function itemThumbSvg(i){
   else if(i.id==='rbow')['#ef5b5b','#ff9f1c','#ffd166','#4caf7a','#4a90e2','#a066d3'].forEach((c,k)=>{s+=`<rect x='${18-k}' y='${8+k*5.2}' width='${28+k*2}' height='5.5' rx='2' fill='${c}'/>`});
   else{s+=`<path d='M18 10 H46 L52 38 H12 Z' fill='${i.col}' stroke='${i.sh}' stroke-width='1.5'/><rect x='18' y='8' width='28' height='4.5' rx='2' fill='${i.hi}'/><path d='M25 13 L23 37 M32 13 V37 M39 13 L41 37' stroke='${i.sh}' stroke-width='1.3' opacity='.55'/>`;
    if(i.id==='sskirt')s+=`<circle cx='22' cy='27' r='2.5' fill='#ffd166'/><circle cx='34' cy='21' r='2.2' fill='#ffd166'/><circle cx='42' cy='30' r='2.5' fill='#ffd166'/>`}}
- else{
-  if(i.id==='mustache')s+=drawMustache(32,24,1.15);
-  else if(i.id==='baguette')s+=drawBaguette(32,24,0.85,-28);
-  else if(i.id==='beard')s+=`<path d='M14 14 Q32 46 50 14 Q41 23 32 19 Q23 23 14 14 Z' fill='#fff' stroke='#cbd5e1' stroke-width='1.5'/><path d='M21 15 Q26 11 32 16 Q38 11 43 15 Q38 20 32 17 Q26 20 21 15 Z' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.2'/>`;
+ else if(i.slot==='hand'){
+  if(i.id==='baguette')s+=drawBaguette(32,24,0.85,-28);
   else if(i.id==='gingerbread')s+=drawGingerbread(32,27,1.05,0);
   else if(i.id==='apple')s+=drawApple(32,26,1.15,0);
   else if(i.id==='pencil')s+=drawPencil(32,25,0.95,24);
@@ -177,10 +174,13 @@ function itemThumbSvg(i){
   else if(i.id==='book')s+=drawBook(32,24,1.05,-8);
   else if(i.id==='magnifier')s+=drawMagnifier(32,26,1.05,24);
   else if(i.id==='candycane')s+=drawCandyCane(28,25,1.05,0);
+  else s+=drawWand(32,28,0.85,22);
+ }else{
+  if(i.id==='mustache')s+=drawMustache(32,24,1.15);
+  else if(i.id==='beard')s+=`<path d='M14 14 Q32 46 50 14 Q41 23 32 19 Q23 23 14 14 Z' fill='#fff' stroke='#cbd5e1' stroke-width='1.5'/><path d='M21 15 Q26 11 32 16 Q38 11 43 15 Q38 20 32 17 Q26 20 21 15 Z' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.2'/>`;
   else if(i.id==='scarf')s+=`<rect x='12' y='10' width='40' height='10' rx='5' fill='${i.col}' stroke='${i.sh}' stroke-width='1.4'/><rect x='34' y='16' width='12' height='24' rx='4' fill='${i.col}' stroke='${i.sh}' stroke-width='1.4'/><line x1='34' y1='24' x2='46' y2='24' stroke='#ffd166' stroke-width='3'/><line x1='34' y1='32' x2='46' y2='32' stroke='#ffd166' stroke-width='3'/>`;
   else if(i.id==='shades')s+=`<rect x='8' y='15' width='20' height='16' rx='6' fill='#2b2d42' stroke='${i.col}' stroke-width='2.5'/><rect x='36' y='15' width='20' height='16' rx='6' fill='#2b2d42' stroke='${i.col}' stroke-width='2.5'/><line x1='28' y1='21' x2='36' y2='21' stroke='${i.col}' stroke-width='3'/><line x1='12' y1='19' x2='17' y2='26' stroke='#fff' stroke-width='2' opacity='.6'/><line x1='40' y1='19' x2='45' y2='26' stroke='#fff' stroke-width='2' opacity='.6'/>`;
   else if(i.id==='neck')s+=[14,20,26,32,38,44,50].map((x,k)=>`<circle cx='${x}' cy='${14+Math.sin(k/6*Math.PI)*12}' r='3.5' fill='#fff8e7' stroke='#cbb08e' stroke-width='1.1'/>`).join('')+`<circle cx='32' cy='31' r='5.5' fill='#ffd166' stroke='#c98a00' stroke-width='1.2'/>`;
-  else if(i.id==='wand')s+=drawWand(32,28,0.85,22);
   else s+=`<path d='M30 24 Q10 6 14 26 Q10 40 28 34 Z' fill='${i.col}' stroke='${i.sh}' stroke-width='1.5'/><path d='M34 24 Q54 6 50 26 Q54 40 36 34 Z' fill='${i.col}' stroke='${i.sh}' stroke-width='1.5'/>`;
  }
  return s+'</svg>'}
@@ -361,7 +361,8 @@ function drawScene(sc,id){
 }
 
 function avSvg(w=240,mood=''){
- const id=++UID,it=k=>ITEMS.find(i=>i.id===S.worn[k]),sk=it('skirt'),sh=it('shoes'),ha=it('hat'),ac=it('acc');
+ const id=++UID,it=k=>ITEMS.find(i=>i.id===S.worn[k]),sk=it('skirt'),sh=it('shoes'),ha=it('hat');
+ const rawAcc=it('acc'),hd=it('hand')||(rawAcc&&rawAcc.slot==='hand'?rawAcc:null),ac=rawAcc&&rawAcc.slot==='acc'?rawAcc:null;
  const H=S.av==='horse',P=S.av==='paquito',happy=mood==='ok'||avAnim==='jump'||avAnim==='pet',think=mood==='bad';
  const bg=w>=120,vb=bg?'-35 0 310 192':'0 0 240 192',OUT='#5c3a21';
  const pBodyPath='M84 114 Q74 134 80 156 Q120 166 160 156 Q166 134 156 114 Z';
@@ -417,8 +418,8 @@ function avSvg(w=240,mood=''){
    const sc=sk.id==='mariniere'?'#fff':sk.id==='santa_suit'?sk.col:'#4caf7a';
    s+=`<path d='M89 124 Q96 122 103 126 L101 134 Q95 132 88 133 Z' fill='${sc}' stroke='${OUT}' stroke-width='1.4'/>`;
   }
-  if(isHeld(ac)){
-   s+=drawHeldItem(ac,156,126,0.95,-20,0,happy);
+  if(hd){
+   s+=drawHeldItem(hd,156,126,0.95,-20,0,happy);
    s+=`<g ${happy?`transform='translate(0,-3) rotate(10 144 135)'`:''}><ellipse cx='144' cy='135' rx='8.5' ry='10.5' transform='rotate(-26 144 135)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/><path d='M148 131 L151 133 M149 135 L152 137' stroke='${OUT}' stroke-width='1.3' stroke-linecap='round' opacity='.6'/></g>`;
   }else{
    s+=`<g ${happy?`transform='translate(0,-4) rotate(14 145 138)'`:''}><ellipse cx='145' cy='138' rx='7.5' ry='11' transform='rotate(-12 145 138)' fill='url(#pw${id})' stroke='${OUT}' stroke-width='1.8'/><path d='M150 135 L153 137 M151 139 L154 141' stroke='${OUT}' stroke-width='1.3' stroke-linecap='round' opacity='.6'/></g>`;
@@ -477,9 +478,9 @@ function avSvg(w=240,mood=''){
   s+=`<ellipse cx='152' cy='68' rx='6.5' ry='4.2' fill='#f4a6a0' opacity='.78'/>`;
   s+=`<circle cx='175' cy='74' r='2.5' fill='#6b4428'/>`;
 
-  if(isHeld(ac)){
-   const hp=ac.id==='baguette'?[186,71,0.82]:ac.id==='candycane'?[184,73,0.82]:(ac.id==='wand'||ac.id==='pencil'||ac.id==='brush'||ac.id==='magnifier')?[185,73,0.82]:[181,82,0.80];
-   s+=drawHeldItem(ac,hp[0],hp[1],hp[2],46,1,happy);
+  if(hd){
+   const hp=hd.id==='baguette'?[186,71,0.82]:hd.id==='candycane'?[184,73,0.82]:(hd.id==='wand'||hd.id==='pencil'||hd.id==='brush'||hd.id==='magnifier')?[185,73,0.82]:[181,82,0.80];
+   s+=drawHeldItem(hd,hp[0],hp[1],hp[2],46,1,happy);
    s+=`<path d='M160 83 Q168 90 177 82' stroke='#6b4428' stroke-width='2.6' fill='none' stroke-linecap='round'/>`;
   }else{
    s+=`<path d='M160 83 Q168 90 176 83' stroke='#6b4428' stroke-width='2.4' fill='none' stroke-linecap='round'/>`;
@@ -506,8 +507,8 @@ function avSvg(w=240,mood=''){
    s+=`<path d='M81 115 Q89 112 97 117 L95 126 Q88 123 80 125 Z' fill='${sc}' stroke='${OUT}' stroke-width='1.5'/>`;
   }
 
-  if(isHeld(ac)){
-   s+=drawHeldItem(ac,163,121,1.04,-20,0,happy);
+  if(hd){
+   s+=drawHeldItem(hd,163,121,1.04,-20,0,happy);
    s+=`<g ${happy?`transform='translate(0,-3) rotate(10 149 131)'`:''}><ellipse cx='149' cy='131' rx='10.5' ry='8.5' transform='rotate(-22 149 131)' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2'/><path d='M154 127 L157 129 M155 131 L158 133' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.65'/></g>`;
   }else{
    s+=`<g ${happy?`transform='translate(0,-5) rotate(14 149 134)'`:''}><ellipse cx='149' cy='134' rx='10.5' ry='8.5' transform='rotate(-18 149 134)' fill='url(#cb${id})' stroke='${OUT}' stroke-width='2'/><path d='M155 130 L158 132 M156 134 L159 136' stroke='${OUT}' stroke-width='1.4' stroke-linecap='round' opacity='.65'/></g>`;
