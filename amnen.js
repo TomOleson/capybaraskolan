@@ -140,7 +140,7 @@ function makeCoins(sum){
 
 const nearKr=ans=>{
  const o=new Set([ans]);
- for(const d of shuf([1,-1,2,-2,3,5,-5]))if(o.size<4&&ans+d>=1)o.add(ans+d);
+ for(const d of shuf([1,-1,2,-2,3,5,-5]))if(o.size<4&&ans+d>=1)o.add(a+d);
  return shuf([...o]).map(x=>x+' kr');
 };
 
@@ -212,6 +212,15 @@ function howBox(q,done){const w=q.how;if(!w)return'';let v='',tx='',tip='';
   tip=`Använd knepet "+ 12" när visaren passerat lunch (13–17 på dagen) och på kvällen (18–23 med måne)!`;
  }
  else if(w.t==='money'){v=w.vis||'';tx=w.tx;tip=w.tip}
+ else if(w.t==='sv'){
+  const boxHtml=w.boxes.map(b=>{
+   const multi=b.length>1,show=done?b:(multi?'?':b);
+   return`<span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:42px;padding:0 8px;margin:2px;border-radius:10px;font-size:20px;font-weight:700;background:${multi?'var(--sun)':'var(--card)'};color:${multi?'#4a3600':'currentColor'};border:2.5px solid ${multi?'#c98a00':'var(--acc)'}">${esc(show)}</span>`;
+  }).join('');
+  v=`<div style="margin:6px 0"><div class="small" style="margin-bottom:4px"><b>Ljudrutor (${w.boxes.length} språkljud):</b></div><div style="display:flex;justify-content:center;flex-wrap:wrap">${boxHtml}</div></div>`;
+  tx=`<b>${esc(w.cat)}:</b> ${done?w.rule:`Ordet har <b>${w.boxes.length}</b> språkljud. Den gula rutan visar var stavningsregeln sitter!`}`;
+  tip=`Peka på en ljudruta i taget medan ni säger ordet långsamt – då hör och ser hon hur bokstäverna i den gula rutan samarbetar om ett enda ljud!`;
+ }
  else if(w.t==='en'){
   tx=`<b>${esc(w.sv)}</b> heter <b>${esc(w.en)}</b> på engelska. ${w.tip}`;
   tip=`Säg det engelska ordet "${w.en}" högt tillsammans några gånger och peka på bilden!`;
@@ -296,9 +305,14 @@ const GEN={
   if(k===1){const x=2+rnd(8),y=2+rnd(9);return{q:story?`Du har ${x} ${OBJ[obj].n} och får ${y} till. Hur många ${OBJ[obj].n} har du nu?`:`${x} + ${y} = ?`,o:near(x+y).map(String),a:String(x+y),how:{t:'add',x,y}}}
   const x=6+rnd(13),y=1+rnd(x-2);return{q:story?`Det låg ${x} ${OBJ[obj].n} i korgen, men capybaran åt upp ${y}. Hur många är kvar?`:`${x} − ${y} = ?`,o:near(x-y).map(String),a:String(x-y),how:{t:'sub',x,y}}},
  svenska(){
-  const w=SV[rnd(SV.length)],em=SV_PIC[w[0]]||'📖';
-  const v=`<div style='width:84px;height:84px;margin:4px auto;border-radius:20px;background:var(--soft);border:2.5px solid rgba(47,143,131,.25);display:flex;align-items:center;justify-content:center;font-size:48px'>${em}</div>`;
-  return{q:'Vilket ord är rätt stavat?',v,o:shuf(w.slice(0,3)),a:w[0]};
+  if(!DECK.sv||!DECK.sv.length)DECK.sv=shuf(SV.slice());
+  const w=DECK.sv.pop();
+  const em=w[4]||SV_PIC[w[0]]||'📖';
+  const cat=w[3]||'Stavning';
+  const boxes=w[5]||[...w[0]];
+  const rule=w[6]||`Lyssna noga på hur ordet ${w[0]} låter.`;
+  const v=`<div class='tag' style='margin-bottom:6px'>${esc(cat)}</div><div style='width:84px;height:84px;margin:4px auto;border-radius:20px;background:var(--soft);border:2.5px solid rgba(47,143,131,.25);display:flex;align-items:center;justify-content:center;font-size:48px'>${em}</div>`;
+  return{q:'Vilket ord är rätt stavat?',v,o:shuf(w.slice(0,3)),a:w[0],how:{t:'sv',word:w[0],boxes,rule,cat}};
  },
  engelska(){
   if(!DECK.en||!DECK.en.length)DECK.en=shuf(EN.slice());
