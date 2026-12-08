@@ -109,7 +109,11 @@ h2{margin:6px 0;font-size:22px}
 @keyframes sparkPop{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.45) translateY(-12px);opacity:0}}
 @keyframes shipRock{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
 @keyframes flameFlicker{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.22)}}
-</style></head><body><div id="app"></div>
+html,body{max-width:100%;overflow-x:hidden}
+.card{max-width:100%;box-sizing:border-box}
+.opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.wide{grid-template-columns:1fr}
+.opts button{min-width:0;max-width:100%;padding:12px 10px;font-size:clamp(15px,4.3vw,20px);line-height:1.25;overflow-wrap:break-word;hyphens:auto}</style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),PIN='70283';
 let S={stars:0,owned:[],worn:{},av:'capy',scene:'winter',custom:[],mstrat:'all',tab:2};
@@ -660,6 +664,13 @@ function render(){
  if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
 }
 </script>
+ if(view==='quiz'&&typeof R!=='undefined'&&R&&R.qs&&R.qs[R.i]){
+ const sub=SUBJ.find(x=>x[0]===R.k);
+ const badge=sub?`<div style='text-align:center;margin-bottom:4px'><span class='tag'>${sub[1]}</span></div>`:'';
+ const wide=(R.qs[R.i].o||[]).some(x=>String(x).length>13);
+ h=h.replace(/<div class=['"]card['"]>/,`<div class='card'>${badge}`);
+ if(wide)h=h.replace(/class=['"]opts['"]/,`class='opts wide'`);
+}
 <script src="avatar.js?v=7"></script>
 <script src="fakta.js?v=4"></script>
 <script src="amnen.js?v=11"></script>
