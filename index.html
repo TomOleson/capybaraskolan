@@ -363,6 +363,6 @@ function render(){
 <script src="fakta.js?v=1"></script>
 <script src="amnen.js?v=6"></script>
 <script src="spel.js?v=9"></script>
-<script src="ordspel.js?v=3"></script>
-<script>render();</script>
+<script src="ordspel.js?v=4" onerror="window._ordErr='Hittar inte ordspel.js'"></script>
+<script>render();if(!GAMES.some(g=>g.k==='tongue'))alert(window._ordErr||'Syntaxfel i ordspel.js – slutet av filen har klippts av');</script>
 </body></html>
