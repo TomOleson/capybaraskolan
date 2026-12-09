@@ -1,4 +1,35 @@
 (function(){
+if(!document.getElementById('robin-css')){
+ const st=document.createElement('style');
+ st.id='robin-css';
+ st.textContent=`@keyframes robinBlink{0%,100%{fill:#52b788;filter:drop-shadow(0 0 2px #52b788)}50%{fill:#b7e4c7;filter:drop-shadow(0 0 6px #74c69d)}}.robin-ico{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:0}.robin-ant{animation:robinBlink 2.2s infinite}`;
+ document.head.appendChild(st);
+}
+
+function robinSvg(sz){
+ return`<span class="robin-ico" style="width:${sz}px;height:${sz}px"><svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true">
+  <rect x="7" y="42" width="7" height="14" rx="3" fill="#8d99ae"/>
+  <line x1="10.5" y1="42" x2="10.5" y2="18" stroke="#adb5bd" stroke-width="3.5" stroke-linecap="round"/>
+  <circle class="robin-ant" cx="10.5" cy="15" r="5.5" fill="#52b788"/>
+  <circle cx="9" cy="13.5" r="1.8" fill="#ffffff"/>
+  <rect x="86" y="42" width="7" height="14" rx="3" fill="#8d99ae"/>
+  <rect x="14" y="20" width="72" height="58" rx="16" fill="#e63946" stroke="#9e1b24" stroke-width="3"/>
+  <path d="M26 24 H74" stroke="#ff758f" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+  <rect x="22" y="28" width="56" height="42" rx="11" fill="#72ddf7" stroke="#2b5876" stroke-width="2.5"/>
+  <path d="M28 33 Q42 31 54 33" stroke="#caf0f8" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="37" cy="48" r="5.2" fill="#1d242b"/>
+  <circle cx="35.3" cy="46.2" r="1.7" fill="#ffffff"/>
+  <circle cx="63" cy="48" r="5.2" fill="#1d242b"/>
+  <circle cx="61.3" cy="46.2" r="1.7" fill="#ffffff"/>
+  <path d="M45 53 Q50 58 55 53" fill="none" stroke="#1d242b" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="31" cy="54" rx="3.5" ry="2" fill="#ff8fa3" opacity="0.65"/>
+  <ellipse cx="69" cy="54" rx="3.5" ry="2" fill="#ff8fa3" opacity="0.65"/>
+  <rect x="41" y="78" width="18" height="6" rx="2" fill="#8d99ae"/>
+  <path d="M26 95 C26 85 34 83 50 83 C66 83 74 85 74 95 Z" fill="#e63946" stroke="#9e1b24" stroke-width="2.5"/>
+  <rect x="38" y="86" width="24" height="9" rx="3" fill="#ced4da" stroke="#6c757d" stroke-width="1.5"/>
+ </svg></span>`;
+}
+
 const ROBIN_BOOK=[
  {c:1,p:'6–10',t:'En rymdraket!',
   sum:'Molly och Elton bor grannar i Östervik och har en hemlig tävling. Mollys pappa Jonny har byggt en rymdraket i verkstaden och roboten Robin flyger iväg mitt i natten.',
@@ -280,7 +311,7 @@ window.selectNextRobin=function(){
 function makeQuizItem(ch,q){
  const pg=q.pg||ch.p;
  return{
-  badge:`🚀 Kap ${ch.c}: ${ch.t} (s. ${pg})`,
+  badge:`Kap ${ch.c}: ${ch.t} (s. ${pg})`,
   pg,
   chTitle:`Kap ${ch.c}: ${ch.t}`,
   q:q.q,
@@ -320,6 +351,18 @@ window.startRobinQuiz=function(mode,replayChs){
  }
  view='quiz';lock=false;render();
 };
+
+const _origRender=window.render;
+if(typeof _origRender==='function'){
+ window.render=function(){
+  _origRender();
+  document.querySelectorAll('button').forEach(b=>{
+   if(b.textContent&&b.textContent.includes('Läsläxan: Robin')&&!b.querySelector('.robin-ico')){
+    b.innerHTML=b.innerHTML.replace('🚀',robinSvg(30)+' ');
+   }
+  });
+ };
+}
 
 const _origNextQ=window.nextQ;
 window.nextQ=function(){
@@ -385,7 +428,8 @@ CUSTOM_VIEWS['robin']={
   </div>`).join('');
   return`<div class="nav"><button onclick="home()">← Tillbaka</button></div>
   <div class="card" style="text-align:center">
-   <h2 style="margin:2px 0">🚀 Robin: Kolla, en tidsmaskin!</h2>
+   <div style="margin:2px auto 4px">${robinSvg(76)}</div>
+   <h2 style="margin:2px 0">Robin: Kolla, en tidsmaskin!</h2>
    <p class="small" style="margin:4px 0">Välj kapitel du har läst idag eller kör blandade frågor!</p>
    <div class="bar" style="margin:8px 0"><i style="width:${doneCnt/ROBIN_BOOK.length*100}%"></i></div>
    <p class="small" style="margin:0"><b>${doneCnt} av ${ROBIN_BOOK.length}</b> kapitel klara</p>
@@ -400,7 +444,7 @@ CUSTOM_VIEWS['robin']={
   </div>
   <div class="card">
    <h2 style="font-size:18px;margin:0 0 8px">📖 Välj kapitel</h2>
-   <button class="big" style="width:100%;font-size:20px;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="startRobinQuiz('ch')">🚀 Starta quiz (${lbl})</button>
+   <button class="big" style="width:100%;font-size:20px;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="startRobinQuiz('ch')">${robinSvg(26)} Starta quiz (${lbl})</button>
    <div class="row" style="margin-top:8px">
     <button style="background:var(--soft);font-size:15px;min-height:40px" onclick="selectNextRobin()">📍 Välj nästa olästa (Kap ${getNextCh()})</button>
    </div>
