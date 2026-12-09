@@ -421,20 +421,51 @@ function sug(){
 function rwd(){
  const L=S.rw||[];if(!L.length)return'';
  const k=S.kp||0;
- return`<div class="card"><h2>🍬 Kiosken</h2><p class="small">Du har ${k} kioskpoäng.</p>${L.map((r,i)=>`<div class="item"><span>${esc(r.n)}<div class="bar"><i style="width:${Math.min(100,k/r.c*100)}%"></i></div></span><button ${k<r.c?'disabled style="opacity:.5"':''} onclick="claim(${i})">🍬 ${r.c}</button></div>`).join('')}${(S.cl||[]).length?`<p class="small">Inlöst senast: ${esc(S.cl[S.cl.length-1].n)}</p>`:''}</div>`;
+ return`<div class="card"><h2>🍬 Kiosken</h2><p class="small">Du har ${k} kioskpoäng.</p>${L.map((r,i)=>`<div class="item"><span>${esc(r.n)}${r.stars?` <b style="color:var(--acc)">(+${r.stars} ⭐)</b>`:''}<div class="bar"><i style="width:${Math.min(100,k/r.c*100)}%"></i></div></span><button ${k<r.c?'disabled style="opacity:.5"':''} onclick="claim(${i})">🍬 ${r.c}</button></div>`).join('')}${(S.cl||[]).length?`<p class="small">Inlöst senast: ${esc(S.cl[S.cl.length-1].n)}</p>`:''}</div>`;
 }
 function claim(i){
  const r=S.rw[i];if((S.kp||0)<r.c)return;
- S.kp-=r.c;(S.cl=S.cl||[]).push({n:r.n,d:new Date().toLocaleDateString('sv-SE')});
+ S.kp-=r.c;
+ if(r.stars>0)S.stars+=r.stars;
+ (S.cl=S.cl||[]).push({n:r.n+(r.stars?` (+${r.stars} ⭐)`:''),d:new Date().toLocaleDateString('sv-SE')});
+ save();burst();fanfare(1);render();
+}
+function exchangeStars(){
+ const c=parseInt($('#ex_c').value),st=parseInt($('#ex_s').value);
+ if(!(c>0)||!(st>0)){exMsg='Fyll i antal karameller och stjärnor.';render();return}
+ if((S.kp||0)<c){exMsg=`Det räcker inte — hon har ${S.kp||0} 🍬 just nu.`;render();return}
+ S.kp-=c;S.stars+=st;
+ (S.cl=S.cl||[]).push({n:`Växlade ${c} 🍬 → +${st} ⭐`,d:new Date().toLocaleDateString('sv-SE')});
+ exMsg=`✅ Växlade ${c} 🍬 mot +${st} ⭐!`;
  save();burst();fanfare(1);render();
 }
 function rwForm(){
- return`<div class="card"><h2>Kiosk-belöningar</h2><p class="small">Kioskpoäng får hon när hon övar extra på det hon missat och när hon blir bättre än förra gången.</p><input id="rn" placeholder="Belöning, t.ex. Lördagsgodis"><input id="rc" type="number" min="1" placeholder="Kostar så många kioskpoäng"><button class="big" style="width:100%" onclick="addR()">Lägg till belöning</button>${(S.rw||[]).map((r,i)=>`<div class="item"><span>${esc(r.n)} (${r.c} 🍬)</span><button onclick="delR(${i})" aria-label="Ta bort">✕</button></div>`).join('')}${(S.cl||[]).length?'<h2>Inlösta</h2>'+S.cl.slice(-8).map(c=>`<div class="small">${c.d}: ${esc(c.n)}</div>`).join(''):''}</div>`;
+ const k=S.kp||0;
+ return`<div class="card"><h2>Kiosk-belöningar</h2><p class="small">Saldo just nu: <b>⭐ ${S.stars}</b> &nbsp; <b>🍬 ${k}</b> (kioskpoäng får hon när hon övar extra på det hon missat och när hon blir bättre än förra gången).</p>
+ <div style="background:var(--soft);border-radius:16px;padding:10px;margin:8px 0">
+  <b>🔄 Lös in karameller mot stjärnor direkt</b>
+  <p class="small" style="margin:2px 0 6px">Dra av karameller och ge stjärnor till affären direkt (bara synligt här för vuxna).</p>
+  <div class="row">
+   <div><label class="small">Karameller (🍬)</label><input id="ex_c" type="number" min="1" value="${Math.min(k||5,5)}"></div>
+   <div><label class="small">Ger stjärnor (⭐)</label><input id="ex_s" type="number" min="1" value="15"></div>
+  </div>
+  <button class="big" style="width:100%;margin-top:4px${k<1?';opacity:.55':''}" ${k<1?'disabled':''} onclick="exchangeStars()">⭐ Lös in karameller mot stjärnor</button>
+  ${exMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${exMsg}</p>`:''}
+ </div>
+ <b>🎁 Lägg till belöning i Kiosken</b>
+ <input id="rn" placeholder="Belöning, t.ex. Extra lördagsgodis">
+ <div class="row"><input id="rc" type="number" min="1" placeholder="Kostar (antal 🍬)"><input id="rs" type="number" min="0" placeholder="Ger ⭐ (valfritt)"></div>
+ <button class="big" style="width:100%" onclick="addR()">Lägg till belöning</button>
+ ${(S.rw||[]).map((r,i)=>`<div class="item"><span>${esc(r.n)}${r.stars?` <b>(+${r.stars} ⭐)</b>`:''} (${r.c} 🍬)</span><button onclick="delR(${i})" aria-label="Ta bort">✕</button></div>`).join('')}
+ ${(S.cl||[]).length?'<h2>Inlösta</h2>'+S.cl.slice(-8).map(c=>`<div class="small">${c.d}: ${esc(c.n)}</div>`).join(''):''}</div>`;
 }
 function addR(){
- const n=$('#rn').value.trim(),c=parseInt($('#rc').value);
+ const rawN=($('#rn').value||'').trim(),c=parseInt($('#rc').value),st=parseInt($('#rs').value)||0;
+ const n=rawN||(st>0?`⭐ +${st} bonusstjärnor`:'');
  if(!n||!(c>0))return;
- (S.rw=S.rw||[]).push({n,c});save();render();
+ const item={n,c};
+ if(st>0)item.stars=st;
+ (S.rw=S.rw||[]).push(item);save();render();
 }
 function delR(i){S.rw.splice(i,1);save();render()}
 function prog(){
@@ -447,7 +478,7 @@ function prog(){
  return r.length?`<div class="card"><h2>Din utveckling</h2>${r.join('')}</div>`:'';
 }
 
-let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',confirmClear=false;
+let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',exMsg='',confirmClear=false;
 function nav(){
  return`<div class="nav">${[['home','Hem'],['shop','Affär'],['parent','🔒 Läxor']].map(([v,t])=>`<button class="${view===v||(v==='home'&&view==='cat')?'on':''}" onclick="go('${v}')">${t}</button>`).join('')}</div>`;
 }
@@ -455,7 +486,7 @@ function go(v){
  clearInterval(PT);clearTimeout(spTimer);stopPraise();
  CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});
  if(v==='home')curCat=null;
- if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';confirmClear=false}
+ if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';exMsg='';confirmClear=false}
  pinErr='';avAnim='';view=v;R=null;render();
 }
 function checkPin(){
