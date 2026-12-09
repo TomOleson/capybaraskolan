@@ -445,13 +445,24 @@ function sug(){
 function rwd(){
  const L=S.rw||[];if(!L.length)return'';
  const k=S.kp||0;
- return`<div class="card"><h2>🍬 Kiosken</h2><p class="small">Du har ${k} kioskpoäng.</p>${L.map((r,i)=>`<div class="item"><span>${esc(r.n)}${r.stars?` <b style="color:var(--acc)">(+${r.stars} ⭐)</b>`:''}<div class="bar"><i style="width:${Math.min(100,k/r.c*100)}%"></i></div></span><button ${k<r.c?'disabled style="opacity:.5"':''} onclick="claim(${i})">🍬 ${r.c}</button></div>`).join('')}${(S.cl||[]).length?`<p class="small">Inlöst senast: ${esc(S.cl[S.cl.length-1].n)}</p>`:''}</div>`;
+ return`<div class="card"><h2>🍬 Kiosken &amp; Uppdrag</h2><p class="small">Du har ${k} kioskpoäng.</p>${L.map((r,i)=>{
+  if(r.lock||!(r.c>0))return`<div class="item"><span><b>${esc(r.n)}</b>${r.stars?` <b style="color:var(--acc)">(+${r.stars} ⭐)</b>`:''}<div class="small">🎯 Specialuppdrag • Låses upp av vuxen</div></span><button disabled style="opacity:.75;background:var(--soft)">🔒 Vuxen</button></div>`;
+  return`<div class="item"><span>${esc(r.n)}${r.stars?` <b style="color:var(--acc)">(+${r.stars} ⭐)</b>`:''}<div class="bar"><i style="width:${Math.min(100,k/r.c*100)}%"></i></div></span><button ${k<r.c?'disabled style="opacity:.5"':''} onclick="claim(${i})">🍬 ${r.c}</button></div>`;
+ }).join('')}${(S.cl||[]).length?`<p class="small">Inlöst senast: ${esc(S.cl[S.cl.length-1].n)}</p>`:''}</div>`;
 }
 function claim(i){
- const r=S.rw[i];if((S.kp||0)<r.c)return;
+ const r=S.rw[i];if(!r||r.lock||!(r.c>0)||(S.kp||0)<r.c)return;
  S.kp-=r.c;
  if(r.stars>0)S.stars+=r.stars;
  (S.cl=S.cl||[]).push({n:r.n+(r.stars?` (+${r.stars} ⭐)`:''),d:new Date().toLocaleDateString('sv-SE')});
+ save();burst();fanfare(1);render();
+}
+function grantR(i){
+ const r=S.rw[i];if(!r)return;
+ if(r.stars>0)S.stars+=r.stars;
+ (S.cl=S.cl||[]).push({n:r.n+(r.stars?` (+${r.stars} ⭐)`:''),d:new Date().toLocaleDateString('sv-SE')});
+ S.rw.splice(i,1);
+ rwMsg=`🎉 Delade ut ”${r.n}”${r.stars?` (+${r.stars} ⭐)`:''}!`;
  save();burst();fanfare(1);render();
 }
 function exchangeStars(){
@@ -465,7 +476,7 @@ function exchangeStars(){
 }
 function rwForm(){
  const k=S.kp||0;
- return`<div class="card"><h2>Kiosk-belöningar</h2><p class="small">Saldo just nu: <b>⭐ ${S.stars}</b> &nbsp; <b>🍬 ${k}</b> (kioskpoäng får hon när hon övar extra på det hon missat och när hon blir bättre än förra gången).</p>
+ return`<div class="card"><h2>Kiosk-belöningar &amp; Uppdrag</h2><p class="small">Saldo just nu: <b>⭐ ${S.stars}</b> &nbsp; <b>🍬 ${k}</b> (kioskpoäng får hon när hon övar extra på det hon missat och när hon blir bättre än förra gången).</p>
  <div style="background:var(--soft);border-radius:16px;padding:10px;margin:8px 0">
   <b>🔄 Lös in karameller mot stjärnor direkt</b>
   <p class="small" style="margin:2px 0 6px">Dra av karameller och ge stjärnor till affären direkt (bara synligt här för vuxna).</p>
@@ -476,22 +487,28 @@ function rwForm(){
   <button class="big" style="width:100%;margin-top:4px${k<1?';opacity:.55':''}" ${k<1?'disabled':''} onclick="exchangeStars()">⭐ Lös in karameller mot stjärnor</button>
   ${exMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${exMsg}</p>`:''}
  </div>
- <b>🎁 Lägg till belöning i Kiosken</b>
- <input id="rn" placeholder="Belöning, t.ex. Extra lördagsgodis">
- <div class="row"><input id="rc" type="number" min="1" placeholder="Kostar (antal 🍬)"><input id="rs" type="number" min="0" placeholder="Ger ⭐ (valfritt)"></div>
- <button class="big" style="width:100%" onclick="addR()">Lägg till belöning</button>
- ${(S.rw||[]).map((r,i)=>`<div class="item"><span>${esc(r.n)}${r.stars?` <b>(+${r.stars} ⭐)</b>`:''} (${r.c} 🍬)</span><button onclick="delR(${i})" aria-label="Ta bort">✕</button></div>`).join('')}
+ <b>🎁 Lägg till belöning eller vuxen-uppdrag</b>
+ <p class="small" style="margin:2px 0 4px">Fyll i <b>Kostar 🍬</b> om hon kan lösa in med karameller, eller lämna tomt / <b>0</b> för uppdrag som bara du kan dela ut (t.ex. <i>Lär dig säga R</i>).</p>
+ <input id="rn" placeholder="Belöning / uppdrag, t.ex. Lär dig säga R">
+ <div class="row"><input id="rc" type="number" min="0" placeholder="Kostar 🍬 (0/tom = endast vuxen)"><input id="rs" type="number" min="0" placeholder="Ger ⭐ (t.ex. 1000)"></div>
+ <button class="big" style="width:100%" onclick="addR()">Lägg till</button>
+ ${rwMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${rwMsg}</p>`:''}
+ ${(S.rw||[]).map((r,i)=>{
+  const locked=r.lock||!(r.c>0);
+  return`<div class="item"><span>${locked?'🔒 ':''}<b>${esc(r.n)}</b>${r.stars?` <b>(+${r.stars} ⭐)</b>`:''} <span class="small">${locked?'(endast vuxen)':`(${r.c} 🍬)`}</span></span>${locked?`<button style="background:var(--ok);color:#fff;font-weight:600;padding:8px 12px" onclick="grantR(${i})">✅ Dela ut</button>`:''}<button onclick="delR(${i})" aria-label="Ta bort">✕</button></div>`;
+ }).join('')}
  ${(S.cl||[]).length?'<h2>Inlösta</h2>'+S.cl.slice(-8).map(c=>`<div class="small">${c.d}: ${esc(c.n)}</div>`).join(''):''}</div>`;
 }
 function addR(){
- const rawN=($('#rn').value||'').trim(),c=parseInt($('#rc').value),st=parseInt($('#rs').value)||0;
+ const rawN=($('#rn').value||'').trim(),rawC=($('#rc').value||'').trim(),c=rawC===''?0:(parseInt(rawC)||0),st=parseInt($('#rs').value)||0;
  const n=rawN||(st>0?`⭐ +${st} bonusstjärnor`:'');
- if(!n||!(c>0))return;
+ if(!n||c<0)return;
  const item={n,c};
  if(st>0)item.stars=st;
- (S.rw=S.rw||[]).push(item);save();render();
+ if(c===0)item.lock=1;
+ (S.rw=S.rw||[]).push(item);rwMsg='';save();render();
 }
-function delR(i){S.rw.splice(i,1);save();render()}
+function delR(i){S.rw.splice(i,1);rwMsg='';save();render()}
 function prog(){
  const H=S.h||{},r=[];
  for(const [k,t] of SUBJ.concat([['custom','📝 Mina läxor']])){
@@ -502,7 +519,7 @@ function prog(){
  return r.length?`<div class="card"><h2>Din utveckling</h2>${r.join('')}</div>`:'';
 }
 
-let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',exMsg='',confirmClear=false;
+let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',exMsg='',rwMsg='',confirmClear=false;
 function nav(){
  return`<div class="nav">${[['home','Hem'],['shop','Affär'],['parent','🔒 Läxor']].map(([v,t])=>`<button class="${view===v||(v==='home'&&view==='cat')?'on':''}" onclick="go('${v}')">${t}</button>`).join('')}</div>`;
 }
@@ -510,7 +527,7 @@ function go(v){
  clearInterval(PT);clearTimeout(spTimer);stopPraise();
  CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});
  if(v==='home')curCat=null;
- if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';exMsg='';confirmClear=false}
+ if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';exMsg='';rwMsg='';confirmClear=false}
  pinErr='';avAnim='';view=v;R=null;render();
 }
 function checkPin(){
@@ -728,7 +745,7 @@ function render(){
  if(CUSTOM_VIEWS[view]&&CUSTOM_VIEWS[view].init)CUSTOM_VIEWS[view].init();
 }
 </script>
-<script src="avatar.js?v=22"></script>
+<script src="avatar.js?v=23"></script>
 <script src="fakta.js?v=7"></script>
 <script src="amnen.js?v=14"></script>
 <script src="spel.js?v=11"></script>
