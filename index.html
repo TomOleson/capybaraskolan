@@ -67,7 +67,7 @@ h2{margin:6px 0;font-size:22px}
 .curtain{background:var(--soft);border:3px dashed var(--acc);border-radius:20px;padding:24px 12px;text-align:center;margin:8px 0}
 .pin{text-align:center;font-size:26px;letter-spacing:8px;font-weight:600}
 .wgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.wchip{padding:5px 9px;min-height:34px;border-radius:12px;font-size:14px;background:var(--soft);border:1.5px dashed var(--acc);opacity:.85;box-shadow:none}
+.wchip{padding:5px 9px;min-height:34px;border-radius:12px;font-size:14px;background:var(--soft);border:1.5px dashed var(--acc);opacity:.85;box-shadow:none;display:inline-flex;align-items:center}
 .wchip.ok{background:var(--ok);color:#fff;border:1.5px solid var(--ok);opacity:1;font-weight:600}
 .wbtn{background:var(--sun);color:#4a3600;font-weight:600;font-size:20px;border-radius:16px;box-shadow:0 3px 0 #c98a00}
 .eqbox{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:var(--soft);border-radius:16px;padding:10px;margin:8px 0;font-size:21px;font-weight:600}
@@ -202,21 +202,6 @@ function burst(){
  }
 }
 
-const today=()=>new Date().toLocaleDateString('sv-SE');
-function dayInc(){
- const t=today();
- if(!S.day||S.day.d!==t)S.day={d:t,n:0,b:0};
- S.day.n++;
- let m='';
- if(S.day.n>=3&&!S.day.b){S.day.b=1;S.stars+=3;burst();m='<p>🎯 Dagens mål klart! +3 ⭐</p>'}
- save();
- return m;
-}
-function dayBar(){
- const n=(S.day&&S.day.d===today())?S.day.n:0;
- return`<div class="card"><b>🎯 Dagens mål:</b> ${Math.min(n,3)} av 3 omgångar<div class="bar"><i style="width:${Math.min(100,n/3*100)}%"></i></div>${n>=3?'<p>🦫 Wow, du klarade dagens mål!</p>':''}</div>`;
-}
-
 const SUBJ=[
  ['klockan','🕒 Klockan'],
  ['matte','➕ Matte'],
@@ -241,11 +226,50 @@ const CATS=[
 ];
 const allWList=()=>[...SUBJ,...GAMES.map(g=>[g.k,g.t])];
 const itemMeta=k=>{
+ if(k==='custom')return{t:'📝 Mina läxor',fn:"start('custom')"};
  const s=SUBJ.find(x=>x[0]===k);
  if(s)return{t:s[1],fn:`start('${k}')`};
  const g=GAMES.find(x=>x.k===k);
  return g?{t:g.t,fn:g.fn}:null;
 };
+
+const today=()=>new Date().toLocaleDateString('sv-SE');
+function getDay(){
+ const t=today();
+ if(!S.day||S.day.d!==t)S.day={d:t,n:0,done:[],b:0};
+ if(!Array.isArray(S.day.done))S.day.done=[];
+ return S.day;
+}
+function dayInc(k){
+ const d=getDay();
+ d.n++;
+ const key=k||(view==='quiz'&&R?(R.k==='alphap'?'alpha':R.k):view);
+ const playKeys=(CATS.find(c=>c.id==='play')||{}).keys||['dots','scratch','mem'];
+ if(!key||playKeys.includes(key)){save();return''}
+ let m='';
+ if(!d.done.includes(key)){
+  d.done.push(key);
+  const left=3-d.done.length;
+  if(d.done.length>=3&&!d.b){
+   d.b=1;S.stars+=5;burst();
+   m='<p style="font-size:21px">🎯 Dagens mål klart! 3 olika övningar! +5 ⭐</p>';
+  }else if(left>0){
+   m=`<p>🎯 Dagens mål: <b>${d.done.length} av 3</b> olika övningar klara!</p>`;
+  }
+ }else if(!d.b){
+  m=`<p class="small">🎯 Dagens mål (${d.done.length}/3): Du har redan räknat den här övningen idag – testa en annan för att komma vidare!</p>`;
+ }
+ save();
+ return m;
+}
+function dayBar(){
+ const d=getDay(),cnt=d.done.length;
+ const tags=d.done.map(k=>{
+  const m=itemMeta(k);
+  return`<span class="wchip ok" style="cursor:default">${esc(m?m.t:k)}</span>`;
+ }).join('');
+ return`<div class="card"><b>🎯 Dagens mål (+5 ⭐):</b> ${Math.min(cnt,3)} av 3 olika övningar<div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,cnt/3*100)}%"></i></div>${tags?`<div class="wgrid" style="margin-bottom:4px">${tags}</div>`:''}${cnt>=3?'<p style="margin:4px 0 0">🦫 Wow, du klarade dagens mål med tre olika övningar!</p>':'<p class="small" style="margin:4px 0 0">Gör tre olika övningar (Lek &amp; pyssel räknas inte).</p>'}</div>`;
+}
 
 const NUM_SV=['noll','en','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton','fjorton','femton','sexton','sjutton','arton','nitton','tjugo'];
 function weekKey(){
@@ -503,8 +527,9 @@ function start(k){
 function nextQ(){
  R.i++;R.fb=null;R.pick=null;R.ok=false;R.showHow=false;lock=false;
  if(R.i>=R.qs.length){
+  const qk=R.k==='alphap'?'alpha':R.k;
   R.k.startsWith('alpha')?sumA():sumG();
-  R.sum=(R.sum||'')+dayInc()+weekInc(R.k==='alphap'?'alpha':R.k)+(S.day.n%2===0?'<p><button onclick="pause()">🤸 Ta en 2 minuters paus</button></p>':'');
+  R.sum=(R.sum||'')+dayInc(qk)+weekInc(qk)+(S.day.n%2===0?'<p><button onclick="pause()">🤸 Ta en 2 minuters paus</button></p>':'');
   if(R.right===R.qs.length&&!R.rep&&R.k!=='alphap'){S.stars+=2;save();R.bonus=1;burst();fanfare(1)}
  }
  render();
