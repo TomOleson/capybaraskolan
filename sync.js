@@ -41,7 +41,7 @@ function applyRemoteState(remoteStr,remoteTs){
   Object.assign(S,parsed);
   lastJson=snapshotS();
   localStorage.setItem(TS_KEY,String(remoteTs||Date.now()));
-  if(typeof _origSave==='function')_origSave();
+  if(typeof save==='function')save();
   applyingRemote=false;
   syncStatus='ok';
   syncMsg='Synkad från molnet!';
@@ -192,15 +192,6 @@ window.disconnectSync=function(){
  if(typeof render==='function')render();
 };
 
-const _origSave=window.save;
-if(typeof _origSave==='function'){
- window.save=function(){
-  _origSave();
-  lastJson=snapshotS();
-  queuePush();
- };
-}
-
 function updateBadge(){
  const el=document.getElementById('sync-pill');
  if(!el)return;
@@ -213,7 +204,8 @@ function updateBadge(){
 function ensureSyncBar(){
  const app=document.getElementById('app');
  if(!app)return;
- if(app.querySelector('.nav')){
+ const isHome=(typeof view==='undefined')||(view==='home');
+ if(!isHome){
   const old=document.getElementById('sync-bar');
   if(old)old.remove();
   return;
@@ -224,10 +216,10 @@ function ensureSyncBar(){
  }
  const bar=document.createElement('div');
  bar.id='sync-bar';
- bar.style.cssText='display:flex;justify-content:center;margin:0 0 10px';
- bar.innerHTML=`<button id="sync-pill" onclick="go('sync')" style="background:var(--soft);font-size:14px;padding:7px 14px;min-height:36px;border-radius:999px"></button>`;
- const firstCard=app.querySelector('.card');
- if(firstCard)app.insertBefore(bar,firstCard);
+ bar.style.cssText='display:flex;justify-content:center;margin:4px 0 8px';
+ bar.innerHTML=`<button id="sync-pill" onclick="go('sync')" style="background:var(--card);font-size:14px;padding:7px 14px;min-height:36px;border-radius:999px"></button>`;
+ const stage=app.querySelector('.stage');
+ if(stage)app.insertBefore(bar,stage);
  else app.prepend(bar);
  updateBadge();
 }
@@ -286,6 +278,7 @@ function startObserver(){
 }
 
 lastJson=snapshotS();
+setInterval(checkLocalChange,900);
 if(document.readyState==='loading'){
  document.addEventListener('DOMContentLoaded',startObserver);
 }else{
