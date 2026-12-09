@@ -63,21 +63,26 @@ GAMES.push(
  {k:'tongue',t:'🏍️ Tunggympa',fn:'startTongue()'}
 );
 
-let PO=null,WO=null,TG=null,RD=null,WT=null,tgAudio=null,tgCtx=null;
+let PO=null,WO=null,TG=null,RD=null,WT=null,tgAudio=null,tgCtx=null,tgPlayId=0;
 const badTgAudio={};
 const PITCH_UP={trad:1,drake:1,groda:1,brod:1};
 
 function stopTgAudio(){
+ tgPlayId++;
  try{if(tgAudio){tgAudio.pause();tgAudio.currentTime=0;tgAudio=null}}catch(e){}
  try{if(tgCtx){tgCtx.close();tgCtx=null}}catch(e){}
 }
 
 function playCustomTg(base,fb,exts=['m4a','mp3','mp4']){
  stopTgAudio();
+ const pid=tgPlayId;
  try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
  if(badTgAudio[base]){if(fb)fb();return}
  const tryExt=list=>{
+  if(pid!==tgPlayId)return;
   if(!list.length){badTgAudio[base]=1;if(fb)fb();return}
+  let failed=false;
+  const next=()=>{if(failed||pid!==tgPlayId)return;failed=true;tryExt(list.slice(1))};
   const a=new Audio('ljud/'+base+'.'+list[0]);
   if(PITCH_UP[base]){
    a.preservesPitch=false;
@@ -85,9 +90,9 @@ function playCustomTg(base,fb,exts=['m4a','mp3','mp4']){
    a.playbackRate=1.09;
   }
   tgAudio=a;
-  a.onerror=()=>tryExt(list.slice(1));
+  a.onerror=next;
   const p=a.play();
-  if(p&&p.catch)p.catch(()=>tryExt(list.slice(1)));
+  if(p&&p.catch)p.catch(next);
  };
  tryExt(exts);
 }
@@ -129,6 +134,7 @@ function playWordVoice(w,rate=0.9){
 
 function soundOutCurWord(){
  if(!WO||!WO.qs[WO.k])return;
+ clearTimeout(WT);
  stopTgAudio();
  const w=WO.qs[WO.k].w;
  const parts=[...String(w).toUpperCase()].map(ch=>PHONEME_MAP[ch]||ch.toLowerCase());
@@ -671,13 +677,15 @@ function mkWordItem(item){
 function startWord(mode){
  if(mode!==undefined){S.wmode=mode;save()}
  clearTimeout(WT);
+ stopTgAudio();
  const dk='word_'+(S.wmode||'all');
  WO={qs:drawDeck(dk,getWordPool(),5).map(mkWordItem),k:0,firstTry:0};
  view='word';render();
- WT=setTimeout(()=>{if(view==='word'&&WO&&WO.qs[0])playWordVoice(WO.qs[0].w,.9)},250);
+ WT=setTimeout(()=>{if(view==='word'&&WO&&WO.qs[0]&&!S.mute)playWordVoice(WO.qs[0].w,.9)},250);
 }
 
 function sayWordCur(){
+ clearTimeout(WT);
  if(WO&&WO.qs[WO.k])playWordVoice(WO.qs[WO.k].w,.88);
 }
 
@@ -726,13 +734,15 @@ function clearWord(){
 }
 
 function nextWord(){
+ clearTimeout(WT);
+ stopTgAudio();
  WO.k++;
  if(WO.k>=WO.qs.length){
   WO.sum=dayInc()+weekInc('word');
   if(WO.firstTry===WO.qs.length){S.stars+=2;save();WO.bonus=1;burst();fanfare(1)}
  }else{
   const nx=WO.qs[WO.k];
-  WT=setTimeout(()=>{if(view==='word'&&WO)playWordVoice(nx.w,.9)},250);
+  WT=setTimeout(()=>{if(view==='word'&&WO&&!S.mute)playWordVoice(nx.w,.9)},250);
  }
  render();
 }
