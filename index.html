@@ -92,6 +92,14 @@ h2{margin:6px 0;font-size:22px}
 .dot-rock{transform-box:fill-box;transform-origin:50% 75%;animation:shipRock 2.6s ease-in-out infinite}
 .dot-flame{transform-box:fill-box;transform-origin:50% 0%;animation:flameFlicker .3s ease-in-out infinite}
 .dot-pop{transform-box:fill-box;transform-origin:50% 50%;animation:avPet .55s ease-out}
+.gift-card{background:linear-gradient(135deg,#fff9e6 0%,#ffe6f0 100%);color:#4a2511;border:3px dashed var(--pink);border-radius:24px;padding:14px;margin:10px 0;text-align:center;box-shadow:0 6px 18px rgba(239,111,154,.2)}
+.gift-wiggle{transform-box:fill-box;transform-origin:50% 85%;animation:giftWiggle 1.8s ease-in-out infinite}
+.gift-lid-open{transform-box:fill-box;transform-origin:20% 80%;animation:giftLidOpen .75s cubic-bezier(.22,1.35,.45,1) forwards}
+.gift-pop{animation:giftPopIn .55s cubic-bezier(.25,1.4,.5,1) both}
+.gift-pill{display:inline-block;background:var(--sun);color:#4a3600;border-radius:16px;padding:6px 14px;font-size:21px;font-weight:600;margin:4px;box-shadow:0 3px 0 #d4a024}
+@keyframes giftWiggle{0%,60%,100%{transform:rotate(0deg) scale(1)}68%{transform:rotate(-5deg) scale(1.04)}76%{transform:rotate(5deg) scale(1.04)}84%{transform:rotate(-3deg)}92%{transform:rotate(3deg)}}
+@keyframes giftLidOpen{0%{transform:translate(0,0) rotate(0deg)}45%{transform:translate(-8px,-24px) rotate(-26deg)}100%{transform:translate(-6px,-18px) rotate(-20deg)}}
+@keyframes giftPopIn{0%{opacity:0;transform:scale(.65) translateY(10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
 #confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:999}
 .cf-p{position:absolute;top:-24px;font-size:20px;animation:cfFall var(--d,1.8s) cubic-bezier(.25,.6,.45,1) forwards}
 @keyframes cfFall{0%{transform:translateY(0) rotate(0deg) scale(.7);opacity:1}80%{opacity:1}100%{transform:translateY(105vh) rotate(540deg) scale(1.15);opacity:0}}
@@ -497,6 +505,85 @@ function exchangeStars(){
  exMsg=`✅ Växlade ${c} 🍬 mot +${st} ⭐!`;
  save();burst();fanfare(1);render();
 }
+
+/* --- SCHEMALAGDA PRESENTER & ÖVERRASKNINGAR --- */
+function giftSvg(opened){
+ return`<svg viewBox='0 0 140 124' width='126' height='112' role='img' aria-hidden='true' style='display:block;margin:0 auto'>
+  <ellipse cx='70' cy='112' rx='42' ry='7' fill='rgba(74,37,17,.14)'/>
+  ${opened?`<ellipse cx='70' cy='58' rx='36' ry='14' fill='#ffd166' opacity='.45'/>
+   <polygon class='av-spark' points='42,32 45,39 52,39 46,44 48,51 42,46 36,51 38,44 32,39 39,39' fill='#ffd166' stroke='#d97706' stroke-width='1'/>
+   <polygon class='av-spark' style='animation-delay:150ms' points='98,28 101,35 108,35 102,40 104,47 98,42 92,47 94,40 88,35 95,35' fill='#ffd166' stroke='#d97706' stroke-width='1'/>
+   <circle class='av-spark' style='animation-delay:250ms' cx='70' cy='26' r='5' fill='#ef6f9a'/>
+   <circle class='av-spark' style='animation-delay:350ms' cx='56' cy='46' r='4' fill='#2ec4b6'/>
+   <circle class='av-spark' style='animation-delay:420ms' cx='86' cy='46' r='4' fill='#a855f7'/>`:''}
+  <g class='${opened?'':'gift-wiggle'}'>
+   <rect x='34' y='58' width='72' height='52' rx='8' fill='#ef4444' stroke='#b91c1c' stroke-width='2'/>
+   <rect x='34' y='58' width='72' height='8' fill='#b91c1c' opacity='.28'/>
+   <rect x='63' y='58' width='14' height='52' fill='#ffd166'/>
+   <rect x='34' y='78' width='72' height='12' fill='#ffd166'/>
+   <g class='${opened?'gift-lid-open':''}'>
+    <rect x='28' y='44' width='84' height='17' rx='6' fill='#f87171' stroke='#b91c1c' stroke-width='2'/>
+    <rect x='63' y='44' width='14' height='17' fill='#ffd166'/>
+    <path d='M70 44 C56 26 40 32 46 44 Z' fill='#ffd166' stroke='#d97706' stroke-width='1.8'/>
+    <path d='M70 44 C84 26 100 32 94 44 Z' fill='#ffd166' stroke='#d97706' stroke-width='1.8'/>
+    <circle cx='70' cy='43' r='6' fill='#ffbe0b' stroke='#d97706' stroke-width='1.8'/>
+   </g>
+  </g>
+ </svg>`;
+}
+function giftBox(){
+ if(openedGift){
+  const g=openedGift,pills=[];
+  if(g.stars>0)pills.push(`<span class="gift-pill">+${g.stars} ⭐</span>`);
+  if(g.kp>0)pills.push(`<span class="gift-pill">+${g.kp} 🍬</span>`);
+  return`<div class="gift-card">${giftSvg(1)}<div class="gift-pop"><h2 style="margin:4px 0;color:#be185d">🎉 Överraskning!</h2><p class="q" style="font-size:21px;margin:6px 0">${esc(g.title)}</p><div style="margin:6px 0">${pills.join('')}</div><button class="big" style="margin-top:6px;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="closeGift()">Tack! 🎉</button></div></div>`;
+ }
+ const t=today();
+ const g=(S.gifts||[]).find(x=>!x.opened&&t>=x.date);
+ if(!g)return'';
+ return`<div class="gift-card" style="cursor:pointer" onclick="openGift('${g.id}')">${giftSvg(0)}<h2 style="margin:4px 0;color:#be185d">🎁 Du har ett hemligt paket!</h2><p class="small" style="margin:2px 0 8px">Tryck på paketet för att öppna din överraskning!</p><button class="big" style="background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66">✨ Öppna paketet</button></div>`;
+}
+function openGift(id){
+ const g=(S.gifts||[]).find(x=>x.id===id);
+ if(!g||g.opened)return;
+ g.opened=true;g.openedAt=today();
+ if(g.stars>0)S.stars+=g.stars;
+ if(g.kp>0)S.kp=(S.kp||0)+g.kp;
+ const bt=rwBonusTag(g);
+ (S.cl=S.cl||[]).push({n:`🎁 ${g.title}${bt}`,d:today()});
+ openedGift=g;
+ save();burst();setTimeout(burst,350);fanfare(1);setAvAnim('jump',900);render();
+}
+function closeGift(){openedGift=null;render()}
+function addGift(){
+ const title=($('#gf_t').value||'').trim()||'En hemlig överraskning!';
+ const date=($('#gf_d').value||'').trim()||today();
+ const stars=parseInt($('#gf_s').value)||0;
+ const kp=parseInt($('#gf_k').value)||0;
+ if(!(stars>0)&&!(kp>0)){giftMsg='Fyll i antal stjärnor eller karameller i paketet.';render();return}
+ (S.gifts=S.gifts||[]).push({id:'g'+Date.now(),title,date,stars,kp,opened:false});
+ giftMsg=`🎁 Paketet ”${title}” är schemalagt till ${date}!`;
+ save();render();
+}
+function delGift(i){S.gifts.splice(i,1);giftMsg='';save();render()}
+function giftForm(){
+ const list=S.gifts||[],t=today();
+ return`<div class="card"><h2>🎁 Schemalagda presenter</h2><p class="small">Skapa en julklapp, födelsedagspresent eller överraskning på ett visst datum. När dagen kommer dyker ett paket upp på startsidan som hon får klicka på för att öppna!</p>
+ <input id="gf_t" placeholder="Hälsning, t.ex. God Jul önskar tomten! 🎅">
+ <div class="row">
+  <div><label class="small">Datum att öppna</label><input id="gf_d" type="date" value="${t}"></div>
+  <div><label class="small">Stjärnor (⭐)</label><input id="gf_s" type="number" min="0" placeholder="t.ex. 50"></div>
+  <div><label class="small">Karameller (🍬)</label><input id="gf_k" type="number" min="0" placeholder="t.ex. 5"></div>
+ </div>
+ <button class="big" style="width:100%;margin-top:4px;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="addGift()">🎁 Schemalägg paket</button>
+ ${giftMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${esc(giftMsg)}</p>`:''}
+ ${list.map((g,i)=>{
+  const bt=rwBonusTag(g);
+  const st=g.opened?`✅ Öppnad (${g.openedAt||g.date})`:t>=g.date?`🎁 Redo att öppnas nu!`:`⏳ Öppnas ${g.date}`;
+  return`<div class="item"><span><b>${esc(g.title)}</b>${bt?` <b style="color:var(--acc)">${bt}</b>`:''}<div class="small">${st}</div></span><button onclick="delGift(${i})" aria-label="Ta bort">✕</button></div>`;
+ }).join('')}</div>`;
+}
+
 function rwForm(){
  const k=S.kp||0;
  return`<div class="card"><h2>Kiosk-belöningar &amp; Uppdrag</h2><p class="small">Saldo just nu: <b>⭐ ${S.stars}</b> &nbsp; <b>🍬 ${k}</b> (kioskpoäng får hon när hon övar extra på det hon missat och när hon blir bättre än förra gången).</p>
@@ -553,7 +640,7 @@ function prog(){
  return r.length?`<div class="card"><h2>Din utveckling</h2>${r.join('')}</div>`:'';
 }
 
-let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',exMsg='',rwMsg='',gbMsg='',buyConfirm=null,confirmClear=false;
+let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',exMsg='',rwMsg='',gbMsg='',giftMsg='',openedGift=null,buyConfirm=null,confirmClear=false;
 function nav(){
  return`<div class="nav">${[['home','Hem'],['shop','Affär'],['parent','🔒 Läxor']].map(([v,t])=>`<button class="${view===v||(v==='home'&&view==='cat')?'on':''}" onclick="go('${v}')">${t}</button>`).join('')}</div>`;
 }
@@ -561,8 +648,8 @@ function go(v){
  clearInterval(PT);clearTimeout(spTimer);stopPraise();
  CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});
  if(v==='home')curCat=null;
- if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';exMsg='';rwMsg='';gbMsg='';confirmClear=false}
- pinErr='';avAnim='';buyConfirm=null;view=v;R=null;render();
+ if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';exMsg='';rwMsg='';gbMsg='';giftMsg='';confirmClear=false}
+ openedGift=null;pinErr='';avAnim='';buyConfirm=null;view=v;R=null;render();
 }
 function checkPin(){
  const p=($('#epin').value||'').trim();
@@ -721,6 +808,7 @@ function render(){
   h+=nav()+`<div class="stage">${avStage(300,'',1)}</div>
   <div class="sc-bar">${[['winter','❄️ Vinter'],['meadow','🌲 Glänta'],['beach','🏝️ Strand'],['space','🌌 Natt']].map(([k,t])=>`<button class="sc-pill ${sc===k?'on':''}" onclick="setScene('${k}')">${t}</button>`).join('')}</div>
   <div class="row"><button style="${S.av==='capy'?'background:var(--acc);color:#fff':''}" onclick="setAv('capy')">🦫 Capy</button><button style="${S.av==='paquito'?'background:var(--acc);color:#fff':''}" onclick="setAv('paquito')">🐶 Paquito</button><button style="${S.av==='horse'?'background:var(--acc);color:#fff':''}" onclick="setAv('horse')">🐴 Häst</button><button onclick="S.mute=!S.mute;save();render()" aria-label="Ljud">${S.mute?'🔇':'🔊'}</button></div>
+  ${giftBox()}
   <h2>Vad vill du öva på?</h2>
   ${S.custom.length?`<button class="big" style="width:100%;margin-bottom:10px;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="start('custom')">📝 Mina läxor (${S.custom.length})</button>`:''}
   <div class="grid">${catBtns}</div>
@@ -751,9 +839,10 @@ function render(){
  else if(CUSTOM_VIEWS[view])h+=CUSTOM_VIEWS[view].render();
  else if(view==='shop'){
   h+=nav()+`<div class="stage">${avStage(280,'',1)}<p class="small" style="margin:6px 0 2px">Samla stjärnor i övningarna för att köpa kläder, prylar och accessoarer!</p></div>`;
-for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Mantlar'],['shoes','👟 Skor'],['hand','🪄 I handen'],['acc','✨ Accessoarer'],['pet','🐾 Minikompisar']]){
+  for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Mantlar'],['shoes','👟 Skor'],['hand','🪄 I handen'],['acc','✨ Accessoarer'],['pet','🐾 Minikompisar']]){
    h+=`<div class="card"><h2>${t}</h2>`+ITEMS.filter(i=>i.slot===sl).map(i=>{
-    const own=S.owned.includes(i.id),pct=Math.min(100,S.stars/i.c*100),canBuy=S.stars>=i.c,asking=buyConfirm===i.id;    let btn='';
+    const own=S.owned.includes(i.id),pct=Math.min(100,S.stars/i.c*100),canBuy=S.stars>=i.c,asking=buyConfirm===i.id;
+    let btn='';
     if(own){
      btn=S.worn[sl]===i.id
       ?`<button style="background:var(--acc);color:#fff;font-weight:600;box-shadow:0 3px 0 var(--acc2)" onclick="wear('${i.id}')">Ta av</button>`
@@ -773,6 +862,7 @@ for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Man
   h+=nav();
   if(!unlocked)h+=`<div class="card" style="text-align:center"><h2>🔒 Låst för vuxna</h2><p class="small">Skriv in föräldrakoden för att öppna Läxor och Kiosken.</p><input id="epin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="•••••" oninput="if(this.value.length===5)checkPin()" onkeydown="if(event.key==='Enter')checkPin()">${pinErr?`<p class="small" style="color:var(--bad)">${pinErr}</p>`:''}<button class="big" style="width:100%" onclick="checkPin()">Lås upp</button></div>`;
   else h+=`<div class="card"><h2>📖 Läsläxa</h2><p class="small">Har hon läst sitt kapitel i läsläxan? Ge henne stjärnor och kioskpoäng direkt!</p><button class="big" style="width:100%;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="readDone()">📖 Läsläxa läst! Ge +3 ⭐ &amp; +2 🍬</button>${readMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${readMsg}</p>`:''}</div>
+   ${giftForm()}
    <div class="card"><h2>📋 Snabb-import av veckans läxa</h2><p class="small">Fota matteläxan eller Mamis franskaläxa i chatten, kopiera listan och klistra in den här:</p><textarea id="pbulk" rows="5" placeholder="Franska | Vad betyder “le papillon”? | fjärilen | fjärilen, hunden, katten, fågeln | Uttalas ”pa-pi-jång”! | le papillon"></textarea><button class="big" style="width:100%" onclick="importQ()">Importera frågor</button>${impMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${impMsg}</p>`:''}</div>
    <div class="card"><h2>Lägg in en enstaka läxa</h2><p class="small">Skriv en fråga och rätt svar.</p>
    <select id="ps">${['Matte','Svenska','Engelska','Franska','NO','SO','Teknik'].map(s=>`<option>${s}</option>`).join('')}</select>
@@ -792,7 +882,7 @@ for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Man
 }
 </script>
 <script src="accessories.js?v=3"></script>
-<script src="avatar.js?v=27"></script> 
+<script src="avatar.js?v=27"></script>
 <script src="fakta.js?v=7"></script>
 <script src="amnen.js?v=14"></script>
 <script src="spel.js?v=11"></script>
