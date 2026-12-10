@@ -1,0 +1,16 @@
+{
+  "name": "Capybaraskolan",
+  "short_name": "Capybaraskolan",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#d9f1ec",
+  "theme_color": "#2f8f83",
+  "icons": [
+    {
+      "src": "ikon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
