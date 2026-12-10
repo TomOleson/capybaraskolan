@@ -97,6 +97,16 @@ h2{margin:6px 0;font-size:22px}
 .gift-lid-open{transform-box:fill-box;transform-origin:20% 80%;animation:giftLidOpen .75s cubic-bezier(.22,1.35,.45,1) forwards}
 .gift-pop{animation:giftPopIn .55s cubic-bezier(.25,1.4,.5,1) both}
 .gift-pill{display:inline-block;background:var(--sun);color:#4a3600;border-radius:16px;padding:6px 14px;font-size:21px;font-weight:600;margin:4px;box-shadow:0 3px 0 #d4a024}
+.cheer-bubble{position:relative;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);color:#451a03;border:3px solid #f59e0b;border-radius:22px;padding:12px 14px;margin:8px 0;box-shadow:0 6px 18px rgba(245,158,11,.22);animation:giftPopIn .45s ease-out both}
+.sleep-card{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 100%);color:#f8fafc;border:3px solid #818cf8;border-radius:24px;padding:16px;margin:8px 0;text-align:center;box-shadow:0 8px 22px rgba(30,27,75,.3);animation:giftPopIn .45s ease-out both}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.kpi-box{background:var(--soft);border-radius:14px;padding:9px 10px;text-align:center}
+.kpi-val{font-size:22px;font-weight:600;color:var(--acc);line-height:1.15}
+.kpi-lbl{font-size:13px;opacity:.82}
+.wk-bars{display:flex;align-items:flex-end;gap:6px;height:78px;padding:8px 4px 2px;background:var(--soft);border-radius:14px;margin:8px 0}
+.wk-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.wk-fill{width:100%;max-width:28px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#39a396 0%,var(--acc) 100%);min-height:4px;transition:height .3s}
+.wk-fill.zero{opacity:.22}
 @keyframes giftWiggle{0%,60%,100%{transform:rotate(0deg) scale(1)}68%{transform:rotate(-5deg) scale(1.04)}76%{transform:rotate(5deg) scale(1.04)}84%{transform:rotate(-3deg)}92%{transform:rotate(3deg)}}
 @keyframes giftLidOpen{0%{transform:translate(0,0) rotate(0deg)}45%{transform:translate(-8px,-24px) rotate(-26deg)}100%{transform:translate(-6px,-18px) rotate(-20deg)}}
 @keyframes giftPopIn{0%{opacity:0;transform:scale(.65) translateY(10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
@@ -259,7 +269,7 @@ function dayInc(k){
   d.done.push(key);
   const left=3-d.done.length;
   if(d.done.length>=3&&!d.b){
-   d.b=1;S.stars+=5;burst();
+   d.b=1;S.stars+=5;logBonusStars(5);burst();
    m='<p style="font-size:21px">🎯 Dagens mål klart! 3 olika övningar! +5 ⭐</p>';
   }else if(left>0){
    m=`<p>🎯 Dagens mål: <b>${d.done.length} av 3</b> olika övningar klara!</p>`;
@@ -310,6 +320,112 @@ function weekBar(){
   return`<button class="wchip ${ok?'ok':''}" onclick="${fn}">${ok?'✅':t.split(' ')[0]} ${esc(t.split(' ').slice(1).join(' '))}</button>`;
  }).join('');
  return`<div class="card"><b>🏆 Veckouppdraget (+5 🍬):</b> <span style="color:var(--acc);font-weight:600">${lbl}</span><div class="bar" style="margin:6px 0"><i style="width:${done/tot*100}%"></i></div><div class="wgrid">${chips}</div>${rem===0?'<p style="margin:6px 0 0">🎉 Grymt jobbat! Du klarade alla övningar den här veckan!</p>':''}</div>`;
+}
+
+/* --- 30-DAGARS STATISTIK & SVÅRAST JUST NU --- */
+function getStats(){
+ if(!S.stats||typeof S.stats!=='object')S.stats={days:{},miss:{}};
+ if(!S.stats.days||typeof S.stats.days!=='object')S.stats.days={};
+ if(!S.stats.miss||typeof S.stats.miss!=='object')S.stats.miss={};
+ return S.stats;
+}
+function pruneStats(){
+ const st=getStats();
+ const keys=Object.keys(st.days).sort();
+ while(keys.length>30)delete st.days[keys.shift()];
+ const mKeys=Object.keys(st.miss);
+ if(mKeys.length>20){
+  mKeys.sort((a,b)=>(st.miss[b].n||0)-(st.miss[a].n||0)).slice(20).forEach(k=>delete st.miss[k]);
+ }
+}
+function logBonusStars(n){
+ if(!(n>0))return;
+ const st=getStats(),d=today();
+ const row=st.days[d]||(st.days[d]={q:0,ok:0,stars:0});
+ row.stars=(row.stars||0)+n;
+ pruneStats();
+}
+function logAnswerStat(q,ok,k,gotStar){
+ const st=getStats(),d=today();
+ const row=st.days[d]||(st.days[d]={q:0,ok:0,stars:0});
+ row.q=(row.q||0)+1;
+ if(ok)row.ok=(row.ok||0)+1;
+ if(gotStar)row.stars=(row.stars||0)+1;
+ if(!ok&&q){
+  const isAl=String(k||'').startsWith('alpha');
+  const qTxt=isAl?`Bokstaven ${q.l}`:String(q.q||'');
+  const aTxt=isAl?String(q.l||''):String(q.a||'');
+  if(qTxt&&aTxt){
+   const mKey=(isAl?'alpha_'+q.l:qTxt).toLowerCase().slice(0,90);
+   const subMeta=SUBJ.find(x=>x[0]===k);
+   const sName=isAl?'Svenska':(subMeta?stripEmoji(subMeta[1]):'Läxa');
+   const cur=st.miss[mKey]||{q:qTxt,a:aTxt,s:sName,n:0};
+   cur.n=(cur.n||0)+1;
+   cur.last=d;
+   if(Array.isArray(q.o)&&q.o.length>=2)cur.o=q.o;
+   if(q.how)cur.how=q.how;
+   if(q.v)cur.v=q.v;
+   st.miss[mKey]=cur;
+  }
+ }
+ pruneStats();
+}
+function addHardestToCustom(){
+ const st=getStats();
+ const top=Object.values(st.miss).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5);
+ if(!top.length){statMsg='Inga missar registrerade ännu.';render();return}
+ let added=0;
+ top.forEach(m=>{
+  if(S.custom.some(c=>c.q===m.q&&c.a===m.a))return;
+  const item={s:m.s||'Läxa',q:m.q,a:m.a};
+  if(Array.isArray(m.o)&&m.o.length>=2)item.o=shuf([...m.o]);else item.t=1;
+  if(m.how)item.how=m.how;
+  if(m.v)item.v=m.v;
+  S.custom.push(item);added++;
+ });
+ statMsg=added?`✅ Lade till ${added} svåra frågor i Mina läxor!`:'De svåraste frågorna finns redan i Mina läxor.';
+ save();render();
+}
+function clearStats(){
+ S.stats={days:{},miss:{}};
+ statMsg='🗑️ Statistiken är nollställd.';
+ save();render();
+}
+function statsCard(){
+ const st=getStats(),days=st.days;
+ const last7=[];
+ for(let i=6;i>=0;i--){
+  const dt=new Date(Date.now()-i*86400000);
+  const key=dt.toLocaleDateString('sv-SE');
+  const lbl=dt.toLocaleDateString('sv-SE',{weekday:'short'}).replace('.','');
+  const row=days[key]||{q:0,ok:0,stars:0};
+  last7.push({key,lbl,q:row.q||0,stars:row.stars||0});
+ }
+ const activeDays=Object.values(days).filter(x=>(x.q||0)>0).length;
+ const totQ=Object.values(days).reduce((a,x)=>a+(x.q||0),0);
+ const totOk=Object.values(days).reduce((a,x)=>a+(x.ok||0),0);
+ const acc=totQ?Math.round(totOk/totQ*100):0;
+ const stars7=last7.reduce((a,x)=>a+x.stars,0);
+ const maxQ=Math.max(5,...last7.map(x=>x.q));
+ const hardest=Object.values(st.miss).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5);
+
+ return`<div class="card"><h2>📊 Statistik (senaste 30 dagarna)</h2>
+ <div class="kpi-grid">
+  <div class="kpi-box"><div class="kpi-val">${activeDays} d</div><div class="kpi-lbl">Aktiva övningsdagar</div></div>
+  <div class="kpi-box"><div class="kpi-val">${totQ} st</div><div class="kpi-lbl">Svarade frågor</div></div>
+  <div class="kpi-box"><div class="kpi-val">${totQ?acc+'%':'–'}</div><div class="kpi-lbl">Träffsäkerhet</div></div>
+  <div class="kpi-box"><div class="kpi-val">+${stars7} ⭐</div><div class="kpi-lbl">Stjärnor senaste 7 d</div></div>
+ </div>
+ <p class="small" style="margin:6px 0 2px;font-weight:600">Aktivitet senaste 7 dagarna (antal frågor):</p>
+ <div class="wk-bars">${last7.map(d=>{
+  const pct=d.q?Math.max(14,Math.round(d.q/maxQ*100)):8;
+  return`<div class="wk-col"><span style="font-size:11px;font-weight:600;opacity:.8">${d.q||''}</span><div class="wk-fill ${d.q?'':'zero'}" style="height:${pct}%"></div><span style="font-size:12px">${esc(d.lbl)}</span></div>`;
+ }).join('')}</div>
+ <h2 style="font-size:19px;margin-top:10px">🎯 Svårast just nu</h2>
+ ${hardest.length?hardest.map(m=>`<div class="item"><span><b>${esc(m.q)}</b><div class="small">Rätt svar: ${esc(m.a)} • Missad ${m.n}×</div></span></div>`).join('')+`<button class="big" style="width:100%;margin-top:4px" onclick="addHardestToCustom()">➕ Lägg in de svåraste i Mina läxor</button>`:'<p class="small">Inga missade frågor loggade ännu – allt sitter!</p>'}
+ ${statMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${esc(statMsg)}</p>`:''}
+ ${totQ||hardest.length?`<button style="width:100%;margin-top:8px;background:var(--soft);font-size:14px;min-height:38px" onclick="clearStats()">🗑️ Nollställ statistik</button>`:''}
+ </div>`;
 }
 
 let actx=null,svVoice=null,spTimer=null,praiseAudio=null,badPraise={};
@@ -402,15 +518,15 @@ function say(t){
  speak(s,1.18,.94);
 }
 
-function pause(){
- PX=['Hoppa 10 hopp','Gör 5 kycklingvingar','Sträck dig högt mot taket','Spring på stället i 20 sekunder'][rnd(4)];
+function pause(customTxt){
+ PX=customTxt||['Hoppa 10 hopp','Gör 5 kycklingvingar','Sträck dig högt mot taket','Spring på stället i 20 sekunder'][rnd(4)];
  view='pause';let t=120;clearInterval(PT);
  const d=()=>{const e=$('#pt');if(e)e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
  render();d();
  PT=setInterval(()=>{t--;d();if(t<=0){clearInterval(PT);home()}},1000);
 }
 function pauseView(){
- return`<div class="card" style="text-align:center"><h2>🤸 Rörelsepaus</h2><div class="stage">${avStage(180)}</div><p class="q">${PX}</p><div class="q" id="pt" style="font-size:48px"></div><button onclick="home()">Klar</button></div>`;
+ return`<div class="card" style="text-align:center"><h2>🤸 Rörelsepaus</h2><div class="stage">${avStage(180)}</div><p class="q">${esc(PX)}</p><div class="q" id="pt" style="font-size:48px"></div><button onclick="home()">Klar</button></div>`;
 }
 function home(){go(curCat?'cat':'home')}
 function openCat(id){curCat=id;go('cat')}
@@ -428,7 +544,7 @@ function sumG(){
  if(o&&o.n===n){
   const d=R.right-o.r;
   m+=`<p>Förra gången: ${o.r} av ${o.n} rätt. Nu: ${R.right} av ${n}.</p>`;
-  if(d>0){S.stars+=d;S.kp=(S.kp||0)+d;m+=`<p style="font-size:24px">🎉 Du blev ${d} bättre! +${d} ⭐ +${d} 🍬</p>`}
+  if(d>0){S.stars+=d;S.kp=(S.kp||0)+d;logBonusStars(d);m+=`<p style="font-size:24px">🎉 Du blev ${d} bättre! +${d} ⭐ +${d} 🍬</p>`}
  }
  if(wq.length)m+=`<button class="big" onclick="startRep()">Öva på de du missade</button>`;
  R.sum=m;save();
@@ -468,14 +584,14 @@ function rwd(){
 function claim(i){
  const r=S.rw[i];if(!r||r.lock||!(r.c>0)||(S.kp||0)<r.c)return;
  S.kp-=r.c;
- if(r.stars>0)S.stars+=r.stars;
+ if(r.stars>0){S.stars+=r.stars;logBonusStars(r.stars)}
  if(r.kp>0)S.kp=(S.kp||0)+r.kp;
  (S.cl=S.cl||[]).push({n:r.n+rwBonusTag(r),d:new Date().toLocaleDateString('sv-SE')});
  save();burst();fanfare(1);render();
 }
 function grantR(i){
  const r=S.rw[i];if(!r)return;
- if(r.stars>0)S.stars+=r.stars;
+ if(r.stars>0){S.stars+=r.stars;logBonusStars(r.stars)}
  if(r.kp>0)S.kp=(S.kp||0)+r.kp;
  const bt=rwBonusTag(r);
  (S.cl=S.cl||[]).push({n:r.n+bt,d:new Date().toLocaleDateString('sv-SE')});
@@ -486,7 +602,7 @@ function grantR(i){
 function grantBonus(){
  const st=parseInt($('#gb_s').value)||0,kp=parseInt($('#gb_k').value)||0;
  if(!(st>0)&&!(kp>0)){gbMsg='Fyll i antal stjärnor eller karameller.';render();return}
- if(st>0)S.stars+=st;
+ if(st>0){S.stars+=st;logBonusStars(st)}
  if(kp>0)S.kp=(S.kp||0)+kp;
  const parts=[];
  if(st>0)parts.push(`+${st} ⭐`);
@@ -500,10 +616,68 @@ function exchangeStars(){
  const c=parseInt($('#ex_c').value),st=parseInt($('#ex_s').value);
  if(!(c>0)||!(st>0)){exMsg='Fyll i antal karameller och stjärnor.';render();return}
  if((S.kp||0)<c){exMsg=`Det räcker inte — hon har ${S.kp||0} 🍬 just nu.`;render();return}
- S.kp-=c;S.stars+=st;
+ S.kp-=c;S.stars+=st;logBonusStars(st);
  (S.cl=S.cl||[]).push({n:`Växlade ${c} 🍬 → +${st} ⭐`,d:new Date().toLocaleDateString('sv-SE')});
  exMsg=`✅ Växlade ${c} 🍬 mot +${st} ⭐!`;
  save();burst();fanfare(1);render();
+}
+
+/* --- LIVE-PEPP & FJÄRRSTYRDA PAUSER --- */
+window.handleRemoteCmd=function(cmd){
+ if(!cmd)return;
+ if(cmd.type==='cheer'){
+  liveCheer=cmd.text||'Heja dig! 🌟';
+  burst();fanfare(1);setAvAnim('jump',1000);
+  if(!S.mute)speak(liveCheer,1.2,.96,250);
+  render();
+ }else if(cmd.type==='pause'){
+  fanfare(0);
+  pause(cmd.text||'Dags för en liten rörelsepaus! 🤸');
+ }else if(cmd.type==='sleep'){
+  sleepBanner=cmd.text||'Nu är det dags att runda av för idag. Bra jobbat! 🌙';
+  beep(1);
+  render();
+ }
+};
+function liveBanner(){
+ let out='';
+ if(liveCheer){
+  out+=`<div class="cheer-bubble"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:32px">🦫</span><div style="flex:1"><div class="small" style="font-weight:600;color:#b45309">💌 Hälsning till dig:</div><div style="font-size:19px;font-weight:600">${esc(liveCheer)}</div></div><button style="background:#f59e0b;color:#fff;font-weight:600;padding:8px 12px;min-height:40px" onclick="liveCheer=null;render()">Tack! 💖</button></div></div>`;
+ }
+ if(sleepBanner){
+  const st=(getStats().days[today()]||{}).stars||0;
+  out+=`<div class="sleep-card"><div style="font-size:36px">🌙✨🦫</div><h2 style="margin:4px 0;color:#fde047">Dags att runda av</h2><p style="margin:6px 0;font-size:18px">${esc(sleepBanner)}</p>${st?`<p class="small" style="color:#c7d2fe">Idag samlade du ihop <b>+${st} ⭐</b> – sov så gott!</p>`:''}<button style="background:#818cf8;color:#fff;font-weight:600;margin-top:6px" onclick="sleepBanner=null;render()">God natt! 💤</button></div>`;
+ }
+ return out;
+}
+async function sendRemote(type,preset){
+ const txt=preset!==undefined?preset:($('#rm_t').value||'').trim();
+ if(type==='cheer'&&!txt){remoteMsg='Skriv en liten hälsning först.';render();return}
+ if(typeof window.sendRemoteCmd!=='function'||!window.getSyncCode||!window.getSyncCode()){
+  remoteMsg='⚠️ Koppla en molnprofil på startsidan först.';render();return;
+ }
+ const ok=await window.sendRemoteCmd(type,txt);
+ remoteMsg=ok
+  ?(type==='cheer'?`💌 Skickade ”${txt}” till iPaden!`:type==='pause'?'🤸 Skickade rörelsepaus till iPaden!':'🌙 Skickade ”Dags att runda av” till iPaden!')
+  :'⚠️ Kunde inte skicka just nu. Kontrollera internetanslutningen.';
+ render();
+}
+function remoteCard(){
+ const code=typeof window.getSyncCode==='function'?window.getSyncCode():'';
+ return`<div class="card"><h2>💌 Live-pepp &amp; Fjärrstyr iPad</h2><p class="small">Skicka en hälsning som poppar upp med konfetti hos Capy på hennes iPad i realtid, eller skicka en paus${code?` (kopplad till <b>${esc(code)}</b>)`:''}:</p>
+ <div class="row" style="margin:6px 0">
+  <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendRemote('cheer','Heja dig! Du är superduktig! 🌟')">🌟 Heja dig!</button>
+  <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendRemote('cheer','Kram! Fortsätt så! ❤️')">❤️ Kram!</button>
+  <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendRemote('cheer','Grymt jobbat idag! Vilken stjärna! 🔥')">🔥 Grymt!</button>
+ </div>
+ <input id="rm_t" placeholder="Egen hälsning, t.ex. Grymt kämpat med matten! Kram pappa ❤️">
+ <button class="big" style="width:100%;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="sendRemote('cheer')">💌 Skicka live-pepp</button>
+ <div class="row" style="margin-top:8px">
+  <button style="background:var(--soft);font-size:15px;font-weight:600" onclick="sendRemote('pause','Dags för en liten rörelsepaus! 🤸')">🤸 Skicka rörelsepaus</button>
+  <button style="background:var(--soft);font-size:15px;font-weight:600" onclick="sendRemote('sleep','Nu är det dags att runda av för idag. Bra jobbat! 🌙')">🌙 Dags att runda av</button>
+ </div>
+ ${remoteMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${esc(remoteMsg)}</p>`:''}
+ </div>`;
 }
 
 /* --- SCHEMALAGDA PRESENTER & ÖVERRASKNINGAR --- */
@@ -547,7 +721,7 @@ function openGift(id){
  const g=(S.gifts||[]).find(x=>x.id===id);
  if(!g||g.opened)return;
  g.opened=true;g.openedAt=today();
- if(g.stars>0)S.stars+=g.stars;
+ if(g.stars>0){S.stars+=g.stars;logBonusStars(g.stars)}
  if(g.kp>0)S.kp=(S.kp||0)+g.kp;
  const bt=rwBonusTag(g);
  (S.cl=S.cl||[]).push({n:`🎁 ${g.title}${bt}`,d:today()});
@@ -640,7 +814,40 @@ function prog(){
  return r.length?`<div class="card"><h2>Din utveckling</h2>${r.join('')}</div>`:'';
 }
 
-let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',exMsg='',rwMsg='',gbMsg='',giftMsg='',openedGift=null,buyConfirm=null,confirmClear=false;
+/* --- AUTOMATISKA MOLN-BACKUPS --- */
+async function saveCloudBkNow(){
+ if(typeof window.createCloudBackup!=='function')return;
+ bkMsg='Sparar säkerhetskopia i molnet...';render();
+ const ok=await window.createCloudBackup(false);
+ bkMsg=ok?'✅ Säkerhetskopia sparad i molnet!':'⚠️ Kunde inte spara backup just nu.';
+ render();
+}
+async function restoreCloudBk(id){
+ if(restoreConfirm!==id){restoreConfirm=id;render();return}
+ restoreConfirm=null;
+ if(typeof window.restoreCloudBackup!=='function')return;
+ const ok=await window.restoreCloudBackup(id);
+ if(ok){bkMsg='✅ Återställde sparningen från molnet!';burst();fanfare(1)}
+ else bkMsg='⚠️ Kunde inte återställa backupen.';
+ render();
+}
+function cloudBackupCard(){
+ const code=typeof window.getSyncCode==='function'?window.getSyncCode():'';
+ const list=typeof window.getCloudBackups==='function'?window.getCloudBackups():[];
+ if(!code){
+  return`<div class="card"><h2>☁️ Automatiska moln-backups</h2><p class="small">Koppla en profilkod via <b>☁️ Molnsynk</b> på startsidan så sparas automatiska säkerhetskopior i molnet varje vecka.</p></div>`;
+ }
+ return`<div class="card"><h2>☁️ Automatiska moln-backups</h2><p class="small">Profilen <b>${esc(code)}</b> säkerhetskopieras automatiskt i molnet varje vecka (upp till 4 återställningspunkter sparas).</p>
+ <button class="big" style="width:100%" onclick="saveCloudBkNow()">💾 Spara säkerhetskopia nu</button>
+ ${list.length?list.map(b=>{
+  const asking=restoreConfirm===b.id;
+  return`<div class="item"><span><b>${esc(b.label||'Backup')}</b> • ${esc(b.date||'')}<div class="small">⭐ ${b.stars||0} &nbsp; 🍬 ${b.kp||0} &nbsp; 👗 ${b.owned||0} prylar</div></span>${asking?`<button style="background:var(--ok);color:#fff;font-weight:600;padding:8px 10px" onclick="restoreCloudBk('${b.id}')">✅ Bekräfta</button><button style="background:var(--soft);padding:8px;min-width:38px" onclick="restoreConfirm=null;render()">✕</button>`:`<button style="background:var(--soft);font-weight:600;padding:8px 12px" onclick="restoreCloudBk('${b.id}')">♻️ Återställ</button>`}</div>`;
+ }).join(''):'<p class="small" style="margin-top:8px">Inga sparade moln-backuper ännu – tryck på knappen ovan för att skapa den första!</p>'}
+ ${bkMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${esc(bkMsg)}</p>`:''}
+ </div>`;
+}
+
+let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',exMsg='',rwMsg='',gbMsg='',giftMsg='',remoteMsg='',statMsg='',openedGift=null,liveCheer=null,sleepBanner=null,restoreConfirm=null,buyConfirm=null,confirmClear=false;
 function nav(){
  return`<div class="nav">${[['home','Hem'],['shop','Affär'],['parent','🔒 Läxor']].map(([v,t])=>`<button class="${view===v||(v==='home'&&view==='cat')?'on':''}" onclick="go('${v}')">${t}</button>`).join('')}</div>`;
 }
@@ -648,7 +855,7 @@ function go(v){
  clearInterval(PT);clearTimeout(spTimer);stopPraise();
  CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});
  if(v==='home')curCat=null;
- if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';exMsg='';rwMsg='';gbMsg='';giftMsg='';confirmClear=false}
+ if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';exMsg='';rwMsg='';gbMsg='';giftMsg='';remoteMsg='';statMsg='';restoreConfirm=null;confirmClear=false}
  openedGift=null;pinErr='';avAnim='';buyConfirm=null;view=v;R=null;render();
 }
 function checkPin(){
@@ -668,7 +875,7 @@ function nextQ(){
   const qk=R.k==='alphap'?'alpha':R.k;
   R.k.startsWith('alpha')?sumA():sumG();
   R.sum=(R.sum||'')+dayInc(qk)+weekInc(qk)+(S.day.n%2===0?'<p><button onclick="pause()">🤸 Ta en 2 minuters paus</button></p>':'');
-  if(R.right===R.qs.length&&!R.rep&&R.k!=='alphap'){S.stars+=2;save();R.bonus=1;burst();fanfare(1)}
+  if(R.right===R.qs.length&&!R.rep&&R.k!=='alphap'){S.stars+=2;logBonusStars(2);save();R.bonus=1;burst();fanfare(1)}
  }
  render();
 }
@@ -677,9 +884,12 @@ function ans(v){
  if(!String(v).trim())return;
  lock=true;
  const q=R.qs[R.i],ok=String(v).trim().toLowerCase()===String(q.a).trim().toLowerCase();
- if(ok){R.right++;if(!R.k.startsWith('alpha')&&!R.rep){S.stars++;save()}}
+ const gotStar=ok&&!R.k.startsWith('alpha')&&!R.rep;
+ if(ok){R.right++;if(gotStar){S.stars++;save()}}
  else if(R.k.startsWith('alpha'))(R.wrong=R.wrong||[]).push(q.l);
  else(R.wq=R.wq||[]).push(q);
+ logAnswerStat(q,ok,R.k,gotStar);
+ save();
  R.fb=ok?'✅ '+PR[rnd(PR.length)]:`💛 Nästan! Svaret är ${q.a}`;
  R.pick=v;R.ok=ok;
  if(!ok&&q.how)R.showHow=true;
@@ -755,48 +965,16 @@ function clearCustom(){
  S.custom=[];confirmClear=false;impMsg='🗑️ Alla sparade läxor är rensade.';save();render();
 }
 function readDone(){
- S.stars+=3;S.kp=(S.kp||0)+2;S.readCnt=(S.readCnt||0)+1;
+ S.stars+=3;S.kp=(S.kp||0)+2;S.readCnt=(S.readCnt||0)+1;logBonusStars(3);
  readMsg=`🎉 Härligt! +3 ⭐ och +2 🍬 utdelade (totalt ${S.readCnt} lästa kapitel).`;
  save();burst();fanfare(1);render();
 }
 function delQ(i){S.custom.splice(i,1);confirmClear=false;save();render()}
 
-const makeBackupCode=()=>'CAPY1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-function copyBackup(){
- const el=$('#bkout');
- const code=el?el.value:makeBackupCode();
- if(el){el.focus();el.select();try{el.setSelectionRange(0,code.length)}catch(e){}}
- const okMsg='✅ Sparningskoden är kopierad! Klistra in den i Anteckningar eller skicka den till dig själv.';
- if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(code).then(()=>{bkMsg=okMsg;render()}).catch(()=>{
-   try{document.execCommand('copy');bkMsg=okMsg}catch(e){bkMsg='Markera koden i rutan nedan och tryck Kopiera.'}
-   render();
-  });
- }else{
-  try{document.execCommand('copy');bkMsg=okMsg}catch(e){bkMsg='Markera koden i rutan nedan och tryck Kopiera.'}
-  render();
- }
-}
-function restoreBackup(){
- const raw=($('#bkin').value||'').trim().replace(/\s+/g,'');
- if(!raw){bkMsg='Klistra in en sparningskod i rutan först.';render();return}
- try{
-  const b64=raw.replace(/^CAPY1:/i,'');
-  const data=JSON.parse(decodeURIComponent(escape(atob(b64))));
-  if(!data||typeof data!=='object'||typeof data.stars!=='number')throw new Error('Ogiltig kod');
-  S=Object.assign({stars:0,owned:[],worn:{},av:'capy',scene:'winter',custom:[],mstrat:'all',tab:2},data);
-  save();
-  bkMsg=`✅ Återställde ${S.stars} ⭐, ${S.kp||0} 🍬 och ${(S.owned||[]).length} köpta kläder!`;
-  burst();fanfare(1);render();
- }catch(e){
-  bkMsg='⚠️ Kunde inte läsa koden. Kontrollera att hela koden från CAPY1: kom med.';
-  render();
- }
-}
-
 function render(){
  let h=`<div class="top"><h2>🦫 Capybaraskolan</h2><div class="stars" aria-label="Poäng">⭐ ${S.stars} &nbsp; 🍬 ${S.kp||0}</div></div>`;
  if(jsErr)h+=`<div class="card" style="background:var(--bad);color:#fff;font-size:15px">⚠️ ${esc(jsErr)}</div>`;
+ h+=liveBanner();
  if(view==='home'){
   const wk=weekData().done,sc=S.scene||'winter';
   const catBtns=CATS.map(c=>{
@@ -862,13 +1040,16 @@ function render(){
   h+=nav();
   if(!unlocked)h+=`<div class="card" style="text-align:center"><h2>🔒 Låst för vuxna</h2><p class="small">Skriv in föräldrakoden för att öppna Läxor och Kiosken.</p><input id="epin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="•••••" oninput="if(this.value.length===5)checkPin()" onkeydown="if(event.key==='Enter')checkPin()">${pinErr?`<p class="small" style="color:var(--bad)">${pinErr}</p>`:''}<button class="big" style="width:100%" onclick="checkPin()">Lås upp</button></div>`;
   else h+=`<div class="card"><h2>📖 Läsläxa</h2><p class="small">Har hon läst sitt kapitel i läsläxan? Ge henne stjärnor och kioskpoäng direkt!</p><button class="big" style="width:100%;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="readDone()">📖 Läsläxa läst! Ge +3 ⭐ &amp; +2 🍬</button>${readMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${readMsg}</p>`:''}</div>
+   ${remoteCard()}
    ${giftForm()}
+   ${statsCard()}
    <div class="card"><h2>📋 Snabb-import av veckans läxa</h2><p class="small">Fota matteläxan eller Mamis franskaläxa i chatten, kopiera listan och klistra in den här:</p><textarea id="pbulk" rows="5" placeholder="Franska | Vad betyder “le papillon”? | fjärilen | fjärilen, hunden, katten, fågeln | Uttalas ”pa-pi-jång”! | le papillon"></textarea><button class="big" style="width:100%" onclick="importQ()">Importera frågor</button>${impMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${impMsg}</p>`:''}</div>
    <div class="card"><h2>Lägg in en enstaka läxa</h2><p class="small">Skriv en fråga och rätt svar.</p>
    <select id="ps">${['Matte','Svenska','Engelska','Franska','NO','SO','Teknik'].map(s=>`<option>${s}</option>`).join('')}</select>
    <input id="pq" placeholder="Fråga, t.ex. Vad heter fjäril på franska?"><input id="pa" placeholder="Rätt svar, t.ex. papillon"><button class="big" style="width:100%" onclick="addQ()">Lägg till</button></div>
-   <div class="card"><h2>Sparade läxor (${S.custom.length})</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join('')+`<button style="width:100%;margin-top:8px;background:var(--soft);color:var(--bad);font-weight:600" onclick="clearCustom()">${confirmClear?`⚠️ Tryck igen för att radera alla ${S.custom.length}`:`🗑️ Rensa veckans läxa (${S.custom.length})`}</button>`:'<p class="small">Inga läxor ännu.</p>'}</div>${rwForm()}
-   <div class="card"><h2>💾 Säkerhetskopiera &amp; flytta</h2><p class="small">Spara en kod i Anteckningar eller skicka den till en annan iPad/mobil så att stjärnor, godis och kläder aldrig försvinner:</p><button class="big" style="width:100%" onclick="copyBackup()">📋 Kopiera sparningskod</button><textarea id="bkout" rows="2" readonly onclick="this.select()">${esc(makeBackupCode())}</textarea><p class="small" style="margin-top:10px"><b>Återställ från sparad kod:</b></p><textarea id="bkin" rows="2" placeholder="Klistra in sparningskoden (CAPY1:...) här"></textarea><button style="width:100%;background:var(--soft);font-weight:600" onclick="restoreBackup()">♻️ Återställ poäng &amp; läxor</button>${bkMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${bkMsg}</p>`:''}</div>`;
+   <div class="card"><h2>Sparade läxor (${S.custom.length})</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join('')+`<button style="width:100%;margin-top:8px;background:var(--soft);color:var(--bad);font-weight:600" onclick="clearCustom()">${confirmClear?`⚠️ Tryck igen för att radera alla ${S.custom.length}`:`🗑️ Rensa veckans läxa (${S.custom.length})`}</button>`:'<p class="small">Inga läxor ännu.</p>'}</div>
+   ${rwForm()}
+   ${cloudBackupCard()}`;
  }
  if(view==='quiz'&&typeof R!=='undefined'&&R&&R.qs&&R.qs[R.i]){
   const sub=SUBJ.find(x=>x[0]===R.k);
@@ -890,7 +1071,7 @@ function render(){
 <script src="robin.js?v=3"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="sync.js?v=3"></script>
+<script src="sync.js?v=4"></script>
 <script>
 try{render()}catch(e){document.getElementById('app').innerHTML='<div style="padding:20px;color:#fff">Fel: '+e.message+'</div>'}
 </script>
