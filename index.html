@@ -751,8 +751,9 @@ function render(){
  else if(CUSTOM_VIEWS[view])h+=CUSTOM_VIEWS[view].render();
  else if(view==='shop'){
   h+=nav()+`<div class="stage">${avStage(280,'',1)}<p class="small" style="margin:6px 0 2px">Samla stjärnor i övningarna för att köpa kläder, prylar och accessoarer!</p></div>`;
-for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Mantlar'],['shoes','👟 Skor'],['hand','🪄 I handen'],['acc','✨ Accessoarer'],['pet','🐾 Minikompisar']]){    const own=S.owned.includes(i.id),pct=Math.min(100,S.stars/i.c*100),canBuy=S.stars>=i.c,asking=buyConfirm===i.id;
-    let btn='';
+for(const [sl,t] of [['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Mantlar'],['shoes','👟 Skor'],['hand','🪄 I handen'],['acc','✨ Accessoarer'],['pet','🐾 Minikompisar']]){
+   h+=`<div class="card"><h2>${t}</h2>`+ITEMS.filter(i=>i.slot===sl).map(i=>{
+    const own=S.owned.includes(i.id),pct=Math.min(100,S.stars/i.c*100),canBuy=S.stars>=i.c,asking=buyConfirm===i.id;    let btn='';
     if(own){
      btn=S.worn[sl]===i.id
       ?`<button style="background:var(--acc);color:#fff;font-weight:600;box-shadow:0 3px 0 var(--acc2)" onclick="wear('${i.id}')">Ta av</button>`
