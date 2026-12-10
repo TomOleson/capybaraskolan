@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Capybaraskolan">
 <meta name="theme-color" content="#2f8f83">
 <link rel="apple-touch-icon" id="app-icon" sizes="180x180" href="">
-<link rel="manifest" id="app-manifest" href="">
+<link rel="manifest" href="manifest.json">
 <title>Capybaraskolan</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -147,8 +147,6 @@ function svgPt(e,id,w,h){const svg=$(id);if(!svg)return null;const r=svg.getBoun
 (function initPwa(){
  const applyIcon=src=>{
   const ic=$('#app-icon');if(ic)ic.href=src;
-  const mf={name:'Capybaraskolan',short_name:'Capybaraskolan',start_url:location.href,display:'standalone',background_color:'#d9f1ec',theme_color:'#2f8f83',icons:[{src,sizes:'180x180',type:'image/png'}]};
-  const mEl=$('#app-manifest');if(mEl)mEl.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(mf));
  };
  try{
   const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180' width='180' height='180'>
