@@ -237,7 +237,7 @@ const CATS=[
  {id:'sv',ico:'📖',t:'Svenska & Ord',desc:'Bokstäver, läsförståelse, ordpussel & tunggympa',keys:['svenska','alpha','trace','read','word','pop','tongue']},
  {id:'lang',ico:'🌍',t:'Franska & Engelska',desc:'Glosor med uttal och bildstöd',keys:['franska','engelska']},
  {id:'world',ico:'🌿',t:'Upptäck världen',desc:'Natur, djur, trafik & samhälle',keys:['no','so']},
- {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Prickar, skrapkort & memory',keys:['dots','scratch','mem']},
+ {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Labyrint, fångarspel, målarbok & pyssel',keys:['maze','catch','paint','dots','scratch','mem']},
  {id:'mix',ico:'🎲',t:'Blandat',desc:'En mix av alla ämnen',keys:['mix'],direct:'mix'}
 ];
 const allWList=()=>[...SUBJ,...GAMES.map(g=>[g.k,g.t])];
@@ -260,7 +260,7 @@ function dayInc(k){
  const d=getDay();
  d.n++;
  const key=k||(view==='quiz'&&R?(R.k==='alphap'?'alpha':R.k):view);
- const playKeys=(CATS.find(c=>c.id==='play')||{}).keys||['dots','scratch','mem'];
+ const playKeys=(CATS.find(c=>c.id==='play')||{}).keys||['maze','catch','paint','dots','scratch','mem'];
  if(!key||playKeys.includes(key)){save();return''}
  let m='';
  if(!d.done.includes(key)){
@@ -1067,6 +1067,7 @@ function render(){
 <script src="spel.js?v=11"></script>
 <script src="ordspel.js?v=22"></script>
 <script src="robin.js?v=3"></script>
+<script src="minispel.js?v=1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="sync.js?v=4"></script>
