@@ -349,14 +349,12 @@ function drawCatchSceneBg(ctx,W,H,sc,ts){
  if(sc==='space'){
   grad.addColorStop(0,'#090d16');grad.addColorStop(0.55,'#1e1b4b');grad.addColorStop(1,'#312e81');
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  // Stjärnor
   const stars=[[26,54,2],[68,118,1.5],[118,46,2.2],[196,62,1.6],[244,44,2.4],[294,88,1.8],[44,174,1.7],[142,144,2],[214,168,1.5],[282,192,2.2],[88,236,1.6],[252,248,1.8]];
   stars.forEach(([sx,sy,sr],idx)=>{
    const pulse=0.55+0.45*Math.sin((ts||0)*0.003+idx);
    ctx.fillStyle=`rgba(254,240,138,${pulse.toFixed(2)})`;
    ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
   });
-  // Lysande månskära
   ctx.save();
   ctx.fillStyle='rgba(253,224,71,0.16)';
   ctx.beginPath();ctx.arc(54,82,30,0,Math.PI*2);ctx.fill();
@@ -365,7 +363,6 @@ function drawCatchSceneBg(ctx,W,H,sc,ts){
   ctx.fillStyle='#191842';
   ctx.beginPath();ctx.arc(62,77,16,0,Math.PI*2);ctx.fill();
   ctx.restore();
-  // Planet med ringar
   ctx.save();
   ctx.translate(266,112);
   ctx.fillStyle='#f472b6';
@@ -373,7 +370,6 @@ function drawCatchSceneBg(ctx,W,H,sc,ts){
   ctx.strokeStyle='#fde68a';ctx.lineWidth=3;
   ctx.beginPath();ctx.ellipse(0,2,25,6,-0.32,0,Math.PI*2);ctx.stroke();
   ctx.restore();
-  // Månkullar & kratrar
   ctx.fillStyle='#3730a3';
   ctx.beginPath();ctx.ellipse(90,356,150,46,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#4338ca';
@@ -385,14 +381,12 @@ function drawCatchSceneBg(ctx,W,H,sc,ts){
  }else if(sc==='beach'){
   grad.addColorStop(0,'#38bdf8');grad.addColorStop(0.58,'#bae6fd');grad.addColorStop(0.76,'#fef9c3');grad.addColorStop(1,'#fde047');
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  // Sol & moln
   ctx.fillStyle='rgba(253,224,71,0.35)';
   ctx.beginPath();ctx.arc(272,68,30,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#facc15';
   ctx.beginPath();ctx.arc(272,68,20,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,0.8)';
   [[58,82,18],[76,78,22],[94,84,16]].forEach(([cx,cy,cr])=>{ctx.beginPath();ctx.arc(cx,cy,cr,0,Math.PI*2);ctx.fill()});
-  // Hav & vågor
   ctx.fillStyle='#06b6d4';
   ctx.fillRect(0,266,W,46);
   ctx.strokeStyle='rgba(255,255,255,0.65)';ctx.lineWidth=2;
@@ -400,10 +394,8 @@ function drawCatchSceneBg(ctx,W,H,sc,ts){
    ctx.beginPath();ctx.arc(wx,282,10,0,Math.PI);ctx.stroke();
    ctx.beginPath();ctx.arc(wx+22,298,10,0,Math.PI);ctx.stroke();
   }
-  // Sandstrand
   ctx.fillStyle='#fde047';
   ctx.beginPath();ctx.ellipse(160,362,220,56,0,0,Math.PI*2);ctx.fill();
-  // Palm till höger
   ctx.save();
   ctx.strokeStyle='#92400e';ctx.lineWidth=7;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(294,328);ctx.quadraticCurveTo(280,278,290,236);ctx.stroke();
@@ -415,23 +407,19 @@ function drawCatchSceneBg(ctx,W,H,sc,ts){
   ctx.beginPath();ctx.arc(286,242,4,0,Math.PI*2);ctx.fill();
   ctx.beginPath();ctx.arc(294,243,4,0,Math.PI*2);ctx.fill();
   ctx.restore();
-  // Liten rosa sjöstjärna i sanden
   ctx.fillStyle='#fb7185';
   ctx.beginPath();ctx.arc(44,344,5,0,Math.PI*2);ctx.fill();
  }else if(sc==='meadow'){
   grad.addColorStop(0,'#7dd3fc');grad.addColorStop(0.62,'#e0f2fe');grad.addColorStop(1,'#bbf7d0');
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  // Sol & moln
   ctx.fillStyle='#fde047';
   ctx.beginPath();ctx.arc(274,64,20,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,0.82)';
   [[58,84,18],[76,80,22],[94,86,16],[185,112,15],[200,108,18]].forEach(([cx,cy,cr])=>{ctx.beginPath();ctx.arc(cx,cy,cr,0,Math.PI*2);ctx.fill()});
-  // Gröna kullar
   ctx.fillStyle='#86efac';
   ctx.beginPath();ctx.ellipse(95,356,160,56,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#4ade80';
   ctx.beginPath();ctx.ellipse(235,362,175,54,0,0,Math.PI*2);ctx.fill();
-  // Granar & blommor
   drawPineTree(ctx,38,322,0.95,false);
   drawPineTree(ctx,284,326,0.85,false);
   [[78,342,'#ff85ad'],[118,352,'#ffd166'],[242,344,'#ff85ad']].forEach(([fx,fy,fc])=>{
@@ -439,29 +427,23 @@ function drawCatchSceneBg(ctx,W,H,sc,ts){
    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx,fy,1.6,0,Math.PI*2);ctx.fill();
   });
  }else{
-  // Vinter (standard)
   grad.addColorStop(0,'#bae6fd');grad.addColorStop(0.65,'#e0f2fe');grad.addColorStop(1,'#ffffff');
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  // Snöflingor
   ctx.fillStyle='rgba(255,255,255,0.85)';
   [[34,68,3],[92,112,2.5],[148,74,3],[212,96,2.8],[276,64,3.2],[62,186,2.5],[254,178,3],[124,224,2.5]].forEach(([sx,sy,sr])=>{
    ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
   });
-  // Snökullar
   ctx.fillStyle='#e2e8f0';
   ctx.beginPath();ctx.ellipse(90,356,160,52,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#ffffff';
   ctx.beginPath();ctx.ellipse(230,362,175,50,0,0,Math.PI*2);ctx.fill();
-  // Snötäckta granar
   drawPineTree(ctx,36,320,1.0,true);
   drawPineTree(ctx,64,328,0.72,true);
-  // Liten snögubbe till höger
   ctx.save();
   ctx.translate(278,324);
   ctx.fillStyle='#fff';ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.arc(0,-6,13,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.arc(0,-24,9.5,0,Math.PI*2);ctx.fill();ctx.stroke();
-  // Halsduk & morotsnäsa
   ctx.fillStyle='#ef6f9a';
   rrect(ctx,-8,-16,16,4,2);ctx.fill();
   ctx.fillStyle='#f97316';
@@ -878,7 +860,7 @@ const PT_MOTIVS=[
  {id:'hamsters',t:'🐹 Hamstrar'},
  {id:'castle',t:'🏰 Sagoslott'}
 ];
-let pt={motiv:'capy',tool:'fill',col:'#ff9f1c',stamp:'⭐',undo:[],drawing:false,lx:0,ly:0,msg:''};
+let pt={motiv:'capy',tool:'fill',col:'#ff9f1c',stamp:'⭐',undo:[],snap:null,drawing:false,lx:0,ly:0,msg:''};
 
 function drawStarPath(ctx,cx,cy,rOuter,rInner){
  ctx.beginPath();
@@ -1056,7 +1038,7 @@ function drawLineArt(ctx,id){
 function pushPaintUndo(ctx){
  try{
   pt.undo.push(ctx.getImageData(0,0,320,320));
-  if(pt.undo.length>6)pt.undo.shift();
+  if(pt.undo.length>10)pt.undo.shift();
  }catch(e){}
 }
 
@@ -1101,29 +1083,32 @@ function floodFillAt(ctx,sx,sy,hex){
   }
  }
  ctx.putImageData(img,0,0);
+ pt.snap=img;
 }
 
 function initPaintCanvas(reset){
  const cv=$('#pt-cv');if(!cv)return;
  const ctx=cv.getContext('2d');
- if(reset||!pt.undo.length){
+ if(reset||!pt.snap){
   pt.undo=[];
   drawLineArt(ctx,pt.motiv);
+  try{pt.snap=ctx.getImageData(0,0,320,320)}catch(e){}
  }else{
-  ctx.putImageData(pt.undo[pt.undo.length-1],0,0);
+  ctx.putImageData(pt.snap,0,0);
  }
 }
 
-window.msPaintMotiv=function(m){pt.motiv=m;pt.undo=[];pt.msg='';render();initPaintCanvas(true)};
+window.msPaintMotiv=function(m){pt.motiv=m;pt.undo=[];pt.snap=null;pt.msg='';render()};
 window.msPaintTool=function(t){pt.tool=t;render()};
 window.msPaintCol=function(c){pt.col=c;if(pt.tool==='stamp')pt.tool='fill';render()};
 window.msPaintStamp=function(s){pt.stamp=s;pt.tool='stamp';render()};
 window.msPaintUndo=function(){
  const cv=$('#pt-cv');if(!cv||!pt.undo.length)return;
  const img=pt.undo.pop();
+ pt.snap=img;
  cv.getContext('2d').putImageData(img,0,0);
 };
-window.msPaintClear=function(){pt.undo=[];pt.msg='';initPaintCanvas(true)};
+window.msPaintClear=function(){pt.undo=[];pt.snap=null;pt.msg='';initPaintCanvas(true)};
 window.msPaintDone=function(){
  const wm=safeWeek('paint');
  pt.msg='🎨 Vilket mästerverk!'+(wm?` ${wm}`:'');
@@ -1159,6 +1144,7 @@ CUSTOM_VIEWS['paint']={
   initPaintCanvas(false);
   const cv=$('#pt-cv');if(!cv)return;
   const ctx=cv.getContext('2d');
+  const syncSnap=()=>{try{pt.snap=ctx.getImageData(0,0,320,320)}catch(e){}};
   const pos=e=>{
    const t=e.touches&&e.touches[0]?e.touches[0]:e;
    const r=cv.getBoundingClientRect();
@@ -1177,12 +1163,14 @@ CUSTOM_VIEWS['paint']={
     pushPaintUndo(ctx);
     ctx.font='26px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(pt.stamp,p.x,p.y);
+    syncSnap();
     safeBeep(1);
    }else{
     pushPaintUndo(ctx);
     pt.drawing=true;pt.lx=p.x;pt.ly=p.y;
     ctx.fillStyle=pt.col;
     ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();
+    syncSnap();
    }
   };
   const onMove=e=>{
@@ -1192,8 +1180,9 @@ CUSTOM_VIEWS['paint']={
    ctx.strokeStyle=pt.col;ctx.lineWidth=10;ctx.lineCap='round';
    ctx.beginPath();ctx.moveTo(pt.lx,pt.ly);ctx.lineTo(p.x,p.y);ctx.stroke();
    pt.lx=p.x;pt.ly=p.y;
+   syncSnap();
   };
-  const onUp=()=>{pt.drawing=false};
+  const onUp=()=>{if(pt.drawing){pt.drawing=false;syncSnap()}};
   cv.addEventListener('touchstart',onDown,{passive:false});
   cv.addEventListener('touchmove',onMove,{passive:false});
   cv.addEventListener('touchend',onUp);
