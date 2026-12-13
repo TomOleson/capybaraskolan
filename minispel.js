@@ -11,6 +11,21 @@ GAMES.push(
  {k:'paint',t:'🎨 Målarbok',fn:"go('paint')"}
 );
 
+function rrect(ctx,x,y,w,h,r){
+ const rr=Math.min(r,w/2,h/2);
+ ctx.beginPath();
+ ctx.moveTo(x+rr,y);
+ ctx.lineTo(x+w-rr,y);
+ ctx.quadraticCurveTo(x+w,y,x+w,y+rr);
+ ctx.lineTo(x+w,y+h-rr);
+ ctx.quadraticCurveTo(x+w,y+h,x+w-rr,y+h);
+ ctx.lineTo(x+rr,y+h);
+ ctx.quadraticCurveTo(x,y+h,x,y+h-rr);
+ ctx.lineTo(x,y+rr);
+ ctx.quadraticCurveTo(x,y,x+rr,y);
+ ctx.closePath();
+}
+
 /* =========================================================
    1. HAMSTERLABYRINTEN
    ========================================================= */
@@ -40,34 +55,79 @@ function buildMaze(lvl){
 function drawMiniHamster(ctx,cx,cy,r,variant){
  ctx.save();
  ctx.translate(cx,cy);
- const fur=variant===1?'#f4a261':'#fff8eb';
- const ear=variant===1?'#e08e45':'#d49a6a';
- const stroke=variant===1?'#9c562c':'#8c5830';
- [-0.58,0.58].forEach(ox=>{
-  ctx.beginPath();ctx.arc(ox*r,-0.68*r,0.34*r,0,Math.PI*2);
-  ctx.fillStyle=ear;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=stroke;ctx.stroke();
-  ctx.beginPath();ctx.arc(ox*r,-0.68*r,0.17*r,0,Math.PI*2);
-  ctx.fillStyle='#fbcfe8';ctx.fill();
+ const furTop=variant===1?'#f7b267':'#fffdf7';
+ const furBot=variant===1?'#e08538':'#f3e5d0';
+ const earOut=variant===1?'#d97724':'#c98a55';
+ const stroke=variant===1?'#7c3f14':'#7c4d2b';
+
+ // Skugga
+ ctx.fillStyle='rgba(80,50,20,0.16)';
+ ctx.beginPath();ctx.ellipse(0,0.74*r,0.72*r,0.22*r,0,0,Math.PI*2);ctx.fill();
+
+ // Öron
+ [-0.56,0.56].forEach(ox=>{
+  ctx.beginPath();ctx.arc(ox*r,-0.62*r,0.34*r,0,Math.PI*2);
+  ctx.fillStyle=earOut;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=stroke;ctx.stroke();
+  ctx.beginPath();ctx.arc(ox*r,-0.62*r,0.18*r,0,Math.PI*2);
+  ctx.fillStyle='#f9a8d4';ctx.fill();
  });
- ctx.beginPath();ctx.ellipse(0,0,0.85*r,0.74*r,0,0,Math.PI*2);
- ctx.fillStyle=fur;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=stroke;ctx.stroke();
+
+ // Pälsgradient på kroppen/huvudet
+ const grad=ctx.createLinearGradient(0,-0.75*r,0,0.75*r);
+ grad.addColorStop(0,furTop);grad.addColorStop(1,furBot);
+ ctx.beginPath();
+ ctx.moveTo(-0.74*r,-0.1*r);
+ ctx.bezierCurveTo(-0.78*r,-0.68*r,0.78*r,-0.68*r,0.74*r,-0.1*r);
+ ctx.bezierCurveTo(0.92*r,0.22*r,0.76*r,0.72*r,0,0.72*r);
+ ctx.bezierCurveTo(-0.76*r,0.72*r,-0.92*r,0.22*r,-0.74*r,-0.1*r);
+ ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=stroke;ctx.stroke();
+
+ // Fläck på vit-brun hamster
  if(variant===2){
-  ctx.beginPath();ctx.arc(0.32*r,-0.22*r,0.36*r,0,Math.PI*2);
-  ctx.fillStyle='#d49a6a';ctx.fill();
+  ctx.beginPath();ctx.arc(0.34*r,-0.22*r,0.34*r,0,Math.PI*2);
+  ctx.fillStyle='#c98a55';ctx.fill();
+  ctx.beginPath();ctx.arc(-0.42*r,0.28*r,0.24*r,0,Math.PI*2);
+  ctx.fillStyle='#d9a06c';ctx.fill();
  }
- ctx.fillStyle='rgba(247,150,139,0.75)';
- ctx.beginPath();ctx.ellipse(-0.5*r,0.14*r,0.2*r,0.12*r,0,0,Math.PI*2);ctx.fill();
- ctx.beginPath();ctx.ellipse(0.5*r,0.14*r,0.2*r,0.12*r,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#1e1b4b';
- ctx.beginPath();ctx.arc(-0.32*r,-0.1*r,0.14*r,0,Math.PI*2);ctx.fill();
- ctx.beginPath();ctx.arc(0.32*r,-0.1*r,0.14*r,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#fff';
- ctx.beginPath();ctx.arc(-0.28*r,-0.15*r,0.05*r,0,Math.PI*2);ctx.fill();
- ctx.beginPath();ctx.arc(0.36*r,-0.15*r,0.05*r,0,Math.PI*2);ctx.fill();
+
+ // Ljus mage
+ ctx.fillStyle='rgba(255,255,255,0.65)';
+ ctx.beginPath();ctx.ellipse(0,0.36*r,0.42*r,0.28*r,0,0,Math.PI*2);ctx.fill();
+
+ // Rosiga kinder
+ ctx.fillStyle='rgba(239,111,154,0.65)';
+ ctx.beginPath();ctx.ellipse(-0.52*r,0.12*r,0.21*r,0.13*r,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.ellipse(0.52*r,0.12*r,0.21*r,0.13*r,0,0,Math.PI*2);ctx.fill();
+
+ // Glittrande ögon
+ [-0.3,0.3].forEach(ex=>{
+  ctx.fillStyle='#1e1610';
+  ctx.beginPath();ctx.arc(ex*r,-0.12*r,0.15*r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.arc((ex-0.04)*r,-0.17*r,0.06*r,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc((ex+0.05)*r,-0.08*r,0.03*r,0,Math.PI*2);ctx.fill();
+ });
+
+ // Nos & mun
  ctx.fillStyle='#ec4899';
- ctx.beginPath();ctx.ellipse(0,0.08*r,0.12*r,0.08*r,0,0,Math.PI*2);ctx.fill();
- ctx.beginPath();ctx.moveTo(-0.18*r,0.24*r);ctx.quadraticCurveTo(0,0.38*r,0.18*r,0.24*r);
- ctx.strokeStyle='#1e1b4b';ctx.lineWidth=1.5;ctx.lineCap='round';ctx.stroke();
+ ctx.beginPath();ctx.ellipse(0,0.06*r,0.12*r,0.08*r,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();
+ ctx.moveTo(-0.18*r,0.2*r);ctx.quadraticCurveTo(-0.08*r,0.31*r,0,0.2*r);
+ ctx.quadraticCurveTo(0.08*r,0.31*r,0.18*r,0.2*r);
+ ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.lineCap='round';ctx.stroke();
+
+ // Morrhår
+ ctx.strokeStyle='rgba(124,63,20,0.5)';ctx.lineWidth=1;
+ [-1,1].forEach(s=>{
+  ctx.beginPath();ctx.moveTo(s*0.58*r,0.04*r);ctx.lineTo(s*0.92*r,-0.02*r);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(s*0.58*r,0.14*r);ctx.lineTo(s*0.92*r,0.18*r);ctx.stroke();
+ });
+
+ // Små tassar
+ ctx.fillStyle='#fbcfe8';ctx.strokeStyle=stroke;ctx.lineWidth=1.2;
+ [-0.34,0.34].forEach(px=>{
+  ctx.beginPath();ctx.ellipse(px*r,0.66*r,0.16*r,0.1*r,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ });
  ctx.restore();
 }
 
@@ -78,26 +138,36 @@ function drawMazeCanvas(){
  ctx.clearRect(0,0,W,H);
  ctx.fillStyle='#fefae0';
  ctx.fillRect(0,0,W,H);
+
  for(let y=0;y<mz.rows;y++){
   for(let x=0;x<mz.cols;x++){
    if(mz.grid[y][x]===1){
-    ctx.fillStyle='#52b788';
-    ctx.fillRect(x*cw,y*ch,cw+0.6,ch+0.6);
     ctx.fillStyle='#40916c';
-    ctx.fillRect(x*cw+2,y*ch+ch-5,cw-4,4);
+    ctx.fillRect(x*cw,y*ch,cw+0.6,ch+0.6);
+    ctx.fillStyle='#52b788';
+    rrect(ctx,x*cw+1.5,y*ch+1.5,cw-3,ch-5,6);ctx.fill();
+    ctx.fillStyle='#74c69d';
+    ctx.beginPath();ctx.arc(x*cw+cw*0.32,y*ch+ch*0.32,cw*0.14,0,Math.PI*2);ctx.fill();
+    if((x*7+y*13)%5===0){
+     ctx.fillStyle='#ff85ad';
+     ctx.beginPath();ctx.arc(x*cw+cw*0.68,y*ch+ch*0.55,cw*0.1,0,Math.PI*2);ctx.fill();
+     ctx.fillStyle='#ffd166';
+     ctx.beginPath();ctx.arc(x*cw+cw*0.68,y*ch+ch*0.55,cw*0.04,0,Math.PI*2);ctx.fill();
+    }
    }else{
-    ctx.strokeStyle='rgba(212,163,115,0.22)';
-    ctx.lineWidth=1;
-    ctx.strokeRect(x*cw,y*ch,cw,ch);
+    ctx.fillStyle='rgba(233,216,166,0.22)';
+    ctx.beginPath();ctx.arc((x+0.5)*cw,(y+0.5)*ch,2.2,0,Math.PI*2);ctx.fill();
    }
   }
  }
+
  const seedCell=mz.path.length<3?{x:Math.floor(mz.cols/2),y:Math.floor(mz.rows/2)}:null;
  if(seedCell&&mz.grid[seedCell.y]&&mz.grid[seedCell.y][seedCell.x]===0){
-  ctx.font=Math.floor(cw*0.5)+'px sans-serif';
+  ctx.font=Math.floor(cw*0.52)+'px sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText('🌻',(seedCell.x+0.5)*cw,(seedCell.y+0.5)*ch);
  }
+
  if(mz.path.length>0){
   ctx.save();
   ctx.beginPath();
@@ -106,21 +176,28 @@ function drawMazeCanvas(){
    if(idx===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
   });
   ctx.strokeStyle='#ff85ad';
-  ctx.lineWidth=Math.max(8,cw*0.36);
+  ctx.lineWidth=Math.max(9,cw*0.38);
   ctx.lineCap='round';ctx.lineJoin='round';
   ctx.stroke();
   ctx.strokeStyle='#fff0f6';
-  ctx.lineWidth=Math.max(3,cw*0.12);
+  ctx.lineWidth=Math.max(3,cw*0.13);
   ctx.stroke();
   ctx.restore();
  }
+
  const gx=(mz.goal.x+0.5)*cw,gy=(mz.goal.y+0.5)*ch;
- drawMiniHamster(ctx,gx,gy,cw*0.42,2);
- ctx.font=Math.floor(cw*0.38)+'px sans-serif';
- ctx.textAlign='center';
- ctx.fillText('💖',gx,gy-cw*0.42);
+ drawMiniHamster(ctx,gx,gy,cw*0.44,2);
+ // Litet hjärta över kompisen
+ ctx.save();
+ ctx.translate(gx,gy-cw*0.44);
+ ctx.fillStyle='#ef4444';
+ ctx.beginPath();
+ ctx.moveTo(0,3);ctx.bezierCurveTo(-7,-3,-12,3,0,10);ctx.bezierCurveTo(12,3,7,-3,0,3);
+ ctx.fill();
+ ctx.restore();
+
  const cur=mz.path[mz.path.length-1]||{x:1,y:1};
- drawMiniHamster(ctx,(cur.x+0.5)*cw,(cur.y+0.5)*ch,cw*0.44,1);
+ drawMiniHamster(ctx,(cur.x+0.5)*cw,(cur.y+0.5)*ch,cw*0.46,1);
 }
 
 function stepMazeTo(tx,ty){
@@ -240,41 +317,285 @@ function spawnCatchItem(){
   return;
  }
  const roll=Math.random();
- let kind='mandarin',ico='🍊',pts=10;
- if(roll<0.16){kind='crab';ico='🦀';pts=0}
- else if(roll<0.24){kind='star';ico='⭐';pts=25}
- else if(roll<0.46){kind='berry';ico='🍓';pts=15}
- ct.items.push({x:28+rnd(264),y:-24,vy:125+Math.min(115,ct.score*0.45)+rnd(35),kind,ico,pts,r:20});
+ let kind='mandarin',pts=10;
+ if(roll<0.16){kind='crab';pts=0}
+ else if(roll<0.25){kind='star';pts=25}
+ else if(roll<0.48){kind='berry';pts=15}
+ ct.items.push({x:30+rnd(260),y:-24,vy:125+Math.min(115,ct.score*0.45)+rnd(35),kind,pts,r:20});
 }
 
 function addCatchSpark(x,y,txt,col){
  ct.sparks.push({x,y,txt,col,life:1});
 }
 
+function drawCatchItemArt(ctx,it){
+ ctx.save();
+ ctx.translate(it.x,it.y);
+ if(it.kind==='num'){
+  // Mandarin-medalj med siffra
+  const g=ctx.createRadialGradient(-5,-6,3,0,0,23);
+  g.addColorStop(0,'#ffd166');g.addColorStop(1,'#f97316');
+  ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.lineWidth=2.5;ctx.strokeStyle='#c2410c';ctx.stroke();
+  // Litet grönt blad på toppen
+  ctx.fillStyle='#2e9e5b';
+  ctx.beginPath();ctx.ellipse(5,-22,7,3.5,-0.35,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='600 19px Fredoka, sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(String(it.val),0,1);
+ }else if(it.kind==='mandarin'){
+  const g=ctx.createRadialGradient(-5,-6,3,0,0,18);
+  g.addColorStop(0,'#ffd166');g.addColorStop(0.55,'#ff9f1c');g.addColorStop(1,'#ea580c');
+  ctx.beginPath();ctx.ellipse(0,1,17,15.5,0,0,Math.PI*2);
+  ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle='#9a3412';ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.45)';
+  ctx.beginPath();ctx.ellipse(-6,-5,5,3,-0.4,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#5e3616';ctx.lineWidth=2.4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(0,-19);ctx.stroke();
+  ctx.fillStyle='#2e9e5b';
+  ctx.beginPath();ctx.ellipse(7,-18,8,3.6,-0.35,0,Math.PI*2);ctx.fill();
+ }else if(it.kind==='berry'){
+  // Jordgubbe
+  const g=ctx.createLinearGradient(0,-14,0,17);
+  g.addColorStop(0,'#ff4d6d');g.addColorStop(1,'#c9184a');
+  ctx.beginPath();
+  ctx.moveTo(0,17);
+  ctx.bezierCurveTo(-17,6,-17,-12,0,-10);
+  ctx.bezierCurveTo(17,-12,17,6,0,17);
+  ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle='#800f2f';ctx.stroke();
+  // Frön
+  ctx.fillStyle='#fde047';
+  [[-5,-2],[5,-2],[0,4],[-4,9],[4,9]].forEach(([sx,sy])=>{
+   ctx.beginPath();ctx.ellipse(sx,sy,1.4,2,0,0,Math.PI*2);ctx.fill();
+  });
+  // Bladkrona
+  ctx.fillStyle='#2e9e5b';
+  ctx.beginPath();
+  ctx.moveTo(-11,-10);ctx.lineTo(-4,-15);ctx.lineTo(0,-10);ctx.lineTo(4,-15);ctx.lineTo(11,-10);
+  ctx.lineTo(4,-7);ctx.lineTo(0,-11);ctx.lineTo(-4,-7);ctx.closePath();ctx.fill();
+ }else if(it.kind==='star'){
+  // Guldstjärna
+  ctx.fillStyle='rgba(255,209,102,0.32)';
+  ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+   const rad=i%2===0?18:8;
+   const ang=-Math.PI/2+i*Math.PI/5;
+   const px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;
+   if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+  }
+  ctx.closePath();
+  ctx.fillStyle='#ffd166';ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle='#d97706';ctx.stroke();
+  ctx.fillStyle='#fffbeb';
+  ctx.beginPath();ctx.arc(-3,-4,3,0,Math.PI*2);ctx.fill();
+ }else if(it.kind==='crab'){
+  // Söt krabba att akta sig för
+  ctx.strokeStyle='#dc2626';ctx.lineWidth=2.5;ctx.lineCap='round';
+  [-1,1].forEach(s=>{
+   ctx.beginPath();ctx.moveTo(s*11,4);ctx.lineTo(s*19,9);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(s*10,8);ctx.lineTo(s*17,14);ctx.stroke();
+   // Klor
+   ctx.beginPath();ctx.moveTo(s*11,-4);ctx.lineTo(s*17,-12);ctx.stroke();
+   ctx.fillStyle='#ef4444';
+   ctx.beginPath();ctx.arc(s*18,-14,5.5,0.3,Math.PI*1.7);ctx.fill();
+  });
+  ctx.fillStyle='#ef4444';ctx.strokeStyle='#991b1b';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.ellipse(0,2,14,10,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // Ögon på skaft
+  [-5,5].forEach(ex=>{
+   ctx.strokeStyle='#991b1b';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(ex,-7);ctx.lineTo(ex,-13);ctx.stroke();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex,-14,3.5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#1e1b4b';ctx.beginPath();ctx.arc(ex,-14,1.8,0,Math.PI*2);ctx.fill();
+  });
+ }
+ ctx.restore();
+}
+
 function drawCatchPlayer(ctx,x,y){
  ctx.save();
  ctx.translate(x,y);
  const av=typeof S!=='undefined'?S.av:'capy';
- ctx.fillStyle=av==='horse'?'#9c562c':av==='paquito'?'#f3ba7a':'#c98e52';
- ctx.beginPath();ctx.ellipse(0,8,24,18,0,0,Math.PI*2);ctx.fill();
- ctx.beginPath();ctx.arc(0,-12,18,0,Math.PI*2);ctx.fill();
+ const tilt=Math.max(-0.18,Math.min(0.18,(ct.tx-ct.px)*0.008));
+ ctx.rotate(tilt);
+
+ // Markskugga
+ ctx.fillStyle='rgba(20,48,44,0.2)';
+ ctx.beginPath();ctx.ellipse(0,27,32,7,0,0,Math.PI*2);ctx.fill();
+
  if(av==='paquito'){
-  ctx.beginPath();ctx.moveTo(-14,-22);ctx.lineTo(-24,-38);ctx.lineTo(-4,-28);ctx.fill();
-  ctx.beginPath();ctx.moveTo(14,-22);ctx.lineTo(24,-38);ctx.lineTo(4,-28);ctx.fill();
+  // PAQUITO (Söt gyllene terrier med stora spetsiga/fluffiga öron & blått halsband)
+  const fur=ctx.createLinearGradient(0,-34,0,18);
+  fur.addColorStop(0,'#fae0b8');fur.addColorStop(1,'#d99348');
+  const ear=ctx.createLinearGradient(0,-42,0,-14);
+  ear.addColorStop(0,'#b86e28');ear.addColorStop(1,'#e6a15c');
+
+  // Stora öron
+  [-1,1].forEach(s=>{
+   ctx.beginPath();
+   ctx.moveTo(s*11,-22);ctx.quadraticCurveTo(s*27,-45,s*26,-16);ctx.quadraticCurveTo(s*19,-10,s*11,-15);
+   ctx.fillStyle=ear;ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle='#783f12';ctx.stroke();
+   ctx.beginPath();
+   ctx.moveTo(s*13,-21);ctx.quadraticCurveTo(s*22,-36,s*21,-18);ctx.closePath();
+   ctx.fillStyle='#fbcfe8';ctx.fill();
+  });
+
+  // Kropp
+  ctx.fillStyle=fur;ctx.strokeStyle='#783f12';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.ellipse(0,8,23,17,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // Halsband
+  ctx.fillStyle='#38bdf8';
+  rrect(ctx,-16,-3,32,6,3);ctx.fill();
+  ctx.fillStyle='#ffd166';
+  ctx.beginPath();ctx.arc(0,4,3.5,0,Math.PI*2);ctx.fill();
+
+  // Huvud med fluffiga kinder
+  ctx.fillStyle=fur;
+  ctx.beginPath();
+  ctx.moveTo(0,-32);
+  ctx.bezierCurveTo(22,-32,26,-14,21,-6);
+  ctx.lineTo(25,-3);ctx.lineTo(18,1);
+  ctx.quadraticCurveTo(0,7,-18,1);
+  ctx.lineTo(-25,-3);ctx.lineTo(-21,-6);
+  ctx.bezierCurveTo(-26,-14,-22,-32,0,-32);
+  ctx.fill();ctx.stroke();
+
+  // Ljus nos-mask & nos
+  ctx.fillStyle='#fff7ed';
+  ctx.beginPath();ctx.ellipse(0,-8,10,8,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#231810';
+  ctx.beginPath();ctx.ellipse(0,-11,4.2,3,0,0,Math.PI*2);ctx.fill();
+  // Tunga & leende
+  ctx.fillStyle='#fb7185';
+  ctx.beginPath();ctx.ellipse(0,-4,3.2,4,0,0,Math.PI);ctx.fill();
+  ctx.strokeStyle='#231810';ctx.lineWidth=1.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-6,-6);ctx.quadraticCurveTo(0,-2,6,-6);ctx.stroke();
+
+  // Kinder & ögon
+  ctx.fillStyle='rgba(239,111,154,0.45)';
+  ctx.beginPath();ctx.ellipse(-14,-11,4.5,2.8,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(14,-11,4.5,2.8,0,0,Math.PI*2);ctx.fill();
+  [-9,9].forEach(ex=>{
+   ctx.fillStyle='#1e140c';ctx.beginPath();ctx.arc(ex,-18,3.6,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1,-19.2,1.4,0,Math.PI*2);ctx.fill();
+  });
+ }else if(av==='horse'){
+  // HÄST (Söt kastanjebrun ponny med fluffig man & guldstjärna)
+  const fur=ctx.createLinearGradient(0,-34,0,18);
+  fur.addColorStop(0,'#b86b3a');fur.addColorStop(1,'#7c3f1b');
+
+  // Öron
+  [-1,1].forEach(s=>{
+   ctx.beginPath();
+   ctx.moveTo(s*9,-24);ctx.quadraticCurveTo(s*15,-40,s*19,-22);ctx.closePath();
+   ctx.fillStyle='#7c3f1b';ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle='#4a2511';ctx.stroke();
+   ctx.beginPath();
+   ctx.moveTo(s*11,-24);ctx.quadraticCurveTo(s*14,-34,s*16,-23);ctx.closePath();
+   ctx.fillStyle='#fbcfe8';ctx.fill();
+  });
+
+  // Kropp & huvud
+  ctx.fillStyle=fur;ctx.strokeStyle='#4a2511';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.ellipse(0,8,23,17,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,-15,19,17,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+
+  // Fluffig mörkbrun man / pannlugg
+  ctx.fillStyle='#4a2511';
+  ctx.beginPath();
+  ctx.moveTo(-12,-28);ctx.quadraticCurveTo(0,-38,12,-28);
+  ctx.quadraticCurveTo(8,-20,2,-24);ctx.quadraticCurveTo(-4,-18,-12,-28);
+  ctx.fill();
+  // Liten guldstjärna i manen
+  ctx.fillStyle='#ffd166';
+  ctx.beginPath();ctx.arc(7,-27,3.6,0,Math.PI*2);ctx.fill();
+
+  // Ljus mule
+  ctx.fillStyle='#eab686';
+  ctx.beginPath();ctx.ellipse(0,-7,12,8.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4a2511';
+  ctx.beginPath();ctx.arc(-4.5,-8,1.8,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(4.5,-8,1.8,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#4a2511';ctx.lineWidth=1.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-5,-3);ctx.quadraticCurveTo(0,1,5,-3);ctx.stroke();
+
+  // Kinder & ögon
+  ctx.fillStyle='rgba(239,111,154,0.45)';
+  ctx.beginPath();ctx.ellipse(-13,-12,4.2,2.6,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(13,-12,4.2,2.6,0,0,Math.PI*2);ctx.fill();
+  [-9,9].forEach(ex=>{
+   ctx.fillStyle='#1e140c';ctx.beginPath();ctx.arc(ex,-17,3.5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1,-18.2,1.4,0,Math.PI*2);ctx.fill();
+  });
  }else{
-  ctx.fillStyle='#784820';
-  ctx.beginPath();ctx.arc(-13,-26,5.5,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.arc(13,-26,5.5,0,Math.PI*2);ctx.fill();
+  // CAPYBARA (Precis som i appikonen — med mandarin & grönt blad på huvudet!)
+  const fur=ctx.createLinearGradient(0,-32,0,18);
+  fur.addColorStop(0,'#dfa96e');fur.addColorStop(1,'#ad733b');
+  const snout=ctx.createLinearGradient(0,-18,0,-2);
+  snout.addColorStop(0,'#824f24');snout.addColorStop(1,'#5c3414');
+
+  // Runda öron
+  [-15,15].forEach(ex=>{
+   ctx.fillStyle='#6e411d';ctx.strokeStyle='#4a280e';ctx.lineWidth=1.6;
+   ctx.beginPath();ctx.arc(ex,-26,5.8,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#9c6334';
+   ctx.beginPath();ctx.arc(ex,-26,3,0,Math.PI*2);ctx.fill();
+  });
+
+  // Kropp & huvud
+  ctx.fillStyle=fur;ctx.strokeStyle='#5e3616';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.ellipse(0,8,24,17,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  rrect(ctx,-21,-30,42,32,16);ctx.fill();ctx.stroke();
+
+  // Kinder
+  ctx.fillStyle='rgba(239,111,154,0.45)';
+  ctx.beginPath();ctx.ellipse(-15,-12,4.5,2.8,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(15,-12,4.5,2.8,0,0,Math.PI*2);ctx.fill();
+
+  // Ögon & ögonbryn
+  [-10,10].forEach(ex=>{
+   ctx.fillStyle='#1e140c';ctx.beginPath();ctx.arc(ex,-19,3.3,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1,-20.2,1.3,0,Math.PI*2);ctx.fill();
+  });
+
+  // Nosparti
+  ctx.fillStyle=snout;
+  rrect(ctx,-11,-17,22,14,7);ctx.fill();
+  ctx.fillStyle='#2b1608';
+  ctx.beginPath();ctx.ellipse(-4.5,-12,1.5,2.2,-0.2,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(4.5,-12,1.5,2.2,0.2,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#2b1608';ctx.lineWidth=1.5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-4,-7);ctx.quadraticCurveTo(-2,-4.5,0,-7);ctx.quadraticCurveTo(2,-4.5,4,-7);ctx.stroke();
+
+  // Liten mandarin & blad på huvudet!
+  ctx.fillStyle='#ff9f1c';ctx.strokeStyle='#c2410c';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.arc(0,-35,7,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2e9e5b';
+  ctx.beginPath();ctx.ellipse(4,-42,5,2.3,-0.35,0,Math.PI*2);ctx.fill();
  }
- ctx.fillStyle='#231810';
- ctx.beginPath();ctx.arc(-7,-14,2.6,0,Math.PI*2);ctx.fill();
- ctx.beginPath();ctx.arc(7,-14,2.6,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#784820';
- ctx.beginPath();ctx.ellipse(0,-7,7,5,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#e09f3e';
+
+ // Flätad korg framför djuret
+ ctx.fillStyle='#e9a84a';
  ctx.strokeStyle='#78350f';ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(-26,4);ctx.lineTo(26,4);ctx.lineTo(20,22);ctx.lineTo(-20,22);ctx.closePath();
+ ctx.beginPath();
+ ctx.moveTo(-27,5);ctx.lineTo(27,5);ctx.lineTo(21,24);ctx.lineTo(-21,24);ctx.closePath();
  ctx.fill();ctx.stroke();
+ // Korgkant & flätmönster
+ ctx.fillStyle='#f6c46e';
+ rrect(ctx,-29,2,58,5.5,2.5);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='rgba(120,53,15,0.45)';ctx.lineWidth=1.4;
+ [-12,0,12].forEach(bx=>{
+  ctx.beginPath();ctx.moveTo(bx,7.5);ctx.lineTo(bx*0.82,23);ctx.stroke();
+ });
+ ctx.beginPath();ctx.moveTo(-24,15);ctx.lineTo(24,15);ctx.stroke();
+
+ // Små tassar som håller i korgkanten
+ ctx.fillStyle=av==='horse'?'#4a2511':av==='paquito'?'#fae0b8':'#c98e52';
+ ctx.strokeStyle='#5e3616';ctx.lineWidth=1.5;
+ [-22,22].forEach(px=>{
+  ctx.beginPath();ctx.ellipse(px,5,4.8,3.6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ });
+
  ctx.restore();
 }
 
@@ -301,11 +622,11 @@ function catchLoop(ts){
  for(let i=ct.items.length-1;i>=0;i--){
   const it=ct.items[i];
   it.y+=it.vy*dt;
-  if(Math.abs(it.x-ct.px)<34&&Math.abs(it.y-330)<26){
+  if(Math.abs(it.x-ct.px)<34&&Math.abs(it.y-326)<26){
    if(it.kind==='crab'){
     ct.lives--;
     safeBeep(0);
-    addCatchSpark(it.x,310,'Aj! 🦀','#ef4444');
+    addCatchSpark(it.x,306,'Aj! 🦀','#ef4444');
     ct.items.splice(i,1);
     if(ct.lives<=0){finishCatch();return}
     continue;
@@ -314,14 +635,14 @@ function catchLoop(ts){
     if(it.ok){
      ct.score+=15;
      safeBeep(1);
-     addCatchSpark(it.x,310,'+15 🌟','#2e9e5b');
+     addCatchSpark(it.x,306,'+15 🌟','#2e9e5b');
      ct.items=[];
      newCatchMath();
      break;
     }else{
      ct.lives--;
      safeBeep(0);
-     addCatchSpark(it.x,310,`Inte ${it.val}`,'#ef4444');
+     addCatchSpark(it.x,306,`Inte ${it.val}`,'#ef4444');
      ct.items.splice(i,1);
      if(ct.lives<=0){finishCatch();return}
      continue;
@@ -332,9 +653,9 @@ function catchLoop(ts){
     ct.starsWon++;
     S.stars=(S.stars||0)+1;
     safeSave();
-    addCatchSpark(it.x,305,'+1 ⭐!','#f59e0b');
+    addCatchSpark(it.x,302,'+1 ⭐!','#f59e0b');
    }else{
-    addCatchSpark(it.x,310,`+${it.pts}`,'#2e9e5b');
+    addCatchSpark(it.x,306,`+${it.pts}`,'#2e9e5b');
    }
    safeBeep(1);
    ct.items.splice(i,1);
@@ -353,6 +674,22 @@ function catchLoop(ts){
  else{grad.addColorStop(0,'#bce3ff');grad.addColorStop(1,'#ffffff')}
  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
 
+ // Bakgrundsdetaljer efter miljö
+ if(sc==='space'){
+  ctx.fillStyle='#fde047';
+  [[42,72,2],[275,90,2.5],[110,120,1.8],[230,155,2],[65,210,2.2]].forEach(([sx,sy,sr])=>{
+   ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
+  });
+ }else{
+  ctx.fillStyle='rgba(255,255,255,0.65)';
+  [[62,88,20],[80,84,24],[98,90,18],[230,115,18],[246,110,22],[262,116,16]].forEach(([cx,cy,cr])=>{
+   ctx.beginPath();ctx.arc(cx,cy,cr,0,Math.PI*2);ctx.fill();
+  });
+ }
+ // Mjuk markkulle längst ner
+ ctx.fillStyle=sc==='space'?'#1e1b4b':sc==='beach'?'#fcd34d':sc==='meadow'?'#4ade80':'#e2e8f0';
+ ctx.beginPath();ctx.ellipse(160,378,210,36,0,0,Math.PI*2);ctx.fill();
+
  const curHi=Math.max(getCatchHi(ct.mode),ct.score);
  ctx.fillStyle=sc==='space'?'#fff':'#23403b';
  ctx.font='600 17px Fredoka, sans-serif';
@@ -363,26 +700,15 @@ function catchLoop(ts){
  ctx.textAlign='right';ctx.fillText('❤️'.repeat(Math.max(0,ct.lives)),W-12,26);
  if(ct.mode==='math'&&ct.mathQ){
   ctx.fillStyle='#ffd166';
-  ctx.beginPath();ctx.roundRect?ctx.roundRect(75,38,170,34,12):ctx.fillRect(75,38,170,34);ctx.fill();
+  rrect(ctx,75,38,170,34,12);ctx.fill();
+  ctx.strokeStyle='#d97706';ctx.lineWidth=1.8;ctx.stroke();
   ctx.fillStyle='#4a3600';ctx.font='600 19px Fredoka, sans-serif';ctx.textAlign='center';
   ctx.fillText(ct.mathQ.q,160,61);
  }
 
- ct.items.forEach(it=>{
-  if(it.kind==='num'){
-   ctx.beginPath();ctx.arc(it.x,it.y,22,0,Math.PI*2);
-   ctx.fillStyle='#ff9f1c';ctx.fill();
-   ctx.lineWidth=2.5;ctx.strokeStyle='#d97706';ctx.stroke();
-   ctx.fillStyle='#fff';ctx.font='600 19px Fredoka, sans-serif';
-   ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.fillText(String(it.val),it.x,it.y+1);
-  }else{
-   ctx.font='30px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.fillText(it.ico,it.x,it.y);
-  }
- });
+ ct.items.forEach(it=>drawCatchItemArt(ctx,it));
 
- drawCatchPlayer(ctx,ct.px,332);
+ drawCatchPlayer(ctx,ct.px,326);
  for(let i=ct.sparks.length-1;i>=0;i--){
   const sp=ct.sparks[i];
   sp.y-=35*dt;sp.life-=dt*1.5;
@@ -465,83 +791,215 @@ const PT_MOTIVS=[
 ];
 let pt={motiv:'capy',tool:'fill',col:'#ff9f1c',stamp:'⭐',undo:[],drawing:false,lx:0,ly:0,msg:''};
 
+function drawStarPath(ctx,cx,cy,rOuter,rInner){
+ ctx.beginPath();
+ for(let i=0;i<10;i++){
+  const r=i%2===0?rOuter:rInner;
+  const a=-Math.PI/2+i*Math.PI/5;
+  const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+  if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ }
+ ctx.closePath();
+}
+
+function drawCloudPath(ctx,cx,cy,s){
+ ctx.beginPath();
+ ctx.moveTo(cx-26*s,cy+10*s);
+ ctx.arc(cx-16*s,cy+2*s,12*s,Math.PI*0.75,Math.PI*1.85);
+ ctx.arc(cx,cy-4*s,15*s,Math.PI*1.1,Math.PI*1.9);
+ ctx.arc(cx+17*s,cy+2*s,11*s,Math.PI*1.3,Math.PI*0.35);
+ ctx.closePath();
+}
+
 function drawLineArt(ctx,id){
  ctx.fillStyle='#ffffff';
  ctx.fillRect(0,0,320,320);
  ctx.strokeStyle='#1e293b';
- ctx.lineWidth=3.5;
+ ctx.lineWidth=3.6;
  ctx.lineCap='round';
  ctx.lineJoin='round';
  const c=(fn)=>{ctx.beginPath();fn();ctx.stroke()};
 
  if(id==='capy'){
-  c(()=>{ctx.moveTo(0,265);ctx.quadraticCurveTo(160,252,320,265)});
-  c(()=>{ctx.ellipse(160,225,68,54,0,0,Math.PI*2)});
-  c(()=>{ctx.ellipse(115,274,20,12,0,0,Math.PI*2)});
-  c(()=>{ctx.ellipse(205,274,20,12,0,0,Math.PI*2)});
-  c(()=>{ctx.arc(112,96,15,0,Math.PI*2)});
-  c(()=>{ctx.arc(208,96,15,0,Math.PI*2)});
-  c(()=>{ctx.roundRect?ctx.roundRect(104,92,112,86,40):ctx.rect(104,92,112,86)});
-  c(()=>{ctx.roundRect?ctx.roundRect(132,126,56,44,20):ctx.rect(132,126,56,44)});
-  c(()=>{ctx.arc(118,144,10,0,Math.PI*2)});
-  c(()=>{ctx.arc(202,144,10,0,Math.PI*2)});
-  c(()=>{ctx.arc(160,72,22,0,Math.PI*2)});
-  c(()=>{ctx.ellipse(176,50,14,6,-0.4,0,Math.PI*2)});
+  // Moln & blomma i bakgrunden
+  drawCloudPath(ctx,64,54,0.95);ctx.stroke();
+  // Mark
+  c(()=>{ctx.moveTo(0,268);ctx.quadraticCurveTo(160,256,320,268)});
+  // Kropp & ljus magfläck
+  c(()=>{ctx.ellipse(160,224,66,52,0,0,Math.PI*2)});
+  c(()=>{ctx.ellipse(160,228,38,34,0,0,Math.PI*2)});
+  // Tassar
+  c(()=>{ctx.ellipse(116,272,20,12,0,0,Math.PI*2)});
+  c(()=>{ctx.ellipse(204,272,20,12,0,0,Math.PI*2)});
+  // Yttre & inre öron
+  c(()=>{ctx.arc(110,94,16,0,Math.PI*2)});
+  c(()=>{ctx.arc(110,95,8,0,Math.PI*2)});
+  c(()=>{ctx.arc(210,94,16,0,Math.PI*2)});
+  c(()=>{ctx.arc(210,95,8,0,Math.PI*2)});
+  // Huvud
+  rrect(ctx,102,90,116,86,42);ctx.stroke();
+  // Nosparti
+  rrect(ctx,131,126,58,44,20);ctx.stroke();
+  // Rosiga kinder
+  c(()=>{ctx.arc(117,145,10,0,Math.PI*2)});
+  c(()=>{ctx.arc(203,145,10,0,Math.PI*2)});
+  // Mandarin & blad på huvudet
+  c(()=>{ctx.arc(160,68,21,0,Math.PI*2)});
+  c(()=>{ctx.moveTo(160,47);ctx.lineTo(160,39)});
+  c(()=>{ctx.ellipse(176,43,14,6,-0.38,0,Math.PI*2)});
+  c(()=>{ctx.ellipse(146,45,11,5,0.35,0,Math.PI*2)});
+  // Ögonbryn, ögon med blänk & nos
+  c(()=>{ctx.moveTo(118,112);ctx.quadraticCurveTo(125,108,132,112)});
+  c(()=>{ctx.moveTo(188,112);ctx.quadraticCurveTo(195,108,202,112)});
   ctx.fillStyle='#1e293b';
-  ctx.beginPath();ctx.arc(124,124,5,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.arc(196,124,5,0,Math.PI*2);ctx.fill();
-  c(()=>{ctx.moveTo(160,144);ctx.lineTo(160,154);ctx.moveTo(148,154);ctx.quadraticCurveTo(154,162,160,154);ctx.quadraticCurveTo(166,162,172,154)});
+  ctx.beginPath();ctx.arc(125,123,5.5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(195,123,5.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath();ctx.arc(123.5,121,2,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(193.5,121,2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1e293b';
+  ctx.beginPath();ctx.ellipse(149,140,3,4.2,-0.2,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(171,140,3,4.2,0.2,0,Math.PI*2);ctx.fill();
+  c(()=>{ctx.moveTo(148,154);ctx.quadraticCurveTo(154,162,160,154);ctx.quadraticCurveTo(166,162,172,154)});
+  // Blomma på marken
+  c(()=>{ctx.moveTo(266,266);ctx.lineTo(266,238)});
+  c(()=>{ctx.arc(266,230,7,0,Math.PI*2)});
+  [[266,217],[279,230],[266,243],[253,230]].forEach(([px,py])=>{c(()=>{ctx.arc(px,py,6,0,Math.PI*2)})});
  }else if(id==='paquito'){
-  c(()=>{ctx.moveTo(0,270);ctx.lineTo(320,270)});
-  c(()=>{ctx.ellipse(226,216,22,34,0.5,0,Math.PI*2)});
-  c(()=>{ctx.ellipse(160,228,54,48,0,0,Math.PI*2)});
-  c(()=>{ctx.ellipse(160,224,28,34,0,0,Math.PI*2)});
-  c(()=>{ctx.moveTo(116,112);ctx.lineTo(66,64);ctx.lineTo(94,142);ctx.closePath()});
-  c(()=>{ctx.moveTo(204,112);ctx.lineTo(254,64);ctx.lineTo(226,142);ctx.closePath()});
+  drawStarPath(ctx,58,58,18,8);ctx.stroke();
+  drawStarPath(ctx,266,64,15,7);ctx.stroke();
+  c(()=>{ctx.moveTo(0,272);ctx.lineTo(320,272)});
+  // Svans
+  c(()=>{ctx.ellipse(226,216,22,34,0.45,0,Math.PI*2)});
+  // Kropp & magfläck
+  c(()=>{ctx.ellipse(160,228,54,46,0,0,Math.PI*2)});
+  c(()=>{ctx.ellipse(160,232,28,32,0,0,Math.PI*2)});
+  // Tassar
+  c(()=>{ctx.ellipse(126,272,18,11,0,0,Math.PI*2)});
+  c(()=>{ctx.ellipse(194,272,18,11,0,0,Math.PI*2)});
+  // Halsband & hjärtbricka
+  rrect(ctx,124,180,72,12,6);ctx.stroke();
+  c(()=>{ctx.arc(160,200,9,0,Math.PI*2)});
+  // Stora ytter- & inneröron
+  c(()=>{ctx.moveTo(116,112);ctx.lineTo(64,60);ctx.lineTo(94,142);ctx.closePath()});
+  c(()=>{ctx.moveTo(110,113);ctx.lineTo(78,80);ctx.lineTo(96,131);ctx.closePath()});
+  c(()=>{ctx.moveTo(204,112);ctx.lineTo(256,60);ctx.lineTo(226,142);ctx.closePath()});
+  c(()=>{ctx.moveTo(210,113);ctx.lineTo(242,80);ctx.lineTo(224,131);ctx.closePath()});
+  // Huvud & nosparti
   c(()=>{ctx.arc(160,136,52,0,Math.PI*2)});
-  c(()=>{ctx.ellipse(160,154,24,17,0,0,Math.PI*2)});
-  c(()=>{ctx.moveTo(132,86);ctx.lineTo(132,58);ctx.lineTo(146,72);ctx.lineTo(160,52);ctx.lineTo(174,72);ctx.lineTo(188,58);ctx.lineTo(188,86);ctx.closePath()});
+  c(()=>{ctx.ellipse(160,155,24,17,0,0,Math.PI*2)});
+  // Guldkrona med 3 juveler
+  c(()=>{ctx.moveTo(130,86);ctx.lineTo(130,54);ctx.lineTo(145,70);ctx.lineTo(160,48);ctx.lineTo(175,70);ctx.lineTo(190,54);ctx.lineTo(190,86);ctx.closePath()});
+  [138,160,182].forEach(jx=>{c(()=>{ctx.arc(jx,77,4.5,0,Math.PI*2)})});
+  // Ögon, nos & tunga
   ctx.fillStyle='#1e293b';
-  ctx.beginPath();ctx.arc(138,132,6,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.arc(182,132,6,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.arc(160,146,5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(138,131,6.5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(182,131,6.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath();ctx.arc(136,129,2.2,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(180,129,2.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1e293b';
+  ctx.beginPath();ctx.ellipse(160,146,6,4.5,0,0,Math.PI*2);ctx.fill();
+  c(()=>{ctx.moveTo(148,158);ctx.quadraticCurveTo(160,167,172,158)});
  }else if(id==='unicorn'){
+  drawCloudPath(ctx,68,56,0.9);ctx.stroke();
+  drawStarPath(ctx,268,58,18,8);ctx.stroke();
   c(()=>{ctx.moveTo(0,276);ctx.lineTo(320,276)});
-  c(()=>{ctx.rect(112,226,18,50)});
-  c(()=>{ctx.rect(176,226,18,50)});
+  // Ben & hovar
+  [[112,226],[178,226]].forEach(([bx,by])=>{
+   c(()=>{ctx.rect(bx,by,18,36)});
+   c(()=>{ctx.rect(bx,by+36,18,14)});
+  });
+  // Kropp & hjärtmärke
   c(()=>{ctx.ellipse(154,198,56,36,0,0,Math.PI*2)});
-  c(()=>{ctx.moveTo(98,186);ctx.quadraticCurveTo(52,180,64,236);ctx.quadraticCurveTo(88,236,98,204)});
-  c(()=>{ctx.ellipse(202,132,34,42,-0.25,0,Math.PI*2)});
-  c(()=>{ctx.ellipse(224,142,20,16,0,0,Math.PI*2)});
-  c(()=>{ctx.moveTo(192,92);ctx.lineTo(206,42);ctx.lineTo(212,92);ctx.closePath()});
-  c(()=>{ctx.moveTo(180,96);ctx.quadraticCurveTo(146,116,162,164);ctx.quadraticCurveTo(182,154,182,126)});
-  c(()=>{ctx.moveTo(74,56);ctx.lineTo(80,72);ctx.lineTo(96,72);ctx.lineTo(83,82);ctx.lineTo(88,98);ctx.lineTo(74,88);ctx.lineTo(60,98);ctx.lineTo(65,82);ctx.lineTo(52,72);ctx.lineTo(68,72);ctx.closePath()});
+  c(()=>{ctx.moveTo(148,192);ctx.bezierCurveTo(142,184,132,190,132,198);ctx.bezierCurveTo(132,206,148,214,148,214);ctx.bezierCurveTo(148,214,164,206,164,198);ctx.bezierCurveTo(164,190,154,184,148,192)});
+  // Fluffig svans i två slingor
+  c(()=>{ctx.moveTo(98,184);ctx.quadraticCurveTo(46,174,56,226);ctx.quadraticCurveTo(78,222,98,198);ctx.closePath()});
+  c(()=>{ctx.moveTo(98,198);ctx.quadraticCurveTo(54,218,72,248);ctx.quadraticCurveTo(94,238,102,208);ctx.closePath()});
+  // Hals, huvud & mule
+  c(()=>{ctx.ellipse(202,134,34,42,-0.22,0,Math.PI*2)});
+  c(()=>{ctx.ellipse(226,144,20,16,0,0,Math.PI*2)});
+  // Öra & randigt enhörningshorn
+  c(()=>{ctx.moveTo(182,96);ctx.lineTo(176,72);ctx.lineTo(192,90);ctx.closePath()});
+  c(()=>{ctx.moveTo(194,90);ctx.lineTo(208,38);ctx.lineTo(214,90);ctx.closePath()});
+  c(()=>{ctx.moveTo(198,74);ctx.lineTo(212,70)});
+  c(()=>{ctx.moveTo(202,58);ctx.lineTo(210,55)});
+  // Tre separata manslingor (perfekt för regnbågsfärger!)
+  c(()=>{ctx.moveTo(182,92);ctx.quadraticCurveTo(148,96,154,122);ctx.quadraticCurveTo(174,118,184,104);ctx.closePath()});
+  c(()=>{ctx.moveTo(178,114);ctx.quadraticCurveTo(142,122,150,148);ctx.quadraticCurveTo(172,142,182,126);ctx.closePath()});
+  c(()=>{ctx.moveTo(176,136);ctx.quadraticCurveTo(144,146,156,170);ctx.quadraticCurveTo(176,162,182,148);ctx.closePath()});
+  // Öga med ögonfransar
   ctx.fillStyle='#1e293b';
-  ctx.beginPath();ctx.arc(204,124,4.5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(206,125,5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath();ctx.arc(204.5,123.5,1.8,0,Math.PI*2);ctx.fill();
+  c(()=>{ctx.moveTo(200,120);ctx.lineTo(195,116);ctx.moveTo(204,118);ctx.lineTo(201,113)});
  }else if(id==='hamsters'){
+  drawStarPath(ctx,54,56,16,7);ctx.stroke();
+  drawStarPath(ctx,266,56,16,7);ctx.stroke();
   c(()=>{ctx.moveTo(0,274);ctx.lineTo(320,274)});
-  c(()=>{ctx.moveTo(160,64);ctx.bezierCurveTo(142,38,108,52,108,80);ctx.bezierCurveTo(108,106,160,132,160,132);ctx.bezierCurveTo(160,132,212,106,212,80);ctx.bezierCurveTo(212,52,178,38,160,64)});
-  [104,216].forEach(hx=>{
-   c(()=>{ctx.arc(hx-24,154,13,0,Math.PI*2)});
-   c(()=>{ctx.arc(hx+24,154,13,0,Math.PI*2)});
-   c(()=>{ctx.ellipse(hx,232,38,42,0,0,Math.PI*2)});
+  // Stort hjärta ovanför med inre hjärta
+  c(()=>{ctx.moveTo(160,56);ctx.bezierCurveTo(140,28,104,44,104,74);ctx.bezierCurveTo(104,102,160,130,160,130);ctx.bezierCurveTo(160,130,216,102,216,74);ctx.bezierCurveTo(216,44,180,28,160,56)});
+  c(()=>{ctx.moveTo(160,72);ctx.bezierCurveTo(150,58,132,66,132,80);ctx.bezierCurveTo(132,94,160,108,160,108);ctx.bezierCurveTo(160,108,188,94,188,80);ctx.bezierCurveTo(188,66,170,58,160,72)});
+  // Två söta hamstrar
+  [102,218].forEach((hx,idx)=>{
+   // Öron + inneröron
+   [-24,24].forEach(ox=>{
+    c(()=>{ctx.arc(hx+ox,152,14,0,Math.PI*2)});
+    c(()=>{ctx.arc(hx+ox,152,7,0,Math.PI*2)});
+   });
+   // Kropp, mage & fötter
+   c(()=>{ctx.ellipse(hx,232,38,40,0,0,Math.PI*2)});
+   c(()=>{ctx.ellipse(hx,236,22,26,0,0,Math.PI*2)});
+   c(()=>{ctx.ellipse(hx-16,271,12,7,0,0,Math.PI*2)});
+   c(()=>{ctx.ellipse(hx+16,271,12,7,0,0,Math.PI*2)});
+   // Huvud & kinder
    c(()=>{ctx.ellipse(hx,180,38,32,0,0,Math.PI*2)});
+   c(()=>{ctx.arc(hx-21,188,7,0,Math.PI*2)});
+   c(()=>{ctx.arc(hx+21,188,7,0,Math.PI*2)});
+   // Liten rosett på den högra hamstern
+   if(idx===1){
+    c(()=>{ctx.moveTo(hx+14,148);ctx.lineTo(hx+4,141);ctx.lineTo(hx+4,155);ctx.closePath()});
+    c(()=>{ctx.moveTo(hx+14,148);ctx.lineTo(hx+24,141);ctx.lineTo(hx+24,155);ctx.closePath()});
+    c(()=>{ctx.arc(hx+14,148,4,0,Math.PI*2)});
+   }
+   // Ögon, nos & morrhår
    ctx.fillStyle='#1e293b';
-   ctx.beginPath();ctx.arc(hx-13,176,4,0,Math.PI*2);ctx.fill();
-   ctx.beginPath();ctx.arc(hx+13,176,4,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.arc(hx-13,176,4.5,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.arc(hx+13,176,4.5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#ffffff';
+   ctx.beginPath();ctx.arc(hx-14.2,174.5,1.6,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.arc(hx+11.8,174.5,1.6,0,Math.PI*2);ctx.fill();
+   c(()=>{ctx.arc(hx,184,3.5,0,Math.PI*2)});
+   c(()=>{ctx.moveTo(hx-7,192);ctx.quadraticCurveTo(hx,198,hx+7,192)});
   });
  }else{
+  // Sagoslott med regnbåge, moln & flaggor
+  drawCloudPath(ctx,54,48,0.85);ctx.stroke();
+  drawCloudPath(ctx,266,48,0.85);ctx.stroke();
   c(()=>{ctx.moveTo(0,276);ctx.lineTo(320,276)});
-  [145,128,111,94].forEach(rad=>{
-   c(()=>{ctx.arc(160,210,rad,Math.PI,0)});
+  // Regnbåge i 4 fält
+  [146,130,114,98].forEach(rad=>{
+   c(()=>{ctx.arc(160,206,rad,Math.PI,0)});
   });
-  c(()=>{ctx.rect(122,150,76,126)});
-  c(()=>{ctx.moveTo(114,150);ctx.lineTo(160,96);ctx.lineTo(206,150);ctx.closePath()});
-  c(()=>{ctx.rect(74,184,48,92)});
-  c(()=>{ctx.moveTo(68,184);ctx.lineTo(98,142);ctx.lineTo(128,184);ctx.closePath()});
-  c(()=>{ctx.rect(198,184,48,92)});
-  c(()=>{ctx.moveTo(192,184);ctx.lineTo(222,142);ctx.lineTo(252,184);ctx.closePath()});
-  c(()=>{ctx.arc(160,276,22,Math.PI,0);ctx.closePath()});
+  // Mittentorn + tak + flagga
+  c(()=>{ctx.rect(122,148,76,128)});
+  c(()=>{ctx.moveTo(114,148);ctx.lineTo(160,92);ctx.lineTo(206,148);ctx.closePath()});
+  c(()=>{ctx.moveTo(160,92);ctx.lineTo(160,64)});
+  c(()=>{ctx.moveTo(160,64);ctx.lineTo(186,72);ctx.lineTo(160,80);ctx.closePath()});
+  // Runt fönster i mittentornet
+  c(()=>{ctx.arc(160,178,13,0,Math.PI*2)});
+  // Vänster & höger sidotorn + tak + flaggor
+  [[74,184,98,140],[198,184,222,140]].forEach(([tx,ty,px,py])=>{
+   c(()=>{ctx.rect(tx,ty,48,92)});
+   c(()=>{ctx.moveTo(tx-6,ty);ctx.lineTo(px,py);ctx.lineTo(tx+54,ty);ctx.closePath()});
+   c(()=>{ctx.moveTo(px,py);ctx.lineTo(px,py-20)});
+   c(()=>{ctx.moveTo(px,py-20);ctx.lineTo(px+18,py-14);ctx.lineTo(px,py-8);ctx.closePath()});
+   rrect(ctx,tx+16,ty+22,16,24,8);ctx.stroke();
+  });
+  // Slottsport
+  c(()=>{ctx.arc(160,276,24,Math.PI,0);ctx.closePath()});
+  c(()=>{ctx.moveTo(160,252);ctx.lineTo(160,276)});
  }
 }
 
