@@ -106,10 +106,21 @@ GAMES.push(
 /* =========================================================
    1. HAMSTERLABYRINTEN
    ========================================================= */
-let mz={cols:7,rows:7,grid:[],path:[],goal:{x:5,y:5},won:false,msg:'',drag:false};
+const MZ_DIFFS=[
+ {id:'easy',t:'🌱 Lätt',size:9},
+ {id:'med',t:'🌿 Medel',size:13},
+ {id:'hard',t:'🌳 Svår',size:17},
+ {id:'pro',t:'🔥 Expert',size:21}
+];
+let mz={
+ diff:'med',cols:13,rows:13,grid:[],path:[],seeds:[],seedsTot:0,
+ goal:{x:11,y:11},vx:1,vy:1,faceX:1,faceY:0,
+ won:false,msg:'',drag:false,raf:0,lastT:0
+};
 
-function buildMaze(lvl){
- const size=lvl<=2?7:lvl<=5?9:11;
+function buildMaze(){
+ const cfg=MZ_DIFFS.find(d=>d.id===mz.diff)||MZ_DIFFS[1];
+ const size=cfg.size;
  mz.cols=size;mz.rows=size;mz.won=false;mz.msg='';mz.drag=false;
  const g=Array.from({length:size},()=>Array(size).fill(1));
  function carve(x,y){
@@ -124,25 +135,62 @@ function buildMaze(lvl){
   }
  }
  carve(1,1);
+
+ // Hitta den allra längsta och krokigaste vägen från (1,1) med BFS
+ const dist=Array.from({length:size},()=>Array(size).fill(-1));
+ const q=[{x:1,y:1}];
+ dist[1][1]=0;
+ let far={x:size-2,y:size-2,d:0};
+ const deadEnds=[];
+ while(q.length){
+  const cur=q.shift();
+  const d=dist[cur.y][cur.x];
+  if(d>far.d)far={x:cur.x,y:cur.y,d};
+  let openNbs=0;
+  for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+   const nx=cur.x+dx,ny=cur.y+dy;
+   if(nx>0&&ny>0&&nx<size-1&&ny<size-1&&g[ny][nx]===0){
+    openNbs++;
+    if(dist[ny][nx]===-1){
+     dist[ny][nx]=d+1;
+     q.push({x:nx,y:ny});
+    }
+   }
+  }
+  if(openNbs===1&&!(cur.x===1&&cur.y===1))deadEnds.push({x:cur.x,y:cur.y,d});
+ }
+
  mz.grid=g;
  mz.path=[{x:1,y:1}];
- mz.goal={x:size-2,y:size-2};
+ mz.vx=1;mz.vy=1;mz.faceX=1;mz.faceY=0;
+ mz.goal={x:far.x,y:far.y};
+
+ // Placera ut 3 guldfrön i återvändsgränder som bonusutmaning
+ const picks=shuf(deadEnds.filter(c=>!(c.x===far.x&&c.y===far.y))).slice(0,3);
+ mz.seeds=picks.map(c=>({x:c.x,y:c.y,got:false}));
+ mz.seedsTot=mz.seeds.length;
 }
 
-function drawMiniHamster(ctx,cx,cy,r,variant){
+function drawMiniHamster(ctx,cx,cy,r,variant,lookX,lookY){
  ctx.save();
  ctx.translate(cx,cy);
+ const lx=(lookX||0)*0.08*r,ly=(lookY||0)*0.08*r;
  const furTop=variant===1?'#f7b267':'#fffdf7';
  const furBot=variant===1?'#e08538':'#f3e5d0';
  const earOut=variant===1?'#d97724':'#c98a55';
  const stroke=variant===1?'#7c3f14':'#7c4d2b';
 
- ctx.fillStyle='rgba(80,50,20,0.16)';
+ if(variant===1){
+  ctx.fillStyle='rgba(255,209,102,0.45)';
+  ctx.beginPath();ctx.arc(0,0,r*1.18,0,Math.PI*2);ctx.fill();
+ }
+
+ ctx.fillStyle='rgba(80,50,20,0.18)';
  ctx.beginPath();ctx.ellipse(0,0.74*r,0.72*r,0.22*r,0,0,Math.PI*2);ctx.fill();
 
  [-0.56,0.56].forEach(ox=>{
   ctx.beginPath();ctx.arc(ox*r,-0.62*r,0.34*r,0,Math.PI*2);
-  ctx.fillStyle=earOut;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=stroke;ctx.stroke();
+  ctx.fillStyle=earOut;ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle=stroke;ctx.stroke();
   ctx.beginPath();ctx.arc(ox*r,-0.62*r,0.18*r,0,Math.PI*2);
   ctx.fillStyle='#f9a8d4';ctx.fill();
  });
@@ -154,7 +202,7 @@ function drawMiniHamster(ctx,cx,cy,r,variant){
  ctx.bezierCurveTo(-0.78*r,-0.68*r,0.78*r,-0.68*r,0.74*r,-0.1*r);
  ctx.bezierCurveTo(0.92*r,0.22*r,0.76*r,0.72*r,0,0.72*r);
  ctx.bezierCurveTo(-0.76*r,0.72*r,-0.92*r,0.22*r,-0.74*r,-0.1*r);
- ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=stroke;ctx.stroke();
+ ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=stroke;ctx.stroke();
 
  if(variant===2){
   ctx.beginPath();ctx.arc(0.34*r,-0.22*r,0.34*r,0,Math.PI*2);
@@ -167,38 +215,50 @@ function drawMiniHamster(ctx,cx,cy,r,variant){
  ctx.beginPath();ctx.ellipse(0,0.36*r,0.42*r,0.28*r,0,0,Math.PI*2);ctx.fill();
 
  ctx.fillStyle='rgba(239,111,154,0.65)';
- ctx.beginPath();ctx.ellipse(-0.52*r,0.12*r,0.21*r,0.13*r,0,0,Math.PI*2);ctx.fill();
- ctx.beginPath();ctx.ellipse(0.52*r,0.12*r,0.21*r,0.13*r,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.ellipse(-0.52*r+lx,0.12*r+ly,0.21*r,0.13*r,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.ellipse(0.52*r+lx,0.12*r+ly,0.21*r,0.13*r,0,0,Math.PI*2);ctx.fill();
 
  [-0.3,0.3].forEach(ex=>{
   ctx.fillStyle='#1e1610';
-  ctx.beginPath();ctx.arc(ex*r,-0.12*r,0.15*r,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(ex*r+lx,-0.12*r+ly,0.15*r,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#fff';
-  ctx.beginPath();ctx.arc((ex-0.04)*r,-0.17*r,0.06*r,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.arc((ex+0.05)*r,-0.08*r,0.03*r,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc((ex-0.04)*r+lx,-0.17*r+ly,0.06*r,0,Math.PI*2);ctx.fill();
  });
 
  ctx.fillStyle='#ec4899';
- ctx.beginPath();ctx.ellipse(0,0.06*r,0.12*r,0.08*r,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.ellipse(lx,0.06*r+ly,0.12*r,0.08*r,0,0,Math.PI*2);ctx.fill();
  ctx.beginPath();
- ctx.moveTo(-0.18*r,0.2*r);ctx.quadraticCurveTo(-0.08*r,0.31*r,0,0.2*r);
- ctx.quadraticCurveTo(0.08*r,0.31*r,0.18*r,0.2*r);
- ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.lineCap='round';ctx.stroke();
+ ctx.moveTo(-0.18*r+lx,0.2*r+ly);ctx.quadraticCurveTo(-0.08*r+lx,0.31*r+ly,lx,0.2*r+ly);
+ ctx.quadraticCurveTo(0.08*r+lx,0.31*r+ly,0.18*r+lx,0.2*r+ly);
+ ctx.strokeStyle=stroke;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.stroke();
 
- ctx.strokeStyle='rgba(124,63,20,0.5)';ctx.lineWidth=1;
- [-1,1].forEach(s=>{
-  ctx.beginPath();ctx.moveTo(s*0.58*r,0.04*r);ctx.lineTo(s*0.92*r,-0.02*r);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(s*0.58*r,0.14*r);ctx.lineTo(s*0.92*r,0.18*r);ctx.stroke();
- });
-
- ctx.fillStyle='#fbcfe8';ctx.strokeStyle=stroke;ctx.lineWidth=1.2;
+ ctx.fillStyle='#fbcfe8';ctx.strokeStyle=stroke;ctx.lineWidth=1.1;
  [-0.34,0.34].forEach(px=>{
   ctx.beginPath();ctx.ellipse(px*r,0.66*r,0.16*r,0.1*r,0,0,Math.PI*2);ctx.fill();ctx.stroke();
  });
  ctx.restore();
 }
 
-function drawMazeCanvas(){
+function drawSunflowerSeed(ctx,cx,cy,r,ts){
+ ctx.save();
+ ctx.translate(cx,cy);
+ const pulse=1+0.08*Math.sin((ts||0)*0.008);
+ ctx.scale(pulse,pulse);
+ ctx.fillStyle='#facc15';
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  ctx.beginPath();
+  ctx.ellipse(Math.cos(a)*r*0.55,Math.sin(a)*r*0.55,r*0.36,r*0.18,a,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.fillStyle='#78350f';
+ ctx.beginPath();ctx.arc(0,0,r*0.36,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fef08a';
+ ctx.beginPath();ctx.arc(-r*0.1,-r*0.1,r*0.12,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+
+function drawMazeCanvas(ts){
  const cv=$('#mz-cv');if(!cv)return;
  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
  const cw=W/mz.cols,ch=H/mz.rows;
@@ -210,6 +270,7 @@ function drawMazeCanvas(){
  const wallBase=sc==='space'?'#4338ca':sc==='beach'?'#0d9488':sc==='winter'?'#0284c7':'#40916c';
  const wallTop=sc==='space'?'#6366f1':sc==='beach'?'#14b8a6':sc==='winter'?'#38bdf8':'#52b788';
  const wallHi=sc==='space'?'#818cf8':sc==='beach'?'#5eead4':sc==='winter'?'#bae6fd':'#74c69d';
+ const rad=Math.max(3,Math.min(6,cw*0.24));
 
  for(let y=0;y<mz.rows;y++){
   for(let x=0;x<mz.cols;x++){
@@ -217,29 +278,28 @@ function drawMazeCanvas(){
     ctx.fillStyle=wallBase;
     ctx.fillRect(x*cw,y*ch,cw+0.6,ch+0.6);
     ctx.fillStyle=wallTop;
-    rrect(ctx,x*cw+1.5,y*ch+1.5,cw-3,ch-5,6);ctx.fill();
-    ctx.fillStyle=wallHi;
-    ctx.beginPath();ctx.arc(x*cw+cw*0.32,y*ch+ch*0.32,cw*0.14,0,Math.PI*2);ctx.fill();
-    if((x*7+y*13)%5===0){
+    rrect(ctx,x*cw+1,y*ch+1,cw-2,ch-3.5,rad);ctx.fill();
+    if(cw>=18){
+     ctx.fillStyle=wallHi;
+     ctx.beginPath();ctx.arc(x*cw+cw*0.32,y*ch+ch*0.32,cw*0.13,0,Math.PI*2);ctx.fill();
+    }
+    if((x*7+y*13)%6===0&&cw>=17){
      ctx.fillStyle=sc==='space'?'#fde047':'#ff85ad';
      ctx.beginPath();ctx.arc(x*cw+cw*0.68,y*ch+ch*0.55,cw*0.1,0,Math.PI*2);ctx.fill();
-     ctx.fillStyle=sc==='space'?'#fff':'#ffd166';
-     ctx.beginPath();ctx.arc(x*cw+cw*0.68,y*ch+ch*0.55,cw*0.04,0,Math.PI*2);ctx.fill();
     }
    }else{
-    ctx.fillStyle='rgba(148,163,184,0.2)';
-    ctx.beginPath();ctx.arc((x+0.5)*cw,(y+0.5)*ch,2.2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(148,163,184,0.18)';
+    ctx.beginPath();ctx.arc((x+0.5)*cw,(y+0.5)*ch,Math.max(1.3,cw*0.07),0,Math.PI*2);ctx.fill();
    }
   }
  }
 
- const seedCell=mz.path.length<3?{x:Math.floor(mz.cols/2),y:Math.floor(mz.rows/2)}:null;
- if(seedCell&&mz.grid[seedCell.y]&&mz.grid[seedCell.y][seedCell.x]===0){
-  ctx.font=Math.floor(cw*0.52)+'px sans-serif';
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(sc==='space'?'⭐':sc==='beach'?'🐚':sc==='winter'?'❄️':'🌻',(seedCell.x+0.5)*cw,(seedCell.y+0.5)*ch);
- }
+ // Guldfrön
+ mz.seeds.forEach(s=>{
+  if(!s.got)drawSunflowerSeed(ctx,(s.x+0.5)*cw,(s.y+0.5)*ch,cw*0.44,ts);
+ });
 
+ // Spåret bakom hamstern (med mjuk spets fram till mz.vx, mz.vy)
  if(mz.path.length>0){
   ctx.save();
   ctx.beginPath();
@@ -247,94 +307,165 @@ function drawMazeCanvas(){
    const px=(p.x+0.5)*cw,py=(p.y+0.5)*ch;
    if(idx===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
   });
+  ctx.lineTo((mz.vx+0.5)*cw,(mz.vy+0.5)*ch);
   ctx.strokeStyle='#ff85ad';
-  ctx.lineWidth=Math.max(9,cw*0.38);
+  ctx.lineWidth=Math.max(5,cw*0.36);
   ctx.lineCap='round';ctx.lineJoin='round';
   ctx.stroke();
   ctx.strokeStyle='#fff0f6';
-  ctx.lineWidth=Math.max(3,cw*0.13);
+  ctx.lineWidth=Math.max(2,cw*0.13);
   ctx.stroke();
   ctx.restore();
  }
 
+ // Kompisen vid målet
  const gx=(mz.goal.x+0.5)*cw,gy=(mz.goal.y+0.5)*ch;
- drawMiniHamster(ctx,gx,gy,cw*0.44,2);
+ drawMiniHamster(ctx,gx,gy,cw*0.48,2,0,0);
+ const hb=Math.sin((ts||0)*0.008)*2;
  ctx.save();
- ctx.translate(gx,gy-cw*0.44);
+ ctx.translate(gx,gy-cw*0.48+hb);
  ctx.fillStyle='#ef4444';
+ const hs=Math.max(0.55,cw/26);
+ ctx.scale(hs,hs);
  ctx.beginPath();
  ctx.moveTo(0,3);ctx.bezierCurveTo(-7,-3,-12,3,0,10);ctx.bezierCurveTo(12,3,7,-3,0,3);
  ctx.fill();
  ctx.restore();
 
- const cur=mz.path[mz.path.length-1]||{x:1,y:1};
- drawMiniHamster(ctx,(cur.x+0.5)*cw,(cur.y+0.5)*ch,cw*0.46,1);
+ // Spelarens hamster (mjukt animerad position!)
+ drawMiniHamster(ctx,(mz.vx+0.5)*cw,(mz.vy+0.5)*ch,cw*0.5,1,mz.faceX,mz.faceY);
 }
 
-function stepMazeTo(tx,ty){
+function advanceOneCell(nx,ny){
+ const cur=mz.path[mz.path.length-1];
+ if(!cur)return;
+ mz.faceX=nx-cur.x;mz.faceY=ny-cur.y;
+ if(mz.path.length>=2){
+  const prev=mz.path[mz.path.length-2];
+  if(prev.x===nx&&prev.y===ny){
+   mz.path.pop();
+   return;
+  }
+ }
+ mz.path.push({x:nx,y:ny});
+
+ // Kolla guldfrö
+ const seed=mz.seeds.find(s=>!s.got&&s.x===nx&&s.y===ny);
+ if(seed){
+  seed.got=true;
+  safeBeep(1);
+ }
+
+ // Kolla mål
+ if(nx===mz.goal.x&&ny===mz.goal.y){
+  mz.won=true;mz.drag=false;
+  const gotAll=mz.seeds.every(s=>s.got);
+  const reward=gotAll?2:1;
+  S.mazeLvl=(S.mazeLvl||1)+1;
+  S.stars=(S.stars||0)+reward;
+  const wm=safeWeek('maze');
+  mz.msg=(gotAll?'🌻 Alla guldfrön + kompis! +2 ⭐':'🎉 Hamstrarna hittade varandra! +1 ⭐')+(wm?` ${wm}`:'');
+  safeSave();safeBurst();safeFanfare(1);
+  render();
+ }
+}
+
+function steerMazeToPoint(fx,fy){
  if(mz.won)return;
- let safety=0;
- while(safety++<12){
-  const cur=mz.path[mz.path.length-1];
-  if(!cur||(cur.x===tx&&cur.y===ty))break;
-  const dx=tx-cur.x,dy=ty-cur.y;
-  let nx=cur.x,ny=cur.y;
-  if(Math.abs(dx)>=Math.abs(dy)&&dx!==0)nx+=dx>0?1:-1;
-  else if(dy!==0)ny+=dy>0?1:-1;
-  else break;
-  if(nx<0||ny<0||nx>=mz.cols||ny>=mz.rows)break;
-  if(mz.path.length>=2){
-   const prev=mz.path[mz.path.length-2];
-   if(prev.x===nx&&prev.y===ny){
-    mz.path.pop();
-    continue;
+ let gx=Math.max(0,Math.min(mz.cols-1,Math.floor(fx)));
+ let gy=Math.max(0,Math.min(mz.rows-1,Math.floor(fy)));
+
+ // Om fingret snuddar en vägg, välj närmaste öppna gångruta bredvid
+ if(mz.grid[gy][gx]===1){
+  let best=null,bestD=99;
+  for(let dy=-1;dy<=1;dy++){
+   for(let dx=-1;dx<=1;dx++){
+    const nx=gx+dx,ny=gy+dy;
+    if(nx>=0&&ny>=0&&nx<mz.cols&&ny<mz.rows&&mz.grid[ny][nx]===0){
+     const d=Math.hypot((nx+0.5)-fx,(ny+0.5)-fy);
+     if(d<bestD){bestD=d;best={x:nx,y:ny}}
+    }
    }
   }
-  if(mz.grid[ny][nx]===0&&!mz.path.some(p=>p.x===nx&&p.y===ny)){
-   mz.path.push({x:nx,y:ny});
-   if(nx===mz.goal.x&&ny===mz.goal.y){
-    mz.won=true;
-    S.mazeLvl=(S.mazeLvl||1)+1;
-    S.stars=(S.stars||0)+1;
-    const wm=safeWeek('maze');
-    mz.msg='🎉 Hamstrarna hittade varandra! +1 ⭐'+(wm?` ${wm}`:'');
-    safeSave();safeBurst();safeFanfare(1);
-    render();
-    return;
-   }
-  }else break;
+  if(!best)return;
+  gx=best.x;gy=best.y;
  }
- drawMazeCanvas();
+
+ const cur=mz.path[mz.path.length-1];
+ if(!cur||(cur.x===gx&&cur.y===gy))return;
+
+ // Kortaste gångvägen (upp till 10 steg) runt hörn till fingrets position
+ const vis=new Set([cur.x+','+cur.y]);
+ const q=[{x:cur.x,y:cur.y,steps:[]}];
+ while(q.length){
+  const node=q.shift();
+  if(node.x===gx&&node.y===gy){
+   for(const st of node.steps){
+    if(mz.won)break;
+    advanceOneCell(st.x,st.y);
+   }
+   return;
+  }
+  if(node.steps.length>=10)continue;
+  for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+   const nx=node.x+dx,ny=node.y+dy,key=nx+','+ny;
+   if(nx>=0&&ny>=0&&nx<mz.cols&&ny<mz.rows&&mz.grid[ny][nx]===0&&!vis.has(key)){
+    vis.add(key);
+    q.push({x:nx,y:ny,steps:[...node.steps,{x:nx,y:ny}]});
+   }
+  }
+ }
 }
 
-window.msMazeNext=function(){buildMaze(S.mazeLvl||1);render()};
+function mazeLoop(ts){
+ const cv=$('#mz-cv');
+ if(!cv)return;
+ const dt=mz.lastT?Math.min(0.06,(ts-mz.lastT)/1000):0.016;
+ mz.lastT=ts;
+ const cur=mz.path[mz.path.length-1]||{x:1,y:1};
+ const k=Math.min(1,dt*28);
+ mz.vx+=(cur.x-mz.vx)*k;
+ mz.vy+=(cur.y-mz.vy)*k;
+ drawMazeCanvas(ts);
+ mz.raf=requestAnimationFrame(mazeLoop);
+}
+
+window.msMazeDiff=function(d){mz.diff=d;buildMaze();render()};
+window.msMazeNext=function(){buildMaze();render()};
 
 CUSTOM_VIEWS['maze']={
  render(){
-  if(!mz.grid.length)buildMaze(S.mazeLvl||1);
+  if(!mz.grid.length)buildMaze();
   const lvl=S.mazeLvl||1;
+  const gotCnt=mz.seeds.filter(s=>s.got).length;
   return`<div class="nav"><button onclick="home()">← Tillbaka</button></div>
   <div class="card" style="text-align:center">
    <h2 style="margin:2px 0">🐹 Hamsterlabyrinten • Bana ${lvl}</h2>
-   <p class="small" style="margin:2px 0 8px">Dra med fingret längs gångarna så att hamstern hittar fram till sin kompis!</p>
+   <div style="display:flex;gap:5px;margin:6px 0 8px">
+    ${MZ_DIFFS.map(d=>`<button style="flex:1;padding:6px 2px;min-height:36px;font-size:13px;font-weight:600;${mz.diff===d.id?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="msMazeDiff('${d.id}')">${d.t}</button>`).join('')}
+   </div>
+   <div style="display:flex;justify-content:space-between;align-items:center;max-width:324px;margin:0 auto 6px;font-size:14px;font-weight:600">
+    <span>🌻 Guldfrön: ${gotCnt}/${mz.seedsTot}</span>
+    <span class="small">Alla frön = +2 ⭐</span>
+   </div>
    <div style="display:inline-block;border:4px solid var(--acc);border-radius:18px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.12)">
     <canvas id="mz-cv" width="324" height="324" style="display:block;max-width:100%;height:auto;touch-action:none"></canvas>
    </div>
-   ${mz.won?`<div style="margin-top:10px;font-size:19px;font-weight:600;color:var(--ok)">${mz.msg}</div><button class="big" style="width:100%;margin-top:8px" onclick="msMazeNext()">Nästa bana →</button>`:`<div style="margin-top:8px"><button style="background:var(--soft);font-size:15px;min-height:40px" onclick="msMazeNext()">🔄 Ny bana</button></div>`}
+   ${mz.won?`<div style="margin-top:10px;font-size:19px;font-weight:600;color:var(--ok)">${mz.msg}</div><button class="big" style="width:100%;margin-top:8px" onclick="msMazeNext()">Nästa bana →</button>`:`<div style="margin-top:8px;display:flex;gap:8px"><button style="flex:1;background:var(--soft);font-size:15px;min-height:40px" onclick="msMazeNext()">🔄 Ny bana</button></div><p class="small" style="margin:6px 0 0">Dra med fingret eller peka framåt i gångarna!</p>`}
   </div>`;
  },
  init(){
-  drawMazeCanvas();
   const cv=$('#mz-cv');if(!cv)return;
-  const cellFromEvt=e=>{
+  const ptFromEvt=e=>{
    const pt=e.touches&&e.touches[0]?e.touches[0]:e;
    const r=cv.getBoundingClientRect();
-   const x=Math.floor((pt.clientX-r.left)/r.width*mz.cols);
-   const y=Math.floor((pt.clientY-r.top)/r.height*mz.rows);
-   return{x:Math.max(0,Math.min(mz.cols-1,x)),y:Math.max(0,Math.min(mz.rows-1,y))};
+   return{
+    fx:(pt.clientX-r.left)/r.width*mz.cols,
+    fy:(pt.clientY-r.top)/r.height*mz.rows
+   };
   };
-  const onDown=e=>{if(e.cancelable)e.preventDefault();mz.drag=true;const c=cellFromEvt(e);stepMazeTo(c.x,c.y)};
-  const onMove=e=>{if(!mz.drag)return;if(e.cancelable)e.preventDefault();const c=cellFromEvt(e);stepMazeTo(c.x,c.y)};
+  const onDown=e=>{if(e.cancelable)e.preventDefault();mz.drag=true;const p=ptFromEvt(e);steerMazeToPoint(p.fx,p.fy)};
+  const onMove=e=>{if(!mz.drag)return;if(e.cancelable)e.preventDefault();const p=ptFromEvt(e);steerMazeToPoint(p.fx,p.fy)};
   const onUp=()=>{mz.drag=false};
   cv.addEventListener('touchstart',onDown,{passive:false});
   cv.addEventListener('touchmove',onMove,{passive:false});
@@ -342,7 +473,10 @@ CUSTOM_VIEWS['maze']={
   cv.addEventListener('mousedown',onDown);
   cv.addEventListener('mousemove',onMove);
   window.addEventListener('mouseup',onUp);
-  CLEANUPS.push(()=>{window.removeEventListener('mouseup',onUp)});
+  cancelAnimationFrame(mz.raf);
+  mz.lastT=0;
+  mz.raf=requestAnimationFrame(mazeLoop);
+  CLEANUPS.push(()=>{cancelAnimationFrame(mz.raf);window.removeEventListener('mouseup',onUp)});
  }
 };
 
