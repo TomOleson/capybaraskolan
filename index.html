@@ -237,10 +237,10 @@ const CATS=[
  {id:'sv',ico:'📖',t:'Svenska & Ord',desc:'Bokstäver, läsförståelse, ordpussel & tunggympa',keys:['svenska','alpha','trace','read','word','pop','tongue']},
  {id:'lang',ico:'🌍',t:'Franska & Engelska',desc:'Glosor med uttal och bildstöd',keys:['franska','engelska']},
  {id:'world',ico:'🌿',t:'Upptäck världen',desc:'Natur, djur, trafik & samhälle',keys:['no','so']},
- {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Labyrint, fångarspel, målarbok & pyssel',keys:['maze','catch','paint','dots','scratch','mem']},
+ {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Labyrint, fångarspel, snake, målarbok & pyssel',keys:['maze','catch','snake','paint','dots','scratch','mem']},
  {id:'mix',ico:'🎲',t:'Blandat',desc:'En mix av alla ämnen',keys:['mix'],direct:'mix'}
 ];
-const playKeys=()=>((CATS.find(c=>c.id==='play')||{}).keys||['maze','catch','paint','dots','scratch','mem']);
+const playKeys=()=>((CATS.find(c=>c.id==='play')||{}).keys||['maze','catch','snake','paint','dots','scratch','mem']);
 const allWList=()=>[...SUBJ,...GAMES.map(g=>[g.k,g.t])].filter(([k])=>!playKeys().includes(k));
 const itemMeta=k=>{
  if(k==='custom')return{t:'📝 Mina läxor',fn:"start('custom')"};
@@ -1089,7 +1089,7 @@ function render(){
 <script src="spel.js?v=11"></script>
 <script src="ordspel.js?v=22"></script>
 <script src="robin.js?v=3"></script>
-<script src="minispel.js?v=5"></script>
+<script src="minispel.js?v=6"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="sync.js?v=4"></script>
