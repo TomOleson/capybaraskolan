@@ -113,8 +113,9 @@ const MZ_DIFFS=[
  {id:'pro',t:'🔥 Expert',size:21}
 ];
 let mz={
- diff:'med',cols:13,rows:13,grid:[],path:[],seeds:[],seedsTot:0,
- goal:{x:11,y:11},vx:1,vy:1,faceX:1,faceY:0,
+ diff:'med',cols:13,rows:13,grid:[],path:[],queue:[],seeds:[],seedsTot:0,
+ goal:{x:11,y:11},fromX:1,fromY:1,vx:1,vy:1,faceX:1,faceY:0,
+ moving:false,accT:0,stepSec:0.16,
  won:false,msg:'',drag:false,raf:0,lastT:0
 };
 
@@ -122,6 +123,7 @@ function buildMaze(){
  const cfg=MZ_DIFFS.find(d=>d.id===mz.diff)||MZ_DIFFS[1];
  const size=cfg.size;
  mz.cols=size;mz.rows=size;mz.won=false;mz.msg='';mz.drag=false;
+ mz.queue=[];mz.moving=false;mz.accT=0;
  const g=Array.from({length:size},()=>Array(size).fill(1));
  function carve(x,y){
   g[y][x]=0;
@@ -136,7 +138,6 @@ function buildMaze(){
  }
  carve(1,1);
 
- // Hitta den allra längsta och krokigaste vägen från (1,1) med BFS
  const dist=Array.from({length:size},()=>Array(size).fill(-1));
  const q=[{x:1,y:1}];
  dist[1][1]=0;
@@ -162,10 +163,9 @@ function buildMaze(){
 
  mz.grid=g;
  mz.path=[{x:1,y:1}];
- mz.vx=1;mz.vy=1;mz.faceX=1;mz.faceY=0;
+ mz.fromX=1;mz.fromY=1;mz.vx=1;mz.vy=1;mz.faceX=1;mz.faceY=0;
  mz.goal={x:far.x,y:far.y};
 
- // Placera ut 3 guldfrön i återvändsgränder som bonusutmaning
  const picks=shuf(deadEnds.filter(c=>!(c.x===far.x&&c.y===far.y))).slice(0,3);
  mz.seeds=picks.map(c=>({x:c.x,y:c.y,got:false}));
  mz.seedsTot=mz.seeds.length;
@@ -294,19 +294,20 @@ function drawMazeCanvas(ts){
   }
  }
 
- // Guldfrön
  mz.seeds.forEach(s=>{
   if(!s.got)drawSunflowerSeed(ctx,(s.x+0.5)*cw,(s.y+0.5)*ch,cw*0.44,ts);
  });
 
- // Spåret bakom hamstern (med mjuk spets fram till mz.vx, mz.vy)
+ // Spåret bakom hamstern: rita alla besökta rutor fram till näst sista, och dra spetsen mjukt till mz.vx, mz.vy
  if(mz.path.length>0){
   ctx.save();
   ctx.beginPath();
-  mz.path.forEach((p,idx)=>{
+  const limit=mz.moving&&mz.path.length>1?mz.path.length-1:mz.path.length;
+  for(let idx=0;idx<limit;idx++){
+   const p=mz.path[idx];
    const px=(p.x+0.5)*cw,py=(p.y+0.5)*ch;
    if(idx===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
-  });
+  }
   ctx.lineTo((mz.vx+0.5)*cw,(mz.vy+0.5)*ch);
   ctx.strokeStyle='#ff85ad';
   ctx.lineWidth=Math.max(5,cw*0.36);
@@ -318,7 +319,6 @@ function drawMazeCanvas(ts){
   ctx.restore();
  }
 
- // Kompisen vid målet
  const gx=(mz.goal.x+0.5)*cw,gy=(mz.goal.y+0.5)*ch;
  drawMiniHamster(ctx,gx,gy,cw*0.48,2,0,0);
  const hb=Math.sin((ts||0)*0.008)*2;
@@ -332,13 +332,13 @@ function drawMazeCanvas(ts){
  ctx.fill();
  ctx.restore();
 
- // Spelarens hamster (mjukt animerad position!)
  drawMiniHamster(ctx,(mz.vx+0.5)*cw,(mz.vy+0.5)*ch,cw*0.5,1,mz.faceX,mz.faceY);
 }
 
 function advanceOneCell(nx,ny){
  const cur=mz.path[mz.path.length-1];
  if(!cur)return;
+ mz.fromX=cur.x;mz.fromY=cur.y;
  mz.faceX=nx-cur.x;mz.faceY=ny-cur.y;
  if(mz.path.length>=2){
   const prev=mz.path[mz.path.length-2];
@@ -349,16 +349,14 @@ function advanceOneCell(nx,ny){
  }
  mz.path.push({x:nx,y:ny});
 
- // Kolla guldfrö
  const seed=mz.seeds.find(s=>!s.got&&s.x===nx&&s.y===ny);
  if(seed){
   seed.got=true;
   safeBeep(1);
  }
 
- // Kolla mål
  if(nx===mz.goal.x&&ny===mz.goal.y){
-  mz.won=true;mz.drag=false;
+  mz.won=true;mz.drag=false;mz.queue=[];
   const gotAll=mz.seeds.every(s=>s.got);
   const reward=gotAll?2:1;
   S.mazeLvl=(S.mazeLvl||1)+1;
@@ -370,12 +368,24 @@ function advanceOneCell(nx,ny){
  }
 }
 
+function startNextMazeStep(){
+ if(!mz.queue.length||mz.won){mz.moving=false;mz.accT=0;return}
+ const nxt=mz.queue.shift();
+ advanceOneCell(nxt.x,nxt.y);
+ mz.moving=true;
+}
+
 function steerMazeToPoint(fx,fy){
  if(mz.won)return;
+ const cur=mz.path[mz.path.length-1];
+ if(!cur)return;
+
+ // Fingret måste vara inom 5.5 rutor från hamstern så man leder den genom banan i stället för att klicka på målet tvärs över planen
+ if(Math.hypot(fx-(cur.x+0.5),fy-(cur.y+0.5))>5.5)return;
+
  let gx=Math.max(0,Math.min(mz.cols-1,Math.floor(fx)));
  let gy=Math.max(0,Math.min(mz.rows-1,Math.floor(fy)));
 
- // Om fingret snuddar en vägg, välj närmaste öppna gångruta bredvid
  if(mz.grid[gy][gx]===1){
   let best=null,bestD=99;
   for(let dy=-1;dy<=1;dy++){
@@ -391,22 +401,22 @@ function steerMazeToPoint(fx,fy){
   gx=best.x;gy=best.y;
  }
 
- const cur=mz.path[mz.path.length-1];
- if(!cur||(cur.x===gx&&cur.y===gy))return;
+ if(cur.x===gx&&cur.y===gy){mz.queue=[];return}
 
- // Kortaste gångvägen (upp till 10 steg) runt hörn till fingrets position
+ // Hitta kortaste gångvägen (max 5 rutor) runt hörn till fingrets position
  const vis=new Set([cur.x+','+cur.y]);
  const q=[{x:cur.x,y:cur.y,steps:[]}];
  while(q.length){
   const node=q.shift();
   if(node.x===gx&&node.y===gy){
-   for(const st of node.steps){
-    if(mz.won)break;
-    advanceOneCell(st.x,st.y);
+   mz.queue=node.steps;
+   if(!mz.moving){
+    mz.accT=0;
+    startNextMazeStep();
    }
    return;
   }
-  if(node.steps.length>=10)continue;
+  if(node.steps.length>=5)continue;
   for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
    const nx=node.x+dx,ny=node.y+dy,key=nx+','+ny;
    if(nx>=0&&ny>=0&&nx<mz.cols&&ny<mz.rows&&mz.grid[ny][nx]===0&&!vis.has(key)){
@@ -422,10 +432,27 @@ function mazeLoop(ts){
  if(!cv)return;
  const dt=mz.lastT?Math.min(0.06,(ts-mz.lastT)/1000):0.016;
  mz.lastT=ts;
+
+ mz.stepSec=mz.queue.length>=3?0.13:0.165;
+ if(mz.moving){
+  mz.accT+=dt;
+  while(mz.moving&&mz.accT>=mz.stepSec){
+   mz.accT-=mz.stepSec;
+   if(mz.queue.length&&!mz.won)startNextMazeStep();
+   else{mz.moving=false;mz.accT=0}
+  }
+ }
+
  const cur=mz.path[mz.path.length-1]||{x:1,y:1};
- const k=Math.min(1,dt*28);
- mz.vx+=(cur.x-mz.vx)*k;
- mz.vy+=(cur.y-mz.vy)*k;
+ if(mz.moving){
+  const t=Math.max(0,Math.min(1,mz.accT/mz.stepSec));
+  mz.vx=mz.fromX+(cur.x-mz.fromX)*t;
+  mz.vy=mz.fromY+(cur.y-mz.fromY)*t;
+ }else{
+  mz.vx=cur.x;
+  mz.vy=cur.y;
+ }
+
  drawMazeCanvas(ts);
  mz.raf=requestAnimationFrame(mazeLoop);
 }
@@ -451,7 +478,7 @@ CUSTOM_VIEWS['maze']={
    <div style="display:inline-block;border:4px solid var(--acc);border-radius:18px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.12)">
     <canvas id="mz-cv" width="324" height="324" style="display:block;max-width:100%;height:auto;touch-action:none"></canvas>
    </div>
-   ${mz.won?`<div style="margin-top:10px;font-size:19px;font-weight:600;color:var(--ok)">${mz.msg}</div><button class="big" style="width:100%;margin-top:8px" onclick="msMazeNext()">Nästa bana →</button>`:`<div style="margin-top:8px;display:flex;gap:8px"><button style="flex:1;background:var(--soft);font-size:15px;min-height:40px" onclick="msMazeNext()">🔄 Ny bana</button></div><p class="small" style="margin:6px 0 0">Dra med fingret eller peka framåt i gångarna!</p>`}
+   ${mz.won?`<div style="margin-top:10px;font-size:19px;font-weight:600;color:var(--ok)">${mz.msg}</div><button class="big" style="width:100%;margin-top:8px" onclick="msMazeNext()">Nästa bana →</button>`:`<div style="margin-top:8px;display:flex;gap:8px"><button style="flex:1;background:var(--soft);font-size:15px;min-height:40px" onclick="msMazeNext()">🔄 Ny bana</button></div><p class="small" style="margin:6px 0 0">Håll fingret nära hamstern och led den genom gångarna!</p>`}
   </div>`;
  },
  init(){
