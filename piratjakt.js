@@ -16,7 +16,6 @@ if(typeof CATS!=='undefined'){
 }
 
 const PJ_COLS=13,PJ_ROWS=13;
-// 1 = vägg, 0 = gång med mandarin, 2 = guldstjärna (kraft), 3 = piratnäste
 const PJ_MAP=[
  [1,1,1,1,1,1,1,1,1,1,1,1,1],
  [1,2,0,0,0,0,1,0,0,0,0,2,1],
@@ -40,10 +39,10 @@ const PIRATE_DEFS=[
 ];
 
 let pj={
- running:false,over:false,mode:'fruit',lvl:1,score:0,lives:3,starsWon:0,
+ running:false,over:false,mode:'fruit',speed:'slow',lvl:1,score:0,lives:3,starsWon:0,
  px:6,py:8,prevX:6,prevY:8,dir:{x:0,y:0},nextDir:{x:0,y:0},
  grid:[],dotsLeft:0,pirates:[],nums:[],sparks:[],
- scaredT:0,invulnT:0,raf:0,lastT:0,accP:0,accG:0,stepP:0.21,stepG:0.27,
+ scaredT:0,invulnT:0,pirateWait:0,raf:0,lastT:0,accP:0,accG:0,stepP:0.34,stepG:0.45,
  mathQ:null,endMsg:''
 };
 
@@ -58,7 +57,7 @@ function setPirateHi(mode,val){
 }
 
 function canWalk(x,y,isPirate){
- if(y===6&&(x<0||x>=PJ_COLS))return true; // Tunnel på rad 6!
+ if(y===6&&(x<0||x>=PJ_COLS))return true;
  if(x<0||y<0||x>=PJ_COLS||y>=PJ_ROWS)return false;
  const v=pj.grid[y][x];
  if(v===1)return false;
@@ -69,7 +68,8 @@ function canWalk(x,y,isPirate){
 function spawnPirateActors(){
  pj.px=6;pj.py=8;pj.prevX=6;pj.prevY=8;
  pj.dir={x:0,y:0};pj.nextDir={x:0,y:0};
- pj.invulnT=1.4;
+ pj.invulnT=1.6;
+ pj.pirateWait=pj.speed==='slow'?1.3:0.3;
  pj.pirates=PIRATE_DEFS.map((d,i)=>({
   x:d.tx,y:d.ty,px:d.tx,py:d.ty,
   dir:{x:0,y:-1},col:d.col,hat:d.hat,num:d.num,
@@ -107,7 +107,7 @@ function buildPirateBoard(){
   for(let x=0;x<PJ_COLS;x++){
    if(pj.grid[y][x]===0){
     if(pj.mode==='fruit')pj.dotsLeft++;
-    else pj.grid[y][x]=4; // Tom gång i matteläge
+    else pj.grid[y][x]=4;
    }
   }
  }
@@ -134,15 +134,13 @@ function drawPirateEnemy(ctx,cx,cy,r,g,ts){
  const bob=Math.sin((ts||0)*0.012+g.idx)*1.4;
  ctx.translate(0,bob);
 
- // Skugga
  ctx.fillStyle='rgba(15,23,42,0.22)';
  ctx.beginPath();ctx.ellipse(0,r*0.86,r*0.65,r*0.2,0,0,Math.PI*2);ctx.fill();
 
  const scared=g.scared;
- const blink=scared&&pj.scaredT<2&&Math.floor((ts||0)/180)%2===0;
+ const blink=scared&&pj.scaredT<2.2&&Math.floor((ts||0)/180)%2===0;
  const coatCol=scared?(blink?'#f8fafc':'#3b82f6'):g.col;
 
- // Kropp / piratrock
  ctx.fillStyle=coatCol;
  ctx.strokeStyle='#1e293b';ctx.lineWidth=1.6;
  ctx.beginPath();
@@ -154,29 +152,24 @@ function drawPirateEnemy(ctx,cx,cy,r,g,ts){
  ctx.quadraticCurveTo(-r*0.34,r*0.62,-r*0.68,r*0.75);
  ctx.fill();ctx.stroke();
 
- // Stulen siffra på magen!
  ctx.fillStyle=scared?'#dbeafe':'#fef08a';
  ctx.font='600 '+Math.floor(r*0.62)+'px Fredoka, sans-serif';
  ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillText(g.num,0,r*0.44);
 
- // Huvud
  ctx.fillStyle=scared?(blink?'#e2e8f0':'#93c5fd'):'#fed7aa';
  ctx.beginPath();ctx.arc(0,-r*0.22,r*0.54,0,Math.PI*2);ctx.fill();ctx.stroke();
 
- // Pirathatt / bandana
  ctx.fillStyle=scared?'#1d4ed8':g.hat;
  ctx.beginPath();
  ctx.moveTo(-r*0.68,-r*0.38);
  ctx.quadraticCurveTo(0,-r*0.92,r*0.68,-r*0.38);
  ctx.quadraticCurveTo(0,-r*0.26,-r*0.68,-r*0.38);
  ctx.fill();ctx.stroke();
- // Liten gulddöskalle/prick på hatten
  ctx.fillStyle='#ffd166';
  ctx.beginPath();ctx.arc(0,-r*0.52,r*0.12,0,Math.PI*2);ctx.fill();
 
  if(scared){
-  // Yra ögon & vågig mun när Capy har guldstjärna!
   ctx.strokeStyle='#1e293b';ctx.lineWidth=1.5;
   [-r*0.2,r*0.2].forEach(ex=>{
    ctx.beginPath();ctx.arc(ex,-r*0.2,r*0.11,0,Math.PI*2);ctx.stroke();
@@ -185,7 +178,6 @@ function drawPirateEnemy(ctx,cx,cy,r,g,ts){
   ctx.moveTo(-r*0.24,r*0.02);ctx.lineTo(-r*0.12,-r*0.04);ctx.lineTo(0,r*0.02);ctx.lineTo(r*0.12,-r*0.04);ctx.lineTo(r*0.24,r*0.02);
   ctx.stroke();
  }else{
-  // Ögonlapp på vänster öga + busigt öga på höger
   ctx.strokeStyle='#1e293b';ctx.lineWidth=1.6;
   ctx.beginPath();ctx.moveTo(-r*0.48,-r*0.34);ctx.lineTo(r*0.44,-r*0.18);ctx.stroke();
   ctx.fillStyle='#0f172a';
@@ -194,7 +186,6 @@ function drawPirateEnemy(ctx,cx,cy,r,g,ts){
   ctx.beginPath();ctx.arc(r*0.2,-r*0.2,r*0.13,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#0f172a';
   ctx.beginPath();ctx.arc(r*0.22,-r*0.2,r*0.07,0,Math.PI*2);ctx.fill();
-  // Piratflin
   ctx.beginPath();ctx.arc(0,-r*0.04,r*0.2,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
  }
 
@@ -242,7 +233,6 @@ function drawPiratePlayer(ctx,cx,cy,r,dir,ts){
   rrect(ctx,-0.88*r,-0.82*r,1.76*r,1.64*r,0.68*r);ctx.fill();ctx.stroke();
   ctx.fillStyle='#7c4a21';
   rrect(ctx,-0.46*r+lx,-0.12*r+ly,0.92*r,0.62*r,0.3*r);ctx.fill();
-  // Liten tugg-mun
   ctx.fillStyle='#fb7185';
   ctx.beginPath();ctx.ellipse(lx,0.34*r+ly,0.2*r,chomp*0.55*r,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#ff9f1c';ctx.strokeStyle='#c2410c';ctx.lineWidth=1.2;
@@ -285,14 +275,12 @@ function drawPirateCanvas(ts,tp,tg){
     ctx.fillStyle='rgba(245,158,11,0.18)';
     ctx.fillRect(x*cw,y*ch,cw,ch);
    }else if(cell===0){
-    // Liten mandarin i gången
     const mx=(x+0.5)*cw,my=(y+0.5)*ch;
     ctx.fillStyle='#ff9f1c';
     ctx.beginPath();ctx.arc(mx,my+1,4.3,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#2e9e5b';
     ctx.beginPath();ctx.ellipse(mx+2,my-3.5,2.6,1.3,-0.3,0,Math.PI*2);ctx.fill();
    }else if(cell===2){
-    // Guldstjärna (kraft)
     ctx.save();
     ctx.translate((x+0.5)*cw,(y+0.5)*ch);
     const s=0.46+0.06*Math.sin((ts||0)*0.008);
@@ -303,13 +291,18 @@ function drawPirateCanvas(ts,tp,tg){
   }
  }
 
- // Tunnelpilar vid rad 6
+ // Liten riktningspil framför Capy för den köade svängen
+ if((pj.nextDir.x||pj.nextDir.y)&&(pj.nextDir.x!==pj.dir.x||pj.nextDir.y!==pj.dir.y)){
+  const hx=(pj.px+pj.nextDir.x*0.75+0.5)*cw,hy=(pj.py+pj.nextDir.y*0.75+0.5)*ch;
+  ctx.fillStyle='rgba(239,111,154,0.8)';
+  ctx.beginPath();ctx.arc(hx,hy,4,0,Math.PI*2);ctx.fill();
+ }
+
  ctx.fillStyle='rgba(245,158,11,0.55)';
  ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillText('⇄',cw*0.35,6.5*ch);
  ctx.fillText('⇄',W-cw*0.35,6.5*ch);
 
- // Siffermynt i matteläget
  pj.nums.forEach(n=>{
   ctx.save();
   ctx.translate((n.x+0.5)*cw,(n.y+0.5)*ch);
@@ -318,7 +311,6 @@ function drawPirateCanvas(ts,tp,tg){
   ctx.restore();
  });
 
- // Spelaren (med mjuk interpolering & tunnel-wrap)
  const pInterp=pj.over?1:Math.max(0,Math.min(1,tp===undefined?1:tp));
  const pdx=pj.px-pj.prevX;
  if(Math.abs(pdx)>1){
@@ -329,7 +321,6 @@ function drawPirateCanvas(ts,tp,tg){
   drawPiratePlayer(ctx,(pj.prevX+pdx*pInterp+0.5)*cw,(pj.prevY+(pj.py-pj.prevY)*pInterp+0.5)*ch,cw*0.52,pj.dir,ts);
  }
 
- // De 3 sifferstjälande piraterna
  const gInterp=pj.over?1:Math.max(0,Math.min(1,tg===undefined?1:tg));
  pj.pirates.forEach(g=>{
   const gdx=g.x-g.px,gdy=g.y-g.py;
@@ -342,7 +333,6 @@ function drawPirateCanvas(ts,tp,tg){
   }
  });
 
- // Gnistor
  pj.sparks.forEach(sp=>{
   ctx.save();
   ctx.globalAlpha=Math.max(0,sp.life);
@@ -359,7 +349,7 @@ function checkPirateCollisions(){
    if(g.scared){
     pj.score+=30;
     safeBeep(1);
-    addPirateSpark(g.x,g.y,`+30 🏴‍☠️!`,'#2e9e5b');
+    addPirateSpark(g.x,g.y,'+30 🏴‍☠️!','#2e9e5b');
     const def=PIRATE_DEFS[g.idx];
     g.x=def.tx;g.y=def.ty;g.px=def.tx;g.py=def.ty;g.scared=false;
    }else if(pj.invulnT<=0){
@@ -408,7 +398,7 @@ function stepPiratePlayer(){
  }else if(cell===2){
   pj.grid[ny][nx]=4;
   pj.score+=15;
-  pj.scaredT=7.5;
+  pj.scaredT=pj.speed==='slow'?9.0:7.5;
   pj.pirates.forEach(g=>g.scared=true);
   safeFanfare(0);
   addPirateSpark(nx,ny,'Jaga piraterna! ⭐','#f59e0b');
@@ -439,7 +429,7 @@ function stepPirateEnemies(){
  const dirs=[{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}];
  pj.pirates.forEach(g=>{
   g.px=g.x;g.py=g.y;
-  // Om piraten är inne i piratnästet (rad 6, kolumn 5-7), gå ut via (6,5)
+  if(pj.pirateWait>0)return;
   if(g.y===6&&g.x>=5&&g.x<=7){
    if(g.x<6)g.x++;
    else if(g.x>6)g.x--;
@@ -456,8 +446,9 @@ function stepPirateEnemies(){
   if(g.idx===1){tx=pj.px+pj.dir.x*3;ty=pj.py+pj.dir.y*3}
   else if(g.idx===2){tx=PJ_COLS-1-pj.px;ty=PJ_ROWS-1-pj.py}
 
+  const chaseChance=pj.speed==='slow'?0.52:0.72;
   let pick=valid[rnd(valid.length)];
-  if(Math.random()<0.72){
+  if(Math.random()<chaseChance){
    valid.sort((a,b)=>{
     const da=Math.hypot((g.x+a.x)-tx,(g.y+a.y)-ty);
     const db=Math.hypot((g.x+b.x)-tx,(g.y+b.y)-ty);
@@ -483,13 +474,19 @@ function pirateLoop(ts){
  pj.lastT=ts;
 
  if(pj.invulnT>0)pj.invulnT=Math.max(0,pj.invulnT-dt);
+ if(pj.pirateWait>0)pj.pirateWait=Math.max(0,pj.pirateWait-dt);
  if(pj.scaredT>0){
   pj.scaredT=Math.max(0,pj.scaredT-dt);
   if(pj.scaredT===0)pj.pirates.forEach(g=>g.scared=false);
  }
 
- pj.stepP=Math.max(0.15,0.21-(pj.lvl-1)*0.012);
- pj.stepG=pj.scaredT>0?0.36:Math.max(0.19,0.27-(pj.lvl-1)*0.012);
+ if(pj.speed==='slow'){
+  pj.stepP=Math.max(0.25,0.34-(pj.lvl-1)*0.012);
+  pj.stepG=pj.scaredT>0?0.56:Math.max(0.33,0.46-(pj.lvl-1)*0.012);
+ }else{
+  pj.stepP=Math.max(0.15,0.21-(pj.lvl-1)*0.012);
+  pj.stepG=pj.scaredT>0?0.36:Math.max(0.19,0.27-(pj.lvl-1)*0.012);
+ }
 
  pj.accP+=dt;
  while(pj.accP>=pj.stepP&&pj.running){
@@ -510,7 +507,7 @@ function pirateLoop(ts){
  }
 
  if(pj.running){
-  drawPirateCanvas(ts,pj.accP/pj.stepP,pj.accG/pj.stepG);
+  drawPirateCanvas(ts,pj.accP/pj.stepP,pj.pirateWait>0?0:pj.accG/pj.stepG);
   pj.raf=requestAnimationFrame(pirateLoop);
  }
 }
@@ -533,13 +530,20 @@ function finishPirate(){
 window.msPirateDir=function(dx,dy){
  if(!pj.running)return;
  pj.nextDir={x:dx,y:dy};
- if(!pj.dir.x&&!pj.dir.y&&canWalk(pj.px+dx,pj.py+dy,false)){
+ const blocked=!canWalk(pj.px+pj.dir.x,pj.py+pj.dir.y,false);
+ if(((!pj.dir.x&&!pj.dir.y)||blocked)&&canWalk(pj.px+dx,pj.py+dy,false)){
   pj.dir={x:dx,y:dy};
+  pj.accP=0;
  }
 };
 window.msPirateBtn=function(e,dx,dy){
  if(e&&e.cancelable)e.preventDefault();
  window.msPirateDir(dx,dy);
+};
+window.msPirateSpeed=function(sp){
+ pj.speed=sp;
+ if(pj.over)resetPirate();
+ render();
 };
 window.msPirateMode=function(m){pj.mode=m;resetPirate();render()};
 window.msPirateStart=function(){resetPirate();render()};
@@ -552,9 +556,13 @@ CUSTOM_VIEWS['pirate']={
   return`<div class="nav"><button onclick="home()">← Tillbaka</button></div>
   <div class="card" style="text-align:center">
    <h2 style="margin:2px 0">🏴‍☠️ Piratjakten</h2>
-   <div class="row" style="margin:6px 0 8px">
+   <div class="row" style="margin:6px 0 6px">
     <button style="${pj.mode==='fruit'?'background:var(--acc);color:#fff':''};padding:8px 6px;min-height:46px;font-size:15px;line-height:1.2" onclick="msPirateMode('fruit')">🍊 Fruktlabyrint<br><span style="font-size:12px;opacity:.9">🏆 ${hiFruit} p</span></button>
     <button style="${pj.mode==='math'?'background:var(--acc);color:#fff':''};padding:8px 6px;min-height:46px;font-size:15px;line-height:1.2" onclick="msPirateMode('math')">🔢 Sifferjakt<br><span style="font-size:12px;opacity:.9">🏆 ${hiMath} p</span></button>
+   </div>
+   <div class="row" style="margin:0 0 8px">
+    <button style="${pj.speed==='slow'?'background:var(--pink);color:#fff':'background:var(--soft)'};padding:6px;min-height:36px;font-size:14px;font-weight:600" onclick="msPirateSpeed('slow')">🐢 Lugn</button>
+    <button style="${pj.speed==='fast'?'background:var(--pink);color:#fff':'background:var(--soft)'};padding:6px;min-height:36px;font-size:14px;font-weight:600" onclick="msPirateSpeed('fast')">🐇 Snabb</button>
    </div>
    <div style="display:flex;justify-content:space-between;align-items:center;max-width:318px;margin:0 auto 6px;font-weight:600;font-size:16px">
     <span>Poäng: ${pj.score}</span>
@@ -566,38 +574,52 @@ CUSTOM_VIEWS['pirate']={
     <canvas id="pj-cv" width="312" height="312" style="display:block;max-width:100%;height:auto;touch-action:none"></canvas>
    </div>
    ${pj.over?`<div style="margin-top:10px;font-size:18px;font-weight:600">${pj.endMsg}</div><button class="big" style="width:100%;margin-top:8px" onclick="msPirateStart()">Spela igen 🔄</button>`:`
-   <div style="display:grid;grid-template-columns:repeat(3,68px);gap:6px;justify-content:center;margin-top:8px;user-select:none">
+   <div style="display:grid;grid-template-columns:repeat(3,84px);gap:8px;justify-content:center;margin-top:10px;user-select:none">
     <div></div>
-    <button aria-label="Upp" style="background:var(--soft);font-size:22px;padding:6px;min-height:52px" ontouchstart="msPirateBtn(event,0,-1)" onmousedown="msPirateBtn(event,0,-1)">⬆️</button>
+    <button aria-label="Upp" style="background:var(--soft);font-size:24px;padding:6px;min-height:56px" ontouchstart="msPirateBtn(event,0,-1)" onmousedown="msPirateBtn(event,0,-1)">⬆️</button>
     <div></div>
-    <button aria-label="Vänster" style="background:var(--soft);font-size:22px;padding:6px;min-height:52px" ontouchstart="msPirateBtn(event,-1,0)" onmousedown="msPirateBtn(event,-1,0)">⬅️</button>
-    <button aria-label="Ner" style="background:var(--soft);font-size:22px;padding:6px;min-height:52px" ontouchstart="msPirateBtn(event,0,1)" onmousedown="msPirateBtn(event,0,1)">⬇️</button>
-    <button aria-label="Höger" style="background:var(--soft);font-size:22px;padding:6px;min-height:52px" ontouchstart="msPirateBtn(event,1,0)" onmousedown="msPirateBtn(event,1,0)">➡️</button>
+    <button aria-label="Vänster" style="background:var(--soft);font-size:24px;padding:6px;min-height:56px" ontouchstart="msPirateBtn(event,-1,0)" onmousedown="msPirateBtn(event,-1,0)">⬅️</button>
+    <button aria-label="Ner" style="background:var(--soft);font-size:24px;padding:6px;min-height:56px" ontouchstart="msPirateBtn(event,0,1)" onmousedown="msPirateBtn(event,0,1)">⬇️</button>
+    <button aria-label="Höger" style="background:var(--soft);font-size:24px;padding:6px;min-height:56px" ontouchstart="msPirateBtn(event,1,0)" onmousedown="msPirateBtn(event,1,0)">➡️</button>
    </div>
-   <p class="small" style="margin:6px 0 0">Akta sifferpiraterna – ta en ⭐ för att jaga dem!</p>`}
+   <p class="small" style="margin:6px 0 0">Peka dit du vill gå, dra med fingret eller tryck på pilarna!</p>`}
   </div>`;
  },
  init(){
   drawPirateCanvas(0,0,0);
   const cv=$('#pj-cv');if(!cv)return;
-  let sx=0,sy=0,swiped=false;
+  let sx=0,sy=0,moved=false;
+  const steerToward=(clientX,clientY)=>{
+   const r=cv.getBoundingClientRect();
+   const cx=r.left+((pj.px+0.5)/PJ_COLS)*r.width;
+   const cy=r.top+((pj.py+0.5)/PJ_ROWS)*r.height;
+   const dx=clientX-cx,dy=clientY-cy;
+   if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
+   if(Math.abs(dx)>Math.abs(dy))window.msPirateDir(dx>0?1:-1,0);
+   else window.msPirateDir(0,dy>0?1:-1);
+  };
   const onTouchStart=e=>{
    if(e.cancelable)e.preventDefault();
    const t=e.touches&&e.touches[0];
-   if(t){sx=t.clientX;sy=t.clientY;swiped=false}
+   if(t){sx=t.clientX;sy=t.clientY;moved=false}
   };
   const onTouchMove=e=>{
    if(e.cancelable)e.preventDefault();
-   if(swiped)return;
    const t=e.touches&&e.touches[0];
    if(!t)return;
    const dx=t.clientX-sx,dy=t.clientY-sy;
-   if(Math.abs(dx)>18||Math.abs(dy)>18){
-    swiped=true;
+   if(Math.abs(dx)>16||Math.abs(dy)>16){
+    moved=true;
     if(Math.abs(dx)>Math.abs(dy))window.msPirateDir(dx>0?1:-1,0);
     else window.msPirateDir(0,dy>0?1:-1);
+    sx=t.clientX;sy=t.clientY;
    }
   };
+  const onTouchEnd=e=>{
+   if(e.cancelable)e.preventDefault();
+   if(!moved)steerToward(sx,sy);
+  };
+  const onMouseDown=e=>steerToward(e.clientX,e.clientY);
   const onKey=e=>{
    if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();window.msPirateDir(0,-1)}
    else if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();window.msPirateDir(0,1)}
@@ -606,6 +628,8 @@ CUSTOM_VIEWS['pirate']={
   };
   cv.addEventListener('touchstart',onTouchStart,{passive:false});
   cv.addEventListener('touchmove',onTouchMove,{passive:false});
+  cv.addEventListener('touchend',onTouchEnd,{passive:false});
+  cv.addEventListener('mousedown',onMouseDown);
   window.addEventListener('keydown',onKey);
   if(pj.running){
    pj.lastT=0;
