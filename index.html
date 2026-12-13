@@ -240,7 +240,8 @@ const CATS=[
  {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Labyrint, fångarspel, målarbok & pyssel',keys:['maze','catch','paint','dots','scratch','mem']},
  {id:'mix',ico:'🎲',t:'Blandat',desc:'En mix av alla ämnen',keys:['mix'],direct:'mix'}
 ];
-const allWList=()=>[...SUBJ,...GAMES.map(g=>[g.k,g.t])];
+const playKeys=()=>((CATS.find(c=>c.id==='play')||{}).keys||['maze','catch','paint','dots','scratch','mem']);
+const allWList=()=>[...SUBJ,...GAMES.map(g=>[g.k,g.t])].filter(([k])=>!playKeys().includes(k));
 const itemMeta=k=>{
  if(k==='custom')return{t:'📝 Mina läxor',fn:"start('custom')"};
  const s=SUBJ.find(x=>x[0]===k);
@@ -256,19 +257,19 @@ function getDay(){
  if(!Array.isArray(S.day.done))S.day.done=[];
  return S.day;
 }
+const isPlayUnlocked=()=>getDay().done.length>=3;
 function dayInc(k){
  const d=getDay();
  d.n++;
  const key=k||(view==='quiz'&&R?(R.k==='alphap'?'alpha':R.k):view);
- const playKeys=(CATS.find(c=>c.id==='play')||{}).keys||['maze','catch','paint','dots','scratch','mem'];
- if(!key||playKeys.includes(key)){save();return''}
+ if(!key||playKeys().includes(key)){save();return''}
  let m='';
  if(!d.done.includes(key)){
   d.done.push(key);
   const left=3-d.done.length;
   if(d.done.length>=3&&!d.b){
    d.b=1;S.stars+=5;logBonusStars(5);burst();
-   m='<p style="font-size:21px">🎯 Dagens mål klart! 3 olika övningar! +5 ⭐</p>';
+   m='<p style="font-size:21px">🎯 Dagens mål klart! +5 ⭐ &amp; 🎮 Lek &amp; Pyssel upplåst!</p>';
   }else if(left>0){
    m=`<p>🎯 Dagens mål: <b>${d.done.length} av 3</b> olika övningar klara!</p>`;
   }
@@ -284,7 +285,7 @@ function dayBar(){
   const m=itemMeta(k);
   return`<span class="wchip ok" style="cursor:default">${esc(m?m.t:k)}</span>`;
  }).join('');
- return`<div class="card"><b>🎯 Dagens mål (+5 ⭐):</b> ${Math.min(cnt,3)} av 3 olika övningar<div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,cnt/3*100)}%"></i></div>${tags?`<div class="wgrid" style="margin-bottom:4px">${tags}</div>`:''}${cnt>=3?'<p style="margin:4px 0 0">🦫 Wow, du klarade dagens mål med tre olika övningar!</p>':'<p class="small" style="margin:4px 0 0">Gör tre olika övningar (Lek &amp; pyssel räknas inte).</p>'}</div>`;
+ return`<div class="card"><b>🎯 Dagens mål (+5 ⭐):</b> ${Math.min(cnt,3)} av 3 olika övningar<div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,cnt/3*100)}%"></i></div>${tags?`<div class="wgrid" style="margin-bottom:4px">${tags}</div>`:''}${cnt>=3?'<p style="margin:4px 0 0">🦫 Wow, du klarade dagens mål och låste upp 🎮 Lek &amp; Pyssel!</p>':'<p class="small" style="margin:4px 0 0">Gör tre olika övningar för att låsa upp 🎮 Lek &amp; Pyssel!</p>'}</div>`;
 }
 
 const NUM_SV=['noll','en','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton','fjorton','femton','sexton','sjutton','arton','nitton','tjugo'];
@@ -303,7 +304,7 @@ function weekInc(k){
  const wl=allWList(),wk=weekData();
  if(!wl.some(x=>x[0]===k)||wk.done[k])return'';
  wk.done[k]=1;
- const rem=wl.length-Object.keys(wk.done).length;
+ const rem=wl.length-wl.filter(([x])=>wk.done[x]).length;
  let m='';
  if(rem===0&&!wk.b){wk.b=1;S.kp=(S.kp||0)+5;burst();m='<p style="font-size:22px">🏆 Veckouppdraget klart! +5 🍬</p>'}
  else if(rem>0)m=`<p>🗓️ Veckouppdraget: <b>bara ${NUM_SV[rem]||rem} kvar!</b></p>`;
@@ -311,7 +312,7 @@ function weekInc(k){
  return m;
 }
 function weekBar(){
- const wl=allWList(),wk=weekData(),done=Object.keys(wk.done).length,tot=wl.length,rem=tot-done;
+ const wl=allWList(),wk=weekData(),done=wl.filter(([k])=>wk.done[k]).length,tot=wl.length,rem=tot-done;
  const lbl=rem===0?'Alla klara! +5 🍬':done===0?`${NUM_SV[tot]||tot} övningar i veckan`:`Bara ${NUM_SV[rem]||rem} kvar!`;
  const chips=wl.map(([k,t])=>{
   const ok=!!wk.done[k],g=GAMES.find(x=>x.k===k),fn=g?g.fn:`start('${k}')`;
@@ -852,6 +853,7 @@ function nav(){
 function go(v){
  clearInterval(PT);clearTimeout(spTimer);stopPraise();
  CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});
+ if(playKeys().includes(v)&&!isPlayUnlocked()){curCat='play';view='cat';R=null;render();return}
  if(v==='home')curCat=null;
  if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';exMsg='';rwMsg='';gbMsg='';giftMsg='';remoteMsg='';statMsg='';restoreConfirm=null;confirmClear=false}
  openedGift=null;pinErr='';avAnim='';buyConfirm=null;view=v;R=null;render();
@@ -974,9 +976,16 @@ function render(){
  if(jsErr)h+=`<div class="card" style="background:var(--bad);color:#fff;font-size:15px">⚠️ ${esc(jsErr)}</div>`;
  h+=liveBanner();
  if(view==='home'){
-  const wk=weekData().done,sc=S.scene||'winter';
+  const wk=weekData().done,sc=S.scene||'winter',playOpen=isPlayUnlocked(),dayCnt=getDay().done.length;
   const catBtns=CATS.map(c=>{
-   const valid=c.keys.filter(k=>itemMeta(k)),tot=valid.length,done=valid.filter(k=>wk[k]).length,allOk=tot>0&&done===tot;
+   const valid=c.keys.filter(k=>itemMeta(k)),tot=valid.length;
+   if(c.id==='play'){
+    if(!playOpen){
+     return`<button class="big cat-btn" style="opacity:.74;background:linear-gradient(180deg,#64748b 0%,#475569 100%);box-shadow:0 4px 0 #334155" onclick="openCat('play')"><span class="cat-ico">🔒</span><span class="cat-lbl">${c.t}</span><span class="cat-sub">Mål ${dayCnt}/3</span></button>`;
+    }
+    return`<button class="big cat-btn" onclick="openCat('play')"><span class="cat-ico">${c.ico}</span><span class="cat-lbl">${c.t}</span><span class="cat-sub done">🔓 ${tot} spel</span></button>`;
+   }
+   const done=valid.filter(k=>wk[k]).length,allOk=tot>0&&done===tot;
    const act=c.direct?`start('${c.direct}')`:`openCat('${c.id}')`;
    const sub=tot>1?(allOk?'✅ Klar!':`${done}/${tot} ✓`):(allOk?'✅ Klar!':'Snabbstart');
    return`<button class="big cat-btn" onclick="${act}"><span class="cat-ico">${c.ico}</span><span class="cat-lbl">${c.t}</span><span class="cat-sub ${allOk?'done':''}">${sub}</span></button>`;
@@ -993,10 +1002,23 @@ function render(){
  }
  else if(view==='cat'){
   const wk=weekData().done,cat=CATS.find(x=>x.id===curCat)||CATS[0];
-  const items=cat.keys.map(k=>({k,...itemMeta(k)})).filter(x=>x.t);
-  h+=`<div class="nav"><button onclick="go('home')">← Tillbaka</button></div>
-  <div class="card" style="text-align:center;padding:12px 14px"><h2 style="margin:2px 0">${cat.ico} ${cat.t}</h2><p class="small" style="margin:2px 0 0">${cat.desc}</p></div>
-  <div class="grid">${items.map(x=>`<button class="big" ${items.length===1?'style="grid-column:1/-1"':''} onclick="${x.fn}">${x.t}${wk[x.k]?' ✓':''}</button>`).join('')}</div>`;
+  if(cat.id==='play'&&!isPlayUnlocked()){
+   const cnt=getDay().done.length;
+   h+=`<div class="nav"><button onclick="go('home')">← Tillbaka</button></div>
+   <div class="card" style="text-align:center;padding:20px 14px">
+    <div style="font-size:44px;line-height:1.1">🔒🎮</div>
+    <h2 style="margin:8px 0 4px">Lek &amp; Pyssel är låst</h2>
+    <p class="small" style="margin:4px 0 10px">Klara <b>Dagens mål</b> (3 olika övningar) för att låsa upp alla spel och målarboken!</p>
+    <div class="bar" style="margin:8px auto;max-width:260px"><i style="width:${Math.min(100,cnt/3*100)}%"></i></div>
+    <p style="font-weight:600;margin:6px 0 14px">Du har gjort ${cnt} av 3 övningar idag</p>
+    <button class="big" style="width:100%" onclick="go('home')">📚 Välj en övning</button>
+   </div>`;
+  }else{
+   const items=cat.keys.map(k=>({k,...itemMeta(k)})).filter(x=>x.t);
+   h+=`<div class="nav"><button onclick="go('home')">← Tillbaka</button></div>
+   <div class="card" style="text-align:center;padding:12px 14px"><h2 style="margin:2px 0">${cat.ico} ${cat.t}</h2><p class="small" style="margin:2px 0 0">${cat.desc}</p></div>
+   <div class="grid">${items.map(x=>`<button class="big" ${items.length===1?'style="grid-column:1/-1"':''} onclick="${x.fn}">${x.t}${cat.id!=='play'&&wk[x.k]?' ✓':''}</button>`).join('')}</div>`;
+  }
  }
  else if(view==='quiz'){
   const q=R.qs[R.i];
