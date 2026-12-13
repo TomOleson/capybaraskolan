@@ -68,6 +68,7 @@ function canWalk(x,y,isPirate){
 function spawnPirateActors(){
  pj.px=6;pj.py=8;pj.prevX=6;pj.prevY=8;
  pj.dir={x:0,y:0};pj.nextDir={x:0,y:0};
+ pj.accP=0;pj.accG=0;
  pj.invulnT=1.6;
  pj.pirateWait=pj.speed==='slow'?1.3:0.3;
  pj.pirates=PIRATE_DEFS.map((d,i)=>({
@@ -250,6 +251,14 @@ function drawPiratePlayer(ctx,cx,cy,r,dir,ts){
  ctx.restore();
 }
 
+function getVisualPlayerTile(){
+ const t=pj.over?1:Math.max(0,Math.min(1,pj.accP/pj.stepP));
+ const pdx=pj.px-pj.prevX,pdy=pj.py-pj.prevY;
+ const vx=Math.abs(pdx)>1?pj.px:pj.prevX+pdx*t;
+ const vy=Math.abs(pdy)>1?pj.py:pj.prevY+pdy*t;
+ return{x:vx,y:vy,t};
+}
+
 function drawPirateCanvas(ts,tp,tg){
  const cv=$('#pj-cv');if(!cv)return;
  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
@@ -291,7 +300,6 @@ function drawPirateCanvas(ts,tp,tg){
   }
  }
 
- // Liten riktningspil framför Capy för den köade svängen
  if((pj.nextDir.x||pj.nextDir.y)&&(pj.nextDir.x!==pj.dir.x||pj.nextDir.y!==pj.dir.y)){
   const hx=(pj.px+pj.nextDir.x*0.75+0.5)*cw,hy=(pj.py+pj.nextDir.y*0.75+0.5)*ch;
   ctx.fillStyle='rgba(239,111,154,0.8)';
@@ -312,13 +320,13 @@ function drawPirateCanvas(ts,tp,tg){
  });
 
  const pInterp=pj.over?1:Math.max(0,Math.min(1,tp===undefined?1:tp));
- const pdx=pj.px-pj.prevX;
+ const pdx=pj.px-pj.prevX,pdy=pj.py-pj.prevY;
  if(Math.abs(pdx)>1){
   const sx=pdx>1?-1:1;
   drawPiratePlayer(ctx,(pj.prevX+sx*pInterp+0.5)*cw,(pj.py+0.5)*ch,cw*0.52,pj.dir,ts);
   drawPiratePlayer(ctx,(pj.px-sx*(1-pInterp)+0.5)*cw,(pj.py+0.5)*ch,cw*0.52,pj.dir,ts);
  }else{
-  drawPiratePlayer(ctx,(pj.prevX+pdx*pInterp+0.5)*cw,(pj.prevY+(pj.py-pj.prevY)*pInterp+0.5)*ch,cw*0.52,pj.dir,ts);
+  drawPiratePlayer(ctx,(pj.prevX+pdx*pInterp+0.5)*cw,(pj.prevY+pdy*pInterp+0.5)*ch,cw*0.52,pj.dir,ts);
  }
 
  const gInterp=pj.over?1:Math.max(0,Math.min(1,tg===undefined?1:tg));
@@ -530,10 +538,23 @@ function finishPirate(){
 window.msPirateDir=function(dx,dy){
  if(!pj.running)return;
  pj.nextDir={x:dx,y:dy};
- const blocked=!canWalk(pj.px+pj.dir.x,pj.py+pj.dir.y,false);
- if(((!pj.dir.x&&!pj.dir.y)||blocked)&&canWalk(pj.px+dx,pj.py+dy,false)){
+ const atTileCenter=pj.prevX===pj.px&&pj.prevY===pj.py;
+ if(atTileCenter){
+  if(canWalk(pj.px+dx,pj.py+dy,false)){
+   pj.dir={x:dx,y:dy};
+   pj.accP=0;
+   stepPiratePlayer();
+  }
+  return;
+ }
+ // Direkt 180°-vändning mitt i gången utan att hoppa bakåt
+ if(dx===-pj.dir.x&&dy===-pj.dir.y&&Math.abs(pj.px-pj.prevX)<=1&&canWalk(pj.prevX,pj.prevY,false)){
+  const t=Math.max(0,Math.min(1,pj.accP/pj.stepP));
+  const ox=pj.px,oy=pj.py;
+  pj.px=pj.prevX;pj.py=pj.prevY;
+  pj.prevX=ox;pj.prevY=oy;
   pj.dir={x:dx,y:dy};
-  pj.accP=0;
+  pj.accP=(1-t)*pj.stepP;
  }
 };
 window.msPirateBtn=function(e,dx,dy){
@@ -591,8 +612,9 @@ CUSTOM_VIEWS['pirate']={
   let sx=0,sy=0,moved=false;
   const steerToward=(clientX,clientY)=>{
    const r=cv.getBoundingClientRect();
-   const cx=r.left+((pj.px+0.5)/PJ_COLS)*r.width;
-   const cy=r.top+((pj.py+0.5)/PJ_ROWS)*r.height;
+   const vp=getVisualPlayerTile();
+   const cx=r.left+((vp.x+0.5)/PJ_COLS)*r.width;
+   const cy=r.top+((vp.y+0.5)/PJ_ROWS)*r.height;
    const dx=clientX-cx,dy=clientY-cy;
    if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
    if(Math.abs(dx)>Math.abs(dy))window.msPirateDir(dx>0?1:-1,0);
