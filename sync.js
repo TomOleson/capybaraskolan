@@ -569,6 +569,11 @@ window.queueParentAdminAction=async function(act){
  }
 };
 
+window.toggleParentTab=function(){
+ pAdminTab=pAdminTab==='admin'?'home':'admin';
+ if(typeof render==='function')render();
+};
+
 window.setParentTab=function(t){
  pAdminTab=t;
  if(typeof render==='function')render();
@@ -590,9 +595,43 @@ window.sendParentQuickCmd=async function(type,text,msg){
  if(typeof render==='function')render();
 };
 
-window.pAdminAct=async function(act,msg){
- const ok=await window.queueParentAdminAction(act);
- if(msg)pMsg=ok?msg:'⚠️ Något gick fel.';
+window.pAdminDelGift=async function(idx){
+ const stObj=getEffectiveChildState();
+ const g=(stObj&&Array.isArray(stObj.gifts))?stObj.gifts[idx]:null;
+ if(!g)return;
+ const ok=await window.queueParentAdminAction({type:'del_gift',giftId:g.id});
+ pMsg=ok?'🗑️ Tog bort paketet.':'⚠️ Något gick fel.';
+ if(typeof render==='function')render();
+};
+
+window.pAdminDelCustom=async function(idx){
+ const stObj=getEffectiveChildState();
+ const c=(stObj&&Array.isArray(stObj.custom))?stObj.custom[idx]:null;
+ if(!c)return;
+ const ok=await window.queueParentAdminAction({type:'del_custom',q:c.q,a:c.a});
+ pMsg=ok?'🗑️ Tog bort läxfrågan.':'⚠️ Något gick fel.';
+ if(typeof render==='function')render();
+};
+
+window.pAdminGrantRw=async function(idx){
+ const stObj=getEffectiveChildState();
+ const r=(stObj&&Array.isArray(stObj.rw))?stObj.rw[idx]:null;
+ if(!r)return;
+ const ok=await window.queueParentAdminAction({type:'grant_rw',name:r.n});
+ pMsg=ok?'🎉 Delade ut belöningen!':'⚠️ Något gick fel.';
+ if(ok){
+  if(typeof burst==='function')burst();
+  if(typeof fanfare==='function')fanfare(1);
+ }
+ if(typeof render==='function')render();
+};
+
+window.pAdminDelRw=async function(idx){
+ const stObj=getEffectiveChildState();
+ const r=(stObj&&Array.isArray(stObj.rw))?stObj.rw[idx]:null;
+ if(!r)return;
+ const ok=await window.queueParentAdminAction({type:'del_rw',name:r.n});
+ pMsg=ok?'🗑️ Tog bort belöningen.':'⚠️ Något gick fel.';
  if(typeof render==='function')render();
 };
 
@@ -971,7 +1010,7 @@ window.parentSocialCard=function(){
   <h2>👯 Vänner &amp; Topplista (Föräldrakontroll)</h2>
   ${pending.length?`<div style="background:rgba(239,111,154,.16);border:2px solid var(--pink);border-radius:16px;padding:10px;margin:6px 0">
    <b>🔔 Vänförfrågningar som väntar på ditt godkännande (${pending.length}):</b>
-   ${pending.map(f=>`<div class="item" style="margin:6px 0"><span><b>${safeEsc(f.name||f.code)}</b> <span class="small">(${safeEsc(f.code)})</span></span><button style="background:var(--ok);color:#fff;font-weight:600;padding:8px 12px" onclick="approveFriendAdmin('${safeEsc(f.code)}','${safeEsc(f.name||f.code)}')">✅ Godkänn</button><button style="background:var(--soft);padding:8px 10px" onclick="rejectFriendAdmin('${safeEsc(f.code)}')">✕</button></div>`).join('')}
+   ${pending.map(f=>`<div class="item" style="margin:6px 0"><span><b>${safeEsc(f.name||f.code)}</b> <span class="small">(${safeEsc(f.code)})</span></span><button style="background:var(--ok);color:#fff;font-weight:600;padding:8px 12px" onclick="approveFriendAdmin('${safeEsc(f.code)}','${safeEsc(f.name||f.code).replace(/'/g,'')}')">✅ Godkänn</button><button style="background:var(--soft);padding:8px 10px" onclick="rejectFriendAdmin('${safeEsc(f.code)}')">✕</button></div>`).join('')}
   </div>`:'<p class="small">Inga väntande vänförfrågningar just nu.</p>'}
   ${friends.length?`<div style="margin-top:8px"><b>Godkända vänner (${friends.length}):</b>${friends.map(f=>`<div class="item"><span>👯 <b>${safeEsc(f.name||f.code)}</b> <span class="small">(${safeEsc(f.code)})</span></span><button onclick="removeFriendAdmin('${safeEsc(f.code)}')" aria-label="Ta bort">✕</button></div>`).join('')}</div>`:''}
   <div class="item" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--acc)">
@@ -1074,7 +1113,7 @@ function renderParentDashboard(){
   <div class="grid" style="margin-top:12px">
    <button class="big" style="background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="openFamilyChat()">💬 Chat${unreadChat?' (Nytt!)':''}</button>
    <button class="big" onclick="go('leaderboard')">🏆 Topplista</button>
-   <button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00" onclick="setParentTab(pAdminTab==='admin'?'home':'admin')">🛠️ Läxor &amp; Paket</button>
+   <button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00" onclick="toggleParentTab()">🛠️ Läxor &amp; Paket</button>
    <button class="big" style="background:linear-gradient(180deg,#64748b 0%,#475569 100%);box-shadow:0 4px 0 #334155" onclick="go('sync')">☁️ Profil &amp; Kod</button>
   </div>
  </div>
@@ -1101,13 +1140,13 @@ function renderParentDashboard(){
  ${pAdminTab==='admin'?`
   <div class="card">
    <h2>🎁 Schemalagda paket (${giftsList.length})</h2>
-   ${giftsList.length?giftsList.map(g=>{
+   ${giftsList.length?giftsList.map((g,gIdx)=>{
     const pts=[];
     if(g.stars>0)pts.push(`+${g.stars} ⭐`);
     if(g.kp>0)pts.push(`+${g.kp} 🍬`);
     const bt=pts.length?` (${pts.join(', ')})`:'';
     const st=g.opened?`✅ Öppnad (${g.openedAt||g.date})`:tDate>=g.date?`🎁 Redo att öppnas nu!`:`⏳ Öppnas ${g.date}`;
-    return`<div class="item"><span><b>${safeEsc(g.title)}</b>${bt?` <b style="color:var(--acc)">${bt}</b>`:''}<div class="small">${st}</div></span><button onclick="pAdminAct({type:'del_gift',giftId:'${safeEsc(g.id)}'},'🗑️ Tog bort paketet.')" aria-label="Ta bort">✕</button></div>`;
+    return`<div class="item"><span><b>${safeEsc(g.title)}</b>${bt?` <b style="color:var(--acc)">${bt}</b>`:''}<div class="small">${st}</div></span><button onclick="pAdminDelGift(${gIdx})" aria-label="Ta bort">✕</button></div>`;
    }).join(''):'<p class="small">Inga schemalagda paket ännu.</p>'}
    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--acc)">
     <b>➕ Schemalägg nytt paket</b>
@@ -1138,7 +1177,7 @@ function renderParentDashboard(){
    <input id="pa_q" placeholder="Fråga, t.ex. Vad heter hund på franska?">
    <input id="pa_a" placeholder="Rätt svar, t.ex. chien">
    <button class="big" style="width:100%" onclick="pAdminAddQ()">➕ Lägg till i barnets läxor</button>
-   ${(stObj.custom||[]).length?`<div style="margin-top:8px">${stObj.custom.map(c=>`<div class="item"><span class="small">${safeEsc(c.q)} → <b>${safeEsc(c.a)}</b></span><button onclick="pAdminAct({type:'del_custom',q:'${safeEsc(c.q).replace(/'/g,"\\'")}',a:'${safeEsc(c.a).replace(/'/g,"\\'")}'},'🗑️ Tog bort läxfrågan.')">✕</button></div>`).join('')}</div>`:''}
+   ${(stObj.custom||[]).length?`<div style="margin-top:8px">${stObj.custom.map((c,cIdx)=>`<div class="item"><span class="small">${safeEsc(c.q)} → <b>${safeEsc(c.a)}</b></span><button onclick="pAdminDelCustom(${cIdx})">✕</button></div>`).join('')}</div>`:''}
   </div>
   <div class="card">
    <h2>🍬 Kiosk &amp; Uppdrag (${(stObj.rw||[]).length})</h2>
@@ -1148,7 +1187,7 @@ function renderParentDashboard(){
     <input id="pa_rs" type="number" min="0" placeholder="Ger ⭐">
    </div>
    <button class="big" style="width:100%" onclick="pAdminAddRw()">Lägg till</button>
-   ${(stObj.rw||[]).map(r=>`<div class="item"><span><b>${safeEsc(r.n)}</b> <span class="small">${r.lock||!(r.c>0)?'(vuxen)':`(${r.c} 🍬)`}</span></span>${r.lock||!(r.c>0)?`<button style="background:var(--ok);color:#fff;padding:6px 10px" onclick="pAdminAct({type:'grant_rw',name:'${safeEsc(r.n).replace(/'/g,"\\'")}'},'🎉 Delade ut belöningen!')">✅ Dela ut</button>`:''}<button onclick="pAdminAct({type:'del_rw',name:'${safeEsc(r.n).replace(/'/g,"\\'")}'},'🗑️ Tog bort belöningen.')">✕</button></div>`).join('')}
+   ${(stObj.rw||[]).map((r,rIdx)=>`<div class="item"><span><b>${safeEsc(r.n)}</b> <span class="small">${r.lock||!(r.c>0)?'(vuxen)':`(${r.c} 🍬)`}</span></span>${r.lock||!(r.c>0)?`<button style="background:var(--ok);color:#fff;padding:6px 10px" onclick="pAdminGrantRw(${rIdx})">✅ Dela ut</button>`:''}<button onclick="pAdminDelRw(${rIdx})">✕</button></div>`).join('')}
   </div>
   ${!pendingCount?window.parentSocialCard():''}
  `:`<button style="width:100%;background:var(--soft);font-weight:600" onclick="setParentTab('admin')">🛠️ Visa alla adminverktyg (Julklapp, Läxor, Kiosk &amp; Vänner)</button>`}`;
@@ -1303,6 +1342,7 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
     <h2>🌟 Godkända vänner (${friends.length})</h2>
     ${friends.length?friends.map(f=>{
      const info=lbEntries[f.code]||{};
+     const fLabel=safeEsc(info.name||f.name||f.code).replace(/'/g,'');
      const avHtml=miniAvSvg(info.av,info.worn,52);
      return`<div style="background:var(--soft);border-radius:18px;padding:10px;margin:8px 0">
       <div style="display:flex;align-items:center;gap:10px">
@@ -1311,10 +1351,10 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
         <b>${safeEsc(info.name||f.name||f.code)}</b>
         <div class="small">⭐ ${info.stars||0} &nbsp; 🗓️ Veckan: +${info.weekStars||0} ⭐</div>
        </div>
-       <button class="big" style="padding:8px 12px;min-height:42px;font-size:16px" onclick="openFriendChat('${safeEsc(f.code)}','${safeEsc(info.name||f.name||f.code)}')">💬 Chatta</button>
+       <button class="big" style="padding:8px 12px;min-height:42px;font-size:16px" onclick="openFriendChat('${safeEsc(f.code)}','${fLabel}')">💬 Chatta</button>
       </div>
       <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-       ${['Heja dig! 🌟','Snygg outfit! 👗','Grymt jobbat! 🔥'].map(ch=>`<button style="background:var(--card);font-size:13px;padding:5px 9px;min-height:32px;border-radius:999px" onclick="sendFriendCheer('${safeEsc(f.code)}','${safeEsc(info.name||f.name||f.code)}','${ch}')">${ch}</button>`).join('')}
+       ${['Heja dig! 🌟','Snygg outfit! 👗','Grymt jobbat! 🔥'].map(ch=>`<button style="background:var(--card);font-size:13px;padding:5px 9px;min-height:32px;border-radius:999px" onclick="sendFriendCheer('${safeEsc(f.code)}','${fLabel}','${ch}')">${ch}</button>`).join('')}
       </div>
      </div>`;
     }).join(''):'<p class="small">Inga vänner tillagda ännu. Skriv in en kompis profilkod ovan!</p>'}
