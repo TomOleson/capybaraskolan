@@ -44,13 +44,22 @@ function syncPlayFromS(forceStats){
  if(!parentPlayActive||typeof S==='undefined')return;
  const ps=getParentStats();
  let changed=false;
- if(Number(S.stars||0)!==Number(ps.stars||0)){ps.stars=Number(S.stars||0);changed=true;}
+ const starDiff=Number(S.stars||0)-Number(ps.stars||0);
+ if(starDiff!==0){ps.stars=Number(S.stars||0);changed=true;}
  ['catchHiFruit','catchHiMath','snakeHi','pirateHi','runHi'].forEach(k=>{
   if((S[k]||0)>(ps[k]||0)){ps[k]=S[k];changed=true;}
  });
  if((S.mazeLvl||1)>(ps.mazeLvl||1)){ps.mazeLvl=S.mazeLvl;changed=true;}
  if(changed||forceStats){
+  const dKey=C().curDate();
+  const prevDayStars=(ps.stats&&ps.stats.days&&ps.stats.days[dKey]&&ps.stats.days[dKey].stars)||0;
   if(S.stats&&S.stats.days)ps.stats={days:JSON.parse(JSON.stringify(S.stats.days))};
+  else ps.stats=ps.stats||{days:{}};
+  ps.stats.days=ps.stats.days||{};
+  const curDay=ps.stats.days[dKey]||(ps.stats.days[dKey]={q:0,ok:0,stars:0});
+  if(starDiff>0&&(curDay.stars||0)<=prevDayStars){
+   curDay.stars=prevDayStars+starDiff;
+  }
   saveParentStats(ps);
  }
 }
