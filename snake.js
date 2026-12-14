@@ -30,10 +30,12 @@ function newSnakeMath(){
  if(kind===0){ans=a+b;q=`${a} + ${b} = ?`}
  else if(kind===1){if(a<b)[a,b]=[b,a];ans=a-b;q=`${a} − ${b} = ?`}
  else{a=1+rnd(5);b=2+rnd(5);ans=a*b;q=`${a} · ${b} = ?`}
- const d1=ans+(rnd(2)?1:-1)*(1+rnd(3));
- let d2=ans+(rnd(2)?2:-2)*(1+rnd(2));
- if(d2===d1||d2===ans||d2<0)d2=ans+4;
- sn.mathQ={q,a:ans,opts:shuf([ans,Math.max(0,d1),d2])};
+ const pool=new Set([ans]);
+ while(pool.size<3){
+  const cand=ans+(rnd(2)?1:-1)*(1+rnd(4));
+  if(cand>=0&&cand!==ans)pool.add(cand);
+ }
+ sn.mathQ={q,a:ans,opts:shuf([...pool])};
 }
 
 function freeSnakeCells(){
@@ -198,7 +200,6 @@ function drawSnakeCanvas(ts,interp){
   });
  }
 
- // Portal-markering längs kanterna när "Genom väggar" är aktivt
  if(sn.wrap){
   ctx.save();
   ctx.strokeStyle=sc==='space'?'rgba(129,140,248,0.55)':'rgba(47,143,131,0.45)';
@@ -216,7 +217,6 @@ function drawSnakeCanvas(ts,interp){
   ctx.restore();
  });
 
- // Svanssegment med mjuk 60fps-interpolering (inkl. genom väggar)
  for(let i=sn.body.length-1;i>=1;i--){
   const cur=sn.body[i];
   const prev=sn.prevBody[i]||cur;
@@ -232,7 +232,6 @@ function drawSnakeCanvas(ts,interp){
   }
  }
 
- // Huvudet med mjuk 60fps-interpolering
  if(sn.body.length){
   const cur=sn.body[0];
   const prev=sn.prevBody[0]||cur;
@@ -296,6 +295,8 @@ function stepSnake(){
     safeBeep(1);
     addSnakeSpark(nx,ny,'+15 🌟','#2e9e5b');
     newSnakeMath();
+    const qe=$('#sn-q');
+    if(qe&&sn.mathQ)qe.textContent=sn.mathQ.q;
     spawnSnakeFoods();
    }else{
     sn.lives--;
@@ -400,7 +401,7 @@ CUSTOM_VIEWS['snake']={
     <span>🏆 ${curHi} p</span>
     <span>${sn.mode==='math'?'❤️'.repeat(Math.max(0,sn.lives)):'🐍 '+(sn.body.length)}</span>
    </div>
-   ${sn.mode==='math'&&sn.mathQ?`<div style="background:var(--sun);color:#4a3600;font-weight:600;font-size:20px;border-radius:14px;padding:5px 12px;max-width:240px;margin:0 auto 8px;box-shadow:0 3px 0 #d4a024">${sn.mathQ.q}</div>`:''}
+   ${sn.mode==='math'&&sn.mathQ?`<div id="sn-q" style="background:var(--sun);color:#4a3600;font-weight:600;font-size:20px;border-radius:14px;padding:5px 12px;max-width:240px;margin:0 auto 8px;box-shadow:0 3px 0 #d4a024">${sn.mathQ.q}</div>`:''}
    <div style="display:inline-block;border:4px solid var(--acc);border-radius:18px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.1)">
     <canvas id="sn-cv" width="312" height="312" style="display:block;max-width:100%;height:auto;touch-action:none"></canvas>
    </div>
