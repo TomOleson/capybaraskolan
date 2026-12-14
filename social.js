@@ -351,4 +351,105 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
   }
  };
 }
+
+/* --- FIRANDE AVATAR MED POKAL VID AVSLUTAT MINISPEL --- */
+let lastCelebSig='',celebCooldown=0;
+const GAME_VIEWS=new Set(['catch','snake','pirate','run','maze']);
+
+function trophySvg(isRecord){
+ return`<svg viewBox="0 0 120 130" width="94" height="102" style="display:block;overflow:visible">
+  <defs>
+   <linearGradient id="trGold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#fff3b0"/>
+    <stop offset="45%" stop-color="#ffd166"/>
+    <stop offset="100%" stop-color="#d97706"/>
+   </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="120" rx="34" ry="6" fill="rgba(0,0,0,.22)"/>
+  <path d="M34 34 C14 34 14 62 36 64" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M86 34 C106 34 106 62 84 64" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M32 24 H88 L81 66 C79 80 69 86 60 86 C51 86 41 80 39 66 Z" fill="url(#trGold)" stroke="#b45309" stroke-width="2.5"/>
+  <rect x="53" y="85" width="14" height="16" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+  <rect x="38" y="100" width="44" height="10" rx="4" fill="#78350f"/>
+  <rect x="33" y="109" width="54" height="9" rx="4" fill="#451a03"/>
+  <polygon points="60,38 64,48 75,48 66,54 69,64 60,58 51,64 54,54 45,48 56,48" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  ${isRecord?`<circle class="dot-pulse" cx="22" cy="20" r="4" fill="#ffd166"/><circle class="dot-pulse" style="animation-delay:.35s" cx="98" cy="22" r="4" fill="#ff85ad"/><polygon class="dot-pulse" style="animation-delay:.18s" points="60,4 62,10 68,10 63,14 65,20 60,16 55,20 57,14 52,10 58,10" fill="#ffd166"/>`:''}
+ </svg>`;
+}
+
+function clearGameCelebration(){
+ const old=document.getElementById('game-celeb-overlay');
+ if(old)old.remove();
+}
+
+function syncGameCelebration(){
+ const v=typeof view!=='undefined'?view:'';
+ if(!GAME_VIEWS.has(v)||Date.now()<celebCooldown){
+  clearGameCelebration();
+  if(!GAME_VIEWS.has(v))lastCelebSig='';
+  return;
+ }
+ const card=document.querySelector('#app .card');
+ const cv=card&&card.querySelector('canvas');
+ if(!card||!cv||cv.offsetWidth<80||cv.offsetHeight<80){
+  clearGameCelebration();
+  return;
+ }
+ const btns=Array.from(card.querySelectorAll('button')).filter(b=>b.offsetParent!==null&&!b.disabled);
+ const replayBtn=btns.find(b=>/spela igen|kör igen|nästa nivå/i.test(b.textContent||''));
+ const cardTxt=card.textContent||'';
+ const hasEndText=/nytt rekord|du fick \d+ poäng|game over|spelet är slut|du klarade/i.test(cardTxt);
+ if(!replayBtn&&!hasEndText){
+  clearGameCelebration();
+  lastCelebSig='';
+  return;
+ }
+ const isRecord=/nytt rekord/i.test(cardTxt);
+ const sig=v+'|'+(replayBtn?replayBtn.textContent.trim():'')+'|'+(isRecord?'rec':'end');
+ const parent=cv.parentElement;
+ if(!parent)return;
+ if(getComputedStyle(parent).position==='static')parent.style.position='relative';
+
+ let ov=document.getElementById('game-celeb-overlay');
+ if(!ov){
+  ov=document.createElement('div');
+  ov.id='game-celeb-overlay';
+  parent.appendChild(ov);
+ }
+ ov.style.cssText=`position:absolute;left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${cv.offsetWidth}px;height:${cv.offsetHeight}px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;z-index:5;background:radial-gradient(circle at 50% 44%,rgba(57,163,150,.34) 0%,rgba(20,48,44,.92) 86%);animation:giftPopIn .45s ease-out both`;
+
+ if(sig!==lastCelebSig){
+  lastCelebSig=sig;
+  const avHtml=typeof avStage==='function'?avStage(150,'ok'):C().miniAvSvg(typeof S!=='undefined'?S.av:'capy',typeof S!=='undefined'?S.worn:{},135);
+  ov.innerHTML=`
+   ${isRecord?`<div style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;font-size:14px;font-weight:600;padding:4px 14px;border-radius:999px;box-shadow:0 3px 0 #c98a00">👑 NYTT REKORD!</div>`:''}
+   <div style="display:flex;align-items:center;justify-content:center;gap:4px;max-width:96%">
+    <div class="av-jump">${avHtml}</div>
+    <div class="gift-wiggle">${trophySvg(isRecord)}</div>
+   </div>
+   <div style="font-size:18px;font-weight:600;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35)">${isRecord?'🎉 Vilken stjärna!':'🌟 Grymt spelat!'}</div>
+  `;
+  if(isRecord&&typeof burst==='function')burst();
+ }
+}
+
+document.addEventListener('click',e=>{
+ const btn=e.target&&e.target.closest&&e.target.closest('#app .card button');
+ if(!btn)return;
+ if(/spela igen|kör igen|nästa nivå|fruktregn|räknefångst|starta/i.test(btn.textContent||'')){
+  celebCooldown=Date.now()+700;
+  lastCelebSig='';
+  clearGameCelebration();
+ }
+},true);
+
+setInterval(syncGameCelebration,350);
+if(typeof MutationObserver!=='undefined'){
+ const attachCelebObs=()=>{
+  const appEl=document.getElementById('app');
+  if(appEl)new MutationObserver(syncGameCelebration).observe(appEl,{childList:true,subtree:true});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attachCelebObs);
+ else attachCelebObs();
+}
 })();
