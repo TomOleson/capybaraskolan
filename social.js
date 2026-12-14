@@ -6,6 +6,7 @@ let friendMsg='',friendReqGroup='friend';
 
 const C=()=>window.CSYNC||{};
 const esc=s=>C().safeEsc?C().safeEsc(s):String(s||'');
+const isBusy=()=>C().isBusyView?C().isBusyView():false;
 const pNotify=msg=>{if(typeof window.setParentMsg==='function')window.setParentMsg(msg);else if(typeof render==='function')render();};
 
 function updateLeaderboardEntry(code,name,stObj){
@@ -57,7 +58,7 @@ function listenChatRoom(roomId,title,targetCode){
  chatRoomId=roomId;chatTitle=title||'Familjechat';chatTargetCode=targetCode||'';chatMsgs=[];
  const store=C().initDb();if(!store||!roomId)return;
  unsubChat=store.collection('profiles').doc(roomId).onSnapshot(doc=>{
-  if(!doc.exists){chatMsgs=[];if(typeof render==='function')render();return;}
+  if(!doc.exists){chatMsgs=[];if(!isBusy()&&typeof render==='function')render();return;}
   const list=Array.isArray(doc.data().messages)?doc.data().messages:[];
   const prevLen=chatMsgs.length;chatMsgs=list;
   const last=list[list.length-1],myCode=C().getCode(),seenId=localStorage.getItem(C().CHAT_SEEN_KEY)||'';
@@ -66,11 +67,11 @@ function listenChatRoom(roomId,title,targetCode){
    if(typeof view!=='undefined'&&view==='chat')localStorage.setItem(C().CHAT_SEEN_KEY,last.id);
    else if(isFamilyRoom&&C().getRole()==='child'&&prevLen>0&&Date.now()-Number(last.at||0)<300000){
     localStorage.setItem(C().CHAT_SEEN_KEY,last.id);
-    if(typeof window.handleRemoteCmd==='function')window.handleRemoteCmd({type:'cheer',text:`💬 ${last.fromName||'Vuxen'}: ${last.text}`});
+    if(!isBusy()&&typeof window.handleRemoteCmd==='function')window.handleRemoteCmd({type:'cheer',text:`💬 ${last.fromName||'Vuxen'}: ${last.text}`});
    }
   }
   if(C().updateBadge)C().updateBadge();
-  if(typeof render==='function')render();
+  if(!isBusy()&&typeof render==='function')render();
  },()=>{});
 }
 
@@ -385,30 +386,33 @@ function clearGameCelebration(){
 function syncGameCelebration(){
  const v=typeof view!=='undefined'?view:'';
  if(!GAME_VIEWS.has(v)||Date.now()<celebCooldown){
-  clearGameCelebration();
-  if(!GAME_VIEWS.has(v))lastCelebSig='';
+  if(lastCelebSig){clearGameCelebration();lastCelebSig='';}
   return;
  }
  const card=document.querySelector('#app .card');
- const cv=card&&card.querySelector('canvas');
- if(!card||!cv||cv.offsetWidth<80||cv.offsetHeight<80){
-  clearGameCelebration();
+ if(!card)return;
+ const btns=card.querySelectorAll('button');
+ let replayBtn=null;
+ for(let i=0;i<btns.length;i++){
+  const b=btns[i];
+  if(b.offsetParent!==null&&!b.disabled&&/spela igen|kör igen|nästa nivå/i.test(b.textContent||'')){
+   replayBtn=b;break;
+  }
+ }
+ if(!replayBtn){
+  if(lastCelebSig){clearGameCelebration();lastCelebSig='';}
   return;
  }
- const btns=Array.from(card.querySelectorAll('button')).filter(b=>b.offsetParent!==null&&!b.disabled);
- const replayBtn=btns.find(b=>/spela igen|kör igen|nästa nivå/i.test(b.textContent||''));
+ const cv=card.querySelector('canvas');
+ if(!cv||cv.offsetWidth<80||cv.offsetHeight<80)return;
  const cardTxt=card.textContent||'';
- const hasEndText=/nytt rekord|du fick \d+ poäng|game over|spelet är slut|du klarade/i.test(cardTxt);
- if(!replayBtn&&!hasEndText){
-  clearGameCelebration();
-  lastCelebSig='';
-  return;
- }
  const isRecord=/nytt rekord/i.test(cardTxt);
- const sig=v+'|'+(replayBtn?replayBtn.textContent.trim():'')+'|'+(isRecord?'rec':'end');
+ const sig=v+'|'+replayBtn.textContent.trim()+'|'+(isRecord?'rec':'end');
+ if(sig===lastCelebSig&&document.getElementById('game-celeb-overlay'))return;
+
  const parent=cv.parentElement;
  if(!parent)return;
- if(getComputedStyle(parent).position==='static')parent.style.position='relative';
+ if(!parent.style.position)parent.style.position='relative';
 
  let ov=document.getElementById('game-celeb-overlay');
  if(!ov){
@@ -416,21 +420,19 @@ function syncGameCelebration(){
   ov.id='game-celeb-overlay';
   parent.appendChild(ov);
  }
+ lastCelebSig=sig;
  ov.style.cssText=`position:absolute;left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${cv.offsetWidth}px;height:${cv.offsetHeight}px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;z-index:5;background:radial-gradient(circle at 50% 44%,rgba(57,163,150,.34) 0%,rgba(20,48,44,.92) 86%);animation:giftPopIn .45s ease-out both`;
-
- if(sig!==lastCelebSig){
-  lastCelebSig=sig;
-  const avHtml=typeof avStage==='function'?avStage(150,'ok'):C().miniAvSvg(typeof S!=='undefined'?S.av:'capy',typeof S!=='undefined'?S.worn:{},135);
-  ov.innerHTML=`
-   ${isRecord?`<div style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;font-size:14px;font-weight:600;padding:4px 14px;border-radius:999px;box-shadow:0 3px 0 #c98a00">👑 NYTT REKORD!</div>`:''}
-   <div style="display:flex;align-items:center;justify-content:center;gap:4px;max-width:96%">
-    <div class="av-jump">${avHtml}</div>
-    <div class="gift-wiggle">${trophySvg(isRecord)}</div>
-   </div>
-   <div style="font-size:18px;font-weight:600;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35)">${isRecord?'🎉 Vilken stjärna!':'🌟 Grymt spelat!'}</div>
-  `;
-  if(isRecord&&typeof burst==='function')burst();
- }
+ const avHtml=typeof avStage==='function'?avStage(150,'ok'):C().miniAvSvg(typeof S!=='undefined'?S.av:'capy',typeof S!=='undefined'?S.worn:{},135);
+ ov.innerHTML=`
+  ${isRecord?`<div style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;font-size:14px;font-weight:600;padding:4px 14px;border-radius:999px;box-shadow:0 3px 0 #c98a00">👑 NYTT REKORD!</div>`:''}
+  <div style="display:flex;align-items:center;justify-content:center;gap:4px;max-width:96%">
+   <div class="av-jump">${avHtml}</div>
+   <div class="gift-wiggle">${trophySvg(isRecord)}</div>
+  </div>
+  <div style="font-size:18px;font-weight:600;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35)">${isRecord?'🎉 Vilken stjärna!':'🌟 Grymt spelat!'}</div>
+ `;
+ if(typeof window.syncParentPlayNow==='function')window.syncParentPlayNow();
+ if(isRecord&&typeof burst==='function')burst();
 }
 
 document.addEventListener('click',e=>{
@@ -443,13 +445,5 @@ document.addEventListener('click',e=>{
  }
 },true);
 
-setInterval(syncGameCelebration,350);
-if(typeof MutationObserver!=='undefined'){
- const attachCelebObs=()=>{
-  const appEl=document.getElementById('app');
-  if(appEl)new MutationObserver(syncGameCelebration).observe(appEl,{childList:true,subtree:true});
- };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attachCelebObs);
- else attachCelebObs();
-}
+setInterval(syncGameCelebration,500);
 })();
