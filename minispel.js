@@ -104,7 +104,7 @@ GAMES.push(
 );
 
 /* =========================================================
-   1. HAMSTERLABYRINTEN
+1. HAMSTERLABYRINTEN
    ========================================================= */
 const MZ_DIFFS=[
  {id:'easy',t:'🌱 Lätt',size:9},
@@ -353,6 +353,8 @@ function advanceOneCell(nx,ny){
  if(seed){
   seed.got=true;
   safeBeep(1);
+  const el=$('#mz-seeds');
+  if(el)el.textContent=`🌻 Guldfrön: ${mz.seeds.filter(s=>s.got).length}/${mz.seedsTot}`;
  }
 
  if(nx===mz.goal.x&&ny===mz.goal.y){
@@ -472,7 +474,7 @@ CUSTOM_VIEWS['maze']={
     ${MZ_DIFFS.map(d=>`<button style="flex:1;padding:6px 2px;min-height:36px;font-size:13px;font-weight:600;${mz.diff===d.id?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="msMazeDiff('${d.id}')">${d.t}</button>`).join('')}
    </div>
    <div style="display:flex;justify-content:space-between;align-items:center;max-width:324px;margin:0 auto 6px;font-size:14px;font-weight:600">
-    <span>🌻 Guldfrön: ${gotCnt}/${mz.seedsTot}</span>
+    <span id="mz-seeds">🌻 Guldfrön: ${gotCnt}/${mz.seedsTot}</span>
     <span class="small">Alla frön = +2 ⭐</span>
    </div>
    <div style="display:inline-block;border:4px solid var(--acc);border-radius:18px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.12)">
@@ -508,7 +510,7 @@ CUSTOM_VIEWS['maze']={
 };
 
 /* =========================================================
-   2. MANDARINFÅNGAREN
+2. MANDARINFÅNGAREN
    ========================================================= */
 let ct={running:false,over:false,mode:'fruit',score:0,lives:3,starsWon:0,px:160,tx:160,items:[],sparks:[],raf:0,lastT:0,spawnT:0,mathQ:null,endMsg:''};
 
