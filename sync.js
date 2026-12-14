@@ -431,7 +431,11 @@ function ensureSyncBar(){
   let pBox=document.getElementById('parent-home-root');
   if(!pBox){pBox=document.createElement('div');pBox.id='parent-home-root';if(navEl&&navEl.nextSibling)app.insertBefore(pBox,navEl.nextSibling);else app.appendChild(pBox);}
   while(pBox.nextSibling)pBox.nextSibling.remove();
-  pBox.innerHTML=(window.CSYNC_HOOKS&&window.CSYNC_HOOKS.renderParentHome)?window.CSYNC_HOOKS.renderParentHome():'';
+  if(window.CSYNC_HOOKS&&typeof window.CSYNC_HOOKS.renderParentHome==='function'){
+   pBox.innerHTML=window.CSYNC_HOOKS.renderParentHome();
+  }else{
+   pBox.innerHTML=`<div class="card" style="text-align:center"><h2>⏳ Laddar föräldrapanelen...</h2><p class="small">Kontrollera att filen heter <b>parent.js</b> (med litet <b>p</b>) i GitHub och att <code>&lt;script src="parent.js?v=1"&gt;&lt;/script&gt;</code> ligger i <b>index.html</b>.</p><button class="big" style="width:100%;margin-top:8px" onclick="location.reload()">🔄 Ladda om sidan</button><button style="width:100%;margin-top:8px;background:var(--soft)" onclick="go('sync')">☁️ Öppna Molnsynk</button></div>`;
+  }
   return;
  }
  if(document.getElementById('sync-bar')){updateBadge();return;}
