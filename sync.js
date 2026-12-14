@@ -521,7 +521,7 @@ window.sendRemoteCmd=async function(type,text){
  }
 };
 
-async function queueParentAdminAction(act){
+window.queueParentAdminAction=async function(act){
  const target=getActiveChildCode();
  const store=initDb();
  if(!target||!store)return false;
@@ -546,7 +546,34 @@ async function queueParentAdminAction(act){
  }catch(e){
   return false;
  }
-}
+};
+
+window.setParentTab=function(t){
+ pAdminTab=t;
+ if(typeof render==='function')render();
+};
+
+window.setLbScope=function(s){
+ lbScope=s;
+ if(typeof render==='function')render();
+};
+
+window.setLbCat=function(c){
+ lbCat=c;
+ if(typeof render==='function')render();
+};
+
+window.sendParentQuickCmd=async function(type,text,msg){
+ const ok=await window.sendRemoteCmd(type,text);
+ pMsg=ok?msg:'⚠️ Kunde inte skicka just nu.';
+ if(typeof render==='function')render();
+};
+
+window.pAdminAct=async function(act,msg){
+ const ok=await window.queueParentAdminAction(act);
+ if(msg)pMsg=ok?msg:'⚠️ Något gick fel.';
+ if(typeof render==='function')render();
+};
 
 async function sendChatMessage(rawText,overrideRoom){
  const txt=String(rawText||'').trim().slice(0,220);
@@ -676,7 +703,7 @@ window.approveFriendAdmin=async function(fCode,fName){
  const fc=cleanCode(fCode);
  const store=initDb();
  if(!childCode||!fc||!store)return;
- await queueParentAdminAction({type:'approve_friend',friendCode:fc,friendName:fName||fc});
+ await window.queueParentAdminAction({type:'approve_friend',friendCode:fc,friendName:fName||fc});
  try{
   const snap=await store.collection('profiles').doc(fc).get();
   if(snap.exists){
@@ -699,19 +726,19 @@ window.approveFriendAdmin=async function(fCode,fName){
 };
 
 window.rejectFriendAdmin=async function(fCode){
- await queueParentAdminAction({type:'reject_friend',friendCode:cleanCode(fCode)});
+ await window.queueParentAdminAction({type:'reject_friend',friendCode:cleanCode(fCode)});
  pMsg='Tog bort vänförfrågan.';
  if(typeof render==='function')render();
 };
 
 window.removeFriendAdmin=async function(fCode){
- await queueParentAdminAction({type:'remove_friend',friendCode:cleanCode(fCode)});
+ await window.queueParentAdminAction({type:'remove_friend',friendCode:cleanCode(fCode)});
  pMsg='Tog bort vännen.';
  if(typeof render==='function')render();
 };
 
 window.toggleLeaderboardOpt=async function(hide){
- await queueParentAdminAction({type:'toggle_lb',hide:!!hide});
+ await window.queueParentAdminAction({type:'toggle_lb',hide:!!hide});
  pMsg=hide?'🙈 Dold från globala topplistan.':'🌍 Synlig i globala topplistan!';
  if(typeof render==='function')render();
 };
@@ -938,7 +965,7 @@ window.pAdminGrant=async function(){
  const st=parseInt(($('#pa_s')||{}).value)||0;
  const kp=parseInt(($('#pa_k')||{}).value)||0;
  if(!(st>0)&&!(kp>0)){pMsg='Fyll i antal stjärnor eller karameller.';render();return;}
- await queueParentAdminAction({type:'grant',stars:st,kp});
+ await window.queueParentAdminAction({type:'grant',stars:st,kp});
  pMsg=`🎉 Skickade +${st} ⭐ och +${kp} 🍬!`;
  render();
 };
@@ -947,7 +974,7 @@ window.pAdminAddQ=async function(){
  const q=(($('#pa_q')||{}).value||'').trim();
  const a=(($('#pa_a')||{}).value||'').trim();
  if(!q||!a)return;
- await queueParentAdminAction({type:'add_custom',items:[{s,q:`${s}: ${q}`,a,t:1}]});
+ await window.queueParentAdminAction({type:'add_custom',items:[{s,q:`${s}: ${q}`,a,t:1}]});
  pMsg=`✅ Lade till läxfrågan ”${q}”!`;
  render();
 };
@@ -961,8 +988,8 @@ window.pAdminAddMiss=async function(idx){
  if(Array.isArray(m.o)&&m.o.length>=2)item.o=[...m.o];else item.t=1;
  if(m.how)item.how=m.how;
  if(m.v)item.v=m.v;
- await queueParentAdminAction({type:'add_custom',items:[item]});
- pMsg=`✅ Lade in ”${m.q}” i ${getActiveChildCode()}s läxor!`;
+ await window.queueParentAdminAction({type:'add_custom',items:[item]});
+ pMsg=`✅ Lade in ”${m.q}” i läxorna!`;
  render();
 };
 window.pAdminAddGift=async function(){
@@ -971,7 +998,7 @@ window.pAdminAddGift=async function(){
  const stars=parseInt(($('#pa_gs')||{}).value)||0;
  const kp=parseInt(($('#pa_gk')||{}).value)||0;
  if(!(stars>0)&&!(kp>0)){pMsg='Fyll i stjärnor eller karameller i paketet.';render();return;}
- await queueParentAdminAction({type:'add_gift',gift:{id:'g'+Date.now(),title,date,stars,kp,opened:false}});
+ await window.queueParentAdminAction({type:'add_gift',gift:{id:'g'+Date.now(),title,date,stars,kp,opened:false}});
  pMsg=`🎁 Paketet ”${title}” är skickat till ${date}!`;
  render();
 };
@@ -983,7 +1010,7 @@ window.pAdminAddRw=async function(){
  const item={n,c};
  if(stars>0)item.stars=stars;
  if(c===0)item.lock=1;
- await queueParentAdminAction({type:'add_rw',item});
+ await window.queueParentAdminAction({type:'add_rw',item});
  pMsg=`🎯 Lade till ”${n}” i kiosken!`;
  render();
 };
@@ -1026,7 +1053,7 @@ function renderParentDashboard(){
   <div class="grid" style="margin-top:12px">
    <button class="big" style="background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="openFamilyChat()">💬 Chat${unreadChat?' (Nytt!)':''}</button>
    <button class="big" onclick="go('leaderboard')">🏆 Topplista</button>
-   <button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00" onclick="pAdminTab='admin';render()">🛠️ Läxor &amp; Paket</button>
+   <button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00" onclick="setParentTab(pAdminTab==='admin'?'home':'admin')">🛠️ Läxor &amp; Paket</button>
    <button class="big" style="background:linear-gradient(180deg,#64748b 0%,#475569 100%);box-shadow:0 4px 0 #334155" onclick="go('sync')">☁️ Profil &amp; Kod</button>
   </div>
  </div>
@@ -1034,10 +1061,10 @@ function renderParentDashboard(){
  <div class="card">
   <h2>💌 Snabb-pepp &amp; Fjärrstyr iPaden</h2>
   <div class="row" style="margin:6px 0">
-   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendRemoteCmd('cheer','Heja dig! Du är superduktig! 🌟');pMsg='💌 Skickade hälsning!';render()">🌟 Heja dig!</button>
-   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendRemoteCmd('cheer','Kram! Fortsätt så! ❤️');pMsg='💌 Skickade kram!';render()">❤️ Kram!</button>
-   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendRemoteCmd('pause','Dags för en liten rörelsepaus! 🤸');pMsg='🤸 Skickade paus!';render()">🤸 Paus</button>
-   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendRemoteCmd('sleep','Nu är det dags att runda av för idag. Bra jobbat! 🌙');pMsg='🌙 Skickade godnatt!';render()">🌙 Runda av</button>
+   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendParentQuickCmd('cheer','Heja dig! Du är superduktig! 🌟','💌 Skickade hälsning!')">🌟 Heja dig!</button>
+   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendParentQuickCmd('cheer','Kram! Fortsätt så! ❤️','💌 Skickade kram!')">❤️ Kram!</button>
+   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendParentQuickCmd('pause','Dags för en liten rörelsepaus! 🤸','🤸 Skickade paus!')">🤸 Paus</button>
+   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendParentQuickCmd('sleep','Nu är det dags att runda av för idag. Bra jobbat! 🌙','🌙 Skickade godnatt!')">🌙 Runda av</button>
   </div>
   ${pMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:6px 0 0">${safeEsc(pMsg)}</p>`:''}
  </div>
@@ -1059,7 +1086,7 @@ function renderParentDashboard(){
     if(g.kp>0)pts.push(`+${g.kp} 🍬`);
     const bt=pts.length?` (${pts.join(', ')})`:'';
     const st=g.opened?`✅ Öppnad (${g.openedAt||g.date})`:tDate>=g.date?`🎁 Redo att öppnas nu!`:`⏳ Öppnas ${g.date}`;
-    return`<div class="item"><span><b>${safeEsc(g.title)}</b>${bt?` <b style="color:var(--acc)">${bt}</b>`:''}<div class="small">${st}</div></span><button onclick="queueParentAdminAction({type:'del_gift',giftId:'${safeEsc(g.id)}'});render()" aria-label="Ta bort">✕</button></div>`;
+    return`<div class="item"><span><b>${safeEsc(g.title)}</b>${bt?` <b style="color:var(--acc)">${bt}</b>`:''}<div class="small">${st}</div></span><button onclick="pAdminAct({type:'del_gift',giftId:'${safeEsc(g.id)}'},'🗑️ Tog bort paketet.')" aria-label="Ta bort">✕</button></div>`;
    }).join(''):'<p class="small">Inga schemalagda paket ännu.</p>'}
    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--acc)">
     <b>➕ Schemalägg nytt paket</b>
@@ -1090,7 +1117,7 @@ function renderParentDashboard(){
    <input id="pa_q" placeholder="Fråga, t.ex. Vad heter hund på franska?">
    <input id="pa_a" placeholder="Rätt svar, t.ex. chien">
    <button class="big" style="width:100%" onclick="pAdminAddQ()">➕ Lägg till i barnets läxor</button>
-   ${(stObj.custom||[]).length?`<div style="margin-top:8px">${stObj.custom.map(c=>`<div class="item"><span class="small">${safeEsc(c.q)} → <b>${safeEsc(c.a)}</b></span><button onclick="queueParentAdminAction({type:'del_custom',q:'${safeEsc(c.q).replace(/'/g,"\\'")}',a:'${safeEsc(c.a).replace(/'/g,"\\'")}'});render()">✕</button></div>`).join('')}</div>`:''}
+   ${(stObj.custom||[]).length?`<div style="margin-top:8px">${stObj.custom.map(c=>`<div class="item"><span class="small">${safeEsc(c.q)} → <b>${safeEsc(c.a)}</b></span><button onclick="pAdminAct({type:'del_custom',q:'${safeEsc(c.q).replace(/'/g,"\\'")}',a:'${safeEsc(c.a).replace(/'/g,"\\'")}'},'🗑️ Tog bort läxfrågan.')">✕</button></div>`).join('')}</div>`:''}
   </div>
   <div class="card">
    <h2>🍬 Kiosk &amp; Uppdrag (${(stObj.rw||[]).length})</h2>
@@ -1100,10 +1127,10 @@ function renderParentDashboard(){
     <input id="pa_rs" type="number" min="0" placeholder="Ger ⭐">
    </div>
    <button class="big" style="width:100%" onclick="pAdminAddRw()">Lägg till</button>
-   ${(stObj.rw||[]).map(r=>`<div class="item"><span><b>${safeEsc(r.n)}</b> <span class="small">${r.lock||!(r.c>0)?'(vuxen)':`(${r.c} 🍬)`}</span></span>${r.lock||!(r.c>0)?`<button style="background:var(--ok);color:#fff;padding:6px 10px" onclick="queueParentAdminAction({type:'grant_rw',name:'${safeEsc(r.n).replace(/'/g,"\\'")}'});render()">✅ Dela ut</button>`:''}<button onclick="queueParentAdminAction({type:'del_rw',name:'${safeEsc(r.n).replace(/'/g,"\\'")}'});render()">✕</button></div>`).join('')}
+   ${(stObj.rw||[]).map(r=>`<div class="item"><span><b>${safeEsc(r.n)}</b> <span class="small">${r.lock||!(r.c>0)?'(vuxen)':`(${r.c} 🍬)`}</span></span>${r.lock||!(r.c>0)?`<button style="background:var(--ok);color:#fff;padding:6px 10px" onclick="pAdminAct({type:'grant_rw',name:'${safeEsc(r.n).replace(/'/g,"\\'")}'},'🎉 Delade ut belöningen!')">✅ Dela ut</button>`:''}<button onclick="pAdminAct({type:'del_rw',name:'${safeEsc(r.n).replace(/'/g,"\\'")}'},'🗑️ Tog bort belöningen.')">✕</button></div>`).join('')}
   </div>
   ${!pendingCount?window.parentSocialCard():''}
- `:`<button style="width:100%;background:var(--soft);font-weight:600" onclick="pAdminTab='admin';render()">🛠️ Visa alla adminverktyg (Julklapp, Läxor, Kiosk &amp; Vänner)</button>`}`;
+ `:`<button style="width:100%;background:var(--soft);font-weight:600" onclick="setParentTab('admin')">🛠️ Visa alla adminverktyg (Julklapp, Läxor, Kiosk &amp; Vänner)</button>`}`;
 }
 
 /* --- STATUS-RAD PÅ STARTSIDAN --- */
@@ -1301,13 +1328,13 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
    <div class="card" style="text-align:center">
     <h2 style="margin:2px 0 8px">🏆 Topplistan</h2>
     <div class="row" style="margin-bottom:8px">
-     <button style="${lbScope==='global'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="lbScope='global';render()">🌍 Hela skolan</button>
-     <button style="${lbScope==='friends'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="lbScope='friends';render()">👯 Mina vänner</button>
+     <button style="${lbScope==='global'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="setLbScope('global')">🌍 Hela skolan</button>
+     <button style="${lbScope==='friends'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="setLbScope('friends')">👯 Mina vänner</button>
     </div>
     <div style="display:flex;gap:5px;margin-bottom:10px">
-     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='stars'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="lbCat='stars';render()">⭐ Stjärnor</button>
-     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='week'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="lbCat='week';render()">🗓️ Veckan</button>
-     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='games'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="lbCat='games';render()">🎮 Spelpoäng</button>
+     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='stars'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('stars')">⭐ Stjärnor</button>
+     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='week'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('week')">🗓️ Veckan</button>
+     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='games'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('games')">🎮 Spelpoäng</button>
     </div>
     ${rows||'<p class="small">Inga spelare i den här listan ännu. Spela och samla stjärnor så dyker ni upp!</p>'}
    </div>`;
