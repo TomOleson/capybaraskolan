@@ -675,7 +675,7 @@ window.handleRemoteCmd=function(cmd){
 function liveBanner(){
  let out='';
  if(liveCheer){
-  out+=`<div class="cheer-bubble"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:32px">🦫</span><div style="flex:1"><div class="small" style="font-weight:600;color:#b45309">💌 Hälsning till dig:</div><div style="font-size:19px;font-weight:600">${esc(liveCheer)}</div></div><button style="background:#f59e0b;color:#fff;font-weight:600;padding:8px 12px;min-height:40px" onclick="liveCheer=null;render()">Tack! 💖</button></div></div>`;
+  out+=`<div class="cheer-bubble"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:32px">🦫</span><div style="flex:1"><div class="small" style="font-weight:600;color:#b45309">💌 Hälsning till dig:</div><div style="font-size:19px;font-weight:600">${esc(liveCheer)}</div></div><div style="display:flex;flex-direction:column;gap:5px"><button style="background:var(--acc);color:#fff;font-weight:600;padding:6px 10px;min-height:36px;font-size:15px" onclick="liveCheer=null;if(typeof openFamilyChat==='function')openFamilyChat();else go('chat')">💬 Svara</button><button style="background:#f59e0b;color:#fff;font-weight:600;padding:6px 10px;min-height:36px;font-size:15px" onclick="liveCheer=null;render()">Tack! 💖</button></div></div></div>`;
  }
  if(sleepBanner){
   const st=(getStats().days[today()]||{}).stars||0;
@@ -1132,6 +1132,7 @@ function render(){
   h+=nav();
   if(!unlocked)h+=`<div class="card" style="text-align:center"><h2>🔒 Låst för vuxna</h2><p class="small">Skriv in föräldrakoden för att öppna Läxor och Kiosken.</p><input id="epin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="•••••" oninput="if(this.value.length===5)checkPin()" onkeydown="if(event.key==='Enter')checkPin()">${pinErr?`<p class="small" style="color:var(--bad)">${pinErr}</p>`:''}<button class="big" style="width:100%" onclick="checkPin()">Lås upp</button></div>`;
   else h+=`<div class="card"><h2>📖 Läsläxa</h2><p class="small">Har hon läst sitt kapitel i läsläxan? Ge henne stjärnor och kioskpoäng direkt!</p><button class="big" style="width:100%;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="readDone()">📖 Läsläxa läst! Ge +3 ⭐ &amp; +2 🍬</button>${readMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${readMsg}</p>`:''}</div>
+   ${typeof window.parentSocialCard==='function'?window.parentSocialCard():''}
    ${remoteCard()}
    ${giftForm()}
    ${statsCard()}
@@ -1168,7 +1169,7 @@ function render(){
 <script src="capyrun.js?v=3"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="sync.js?v=4"></script>
+<script src="sync.js?v=5"></script>
 <script>
 try{render()}catch(e){document.getElementById('app').innerHTML='<div style="padding:20px;color:#fff">Fel: '+e.message+'</div>'}
 </script>
