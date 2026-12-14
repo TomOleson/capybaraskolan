@@ -16,7 +16,7 @@ let setupRole='child';
 let childDocData=null,childCodeActive='';
 let chatRoomId='',chatMsgs=[],chatTitle='',chatTargetCode='';
 let lbEntries={},lbScope='global',lbCat='stars';
-let friendMsg='';
+let friendMsg='',friendReqGroup='friend';
 let pAdminTab='home',pMsg='';
 
 const CODE_KEY='capy_sync_code';
@@ -191,14 +191,55 @@ function applyAdminActionToObj(targetS,act){
   targetS.gifts=targetS.gifts.filter(g=>g.id!==act.giftId);
   return true;
  }
+ if(act.type==='approve_outgoing_friend'){
+  const fc=cleanCode(act.friendCode);
+  if(!fc)return false;
+  const old=(targetS.outgoingApprovals||[]).find(f=>f.code===fc);
+  const grp=act.group||(old&&old.group)||'friend';
+  const nm=act.friendName||(old&&old.name)||fc;
+  targetS.outgoingApprovals=(targetS.outgoingApprovals||[]).filter(f=>f.code!==fc);
+  targetS.outgoingFriends=targetS.outgoingFriends||[];
+  if(!targetS.outgoingFriends.some(f=>f.code===fc)&&!(targetS.friends||[]).some(f=>f.code===fc)){
+   targetS.outgoingFriends.push({code:fc,name:nm,group:grp,at:act.at||Date.now()});
+  }
+  return true;
+ }
+ if(act.type==='reject_outgoing_friend'){
+  const fc=cleanCode(act.friendCode);
+  targetS.outgoingApprovals=(targetS.outgoingApprovals||[]).filter(f=>f.code!==fc);
+  return true;
+ }
  if(act.type==='approve_friend'){
   const fc=cleanCode(act.friendCode);
   if(!fc)return false;
+  const old=(targetS.pendingFriends||[]).find(f=>f.code===fc);
+  const grp=act.group||(old&&old.group)||'friend';
   targetS.pendingFriends=(targetS.pendingFriends||[]).filter(f=>f.code!==fc);
+  targetS.outgoingApprovals=(targetS.outgoingApprovals||[]).filter(f=>f.code!==fc);
+  targetS.outgoingFriends=(targetS.outgoingFriends||[]).filter(f=>f.code!==fc);
   targetS.friends=targetS.friends||[];
   if(!targetS.friends.some(f=>f.code===fc)){
-   targetS.friends.push({code:fc,name:act.friendName||fc,addedAt:act.at||Date.now()});
+   targetS.friends.push({code:fc,name:act.friendName||(old&&old.name)||fc,group:grp,addedAt:act.at||Date.now()});
   }
+  return true;
+ }
+ if(act.type==='direct_add_friend'){
+  const fc=cleanCode(act.friendCode);
+  if(!fc)return false;
+  const grp=act.group==='family'?'family':'friend';
+  targetS.pendingFriends=(targetS.pendingFriends||[]).filter(f=>f.code!==fc);
+  targetS.outgoingApprovals=(targetS.outgoingApprovals||[]).filter(f=>f.code!==fc);
+  targetS.outgoingFriends=(targetS.outgoingFriends||[]).filter(f=>f.code!==fc);
+  targetS.friends=targetS.friends||[];
+  const ex=targetS.friends.find(f=>f.code===fc);
+  if(ex){ex.group=grp;if(act.friendName)ex.name=act.friendName;}
+  else targetS.friends.push({code:fc,name:act.friendName||fc,group:grp,addedAt:act.at||Date.now()});
+  return true;
+ }
+ if(act.type==='toggle_friend_group'){
+  const fc=cleanCode(act.friendCode);
+  const f=(targetS.friends||[]).find(x=>x.code===fc);
+  if(f)f.group=f.group==='family'?'friend':'family';
   return true;
  }
  if(act.type==='reject_friend'){
@@ -239,18 +280,21 @@ function processChildInboxes(code,d){
    if(!req||!req.id||S.processedIds.includes(req.id))continue;
    S.processedIds.push(req.id);
    const fc=cleanCode(req.fromCode);
+   const grp=req.group==='family'?'family':'friend';
    if(req.type==='friend_req'&&fc&&fc!==code){
     S.friends=S.friends||[];
     S.pendingFriends=S.pendingFriends||[];
     if(!S.friends.some(f=>f.code===fc)&&!S.pendingFriends.some(f=>f.code===fc)){
-     S.pendingFriends.push({code:fc,name:req.fromName||fc,at:req.at||Date.now()});
+     S.pendingFriends.push({code:fc,name:req.fromName||fc,group:grp,at:req.at||Date.now()});
      changed=true;
     }
    }else if(req.type==='friend_acc'&&fc&&fc!==code){
     S.friends=S.friends||[];
+    const outItem=(S.outgoingFriends||[]).find(f=>f.code===fc)||(S.outgoingApprovals||[]).find(f=>f.code===fc);
     S.outgoingFriends=(S.outgoingFriends||[]).filter(f=>f.code!==fc);
+    S.outgoingApprovals=(S.outgoingApprovals||[]).filter(f=>f.code!==fc);
     if(!S.friends.some(f=>f.code===fc)){
-     S.friends.push({code:fc,name:req.fromName||fc,addedAt:req.at||Date.now()});
+     S.friends.push({code:fc,name:req.fromName||fc,group:(outItem&&outItem.group)||grp,addedAt:req.at||Date.now()});
      changed=true;
      celebrate=true;
     }
@@ -575,7 +619,7 @@ window.toggleParentTab=function(){
 };
 
 window.setParentTab=function(t){
- pAdminTab=t;
+ pAdminTab=pAdminTab===t?'home':t;
  if(typeof render==='function')render();
 };
 
@@ -586,6 +630,11 @@ window.setLbScope=function(s){
 
 window.setLbCat=function(c){
  lbCat=c;
+ if(typeof render==='function')render();
+};
+
+window.setFriendReqGroup=function(g){
+ friendReqGroup=g==='family'?'family':'friend';
  if(typeof render==='function')render();
 };
 
@@ -692,41 +741,112 @@ window.openFriendChat=function(fCode,fName){
  go('chat');
 };
 
-window.sendFriendRequest=async function(rawCode){
+/* --- VÄNNER & FAMILJ (DUBBELT FÖRÄLDRAGODKÄNNANDE) --- */
+window.sendFriendRequest=async function(rawCode,overrideGroup){
  const myCode=getCode();
  const fc=cleanCode(rawCode);
+ const grp=(overrideGroup||friendReqGroup)==='family'?'family':'friend';
  const store=initDb();
  if(!myCode||!store)return;
- if(!fc||fc.length<4){friendMsg='Skriv kompisens profilkod (minst 4 tecken).';render();return;}
+ if(!fc||fc.length<4){friendMsg='Skriv profilkoden (minst 4 tecken).';render();return;}
  if(fc===myCode){friendMsg='Du kan inte lägga till dig själv.';render();return;}
  if(typeof S!=='undefined'){
-  if((S.friends||[]).some(f=>f.code===fc)){friendMsg='Ni är redan vänner! 👯';render();return;}
+  if((S.friends||[]).some(f=>f.code===fc)){friendMsg='Ni är redan kopplade i listan! 👯';render();return;}
+  if((S.outgoingApprovals||[]).some(f=>f.code===fc)){friendMsg='Förfrågan väntar redan på din förälder!';render();return;}
   if((S.outgoingFriends||[]).some(f=>f.code===fc)){friendMsg='Förfrågan är redan skickad!';render();return;}
+  if((S.pendingFriends||[]).some(f=>f.code===fc)){friendMsg='Den här personen har redan skickat en förfrågan till dig!';render();return;}
  }
- friendMsg='Skickar vänförfrågan...';render();
+ friendMsg='Kollar profilkod...';render();
  try{
   const snap=await store.collection('profiles').doc(fc).get();
   if(!snap.exists||snap.data().role==='parent'){
    friendMsg='Hittade ingen barnprofil med den koden.';render();return;
   }
   const fd=snap.data()||{};
+  if(typeof S!=='undefined'){
+   S.outgoingApprovals=S.outgoingApprovals||[];
+   S.outgoingApprovals.push({code:fc,name:fd.name||fc,group:grp,at:Date.now()});
+   if(typeof save==='function')save();
+   await pushNow(myCode);
+  }
+  const lbl=grp==='family'?'❤️ familj':'👯 kompis';
+  friendMsg=`🔒 Sparad! Be en vuxen godkänna att skicka (${lbl}) till ${safeEsc(fd.name||fc)}.`;
+ }catch(e){
+  friendMsg='Kunde inte kolla koden just nu.';
+ }
+ render();
+};
+
+window.approveOutgoingFriendAdmin=async function(fCode){
+ const childCode=getActiveChildCode();
+ const fc=cleanCode(fCode);
+ const store=initDb();
+ const stObj=getEffectiveChildState();
+ if(!childCode||!fc||!store||!stObj)return;
+ const item=(stObj.outgoingApprovals||[]).find(f=>f.code===fc);
+ const grp=(item&&item.group)==='family'?'family':'friend';
+ const fName=(item&&item.name)||fc;
+ await window.queueParentAdminAction({type:'approve_outgoing_friend',friendCode:fc,friendName:fName,group:grp});
+ try{
+  const snap=await store.collection('profiles').doc(fc).get();
+  if(snap.exists){
+   const fd=snap.data()||{};
+   const inbox=Array.isArray(fd.inboxRequests)?fd.inboxRequests.slice(-19):[];
+   const childName=(childDocData&&childDocData.name)||getDisplayName();
+   inbox.push({
+    id:'req_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
+    type:'friend_req',
+    fromCode:childCode,
+    fromName:childName,
+    group:grp,
+    at:Date.now()
+   });
+   await store.collection('profiles').doc(fc).set({inboxRequests:inbox},{merge:true});
+  }
+ }catch(e){}
+ pMsg=`✅ Godkände och skickade förfrågan till ${fName}!`;
+ if(typeof render==='function')render();
+};
+
+window.rejectOutgoingFriendAdmin=async function(fCode){
+ await window.queueParentAdminAction({type:'reject_outgoing_friend',friendCode:cleanCode(fCode)});
+ pMsg='Tog bort förfrågan.';
+ if(typeof render==='function')render();
+};
+
+window.pAdminDirectAddFriend=async function(){
+ const rawCode=(($('#pa_fc')||{}).value||'');
+ const grp=(($('#pa_fg')||{}).value||'friend')==='family'?'family':'friend';
+ const childCode=getActiveChildCode();
+ const fc=cleanCode(rawCode);
+ const store=initDb();
+ if(!childCode||!store)return;
+ if(!fc||fc.length<4){pMsg='Skriv en giltig profilkod (minst 4 tecken).';render();return;}
+ if(fc===childCode){pMsg='Det där är barnets egen kod.';render();return;}
+ pMsg='Kopplar profil...';render();
+ try{
+  const snap=await store.collection('profiles').doc(fc).get();
+  if(!snap.exists||snap.data().role==='parent'){
+   pMsg='Hittade ingen barnprofil med koden ”'+fc+'”.';render();return;
+  }
+  const fd=snap.data()||{};
+  const fName=fd.name||fc;
+  await window.queueParentAdminAction({type:'direct_add_friend',friendCode:fc,friendName:fName,group:grp});
   const inbox=Array.isArray(fd.inboxRequests)?fd.inboxRequests.slice(-19):[];
+  const childName=(childDocData&&childDocData.name)||getDisplayName();
   inbox.push({
    id:'req_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
    type:'friend_req',
-   fromCode:myCode,
-   fromName:getDisplayName(),
+   fromCode:childCode,
+   fromName:childName,
+   group:grp,
    at:Date.now()
   });
   await store.collection('profiles').doc(fc).set({inboxRequests:inbox},{merge:true});
-  if(typeof S!=='undefined'){
-   S.outgoingFriends=S.outgoingFriends||[];
-   S.outgoingFriends.push({code:fc,name:fd.name||fc,at:Date.now()});
-   if(typeof save==='function')save();
-  }
-  friendMsg=`✅ Vänförfrågan skickad till ${safeEsc(fd.name||fc)}! (Väntar på vuxens godkännande)`;
+  pMsg=`✅ Lade till ${fName} (${grp==='family'?'❤️ Familj':'👯 Kompis'}) och skickade koppling till deras profil!`;
+  if(typeof burst==='function')burst();
  }catch(e){
-  friendMsg='Kunde inte skicka just nu.';
+  pMsg='Kunde inte lägga till just nu.';
  }
  render();
 };
@@ -758,12 +878,13 @@ window.sendFriendCheer=async function(fCode,fName,txt){
  render();
 };
 
-window.approveFriendAdmin=async function(fCode,fName){
+window.approveFriendAdmin=async function(fCode,fName,group){
  const childCode=getActiveChildCode();
  const fc=cleanCode(fCode);
+ const grp=group==='family'?'family':'friend';
  const store=initDb();
  if(!childCode||!fc||!store)return;
- await window.queueParentAdminAction({type:'approve_friend',friendCode:fc,friendName:fName||fc});
+ await window.queueParentAdminAction({type:'approve_friend',friendCode:fc,friendName:fName||fc,group:grp});
  try{
   const snap=await store.collection('profiles').doc(fc).get();
   if(snap.exists){
@@ -775,12 +896,13 @@ window.approveFriendAdmin=async function(fCode,fName){
     type:'friend_acc',
     fromCode:childCode,
     fromName:childName,
+    group:grp,
     at:Date.now()
    });
    await store.collection('profiles').doc(fc).set({inboxRequests:inbox},{merge:true});
   }
  }catch(e){}
- pMsg=`✅ Godkände ${fName||fc} som vän!`;
+ pMsg=`✅ Godkände ${fName||fc} som ${grp==='family'?'familj':'vän'}!`;
  if(typeof burst==='function')burst();
  if(typeof render==='function')render();
 };
@@ -791,9 +913,15 @@ window.rejectFriendAdmin=async function(fCode){
  if(typeof render==='function')render();
 };
 
+window.toggleFriendGroupAdmin=async function(fCode){
+ await window.queueParentAdminAction({type:'toggle_friend_group',friendCode:cleanCode(fCode)});
+ pMsg='Uppdaterade etiketten (Familj / Kompis).';
+ if(typeof render==='function')render();
+};
+
 window.removeFriendAdmin=async function(fCode){
  await window.queueParentAdminAction({type:'remove_friend',friendCode:cleanCode(fCode)});
- pMsg='Tog bort vännen.';
+ pMsg='Tog bort från listan.';
  if(typeof render==='function')render();
 };
 
@@ -999,20 +1127,32 @@ window.disconnectSync=function(){
  if(typeof render==='function')render();
 };
 
-/* --- FÖRÄLDRA-ADMIN KORT (FÖR BÅDE IPAD & FÖRÄLDRATELEFON) --- */
+/* --- FÖRÄLDRA-ADMIN KORT: VÄNNER, FAMILJ & TOPPLISTA --- */
 window.parentSocialCard=function(){
  const stObj=getEffectiveChildState();
  if(!stObj)return'';
+ const outApprovals=Array.isArray(stObj.outgoingApprovals)?stObj.outgoingApprovals:[];
  const pending=Array.isArray(stObj.pendingFriends)?stObj.pendingFriends:[];
  const friends=Array.isArray(stObj.friends)?stObj.friends:[];
  const hidden=!!stObj.hideLeaderboard;
+ const totWait=outApprovals.length+pending.length;
+
  return`<div class="card">
-  <h2>👯 Vänner &amp; Topplista (Föräldrakontroll)</h2>
-  ${pending.length?`<div style="background:rgba(239,111,154,.16);border:2px solid var(--pink);border-radius:16px;padding:10px;margin:6px 0">
-   <b>🔔 Vänförfrågningar som väntar på ditt godkännande (${pending.length}):</b>
-   ${pending.map(f=>`<div class="item" style="margin:6px 0"><span><b>${safeEsc(f.name||f.code)}</b> <span class="small">(${safeEsc(f.code)})</span></span><button style="background:var(--ok);color:#fff;font-weight:600;padding:8px 12px" onclick="approveFriendAdmin('${safeEsc(f.code)}','${safeEsc(f.name||f.code).replace(/'/g,'')}')">✅ Godkänn</button><button style="background:var(--soft);padding:8px 10px" onclick="rejectFriendAdmin('${safeEsc(f.code)}')">✕</button></div>`).join('')}
-  </div>`:'<p class="small">Inga väntande vänförfrågningar just nu.</p>'}
-  ${friends.length?`<div style="margin-top:8px"><b>Godkända vänner (${friends.length}):</b>${friends.map(f=>`<div class="item"><span>👯 <b>${safeEsc(f.name||f.code)}</b> <span class="small">(${safeEsc(f.code)})</span></span><button onclick="removeFriendAdmin('${safeEsc(f.code)}')" aria-label="Ta bort">✕</button></div>`).join('')}</div>`:''}
+  <h2>👯 Vänner &amp; Familj (Föräldrakontroll)</h2>
+  ${totWait?`<div style="background:rgba(239,111,154,.16);border:2px solid var(--pink);border-radius:16px;padding:10px;margin:6px 0">
+   <b>🔔 Väntar på ditt godkännande (${totWait}):</b>
+   ${outApprovals.map(f=>`<div class="item" style="margin:6px 0"><span>📤 Vill skicka till <b>${safeEsc(f.name||f.code)}</b> <span class="small">(${f.group==='family'?'❤️ Familj':'👯 Kompis'} • ${safeEsc(f.code)})</span></span><button style="background:var(--ok);color:#fff;font-weight:600;padding:8px 12px" onclick="approveOutgoingFriendAdmin('${safeEsc(f.code)}')">✅ Skicka</button><button style="background:var(--soft);padding:8px 10px" onclick="rejectOutgoingFriendAdmin('${safeEsc(f.code)}')">✕</button></div>`).join('')}
+   ${pending.map(f=>`<div class="item" style="margin:6px 0"><span>📥 Förfrågan från <b>${safeEsc(f.name||f.code)}</b> <span class="small">(${f.group==='family'?'❤️ Familj':'👯 Kompis'} • ${safeEsc(f.code)})</span></span><button style="background:var(--ok);color:#fff;font-weight:600;padding:8px 12px" onclick="approveFriendAdmin('${safeEsc(f.code)}','${safeEsc(f.name||f.code).replace(/'/g,'')}','${f.group==='family'?'family':'friend'}')">✅ Godkänn</button><button style="background:var(--soft);padding:8px 10px" onclick="rejectFriendAdmin('${safeEsc(f.code)}')">✕</button></div>`).join('')}
+  </div>`:'<p class="small">Inga väntande vän- eller familjeförfrågningar just nu.</p>'}
+  <div style="background:var(--soft);border-radius:16px;padding:10px;margin:8px 0">
+   <b>➕ Lägg till familj eller kompis direkt</b>
+   <div class="row" style="margin-top:4px">
+    <input id="pa_fc" placeholder="Barnets profilkod" autocapitalize="none" autocorrect="off" style="margin:0;flex:2">
+    <select id="pa_fg" style="margin:0;flex:1"><option value="family">❤️ Familj</option><option value="friend">👯 Kompis</option></select>
+   </div>
+   <button class="big" style="width:100%;margin-top:6px" onclick="pAdminDirectAddFriend()">➕ Lägg till i listan</button>
+  </div>
+  ${friends.length?`<div style="margin-top:8px"><b>Godkända vänner &amp; familj (${friends.length}):</b>${friends.map(f=>`<div class="item"><span>${f.group==='family'?'❤️':'👯'} <b>${safeEsc(f.name||f.code)}</b> <span class="small">(${safeEsc(f.code)})</span></span><button style="background:var(--soft);font-size:13px;padding:6px 10px;min-height:36px" onclick="toggleFriendGroupAdmin('${safeEsc(f.code)}')">${f.group==='family'?'❤️ Familj':'👯 Kompis'}</button><button onclick="removeFriendAdmin('${safeEsc(f.code)}')" aria-label="Ta bort">✕</button></div>`).join('')}</div>`:''}
   <div class="item" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--acc)">
    <span><b>🌍 Global topplista</b><div class="small">${hidden?'Dold just nu (bara smeknamn & avatar visas när den är på)':'Visar smeknamn, avatar & poäng i topplistan'}</div></span>
    <button style="background:var(--soft);font-weight:600" onclick="toggleLeaderboardOpt(${!hidden})">${hidden?'👁️ Visa':'🙈 Dölj'}</button>
@@ -1081,7 +1221,9 @@ function renderParentDashboard(){
  const childName=(childDocData&&childDocData.name)||childCode||'Barn';
  const lastChat=chatMsgs[chatMsgs.length-1];
  const unreadChat=lastChat&&lastChat.fromCode!==getCode()&&lastChat.id!==(localStorage.getItem(CHAT_SEEN_KEY)||'');
- const pendingCount=stObj&&Array.isArray(stObj.pendingFriends)?stObj.pendingFriends.length:0;
+ const waitCount=stObj
+  ?((Array.isArray(stObj.pendingFriends)?stObj.pendingFriends.length:0)+(Array.isArray(stObj.outgoingApprovals)?stObj.outgoingApprovals.length:0))
+  :0;
 
  if(!stObj){
   return`<div class="card" style="text-align:center">
@@ -1113,11 +1255,12 @@ function renderParentDashboard(){
   <div class="grid" style="margin-top:12px">
    <button class="big" style="background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="openFamilyChat()">💬 Chat${unreadChat?' (Nytt!)':''}</button>
    <button class="big" onclick="go('leaderboard')">🏆 Topplista</button>
-   <button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00" onclick="toggleParentTab()">🛠️ Läxor &amp; Paket</button>
-   <button class="big" style="background:linear-gradient(180deg,#64748b 0%,#475569 100%);box-shadow:0 4px 0 #334155" onclick="go('sync')">☁️ Profil &amp; Kod</button>
+   <button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00" onclick="setParentTab('admin')">🛠️ Läxor &amp; Paket</button>
+   <button class="big" onclick="setParentTab('social')">👯 Vänner${waitCount?` (${waitCount})`:''}</button>
   </div>
+  <button style="width:100%;margin-top:8px;background:var(--soft);font-size:14px;min-height:38px" onclick="go('sync')">☁️ Profil &amp; Kod (${safeEsc(getCode())})</button>
  </div>
- ${pendingCount?window.parentSocialCard():''}
+ ${waitCount||pAdminTab==='social'?window.parentSocialCard():''}
  <div class="card">
   <h2>💌 Snabb-pepp &amp; Fjärrstyr iPaden</h2>
   <div class="row" style="margin:6px 0">
@@ -1189,8 +1332,7 @@ function renderParentDashboard(){
    <button class="big" style="width:100%" onclick="pAdminAddRw()">Lägg till</button>
    ${(stObj.rw||[]).map((r,rIdx)=>`<div class="item"><span><b>${safeEsc(r.n)}</b> <span class="small">${r.lock||!(r.c>0)?'(vuxen)':`(${r.c} 🍬)`}</span></span>${r.lock||!(r.c>0)?`<button style="background:var(--ok);color:#fff;padding:6px 10px" onclick="pAdminGrantRw(${rIdx})">✅ Dela ut</button>`:''}<button onclick="pAdminDelRw(${rIdx})">✕</button></div>`).join('')}
   </div>
-  ${!pendingCount?window.parentSocialCard():''}
- `:`<button style="width:100%;background:var(--soft);font-weight:600" onclick="setParentTab('admin')">🛠️ Visa alla adminverktyg (Julklapp, Läxor, Kiosk &amp; Vänner)</button>`}`;
+ `:`<button style="width:100%;background:var(--soft);font-weight:600" onclick="setParentTab('admin')">🛠️ Visa alla adminverktyg (Julklapp, Läxor &amp; Kiosk)</button>`}`;
 }
 
 /* --- STATUS-RAD PÅ STARTSIDAN --- */
@@ -1317,47 +1459,60 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
   render(){
    const myCode=getCode();
    if(!myCode){
-    return`<div class="nav"><button onclick="home()">← Tillbaka</button></div><div class="card" style="text-align:center"><h2>👯 Vänner</h2><p class="small">Koppla din molnprofil först för att lägga till vänner.</p><button class="big" onclick="go('sync')">☁️ Koppla molnsynk</button></div>`;
+    return`<div class="nav"><button onclick="home()">← Tillbaka</button></div><div class="card" style="text-align:center"><h2>👯 Vänner &amp; Familj</h2><p class="small">Koppla din molnprofil först för att lägga till vänner.</p><button class="big" onclick="go('sync')">☁️ Koppla molnsynk</button></div>`;
    }
    const friends=(typeof S!=='undefined'&&Array.isArray(S.friends))?S.friends:[];
+   const outApprovals=(typeof S!=='undefined'&&Array.isArray(S.outgoingApprovals))?S.outgoingApprovals:[];
    const pending=(typeof S!=='undefined'&&Array.isArray(S.pendingFriends))?S.pendingFriends:[];
    const outgoing=(typeof S!=='undefined'&&Array.isArray(S.outgoingFriends))?S.outgoingFriends:[];
+   const familyList=friends.filter(f=>f.group==='family');
+   const compList=friends.filter(f=>f.group!=='family');
+
+   const renderPersonCard=f=>{
+    const info=lbEntries[f.code]||{};
+    const fLabel=safeEsc(info.name||f.name||f.code).replace(/'/g,'');
+    const isFam=f.group==='family';
+    const avHtml=miniAvSvg(info.av,info.worn,52);
+    const cheers=isFam?['Ses snart! ❤️','Ska vi köra en utmaning? 🏆','Heja dig! 🌟']:['Heja dig! 🌟','Snygg outfit! 👗','Grymt jobbat! 🔥'];
+    return`<div style="background:var(--soft);border-radius:18px;padding:10px;margin:8px 0;border:${isFam?'2px solid var(--pink)':'1px solid transparent'}">
+     <div style="display:flex;align-items:center;gap:10px">
+      <div>${avHtml}</div>
+      <div style="flex:1">
+       <b>${safeEsc(info.name||f.name||f.code)}</b> <span style="font-size:12px;background:var(--card);padding:2px 8px;border-radius:999px">${isFam?'❤️ Familj':'👯 Kompis'}</span>
+       <div class="small">⭐ ${info.stars||0} &nbsp; 🗓️ Veckan: +${info.weekStars||0} ⭐</div>
+      </div>
+      <button class="big" style="padding:8px 12px;min-height:42px;font-size:16px" onclick="openFriendChat('${safeEsc(f.code)}','${fLabel}')">💬 Chatta</button>
+     </div>
+     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+      ${cheers.map(ch=>`<button style="background:var(--card);font-size:13px;padding:5px 9px;min-height:32px;border-radius:999px" onclick="sendFriendCheer('${safeEsc(f.code)}','${fLabel}','${ch}')">${ch}</button>`).join('')}
+     </div>
+    </div>`;
+   };
 
    return`<div class="nav"><button onclick="home()">← Tillbaka</button></div>
    <div class="card" style="text-align:center">
-    <h2 style="margin:2px 0">👯 Mina vänner</h2>
-    <p class="small">Din profilkod är <b>${safeEsc(myCode)}</b>. Dela den med en kompis så kan ni bli vänner (när en vuxen har godkänt)!</p>
-    <div style="display:flex;gap:8px;margin-top:8px">
-     <input id="fr-inp" placeholder="Kompisens profilkod" autocapitalize="none" autocorrect="off" style="margin:0">
+    <h2 style="margin:2px 0">👯 Vänner &amp; Familj</h2>
+    <p class="small">Din profilkod är <b>${safeEsc(myCode)}</b>. Välj om det är familj eller en kompis och skicka en förfrågan (en vuxen måste godkänna)!</p>
+    <div class="row" style="margin:8px 0 6px">
+     <button style="${friendReqGroup==='family'?'background:var(--pink);color:#fff':''};padding:7px;min-height:38px;font-size:15px" onclick="setFriendReqGroup('family')">❤️ Familj</button>
+     <button style="${friendReqGroup==='friend'?'background:var(--acc);color:#fff':''};padding:7px;min-height:38px;font-size:15px" onclick="setFriendReqGroup('friend')">👯 Kompis</button>
+    </div>
+    <div style="display:flex;gap:8px">
+     <input id="fr-inp" placeholder="Skriv profilkoden här" autocapitalize="none" autocorrect="off" style="margin:0">
      <button class="big" style="padding:10px 14px;min-width:110px" onclick="sendFriendRequest(document.getElementById('fr-inp').value)">➕ Lägg till</button>
     </div>
     ${friendMsg?`<p class="small" style="font-weight:600;color:var(--acc);margin:8px 0 0">${friendMsg}</p>`:''}
    </div>
-   ${pending.length?`<div class="card" style="border:2px dashed var(--pink)">
-    <h2>⏳ Väntar på vuxens godkännande</h2>
-    ${pending.map(f=>`<div class="item"><span><b>${safeEsc(f.name||f.code)}</b> vill bli vän!</span><span class="small">🔒 Fråga en vuxen</span></div>`).join('')}
+   ${(outApprovals.length||pending.length)?`<div class="card" style="border:2px dashed var(--pink)">
+    <h2>🔒 Väntar på din vuxen</h2>
+    ${outApprovals.map(f=>`<div class="item"><span>Du vill lägga till <b>${safeEsc(f.name||f.code)}</b> (${f.group==='family'?'❤️ Familj':'👯 Kompis'})</span><span class="small">Fråga en vuxen</span></div>`).join('')}
+    ${pending.map(f=>`<div class="item"><span><b>${safeEsc(f.name||f.code)}</b> vill bli ${f.group==='family'?'❤️ familj':'👯 vän'}!</span><span class="small">Fråga en vuxen</span></div>`).join('')}
    </div>`:''}
-   ${outgoing.length?`<div class="card"><h2>📨 Skickade förfrågningar</h2>${outgoing.map(f=>`<div class="item"><span><b>${safeEsc(f.name||f.code)}</b></span><span class="small">Väntar på svar...</span></div>`).join('')}</div>`:''}
+   ${outgoing.length?`<div class="card"><h2>📨 Skickade förfrågningar</h2>${outgoing.map(f=>`<div class="item"><span><b>${safeEsc(f.name||f.code)}</b> (${f.group==='family'?'❤️ Familj':'👯 Kompis'})</span><span class="small">Väntar på deras vuxen...</span></div>`).join('')}</div>`:''}
+   ${familyList.length?`<div class="card"><h2>❤️ Familj (${familyList.length})</h2>${familyList.map(renderPersonCard).join('')}</div>`:''}
    <div class="card">
-    <h2>🌟 Godkända vänner (${friends.length})</h2>
-    ${friends.length?friends.map(f=>{
-     const info=lbEntries[f.code]||{};
-     const fLabel=safeEsc(info.name||f.name||f.code).replace(/'/g,'');
-     const avHtml=miniAvSvg(info.av,info.worn,52);
-     return`<div style="background:var(--soft);border-radius:18px;padding:10px;margin:8px 0">
-      <div style="display:flex;align-items:center;gap:10px">
-       <div>${avHtml}</div>
-       <div style="flex:1">
-        <b>${safeEsc(info.name||f.name||f.code)}</b>
-        <div class="small">⭐ ${info.stars||0} &nbsp; 🗓️ Veckan: +${info.weekStars||0} ⭐</div>
-       </div>
-       <button class="big" style="padding:8px 12px;min-height:42px;font-size:16px" onclick="openFriendChat('${safeEsc(f.code)}','${fLabel}')">💬 Chatta</button>
-      </div>
-      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-       ${['Heja dig! 🌟','Snygg outfit! 👗','Grymt jobbat! 🔥'].map(ch=>`<button style="background:var(--card);font-size:13px;padding:5px 9px;min-height:32px;border-radius:999px" onclick="sendFriendCheer('${safeEsc(f.code)}','${fLabel}','${ch}')">${ch}</button>`).join('')}
-      </div>
-     </div>`;
-    }).join(''):'<p class="small">Inga vänner tillagda ännu. Skriv in en kompis profilkod ovan!</p>'}
+    <h2>👯 Kompisar (${compList.length})</h2>
+    ${compList.length?compList.map(renderPersonCard).join(''):'<p class="small">Inga kompisar tillagda ännu. Skriv in en profilkod ovan!</p>'}
    </div>`;
   }
  };
@@ -1390,7 +1545,7 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
     <h2 style="margin:2px 0 8px">🏆 Topplistan</h2>
     <div class="row" style="margin-bottom:8px">
      <button style="${lbScope==='global'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="setLbScope('global')">🌍 Hela skolan</button>
-     <button style="${lbScope==='friends'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="setLbScope('friends')">👯 Mina vänner</button>
+     <button style="${lbScope==='friends'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="setLbScope('friends')">👯 Vänner &amp; Familj</button>
     </div>
     <div style="display:flex;gap:5px;margin-bottom:10px">
      <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='stars'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('stars')">⭐ Stjärnor</button>
