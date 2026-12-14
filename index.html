@@ -136,6 +136,33 @@ html,body{max-width:100%;overflow-x:hidden}
 const $=s=>document.querySelector(s),PIN='70283';
 let S={stars:0,owned:[],worn:{},av:'capy',scene:'winter',custom:[],mstrat:'all',tab:2,unlockedGames:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cs')||'{}'))}catch(e){}
+function isValidSavedQ(x){
+ if(!x||!x.q||!x.a)return false;
+ const ansLow=String(x.a).trim().toLowerCase();
+ if(Array.isArray(x.o)&&x.o.length>=2&&!x.o.some(opt=>String(opt).trim().toLowerCase()===ansLow))return false;
+ if(x.how){
+  if(x.how.a&&String(x.how.a).trim().toLowerCase()!==ansLow)return false;
+  if(x.how.sv){
+   const svLow=String(x.how.sv).trim().toLowerCase();
+   const trLow=String(x.how.fr||x.how.en||'').trim().toLowerCase();
+   if(ansLow!==svLow&&ansLow!==trLow)return false;
+  }
+ }
+ return true;
+}
+(function repairCorruptedSaved(){
+ let changed=false;
+ if(Array.isArray(S.custom)){
+  const cleanCustom=S.custom.filter(isValidSavedQ);
+  if(cleanCustom.length!==S.custom.length){S.custom=cleanCustom;changed=true}
+ }
+ if(S.stats&&S.stats.miss&&typeof S.stats.miss==='object'){
+  for(const k of Object.keys(S.stats.miss)){
+   if(!isValidSavedQ(S.stats.miss[k])){delete S.stats.miss[k];changed=true}
+  }
+ }
+ if(changed){try{localStorage.setItem('cs',JSON.stringify(S))}catch(e){}}
+})();
 const save=()=>{try{localStorage.setItem('cs',JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
@@ -357,10 +384,12 @@ function logAnswerStat(q,ok,k,gotStar){
   const qTxt=isAl?`Bokstaven ${q.l}`:String(q.q||'');
   const aTxt=isAl?String(q.l||''):String(q.a||'');
   if(qTxt&&aTxt){
-   const mKey=(isAl?'alpha_'+q.l:qTxt).toLowerCase().slice(0,90);
+   const mKey=(isAl?'alpha_'+q.l:qTxt+'|'+aTxt).toLowerCase().slice(0,110);
    const subMeta=SUBJ.find(x=>x[0]===k);
    const sName=isAl?'Svenska':(subMeta?stripEmoji(subMeta[1]):'Läxa');
    const cur=st.miss[mKey]||{q:qTxt,a:aTxt,s:sName,n:0};
+   cur.q=qTxt;
+   cur.a=aTxt;
    cur.n=(cur.n||0)+1;
    cur.last=d;
    if(Array.isArray(q.o)&&q.o.length>=2)cur.o=q.o;
@@ -373,7 +402,7 @@ function logAnswerStat(q,ok,k,gotStar){
 }
 function addHardestToCustom(){
  const st=getStats();
- const top=Object.values(st.miss).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5);
+ const top=Object.values(st.miss).filter(isValidSavedQ).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5);
  if(!top.length){statMsg='Inga missar registrerade ännu.';render();return}
  let added=0;
  top.forEach(m=>{
@@ -408,7 +437,7 @@ function statsCard(){
  const acc=totQ?Math.round(totOk/totQ*100):0;
  const stars7=last7.reduce((a,x)=>a+x.stars,0);
  const maxQ=Math.max(5,...last7.map(x=>x.q));
- const hardest=Object.values(st.miss).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5);
+ const hardest=Object.values(st.miss).filter(isValidSavedQ).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5);
 
  return`<div class="card"><h2>📊 Statistik (senaste 30 dagarna)</h2>
  <div class="kpi-grid">
@@ -423,7 +452,10 @@ function statsCard(){
   return`<div class="wk-col"><span style="font-size:11px;font-weight:600;opacity:.8">${d.q||''}</span><div class="wk-fill ${d.q?'':'zero'}" style="height:${pct}%"></div><span style="font-size:12px">${esc(d.lbl)}</span></div>`;
  }).join('')}</div>
  <h2 style="font-size:19px;margin-top:10px">🎯 Svårast just nu</h2>
- ${hardest.length?hardest.map(m=>`<div class="item"><span><b>${esc(m.q)}</b><div class="small">Rätt svar: ${esc(m.a)} • Missad ${m.n}×</div></span></div>`).join('')+`<button class="big" style="width:100%;margin-top:4px" onclick="addHardestToCustom()">➕ Lägg in de svåraste i Mina läxor</button>`:'<p class="small">Inga missade frågor loggade ännu – allt sitter!</p>'}
+ ${hardest.length?hardest.map(m=>{
+  const extra=m.how&&m.how.fr?` (${m.how.fr})`:m.how&&m.how.en?` (${m.how.en})`:'';
+  return`<div class="item"><span><b>${esc(m.q)}${esc(extra)}</b><div class="small">${esc(m.s||'Övning')} • Rätt svar: ${esc(m.a)} • Missad ${m.n}×</div></span></div>`;
+ }).join('')+`<button class="big" style="width:100%;margin-top:4px" onclick="addHardestToCustom()">➕ Lägg in de svåraste i Mina läxor</button>`:'<p class="small">Inga missade frågor loggade ännu – allt sitter!</p>'}
  ${statMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:8px 0 0">${esc(statMsg)}</p>`:''}
  ${totQ||hardest.length?`<button style="width:100%;margin-top:8px;background:var(--soft);font-size:14px;min-height:38px" onclick="clearStats()">🗑️ Nollställ statistik</button>`:''}
  </div>`;
@@ -552,7 +584,7 @@ function sumG(){
 }
 function startRep(k){
  k=k||R.k;
- const m=(S.h&&S.h[k]&&S.h[k].cur&&S.h[k].cur.miss)||[];
+ const m=((S.h&&S.h[k]&&S.h[k].cur&&S.h[k].cur.miss)||[]).filter(isValidSavedQ);
  R={k,qs:shuf(m),i:0,right:0,rep:1};
  view='quiz';lock=false;render();
 }
@@ -868,7 +900,7 @@ function checkPin(){
 }
 function start(k){
  if(k.startsWith('alpha'))return startA(k);
- if(k==='custom'){const qs=shuf(S.custom).slice(0,8);R={k,qs,i:0,right:0}}
+ if(k==='custom'){const qs=shuf(S.custom.filter(isValidSavedQ)).slice(0,8);R={k,qs,i:0,right:0}}
  else if(k==='mix'){const ks=shuf(['klockan','matte','svenska','engelska','franska','mult','no','so']).slice(0,6);R={k,qs:ks.map(x=>GEN[x]()),i:0,right:0}}
  else R={k,qs:Array.from({length:5},()=>GEN[k]()),i:0,right:0};
  view='quiz';lock=false;render();
