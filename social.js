@@ -1,0 +1,322 @@
+(function(){
+let unsubChat=null,unsubLb=null;
+let chatRoomId='',chatMsgs=[],chatTitle='',chatTargetCode='';
+let lbEntries={},lbScope='global',lbCat='stars';
+let friendMsg='',friendReqGroup='friend';
+
+const C=()=>window.CSYNC||{};
+const esc=s=>C().safeEsc?C().safeEsc(s):String(s||'');
+const pNotify=msg=>{if(typeof window.setParentMsg==='function')window.setParentMsg(msg);else if(typeof render==='function')render();};
+
+function updateLeaderboardEntry(code,name,stObj){
+ const store=C().initDb();if(!store||!code||!stObj||stObj.hideLeaderboard)return;
+ const entry={code,name:name||code,av:stObj.av||'capy',worn:stObj.worn||{},stars:stObj.stars||0,weekStars:C().calcWeekStars(stObj),gamesTotal:C().calcGamesTotal(stObj),updatedAt:Date.now()};
+ store.collection('profiles').doc('_leaderboard').set({updatedAt:Date.now(),[`entries.${code}`]:entry},{merge:true}).catch(()=>{});
+}
+
+function listenLeaderboard(){
+ if(unsubLb)return;
+ const store=C().initDb();if(!store)return;
+ unsubLb=store.collection('profiles').doc('_leaderboard').onSnapshot(doc=>{
+  lbEntries=(doc.exists&&doc.data()&&typeof doc.data().entries==='object')?doc.data().entries:{};
+  const cCode=C().getActiveChildCode(),stObj=C().getEffectiveChildState();
+  if(cCode&&stObj&&!stObj.hideLeaderboard&&!lbEntries[cCode]){
+   const docData=C().getChildDocData();
+   const cName=C().getRole()==='child'?C().getDisplayName():((docData&&docData.name)||cCode);
+   updateLeaderboardEntry(cCode,cName,stObj);
+  }
+  if(typeof view!=='undefined'&&(view==='leaderboard'||view==='friends')&&typeof render==='function')render();
+ },()=>{});
+}
+
+function listenChatRoom(roomId,title,targetCode){
+ if(chatRoomId===roomId&&unsubChat){if(title)chatTitle=title;return;}
+ if(unsubChat){unsubChat();unsubChat=null;}
+ chatRoomId=roomId;chatTitle=title||'Familjechat';chatTargetCode=targetCode||'';chatMsgs=[];
+ const store=C().initDb();if(!store||!roomId)return;
+ unsubChat=store.collection('profiles').doc(roomId).onSnapshot(doc=>{
+  if(!doc.exists){chatMsgs=[];if(typeof render==='function')render();return;}
+  const list=Array.isArray(doc.data().messages)?doc.data().messages:[];
+  const prevLen=chatMsgs.length;chatMsgs=list;
+  const last=list[list.length-1],myCode=C().getCode(),seenId=localStorage.getItem(C().CHAT_SEEN_KEY)||'';
+  if(last&&last.id!==seenId&&last.fromCode!==myCode){
+   const isFamilyRoom=roomId===C().getActiveChildCode()+'_chat';
+   if(typeof view!=='undefined'&&view==='chat')localStorage.setItem(C().CHAT_SEEN_KEY,last.id);
+   else if(isFamilyRoom&&C().getRole()==='child'&&prevLen>0&&Date.now()-Number(last.at||0)<300000){
+    localStorage.setItem(C().CHAT_SEEN_KEY,last.id);
+    if(typeof window.handleRemoteCmd==='function')window.handleRemoteCmd({type:'cheer',text:`💬 ${last.fromName||'Vuxen'}: ${last.text}`});
+   }
+  }
+  if(C().updateBadge)C().updateBadge();
+  if(typeof render==='function')render();
+ },()=>{});
+}
+
+async function sendChatMessage(rawText,overrideRoom){
+ const txt=String(rawText||'').trim().slice(0,220),myCode=C().getCode(),store=C().initDb();
+ const room=overrideRoom||chatRoomId||(C().getActiveChildCode()?C().getActiveChildCode()+'_chat':'');
+ if(!txt||!myCode||!store||!room)return false;
+ const msg={id:'m_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),fromCode:myCode,fromName:C().getDisplayName(),fromRole:C().getRole(),text:txt,at:Date.now()};
+ localStorage.setItem(C().CHAT_SEEN_KEY,msg.id);
+ const nextList=[...chatMsgs.slice(-29),msg];chatMsgs=nextList;
+ if(typeof render==='function')render();
+ try{await store.collection('profiles').doc(room).set({messages:nextList,updatedAt:Date.now()},{merge:true});return true;}catch(e){return false;}
+}
+
+window.sendChatFromInput=async function(){const inp=document.getElementById('chat-inp');if(!inp)return;const v=inp.value;inp.value='';await sendChatMessage(v);};
+window.sendQuickChat=async function(txt){await sendChatMessage(txt);};
+window.openFamilyChat=function(){
+ const c=C().getActiveChildCode();if(!c){go('sync');return;}
+ const docData=C().getChildDocData(),cName=(docData&&docData.name)||C().getDisplayName();
+ listenChatRoom(c+'_chat',C().getRole()==='parent'?`💬 Chat med ${cName}`:'💬 Familjechat',c);
+ if(chatMsgs.length)localStorage.setItem(C().CHAT_SEEN_KEY,chatMsgs[chatMsgs.length-1].id);
+ go('chat');
+};
+window.openFriendChat=function(fCode,fName){
+ const myCode=C().getCode(),fc=C().cleanCode(fCode);if(!myCode||!fc)return;
+ listenChatRoom([myCode,fc].sort().join('__')+'_chat',`💬 Chat med ${fName||fc}`,fc);
+ if(chatMsgs.length)localStorage.setItem(C().CHAT_SEEN_KEY,chatMsgs[chatMsgs.length-1].id);
+ go('chat');
+};
+
+window.setLbScope=s=>{lbScope=s;if(typeof render==='function')render();};
+window.setLbCat=c=>{lbCat=c;if(typeof render==='function')render();};
+window.setFriendReqGroup=g=>{friendReqGroup=g==='family'?'family':'friend';if(typeof render==='function')render();};
+
+/* --- VÄNNER & FAMILJ (DUBBELT FÖRÄLDRAGODKÄNNANDE) --- */
+window.sendFriendRequest=async function(rawCode,overrideGroup){
+ const myCode=C().getCode(),fc=C().cleanCode(rawCode),grp=(overrideGroup||friendReqGroup)==='family'?'family':'friend',store=C().initDb();
+ if(!myCode||!store)return;
+ if(!fc||fc.length<4){friendMsg='Skriv profilkoden (minst 4 tecken).';render();return;}
+ if(fc===myCode){friendMsg='Du kan inte lägga till dig själv.';render();return;}
+ if(typeof S!=='undefined'){
+  if((S.friends||[]).some(f=>f.code===fc)){friendMsg='Ni är redan kopplade i listan! 👯';render();return;}
+  if((S.outgoingApprovals||[]).some(f=>f.code===fc)){friendMsg='Förfrågan väntar redan på din förälder!';render();return;}
+  if((S.outgoingFriends||[]).some(f=>f.code===fc)){friendMsg='Förfrågan är redan skickad!';render();return;}
+  if((S.pendingFriends||[]).some(f=>f.code===fc)){friendMsg='Den här personen har redan skickat en förfrågan till dig!';render();return;}
+ }
+ friendMsg='Kollar profilkod...';render();
+ try{
+  const snap=await store.collection('profiles').doc(fc).get();
+  if(!snap.exists||snap.data().role==='parent'){friendMsg='Hittade ingen barnprofil med den koden.';render();return;}
+  const fd=snap.data()||{};
+  if(typeof S!=='undefined'){
+   S.outgoingApprovals=S.outgoingApprovals||[];
+   S.outgoingApprovals.push({code:fc,name:fd.name||fc,group:grp,at:Date.now()});
+   if(typeof save==='function')save();
+   await C().pushNow(myCode);
+  }
+  friendMsg=`🔒 Sparad! Be en vuxen godkänna att skicka (${grp==='family'?'❤️ familj':'👯 kompis'}) till ${esc(fd.name||fc)}.`;
+ }catch(e){friendMsg='Kunde inte kolla koden just nu.';}
+ render();
+};
+
+window.approveOutgoingFriendAdmin=async function(fCode){
+ const childCode=C().getActiveChildCode(),fc=C().cleanCode(fCode),store=C().initDb(),stObj=C().getEffectiveChildState();
+ if(!childCode||!fc||!store||!stObj)return;
+ const item=(stObj.outgoingApprovals||[]).find(f=>f.code===fc),grp=(item&&item.group)==='family'?'family':'friend',fName=(item&&item.name)||fc;
+ await window.queueParentAdminAction({type:'approve_outgoing_friend',friendCode:fc,friendName:fName,group:grp});
+ try{
+  const snap=await store.collection('profiles').doc(fc).get();
+  if(snap.exists){
+   const fd=snap.data()||{},inbox=Array.isArray(fd.inboxRequests)?fd.inboxRequests.slice(-19):[],docData=C().getChildDocData();
+   inbox.push({id:'req_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),type:'friend_req',fromCode:childCode,fromName:(docData&&docData.name)||C().getDisplayName(),group:grp,at:Date.now()});
+   await store.collection('profiles').doc(fc).set({inboxRequests:inbox},{merge:true});
+  }
+ }catch(e){}
+ pNotify(`✅ Godkände och skickade förfrågan till ${fName}!`);
+};
+
+window.rejectOutgoingFriendAdmin=async function(fCode){
+ await window.queueParentAdminAction({type:'reject_outgoing_friend',friendCode:C().cleanCode(fCode)});
+ pNotify('Tog bort förfrågan.');
+};
+
+window.pAdminDirectAddFriend=async function(){
+ const fc=C().cleanCode((($('#pa_fc')||{}).value||'')),grp=(($('#pa_fg')||{}).value||'friend')==='family'?'family':'friend';
+ const childCode=C().getActiveChildCode(),store=C().initDb();
+ if(!childCode||!store)return;
+ if(!fc||fc.length<4){pNotify('Skriv en giltig profilkod (minst 4 tecken).');return;}
+ if(fc===childCode){pNotify('Det där är barnets egen kod.');return;}
+ pNotify('Kopplar profil...');
+ try{
+  const snap=await store.collection('profiles').doc(fc).get();
+  if(!snap.exists||snap.data().role==='parent'){pNotify('Hittade ingen barnprofil med koden ”'+fc+'”.');return;}
+  const fd=snap.data()||{},fName=fd.name||fc;
+  await window.queueParentAdminAction({type:'direct_add_friend',friendCode:fc,friendName:fName,group:grp});
+  const inbox=Array.isArray(fd.inboxRequests)?fd.inboxRequests.slice(-19):[],docData=C().getChildDocData();
+  inbox.push({id:'req_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),type:'friend_req',fromCode:childCode,fromName:(docData&&docData.name)||C().getDisplayName(),group:grp,at:Date.now()});
+  await store.collection('profiles').doc(fc).set({inboxRequests:inbox},{merge:true});
+  if(typeof burst==='function')burst();
+  pNotify(`✅ Lade till ${fName} (${grp==='family'?'❤️ Familj':'👯 Kompis'}) och skickade koppling till deras profil!`);
+ }catch(e){pNotify('Kunde inte lägga till just nu.');}
+};
+
+window.sendFriendCheer=async function(fCode,fName,txt){
+ const myCode=C().getCode(),fc=C().cleanCode(fCode),store=C().initDb();if(!myCode||!fc||!store)return;
+ try{
+  const snap=await store.collection('profiles').doc(fc).get();if(!snap.exists)return;
+  const fd=snap.data()||{},inbox=Array.isArray(fd.inboxRequests)?fd.inboxRequests.slice(-19):[];
+  inbox.push({id:'chr_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),type:'cheer',fromCode:myCode,fromName:C().getDisplayName(),text:txt,at:Date.now()});
+  await store.collection('profiles').doc(fc).set({inboxRequests:inbox},{merge:true});
+  friendMsg=`💌 Skickade ”${txt}” till ${fName||fc}!`;if(typeof beep==='function')beep(1);
+ }catch(e){friendMsg='Kunde inte skicka hejarop.';}
+ render();
+};
+
+window.approveFriendAdmin=async function(fCode,fName,group){
+ const childCode=C().getActiveChildCode(),fc=C().cleanCode(fCode),grp=group==='family'?'family':'friend',store=C().initDb();
+ if(!childCode||!fc||!store)return;
+ await window.queueParentAdminAction({type:'approve_friend',friendCode:fc,friendName:fName||fc,group:grp});
+ try{
+  const snap=await store.collection('profiles').doc(fc).get();
+  if(snap.exists){
+   const fd=snap.data()||{},inbox=Array.isArray(fd.inboxRequests)?fd.inboxRequests.slice(-19):[],docData=C().getChildDocData();
+   inbox.push({id:'acc_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),type:'friend_acc',fromCode:childCode,fromName:(docData&&docData.name)||C().getDisplayName(),group:grp,at:Date.now()});
+   await store.collection('profiles').doc(fc).set({inboxRequests:inbox},{merge:true});
+  }
+ }catch(e){}
+ if(typeof burst==='function')burst();
+ pNotify(`✅ Godkände ${fName||fc} som ${grp==='family'?'familj':'vän'}!`);
+};
+
+window.rejectFriendAdmin=async function(fCode){await window.queueParentAdminAction({type:'reject_friend',friendCode:C().cleanCode(fCode)});pNotify('Tog bort vänförfrågan.');};
+window.toggleFriendGroupAdmin=async function(fCode){await window.queueParentAdminAction({type:'toggle_friend_group',friendCode:C().cleanCode(fCode)});pNotify('Uppdaterade etiketten (Familj / Kompis).');};
+window.removeFriendAdmin=async function(fCode){await window.queueParentAdminAction({type:'remove_friend',friendCode:C().cleanCode(fCode)});pNotify('Tog bort från listan.');};
+window.toggleLeaderboardOpt=async function(hide){await window.queueParentAdminAction({type:'toggle_lb',hide:!!hide});pNotify(hide?'🙈 Dold från globala topplistan.':'🌍 Synlig i globala topplistan!');};
+
+/* --- KOPPLA HOOKS TILL SYNC.JS --- */
+window.CSYNC_HOOKS=window.CSYNC_HOOKS||{};
+window.CSYNC_HOOKS.onListenStart=function(code){
+ listenLeaderboard();
+ if(C().getRole()==='child')listenChatRoom(code+'_chat','💬 Familjechat',code);
+};
+window.CSYNC_HOOKS.onChildForParent=function(childCode,docData){
+ const nm=(docData&&docData.name)||childCode;
+ listenChatRoom(childCode+'_chat',`💬 Chat med ${nm}`,childCode);
+ const eff=C().getEffectiveChildState();
+ if(eff&&!eff.hideLeaderboard&&!lbEntries[childCode])updateLeaderboardEntry(childCode,nm,eff);
+};
+window.CSYNC_HOOKS.onChildSnapshot=function(code){
+ if(typeof S!=='undefined'&&!S.hideLeaderboard&&!lbEntries[code])updateLeaderboardEntry(code,C().getDisplayName(),S);
+};
+window.CSYNC_HOOKS.onChildPush=updateLeaderboardEntry;
+window.CSYNC_HOOKS.onSendCheer=(target,text)=>sendChatMessage(text,target+'_chat');
+window.CSYNC_HOOKS.hasUnreadChat=function(){
+ const last=chatMsgs[chatMsgs.length-1],code=C().getCode(),seenId=localStorage.getItem(C().CHAT_SEEN_KEY)||'';
+ return !!(last&&last.fromCode!==code&&last.id!==seenId);
+};
+const _oldDisc=window.CSYNC_HOOKS.onDisconnect;
+window.CSYNC_HOOKS.onDisconnect=function(){if(unsubChat){unsubChat();unsubChat=null;}chatMsgs=[];if(_oldDisc)_oldDisc();};
+
+/* --- VYER: CHAT, VÄNNER & TOPPLISTA --- */
+if(typeof CUSTOM_VIEWS!=='undefined'){
+ CUSTOM_VIEWS['chat']={
+  render(){
+   const myCode=C().getCode();
+   if(!myCode)return`<div class="nav"><button onclick="home()">← Tillbaka</button></div><div class="card" style="text-align:center"><h2>💬 Chat</h2><p class="small">Koppla en molnprofil på startsidan först för att kunna chatta.</p><button class="big" onclick="go('sync')">☁️ Koppla molnsynk</button></div>`;
+   if(chatMsgs.length)localStorage.setItem(C().CHAT_SEEN_KEY,chatMsgs[chatMsgs.length-1].id);
+   const quickChips=C().getRole()==='parent'?['Heja dig! 🌟','Kram! ❤️','Så stolt över dig! 🎉','Hur går det med läxan? 📚']:['Tack! 💖','Kram! 🤗','Kolla mina stjärnor! ⭐','Jag är klar! 🎉','Heja dig! 🌟'];
+   const bubbles=chatMsgs.length?chatMsgs.map(m=>{
+    const mine=m.fromCode===myCode,tm=m.at?new Date(m.at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'';
+    return`<div style="display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};margin:8px 0">
+     <div style="font-size:12px;opacity:.75;margin:0 6px 2px">${esc(mine?'Du':(m.fromName||m.fromCode))} ${tm}</div>
+     <div style="max-width:82%;padding:10px 14px;border-radius:18px;font-size:18px;line-height:1.35;background:${mine?'var(--acc)':'var(--soft)'};color:${mine?'#fff':'var(--ink)'};box-shadow:0 2px 6px rgba(0,0,0,.08)">
+      ${esc(m.text)}${!mine&&typeof say==='function'?`<button style="margin-left:8px;padding:2px 8px;min-height:28px;font-size:13px;border-radius:10px;background:var(--card)" onclick="say('${esc(m.text).replace(/'/g,"\\'")}')">🔊</button>`:''}
+     </div></div>`;
+   }).join(''):'<p class="small" style="text-align:center;padding:18px 0">Inga meddelanden ännu – skicka första hälsningen nedan! 💌</p>';
+
+   return`<div class="nav"><button onclick="home()">← Tillbaka</button></div>
+   <div class="card">
+    <h2 style="text-align:center;margin:2px 0 8px">${esc(chatTitle||'💬 Chat')}</h2>
+    <div id="chat-scroll" style="max-height:300px;overflow-y:auto;padding:4px 2px">${bubbles}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px">${quickChips.map(t=>`<button style="background:var(--sun);color:#4a3600;font-size:14px;font-weight:600;padding:6px 10px;min-height:36px;border-radius:999px" onclick="sendQuickChat('${esc(t)}')">${esc(t)}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:6px"><input id="chat-inp" placeholder="Skriv ett meddelande..." maxlength="200" onkeydown="if(event.key==='Enter')sendChatFromInput()" style="margin:0"><button class="big" style="padding:10px 16px;min-width:84px" onclick="sendChatFromInput()">Skicka</button></div>
+   </div>`;
+  },
+  init(){const box=document.getElementById('chat-scroll');if(box)box.scrollTop=box.scrollHeight;}
+ };
+
+ CUSTOM_VIEWS['friends']={
+  render(){
+   const myCode=C().getCode();
+   if(!myCode)return`<div class="nav"><button onclick="home()">← Tillbaka</button></div><div class="card" style="text-align:center"><h2>👯 Vänner &amp; Familj</h2><p class="small">Koppla din molnprofil först för att lägga till vänner.</p><button class="big" onclick="go('sync')">☁️ Koppla molnsynk</button></div>`;
+   const friends=(typeof S!=='undefined'&&Array.isArray(S.friends))?S.friends:[];
+   const outApprovals=(typeof S!=='undefined'&&Array.isArray(S.outgoingApprovals))?S.outgoingApprovals:[];
+   const pending=(typeof S!=='undefined'&&Array.isArray(S.pendingFriends))?S.pendingFriends:[];
+   const outgoing=(typeof S!=='undefined'&&Array.isArray(S.outgoingFriends))?S.outgoingFriends:[];
+   const familyList=friends.filter(f=>f.group==='family'),compList=friends.filter(f=>f.group!=='family');
+
+   const renderPerson=f=>{
+    const info=lbEntries[f.code]||{},fLabel=esc(info.name||f.name||f.code).replace(/'/g,''),isFam=f.group==='family';
+    const cheers=isFam?['Ses snart! ❤️','Ska vi köra en utmaning? 🏆','Heja dig! 🌟']:['Heja dig! 🌟','Snygg outfit! 👗','Grymt jobbat! 🔥'];
+    return`<div style="background:var(--soft);border-radius:18px;padding:10px;margin:8px 0;border:${isFam?'2px solid var(--pink)':'1px solid transparent'}">
+     <div style="display:flex;align-items:center;gap:10px">
+      <div>${C().miniAvSvg(info.av,info.worn,52)}</div>
+      <div style="flex:1"><b>${esc(info.name||f.name||f.code)}</b> <span style="font-size:12px;background:var(--card);padding:2px 8px;border-radius:999px">${isFam?'❤️ Familj':'👯 Kompis'}</span><div class="small">⭐ ${info.stars||0} &nbsp; 🗓️ Veckan: +${info.weekStars||0} ⭐</div></div>
+      <button class="big" style="padding:8px 12px;min-height:42px;font-size:16px" onclick="openFriendChat('${esc(f.code)}','${fLabel}')">💬 Chatta</button>
+     </div>
+     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${cheers.map(ch=>`<button style="background:var(--card);font-size:13px;padding:5px 9px;min-height:32px;border-radius:999px" onclick="sendFriendCheer('${esc(f.code)}','${fLabel}','${ch}')">${ch}</button>`).join('')}</div>
+    </div>`;
+   };
+
+   return`<div class="nav"><button onclick="home()">← Tillbaka</button></div>
+   <div class="card" style="text-align:center">
+    <h2 style="margin:2px 0">👯 Vänner &amp; Familj</h2>
+    <p class="small">Din profilkod är <b>${esc(myCode)}</b>. Välj familj eller kompis och skicka en förfrågan (en vuxen måste godkänna)!</p>
+    <div class="row" style="margin:8px 0 6px">
+     <button style="${friendReqGroup==='family'?'background:var(--pink);color:#fff':''};padding:7px;min-height:38px;font-size:15px" onclick="setFriendReqGroup('family')">❤️ Familj</button>
+     <button style="${friendReqGroup==='friend'?'background:var(--acc);color:#fff':''};padding:7px;min-height:38px;font-size:15px" onclick="setFriendReqGroup('friend')">👯 Kompis</button>
+    </div>
+    <div style="display:flex;gap:8px"><input id="fr-inp" placeholder="Skriv profilkoden här" autocapitalize="none" autocorrect="off" style="margin:0"><button class="big" style="padding:10px 14px;min-width:110px" onclick="sendFriendRequest(document.getElementById('fr-inp').value)">➕ Lägg till</button></div>
+    ${friendMsg?`<p class="small" style="font-weight:600;color:var(--acc);margin:8px 0 0">${friendMsg}</p>`:''}
+   </div>
+   ${(outApprovals.length||pending.length)?`<div class="card" style="border:2px dashed var(--pink)"><h2>🔒 Väntar på din vuxen</h2>
+    ${outApprovals.map(f=>`<div class="item"><span>Du vill lägga till <b>${esc(f.name||f.code)}</b> (${f.group==='family'?'❤️ Familj':'👯 Kompis'})</span><span class="small">Fråga en vuxen</span></div>`).join('')}
+    ${pending.map(f=>`<div class="item"><span><b>${esc(f.name||f.code)}</b> vill bli ${f.group==='family'?'❤️ familj':'👯 vän'}!</span><span class="small">Fråga en vuxen</span></div>`).join('')}
+   </div>`:''}
+   ${outgoing.length?`<div class="card"><h2>📨 Skickade förfrågningar</h2>${outgoing.map(f=>`<div class="item"><span><b>${esc(f.name||f.code)}</b> (${f.group==='family'?'❤️ Familj':'👯 Kompis'})</span><span class="small">Väntar på deras vuxen...</span></div>`).join('')}</div>`:''}
+   ${familyList.length?`<div class="card"><h2>❤️ Familj (${familyList.length})</h2>${familyList.map(renderPerson).join('')}</div>`:''}
+   <div class="card"><h2>👯 Kompisar (${compList.length})</h2>${compList.length?compList.map(renderPerson).join(''):'<p class="small">Inga kompisar tillagda ännu. Skriv in en profilkod ovan!</p>'}</div>`;
+  }
+ };
+
+ CUSTOM_VIEWS['leaderboard']={
+  render(){
+   const myCode=C().getActiveChildCode()||C().getCode();
+   const friendCodes=new Set(((typeof S!=='undefined'&&Array.isArray(S.friends))?S.friends:[]).map(f=>f.code));
+   friendCodes.add(myCode);
+   let list=Object.values(lbEntries||{}).filter(x=>x&&x.code);
+   if(lbScope==='friends')list=list.filter(x=>friendCodes.has(x.code));
+   const sortKey=lbCat==='week'?'weekStars':lbCat==='games'?'gamesTotal':'stars';
+   list.sort((a,b)=>(b[sortKey]||0)-(a[sortKey]||0));
+
+   const rows=list.slice(0,20).map((e,idx)=>{
+    const medal=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`${idx+1}.`,isMe=e.code===myCode;
+    const val=lbCat==='week'?`+${e.weekStars||0} ⭐`:lbCat==='games'?`${e.gamesTotal||0} p`:`${e.stars||0} ⭐`;
+    return`<div class="item" style="background:${isMe?'rgba(255,209,102,.32)':'var(--soft)'};padding:8px 10px;border-radius:16px;border:${isMe?'2px solid #f59e0b':'1px solid transparent'}">
+     <div style="font-size:20px;font-weight:600;min-width:30px;text-align:center">${medal}</div>
+     <div>${C().miniAvSvg(e.av,e.worn,44)}</div>
+     <span style="flex:1"><b>${esc(e.name||e.code)}</b>${isMe?' <span class="small">(Du)</span>':''}<div class="small">⭐ ${e.stars||0} totalt</div></span>
+     <div style="font-weight:600;font-size:18px;color:var(--acc)">${val}</div>
+    </div>`;
+   }).join('');
+
+   return`<div class="nav"><button onclick="home()">← Tillbaka</button></div>
+   <div class="card" style="text-align:center">
+    <h2 style="margin:2px 0 8px">🏆 Topplistan</h2>
+    <div class="row" style="margin-bottom:8px">
+     <button style="${lbScope==='global'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="setLbScope('global')">🌍 Hela skolan</button>
+     <button style="${lbScope==='friends'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="setLbScope('friends')">👯 Vänner &amp; Familj</button>
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:10px">
+     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='stars'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('stars')">⭐ Stjärnor</button>
+     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='week'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('week')">🗓️ Veckan</button>
+     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='games'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('games')">🎮 Spelpoäng</button>
+    </div>
+    ${rows||'<p class="small">Inga spelare i den här listan ännu. Spela och samla stjärnor så dyker ni upp!</p>'}
+   </div>`;
+  }
+ };
+}
+})();
