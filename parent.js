@@ -1,0 +1,249 @@
+(function(){
+let pAdminTab='home',pMsg='';
+const C=()=>window.CSYNC||{};
+const esc=s=>C().safeEsc?C().safeEsc(s):String(s||'');
+
+window.setParentMsg=function(msg){
+ pMsg=msg||'';
+ if(typeof render==='function')render();
+};
+
+window.toggleParentTab=function(){
+ pAdminTab=pAdminTab==='admin'?'home':'admin';
+ if(typeof render==='function')render();
+};
+
+window.setParentTab=function(t){
+ pAdminTab=pAdminTab===t?'home':t;
+ if(typeof render==='function')render();
+};
+
+window.queueParentAdminAction=async function(act){
+ const target=C().getActiveChildCode(),store=C().initDb();
+ if(!target||!store)return false;
+ const fullAct={...act,id:'adm_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),by:C().getDisplayName(),at:Date.now()};
+ if(C().getRole()==='child'&&typeof S!=='undefined'){
+  C().applyAdminActionToObj(S,fullAct);
+  if(typeof save==='function')save();
+  await C().pushNow(target);
+  return true;
+ }
+ const childDoc=C().getChildDocData();
+ const list=Array.isArray(childDoc&&childDoc.adminInbox)?childDoc.adminInbox.slice(-29):[];
+ list.push(fullAct);
+ if(childDoc)childDoc.adminInbox=list;
+ try{await store.collection('profiles').doc(target).set({adminInbox:list},{merge:true});return true;}catch(e){return false;}
+};
+
+window.sendParentQuickCmd=async function(type,text,msg){
+ const ok=typeof window.sendRemoteCmd==='function'?await window.sendRemoteCmd(type,text):false;
+ pMsg=ok?msg:'⚠️ Kunde inte skicka just nu.';
+ if(typeof render==='function')render();
+};
+
+window.pAdminGrant=async function(){
+ const st=parseInt(($('#pa_s')||{}).value)||0,kp=parseInt(($('#pa_k')||{}).value)||0;
+ if(!(st>0)&&!(kp>0)){pMsg='Fyll i antal stjärnor eller karameller.';render();return;}
+ await window.queueParentAdminAction({type:'grant',stars:st,kp});
+ pMsg=`🎉 Skickade +${st} ⭐ och +${kp} 🍬!`;render();
+};
+
+window.pAdminAddQ=async function(){
+ const s=($('#pa_sub')||{}).value||'Läxa';
+ const q=(($('#pa_q')||{}).value||'').trim(),a=(($('#pa_a')||{}).value||'').trim();
+ if(!q||!a)return;
+ await window.queueParentAdminAction({type:'add_custom',items:[{s,q:`${s}: ${q}`,a,t:1}]});
+ pMsg=`✅ Lade till läxfrågan ”${q}”!`;render();
+};
+
+window.pAdminAddMiss=async function(idx){
+ const stObj=C().getEffectiveChildState();
+ const missObj=(stObj&&stObj.stats&&stObj.stats.miss)?stObj.stats.miss:{};
+ const m=Object.values(missObj).filter(x=>x&&x.q&&x.a).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5)[idx];
+ if(!m)return;
+ const item={s:m.s||'Läxa',q:m.q,a:m.a};
+ if(Array.isArray(m.o)&&m.o.length>=2)item.o=[...m.o];else item.t=1;
+ if(m.how)item.how=m.how;if(m.v)item.v=m.v;
+ await window.queueParentAdminAction({type:'add_custom',items:[item]});
+ pMsg=`✅ Lade in ”${m.q}” i läxorna!`;render();
+};
+
+window.pAdminAddGift=async function(){
+ const title=(($('#pa_gt')||{}).value||'').trim()||'En hemlig överraskning!';
+ const date=(($('#pa_gd')||{}).value||'').trim()||C().curDate();
+ const stars=parseInt(($('#pa_gs')||{}).value)||0,kp=parseInt(($('#pa_gk')||{}).value)||0;
+ if(!(stars>0)&&!(kp>0)){pMsg='Fyll i stjärnor eller karameller i paketet.';render();return;}
+ await window.queueParentAdminAction({type:'add_gift',gift:{id:'g'+Date.now(),title,date,stars,kp,opened:false}});
+ pMsg=`🎁 Paketet ”${title}” är skickat till ${date}!`;render();
+};
+
+window.pAdminAddRw=async function(){
+ const n=(($('#pa_rn')||{}).value||'').trim();
+ const c=parseInt(($('#pa_rc')||{}).value)||0,stars=parseInt(($('#pa_rs')||{}).value)||0;
+ if(!n)return;
+ const item={n,c};if(stars>0)item.stars=stars;if(c===0)item.lock=1;
+ await window.queueParentAdminAction({type:'add_rw',item});
+ pMsg=`🎯 Lade till ”${n}” i kiosken!`;render();
+};
+
+window.pAdminDelGift=async function(idx){
+ const stObj=C().getEffectiveChildState(),g=(stObj&&Array.isArray(stObj.gifts))?stObj.gifts[idx]:null;
+ if(!g)return;
+ const ok=await window.queueParentAdminAction({type:'del_gift',giftId:g.id});
+ pMsg=ok?'🗑️ Tog bort paketet.':'⚠️ Något gick fel.';render();
+};
+
+window.pAdminDelCustom=async function(idx){
+ const stObj=C().getEffectiveChildState(),c=(stObj&&Array.isArray(stObj.custom))?stObj.custom[idx]:null;
+ if(!c)return;
+ const ok=await window.queueParentAdminAction({type:'del_custom',q:c.q,a:c.a});
+ pMsg=ok?'🗑️ Tog bort läxfrågan.':'⚠️ Något gick fel.';render();
+};
+
+window.pAdminGrantRw=async function(idx){
+ const stObj=C().getEffectiveChildState(),r=(stObj&&Array.isArray(stObj.rw))?stObj.rw[idx]:null;
+ if(!r)return;
+ const ok=await window.queueParentAdminAction({type:'grant_rw',name:r.n});
+ pMsg=ok?'🎉 Delade ut belöningen!':'⚠️ Något gick fel.';
+ if(ok){if(typeof burst==='function')burst();if(typeof fanfare==='function')fanfare(1);}
+ render();
+};
+
+window.pAdminDelRw=async function(idx){
+ const stObj=C().getEffectiveChildState(),r=(stObj&&Array.isArray(stObj.rw))?stObj.rw[idx]:null;
+ if(!r)return;
+ const ok=await window.queueParentAdminAction({type:'del_rw',name:r.n});
+ pMsg=ok?'🗑️ Tog bort belöningen.':'⚠️ Något gick fel.';render();
+};
+
+window.parentSocialCard=function(){
+ const stObj=C().getEffectiveChildState();if(!stObj)return'';
+ const outApprovals=Array.isArray(stObj.outgoingApprovals)?stObj.outgoingApprovals:[];
+ const pending=Array.isArray(stObj.pendingFriends)?stObj.pendingFriends:[];
+ const friends=Array.isArray(stObj.friends)?stObj.friends:[];
+ const hidden=!!stObj.hideLeaderboard,totWait=outApprovals.length+pending.length;
+
+ return`<div class="card">
+  <h2>👯 Vänner &amp; Familj (Föräldrakontroll)</h2>
+  ${totWait?`<div style="background:rgba(239,111,154,.16);border:2px solid var(--pink);border-radius:16px;padding:10px;margin:6px 0">
+   <b>🔔 Väntar på ditt godkännande (${totWait}):</b>
+   ${outApprovals.map(f=>`<div class="item" style="margin:6px 0"><span>📤 Vill skicka till <b>${esc(f.name||f.code)}</b> <span class="small">(${f.group==='family'?'❤️ Familj':'👯 Kompis'} • ${esc(f.code)})</span></span><button style="background:var(--ok);color:#fff;font-weight:600;padding:8px 12px" onclick="approveOutgoingFriendAdmin('${esc(f.code)}')">✅ Skicka</button><button style="background:var(--soft);padding:8px 10px" onclick="rejectOutgoingFriendAdmin('${esc(f.code)}')">✕</button></div>`).join('')}
+   ${pending.map(f=>`<div class="item" style="margin:6px 0"><span>📥 Förfrågan från <b>${esc(f.name||f.code)}</b> <span class="small">(${f.group==='family'?'❤️ Familj':'👯 Kompis'} • ${esc(f.code)})</span></span><button style="background:var(--ok);color:#fff;font-weight:600;padding:8px 12px" onclick="approveFriendAdmin('${esc(f.code)}','${esc(f.name||f.code).replace(/'/g,'')}','${f.group==='family'?'family':'friend'}')">✅ Godkänn</button><button style="background:var(--soft);padding:8px 10px" onclick="rejectFriendAdmin('${esc(f.code)}')">✕</button></div>`).join('')}
+  </div>`:'<p class="small">Inga väntande vän- eller familjeförfrågningar just nu.</p>'}
+  <div style="background:var(--soft);border-radius:16px;padding:10px;margin:8px 0">
+   <b>➕ Lägg till familj eller kompis direkt</b>
+   <div class="row" style="margin-top:4px">
+    <input id="pa_fc" placeholder="Barnets profilkod" autocapitalize="none" autocorrect="off" style="margin:0;flex:2">
+    <select id="pa_fg" style="margin:0;flex:1"><option value="family">❤️ Familj</option><option value="friend">👯 Kompis</option></select>
+   </div>
+   <button class="big" style="width:100%;margin-top:6px" onclick="pAdminDirectAddFriend()">➕ Lägg till i listan</button>
+  </div>
+  ${friends.length?`<div style="margin-top:8px"><b>Godkända vänner &amp; familj (${friends.length}):</b>${friends.map(f=>`<div class="item"><span>${f.group==='family'?'❤️':'👯'} <b>${esc(f.name||f.code)}</b> <span class="small">(${esc(f.code)})</span></span><button style="background:var(--soft);font-size:13px;padding:6px 10px;min-height:36px" onclick="toggleFriendGroupAdmin('${esc(f.code)}')">${f.group==='family'?'❤️ Familj':'👯 Kompis'}</button><button onclick="removeFriendAdmin('${esc(f.code)}')" aria-label="Ta bort">✕</button></div>`).join('')}</div>`:''}
+  <div class="item" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--acc)">
+   <span><b>🌍 Global topplista</b><div class="small">${hidden?'Dold just nu (bara smeknamn & avatar visas när den är på)':'Visar smeknamn, avatar & poäng i topplistan'}</div></span>
+   <button style="background:var(--soft);font-weight:600" onclick="toggleLeaderboardOpt(${!hidden})">${hidden?'👁️ Visa':'🙈 Dölj'}</button>
+  </div>
+  ${pMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:6px 0 0">${esc(pMsg)}</p>`:''}
+ </div>`;
+};
+
+function renderParentDashboard(){
+ const stObj=C().getEffectiveChildState(),childCode=C().getActiveChildCode(),childDoc=C().getChildDocData();
+ const childName=(childDoc&&childDoc.name)||childCode||'Barn';
+ const unreadChat=!!(window.CSYNC_HOOKS&&window.CSYNC_HOOKS.hasUnreadChat&&window.CSYNC_HOOKS.hasUnreadChat());
+ const waitCount=stObj?((Array.isArray(stObj.pendingFriends)?stObj.pendingFriends.length:0)+(Array.isArray(stObj.outgoingApprovals)?stObj.outgoingApprovals.length:0)):0;
+
+ if(!stObj){
+  return`<div class="card" style="text-align:center"><h2>👨‍👩‍👧 Föräldraläge (${esc(C().getDisplayName())})</h2><p class="small">Väntar på kontakt med barnprofilen <b>${esc(childCode)}</b>...</p><button class="big" style="width:100%" onclick="forcePullSync()">🔄 Hämta barnprofilen nu</button></div>`;
+ }
+
+ const tDate=C().curDate();
+ const dayCnt=(stObj.day&&stObj.day.d===tDate&&Array.isArray(stObj.day.done))?stObj.day.done.length:0;
+ const totDays=stObj.stats&&stObj.stats.days?Object.values(stObj.stats.days):[];
+ const totQ=totDays.reduce((a,x)=>a+(x.q||0),0),totOk=totDays.reduce((a,x)=>a+(x.ok||0),0),acc=totQ?Math.round(totOk/totQ*100):0;
+ const giftsList=Array.isArray(stObj.gifts)?stObj.gifts:[];
+ const missObj=(stObj.stats&&stObj.stats.miss&&typeof stObj.stats.miss==='object')?stObj.stats.miss:{};
+ const hardest=Object.values(missObj).filter(x=>x&&x.q&&x.a).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5);
+
+ return`<div class="card" style="text-align:center">
+  <div style="display:flex;align-items:center;gap:12px;text-align:left">
+   <div style="background:var(--soft);border-radius:18px;padding:6px;border:2px solid var(--acc)">${C().miniAvSvg(stObj.av,stObj.worn,74)}</div>
+   <div style="flex:1">
+    <div class="small" style="font-weight:600;color:var(--acc)">👨‍👩‍👧 Föräldrakontroll • ${esc(C().getDisplayName())}</div>
+    <h2 style="margin:2px 0">${esc(childName)} <span class="small">(${esc(childCode)})</span></h2>
+    <div style="font-weight:600">⭐ ${stObj.stars||0} &nbsp; 🍬 ${stObj.kp||0} &nbsp; 🎯 Idag: ${Math.min(dayCnt,3)}/3</div>
+   </div>
+  </div>
+  <div class="grid" style="margin-top:12px">
+   <button class="big" style="background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="openFamilyChat()">💬 Chat${unreadChat?' (Nytt!)':''}</button>
+   <button class="big" onclick="go('leaderboard')">🏆 Topplista</button>
+   <button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00" onclick="toggleParentTab()">🛠️ Läxor &amp; Paket</button>
+   <button class="big" style="background:linear-gradient(180deg,#64748b 0%,#475569 100%);box-shadow:0 4px 0 #334155" onclick="setParentTab('social')">👯 Vänner${waitCount?` (${waitCount})`:''}</button>
+  </div>
+  <button style="width:100%;margin-top:8px;background:var(--soft);font-size:14px;min-height:38px" onclick="go('sync')">☁️ Profil &amp; Kod (${esc(C().getCode())})</button>
+ </div>
+ ${waitCount||pAdminTab==='social'?window.parentSocialCard():''}
+ <div class="card">
+  <h2>💌 Snabb-pepp &amp; Fjärrstyr iPaden</h2>
+  <div class="row" style="margin:6px 0">
+   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendParentQuickCmd('cheer','Heja dig! Du är superduktig! 🌟','💌 Skickade hälsning!')">🌟 Heja dig!</button>
+   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendParentQuickCmd('cheer','Kram! Fortsätt så! ❤️','💌 Skickade kram!')">❤️ Kram!</button>
+   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendParentQuickCmd('pause','Dags för en liten rörelsepaus! 🤸','🤸 Skickade paus!')">🤸 Paus</button>
+   <button style="background:var(--soft);font-size:15px;padding:8px" onclick="sendParentQuickCmd('sleep','Nu är det dags att runda av för idag. Bra jobbat! 🌙','🌙 Skickade godnatt!')">🌙 Runda av</button>
+  </div>
+  ${pMsg?`<p class="small" style="color:var(--ok);font-weight:600;margin:6px 0 0">${esc(pMsg)}</p>`:''}
+ </div>
+ <div class="card">
+  <h2>📊 ${esc(childName)}s översikt</h2>
+  <div class="kpi-grid">
+   <div class="kpi-box"><div class="kpi-val">${totQ} st</div><div class="kpi-lbl">Svarade frågor (30 d)</div></div>
+   <div class="kpi-box"><div class="kpi-val">${totQ?acc+'%':'–'}</div><div class="kpi-lbl">Träffsäkerhet</div></div>
+   <div class="kpi-box"><div class="kpi-val">+${C().calcWeekStars(stObj)} ⭐</div><div class="kpi-lbl">Veckans stjärnor</div></div>
+   <div class="kpi-box"><div class="kpi-val">${(stObj.custom||[]).length} st</div><div class="kpi-lbl">Aktiva läxfrågor</div></div>
+  </div>
+ </div>
+ ${pAdminTab==='admin'?`
+  <div class="card">
+   <h2>🎁 Schemalagda paket (${giftsList.length})</h2>
+   ${giftsList.length?giftsList.map((g,gIdx)=>{
+    const pts=[g.stars>0?`+${g.stars} ⭐`:'',g.kp>0?`+${g.kp} 🍬`:''].filter(Boolean);
+    const bt=pts.length?` (${pts.join(', ')})`:'';
+    const st=g.opened?`✅ Öppnad (${g.openedAt||g.date})`:tDate>=g.date?`🎁 Redo att öppnas nu!`:`⏳ Öppnas ${g.date}`;
+    return`<div class="item"><span><b>${esc(g.title)}</b>${bt?` <b style="color:var(--acc)">${bt}</b>`:''}<div class="small">${st}</div></span><button onclick="pAdminDelGift(${gIdx})" aria-label="Ta bort">✕</button></div>`;
+   }).join(''):'<p class="small">Inga schemalagda paket ännu.</p>'}
+   <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--acc)">
+    <b>➕ Schemalägg nytt paket</b>
+    <input id="pa_gt" placeholder="Hälsning, t.ex. God Jul önskar tomten! 🎅">
+    <div class="row"><input id="pa_gd" type="date" value="${tDate}"><input id="pa_gs" type="number" min="0" placeholder="⭐"><input id="pa_gk" type="number" min="0" placeholder="🍬"></div>
+    <button class="big" style="width:100%;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="pAdminAddGift()">🎁 Skicka paket</button>
+   </div>
+   <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--acc)">
+    <b>🎉 Ge stjärnor &amp; karameller direkt</b>
+    <div class="row"><input id="pa_s" type="number" min="0" placeholder="Stjärnor ⭐ (t.ex. 10)"><input id="pa_k" type="number" min="0" placeholder="Karameller 🍬 (t.ex. 3)"></div>
+    <button class="big" style="width:100%" onclick="pAdminGrant()">🎉 Ge bonus direkt</button>
+   </div>
+  </div>
+  ${hardest.length?`<div class="card"><h2>🎯 Svårast just nu för ${esc(childName)}</h2>${hardest.map((m,idx)=>`<div class="item"><span><b>${esc(m.q)}</b><div class="small">${esc(m.s||'Övning')} • Rätt: ${esc(m.a)} • Missad ${m.n}×</div></span><button style="background:var(--soft);font-weight:600;padding:8px 10px" onclick="pAdminAddMiss(${idx})">➕ Läxa</button></div>`).join('')}</div>`:''}
+  <div class="card">
+   <h2>📝 Läxor (${(stObj.custom||[]).length})</h2>
+   <select id="pa_sub">${['Matte','Svenska','Engelska','Franska','NO','SO','Teknik'].map(s=>`<option>${s}</option>`).join('')}</select>
+   <input id="pa_q" placeholder="Fråga, t.ex. Vad heter hund på franska?">
+   <input id="pa_a" placeholder="Rätt svar, t.ex. chien">
+   <button class="big" style="width:100%" onclick="pAdminAddQ()">➕ Lägg till i barnets läxor</button>
+   ${(stObj.custom||[]).length?`<div style="margin-top:8px">${stObj.custom.map((c,cIdx)=>`<div class="item"><span class="small">${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="pAdminDelCustom(${cIdx})">✕</button></div>`).join('')}</div>`:''}
+  </div>
+  <div class="card">
+   <h2>🍬 Kiosk &amp; Uppdrag (${(stObj.rw||[]).length})</h2>
+   <input id="pa_rn" placeholder="Uppdrag / belöning, t.ex. Läst ett kapitel">
+   <div class="row"><input id="pa_rc" type="number" min="0" placeholder="Kostar 🍬 (0 = vuxen)"><input id="pa_rs" type="number" min="0" placeholder="Ger ⭐"></div>
+   <button class="big" style="width:100%" onclick="pAdminAddRw()">Lägg till</button>
+   ${(stObj.rw||[]).map((r,rIdx)=>`<div class="item"><span><b>${esc(r.n)}</b> <span class="small">${r.lock||!(r.c>0)?'(vuxen)':`(${r.c} 🍬)`}</span></span>${r.lock||!(r.c>0)?`<button style="background:var(--ok);color:#fff;padding:6px 10px" onclick="pAdminGrantRw(${rIdx})">✅ Dela ut</button>`:''}<button onclick="pAdminDelRw(${rIdx})">✕</button></div>`).join('')}
+  </div>
+ `:`<button style="width:100%;background:var(--soft);font-weight:600" onclick="setParentTab('admin')">🛠️ Visa alla adminverktyg (Julklapp, Läxor &amp; Kiosk)</button>`}`;
+}
+
+window.CSYNC_HOOKS=window.CSYNC_HOOKS||{};
+window.CSYNC_HOOKS.renderParentHome=renderParentDashboard;
+const _oldDisc=window.CSYNC_HOOKS.onDisconnect;
+window.CSYNC_HOOKS.onDisconnect=function(){pAdminTab='home';pMsg='';if(_oldDisc)_oldDisc();};
+})();
