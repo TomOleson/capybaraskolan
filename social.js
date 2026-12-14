@@ -1,7 +1,7 @@
 (function(){
 let unsubChat=null,unsubLb=null;
 let chatRoomId='',chatMsgs=[],chatTitle='',chatTargetCode='';
-let lbEntries={},lbScope='global',lbCat='stars';
+let lbEntries={},lbScope='global',lbCat='stars',lbGame='all';
 let friendMsg='',friendReqGroup='friend';
 
 const C=()=>window.CSYNC||{};
@@ -9,9 +9,32 @@ const esc=s=>C().safeEsc?C().safeEsc(s):String(s||'');
 const isBusy=()=>C().isBusyView?C().isBusyView():false;
 const pNotify=msg=>{if(typeof window.setParentMsg==='function')window.setParentMsg(msg);else if(typeof render==='function')render();};
 
+function extractGameFields(stObj){
+ const s=stObj||{};
+ return{
+  catchHiFruit:s.catchHiFruit||0,
+  catchHiMath:s.catchHiMath||0,
+  snakeHi:s.snakeHi||0,
+  pirateHi:s.pirateHi||0,
+  runHi:s.runHi||0,
+  mazeLvl:s.mazeLvl||1
+ };
+}
+
 function updateLeaderboardEntry(code,name,stObj){
  const store=C().initDb();if(!store||!code||!stObj||stObj.hideLeaderboard)return;
- const entry={code,name:name||code,role:'child',av:stObj.av||'capy',worn:stObj.worn||{},stars:stObj.stars||0,weekStars:C().calcWeekStars(stObj),gamesTotal:C().calcGamesTotal(stObj),updatedAt:Date.now()};
+ const entry={
+  code,
+  name:name||code,
+  role:'child',
+  av:stObj.av||'capy',
+  worn:stObj.worn||{},
+  stars:stObj.stars||0,
+  weekStars:C().calcWeekStars(stObj),
+  gamesTotal:C().calcGamesTotal(stObj),
+  ...extractGameFields(stObj),
+  updatedAt:Date.now()
+ };
  store.collection('profiles').doc('_leaderboard').set({updatedAt:Date.now(),entries:{[code]:entry}},{merge:true}).catch(()=>{});
 }
 
@@ -28,6 +51,7 @@ window.updateParentLeaderboard=function(ps){
   stars:ps.stars||0,
   weekStars:C().calcWeekStars(ps),
   gamesTotal:C().calcGamesTotal(ps),
+  ...extractGameFields(ps),
   updatedAt:Date.now()
  };
  store.collection('profiles').doc('_leaderboard').set({updatedAt:Date.now(),entries:{[code]:entry}},{merge:true}).catch(()=>{});
@@ -44,14 +68,17 @@ function listenLeaderboard(){
   }
   lbEntries=merged;
   const cCode=C().getActiveChildCode(),stObj=C().getEffectiveChildState();
-  if(cCode&&stObj&&!stObj.hideLeaderboard&&!lbEntries[cCode]){
-   const docData=C().getChildDocData();
-   const cName=C().getRole()==='child'?C().getDisplayName():((docData&&docData.name)||cCode);
-   updateLeaderboardEntry(cCode,cName,stObj);
+  if(cCode&&stObj&&!stObj.hideLeaderboard){
+   const cur=lbEntries[cCode];
+   if(!cur||cur.snakeHi===undefined){
+    const docData=C().getChildDocData();
+    const cName=C().getRole()==='child'?C().getDisplayName():((docData&&docData.name)||cCode);
+    updateLeaderboardEntry(cCode,cName,stObj);
+   }
   }
   if(C().getRole()==='parent'&&typeof window.getParentPlayerStats==='function'){
    const myPCode=C().getCode(),ps=window.getParentPlayerStats();
-   if(myPCode&&ps&&!lbEntries[myPCode])window.updateParentLeaderboard(ps);
+   if(myPCode&&ps&&(!lbEntries[myPCode]||lbEntries[myPCode].snakeHi===undefined))window.updateParentLeaderboard(ps);
   }
   if(typeof view!=='undefined'&&(view==='leaderboard'||view==='friends')&&typeof render==='function')render();
  },()=>{});
@@ -109,6 +136,7 @@ window.openFriendChat=function(fCode,fName){
 
 window.setLbScope=s=>{lbScope=s;if(typeof render==='function')render();};
 window.setLbCat=c=>{lbCat=c;if(typeof render==='function')render();};
+window.setLbGame=g=>{lbGame=g;if(typeof render==='function')render();};
 window.setFriendReqGroup=g=>{friendReqGroup=g==='family'?'family':'friend';if(typeof render==='function')render();};
 
 /* --- VÄNNER & FAMILJ (DUBBELT FÖRÄLDRAGODKÄNNANDE) --- */
@@ -224,10 +252,10 @@ window.CSYNC_HOOKS.onChildForParent=function(childCode,docData){
  const nm=(docData&&docData.name)||childCode;
  listenChatRoom(childCode+'_chat',`💬 Chat med ${nm}`,childCode);
  const eff=C().getEffectiveChildState();
- if(eff&&!eff.hideLeaderboard&&!lbEntries[childCode])updateLeaderboardEntry(childCode,nm,eff);
+ if(eff&&!eff.hideLeaderboard&&(!lbEntries[childCode]||lbEntries[childCode].snakeHi===undefined))updateLeaderboardEntry(childCode,nm,eff);
 };
 window.CSYNC_HOOKS.onChildSnapshot=function(code){
- if(typeof S!=='undefined'&&!S.hideLeaderboard&&!lbEntries[code])updateLeaderboardEntry(code,C().getDisplayName(),S);
+ if(typeof S!=='undefined'&&!S.hideLeaderboard&&(!lbEntries[code]||lbEntries[code].snakeHi===undefined))updateLeaderboardEntry(code,C().getDisplayName(),S);
 };
 window.CSYNC_HOOKS.onChildPush=updateLeaderboardEntry;
 window.CSYNC_HOOKS.onSendCheer=(target,text)=>sendChatMessage(text,target+'_chat');
@@ -320,23 +348,65 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
    friendCodes.add(childCode);
    if(selfCode)friendCodes.add(selfCode);
 
-   let list=Object.values(lbEntries||{}).filter(x=>x&&x.code);
+   const mergedMap=Object.assign({},lbEntries||{});
+   if(childCode&&effChild&&!effChild.hideLeaderboard){
+    const docData=C().getChildDocData();
+    const cName=C().getRole()==='child'?C().getDisplayName():((docData&&docData.name)||childCode);
+    mergedMap[childCode]=Object.assign({
+     code:childCode,name:cName,role:'child',av:effChild.av||'capy',worn:effChild.worn||{},
+     stars:effChild.stars||0,weekStars:C().calcWeekStars(effChild),gamesTotal:C().calcGamesTotal(effChild)
+    },mergedMap[childCode]||{},extractGameFields(effChild));
+   }
+   if(C().getRole()==='parent'&&selfCode&&typeof window.getParentPlayerStats==='function'){
+    const ps=window.getParentPlayerStats();
+    mergedMap[selfCode]=Object.assign({
+     code:selfCode,name:C().getDisplayName(),role:'parent',linkedChild:childCode,
+     av:ps.av||'capy',worn:ps.worn||{},stars:ps.stars||0,weekStars:C().calcWeekStars(ps),gamesTotal:C().calcGamesTotal(ps)
+    },mergedMap[selfCode]||{},extractGameFields(ps));
+   }
+
+   let list=Object.values(mergedMap).filter(x=>x&&x.code);
    list.forEach(e=>{
     if(e.role==='parent'&&e.linkedChild===childCode)friendCodes.add(e.code);
    });
    if(lbScope==='friends')list=list.filter(x=>friendCodes.has(x.code));
-   const sortKey=lbCat==='week'?'weekStars':lbCat==='games'?'gamesTotal':'stars';
-   list.sort((a,b)=>(b[sortKey]||0)-(a[sortKey]||0));
+
+   const gameOpts=[
+    ['all','🎮 Totalt'],
+    ['catchHiFruit','🍊 Fruktregn'],
+    ['catchHiMath','🔢 Räknefångst'],
+    ['snakeHi','🐍 Snake'],
+    ['pirateHi','🏴‍☠️ Piratjakt'],
+    ['runHi','🏃 Capy Run'],
+    ['mazeLvl','🐹 Labyrint']
+   ];
+
+   const getVal=e=>{
+    if(lbCat==='stars')return e.stars||0;
+    if(lbCat==='week')return e.weekStars||0;
+    if(lbGame==='all')return e.gamesTotal||0;
+    return e[lbGame]||0;
+   };
+   const formatVal=e=>{
+    if(lbCat==='stars')return`${e.stars||0} ⭐`;
+    if(lbCat==='week')return`+${e.weekStars||0} ⭐`;
+    if(lbGame==='mazeLvl')return`Nivå ${e.mazeLvl||1}`;
+    return`${getVal(e)} p`;
+   };
+
+   if(lbCat==='games'&&lbGame!=='all'&&lbScope==='global'){
+    list=list.filter(e=>lbGame==='mazeLvl'?(e.mazeLvl||1)>1:getVal(e)>0);
+   }
+   list.sort((a,b)=>getVal(b)-getVal(a));
 
    const rows=list.slice(0,20).map((e,idx)=>{
     const medal=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`${idx+1}.`,isMe=e.code===selfCode;
-    const val=lbCat==='week'?`+${e.weekStars||0} ⭐`:lbCat==='games'?`${e.gamesTotal||0} p`:`${e.stars||0} ⭐`;
     const roleBadge=e.role==='parent'?' <span style="font-size:11px;background:var(--card);padding:2px 6px;border-radius:999px">👨‍👩‍👧 Förälder</span>':'';
     return`<div class="item" style="background:${isMe?'rgba(255,209,102,.32)':'var(--soft)'};padding:8px 10px;border-radius:16px;border:${isMe?'2px solid #f59e0b':'1px solid transparent'}">
      <div style="font-size:20px;font-weight:600;min-width:30px;text-align:center">${medal}</div>
      <div>${C().miniAvSvg(e.av,e.worn,44)}</div>
      <span style="flex:1"><b>${esc(e.name||e.code)}</b>${isMe?' <span class="small">(Du)</span>':''}${roleBadge}<div class="small">⭐ ${e.stars||0} totalt</div></span>
-     <div style="font-weight:600;font-size:18px;color:var(--acc)">${val}</div>
+     <div style="font-weight:600;font-size:18px;color:var(--acc)">${formatVal(e)}</div>
     </div>`;
    }).join('');
 
@@ -347,12 +417,15 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
      <button style="${lbScope==='global'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="setLbScope('global')">🌍 Hela skolan</button>
      <button style="${lbScope==='friends'?'background:var(--acc);color:#fff':''};padding:8px;min-height:40px;font-size:15px" onclick="setLbScope('friends')">👯 Vänner &amp; Familj</button>
     </div>
-    <div style="display:flex;gap:5px;margin-bottom:10px">
+    <div style="display:flex;gap:5px;margin-bottom:8px">
      <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='stars'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('stars')">⭐ Stjärnor</button>
      <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='week'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('week')">🗓️ Veckan</button>
-     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='games'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('games')">🎮 Spelpoäng</button>
+     <button style="flex:1;padding:6px 2px;min-height:38px;font-size:13px;font-weight:600;${lbCat==='games'?'background:var(--pink);color:#fff':'background:var(--soft)'}" onclick="setLbCat('games')">🎮 Spel</button>
     </div>
-    ${rows||'<p class="small">Inga spelare i den här listan ännu. Spela och samla stjärnor så dyker ni upp!</p>'}
+    ${lbCat==='games'?`<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:10px;padding:6px;background:var(--soft);border-radius:14px">
+     ${gameOpts.map(([gk,gl])=>`<button style="padding:5px 9px;min-height:32px;font-size:13px;font-weight:600;border-radius:999px;${lbGame===gk?'background:var(--acc);color:#fff':'background:var(--card)'}" onclick="setLbGame('${gk}')">${gl}</button>`).join('')}
+    </div>`:''}
+    ${rows||'<p class="small">Inga rekord i det här spelet ännu – bli först!</p>'}
    </div>`;
   }
  };
