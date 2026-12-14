@@ -1,5 +1,5 @@
 (function(){
-let pAdminTab='home',pMsg='';
+let pAdminTab='home',pMsg='',testModeActive=false,savedSandboxBackup='';
 const C=()=>window.CSYNC||{};
 const esc=s=>C().safeEsc?C().safeEsc(s):String(s||'');
 
@@ -17,6 +17,125 @@ window.setParentTab=function(t){
  pAdminTab=pAdminTab===t?'home':t;
  if(typeof render==='function')render();
 };
+
+function restoreSandbox(){
+ if(!testModeActive)return;
+ testModeActive=false;
+ if(savedSandboxBackup&&typeof S!=='undefined'){
+  try{
+   const orig=JSON.parse(savedSandboxBackup);
+   Object.keys(S).forEach(k=>{delete S[k]});
+   Object.assign(S,orig);
+   if(typeof save==='function')save();
+  }catch(e){}
+ }
+ savedSandboxBackup='';
+ const old=document.getElementById('parent-test-banner');
+ if(old)old.remove();
+}
+
+window.startParentTest=function(k){
+ if(typeof S==='undefined')return;
+ if(!testModeActive){
+  try{savedSandboxBackup=JSON.stringify(S);}catch(e){savedSandboxBackup='';}
+  testModeActive=true;
+ }
+ const childS=C().getEffectiveChildState();
+ if(childS){
+  S.av=childS.av||'capy';
+  S.worn=childS.worn?JSON.parse(JSON.stringify(childS.worn)):{};
+  S.scene=childS.scene||'winter';
+  S.custom=Array.isArray(childS.custom)?JSON.parse(JSON.stringify(childS.custom)):[];
+ }
+ S.stars=999;
+ S.kp=99;
+ S.day={d:C().curDate(),n:3,done:['matte','svenska','no'],b:1};
+ S.unlockedGames=['maze','catch','snake','pirate','run','paint'];
+ curCat=null;
+ if(k==='custom'||(typeof SUBJ!=='undefined'&&SUBJ.some(x=>x[0]===k))){
+  if(typeof start==='function')start(k);
+  return;
+ }
+ const meta=typeof itemMeta==='function'?itemMeta(k):null;
+ if(meta&&meta.fn){
+  if(meta.fn.startsWith('go(')&&typeof go==='function')go(k);
+  else if(meta.fn.startsWith('start(')&&typeof start==='function')start(k);
+  else new Function(meta.fn)();
+ }else if(typeof go==='function'){
+  go(k);
+ }
+};
+
+window.exitParentTest=function(stayOnView){
+ restoreSandbox();
+ if(!stayOnView){
+  pAdminTab='test';
+  if(typeof go==='function')go('home');
+ }
+};
+
+function syncTestBanner(){
+ const isHome=(typeof view==='undefined')||(view==='home');
+ if(isHome){
+  if(testModeActive)restoreSandbox();
+  return;
+ }
+ if(!testModeActive)return;
+ const app=document.getElementById('app');
+ if(!app)return;
+ let bar=document.getElementById('parent-test-banner');
+ if(!bar){
+  bar=document.createElement('div');
+  bar.id='parent-test-banner';
+  bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);color:#fff;padding:8px 12px;border-radius:16px;margin:6px 0;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(79,70,229,.25)';
+  bar.innerHTML=`<span>🧪 Testläge (påverkar inte barnets profil)</span><button style="background:#fff;color:#312e81;font-weight:600;padding:6px 10px;min-height:34px;font-size:13px;border-radius:12px" onclick="exitParentTest()">Avsluta test</button>`;
+  const topEl=app.querySelector('.top');
+  if(topEl&&topEl.nextSibling)app.insertBefore(bar,topEl.nextSibling);
+  else app.prepend(bar);
+ }
+}
+
+if(typeof MutationObserver!=='undefined'){
+ const attachTestObs=()=>{
+  const appEl=document.getElementById('app');
+  if(appEl)new MutationObserver(syncTestBanner).observe(appEl,{childList:true});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attachTestObs);
+ else attachTestObs();
+}
+
+function renderTestCatalog(stObj){
+ const customList=(stObj&&Array.isArray(stObj.custom))?stObj.custom:[];
+ const cats=typeof CATS!=='undefined'?CATS:[];
+ const used=new Set();
+ const sections=cats.map(c=>{
+  const items=(c.keys||[]).map(k=>{
+   used.add(k);
+   const m=typeof itemMeta==='function'?itemMeta(k):null;
+   return m?{k,t:m.t}:null;
+  }).filter(Boolean);
+  if(!items.length)return'';
+  return`<div style="margin-top:12px;text-align:left">
+   <div style="font-weight:600;font-size:16px;margin-bottom:6px;color:var(--acc)">${c.ico} ${esc(c.t)}</div>
+   <div class="grid">${items.map(it=>`<button class="big" style="padding:12px 8px;font-size:16px" onclick="startParentTest('${esc(it.k)}')">${esc(it.t)}</button>`).join('')}</div>
+  </div>`;
+ }).join('');
+
+ const extras=[];
+ if(typeof SUBJ!=='undefined')SUBJ.forEach(([k,t])=>{if(!used.has(k))extras.push({k,t});});
+ if(typeof GAMES!=='undefined')GAMES.forEach(g=>{if(!used.has(g.k))extras.push({k:g.k,t:g.t});});
+
+ return`<div class="card" style="text-align:center;border:2px solid #818cf8">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+   <h2 style="margin:0">🧪 Spela &amp; testa allt</h2>
+   <button style="background:var(--soft);padding:6px 12px;min-height:38px;font-size:14px;font-weight:600" onclick="setParentTab('home')">✕ Stäng</button>
+  </div>
+  <p class="small" style="margin:6px 0 8px">Testa alla övningar, läxor och spel utan dagsspärr. Ingenting sparas på barnets profil.</p>
+  ${customList.length?`<button class="big" style="width:100%;margin-bottom:6px;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="startParentTest('custom')">📝 Testa barnets läxor (${customList.length} frågor)</button>`:''}
+  ${sections}
+  ${extras.length?`<div style="margin-top:12px;text-align:left"><div style="font-weight:600;font-size:16px;margin-bottom:6px;color:var(--acc)">✨ Övrigt innehåll</div><div class="grid">${extras.map(it=>`<button class="big" style="padding:12px 8px;font-size:16px" onclick="startParentTest('${esc(it.k)}')">${esc(it.t)}</button>`).join('')}</div></div>`:''}
+ </div>`;
+}
 
 window.queueParentAdminAction=async function(act){
  const target=C().getActiveChildCode(),store=C().initDb();
@@ -180,8 +299,12 @@ function renderParentDashboard(){
    <button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00" onclick="toggleParentTab()">🛠️ Läxor &amp; Paket</button>
    <button class="big" style="background:linear-gradient(180deg,#64748b 0%,#475569 100%);box-shadow:0 4px 0 #334155" onclick="setParentTab('social')">👯 Vänner${waitCount?` (${waitCount})`:''}</button>
   </div>
-  <button style="width:100%;margin-top:8px;background:var(--soft);font-size:14px;min-height:38px" onclick="go('sync')">☁️ Profil &amp; Kod (${esc(C().getCode())})</button>
+  <div class="row" style="margin-top:8px">
+   <button style="background:linear-gradient(180deg,#818cf8 0%,#6366f1 100%);color:#fff;font-size:14px;font-weight:600;min-height:40px;box-shadow:0 3px 0 #4338ca" onclick="setParentTab('test')">🧪 Spela &amp; testa allt</button>
+   <button style="background:var(--soft);font-size:14px;min-height:40px" onclick="go('sync')">☁️ Profil &amp; Kod</button>
+  </div>
  </div>
+ ${pAdminTab==='test'?renderTestCatalog(stObj):''}
  ${waitCount||pAdminTab==='social'?window.parentSocialCard():''}
  <div class="card">
   <h2>💌 Snabb-pepp &amp; Fjärrstyr iPaden</h2>
@@ -245,5 +368,5 @@ function renderParentDashboard(){
 window.CSYNC_HOOKS=window.CSYNC_HOOKS||{};
 window.CSYNC_HOOKS.renderParentHome=renderParentDashboard;
 const _oldDisc=window.CSYNC_HOOKS.onDisconnect;
-window.CSYNC_HOOKS.onDisconnect=function(){pAdminTab='home';pMsg='';if(_oldDisc)_oldDisc();};
+window.CSYNC_HOOKS.onDisconnect=function(){restoreSandbox();pAdminTab='home';pMsg='';if(_oldDisc)_oldDisc();};
 })();
