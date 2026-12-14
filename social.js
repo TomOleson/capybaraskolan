@@ -12,7 +12,7 @@ const pNotify=msg=>{if(typeof window.setParentMsg==='function')window.setParentM
 function updateLeaderboardEntry(code,name,stObj){
  const store=C().initDb();if(!store||!code||!stObj||stObj.hideLeaderboard)return;
  const entry={code,name:name||code,role:'child',av:stObj.av||'capy',worn:stObj.worn||{},stars:stObj.stars||0,weekStars:C().calcWeekStars(stObj),gamesTotal:C().calcGamesTotal(stObj),updatedAt:Date.now()};
- store.collection('profiles').doc('_leaderboard').set({updatedAt:Date.now(),[`entries.${code}`]:entry},{merge:true}).catch(()=>{});
+ store.collection('profiles').doc('_leaderboard').set({updatedAt:Date.now(),entries:{[code]:entry}},{merge:true}).catch(()=>{});
 }
 
 window.updateParentLeaderboard=function(ps){
@@ -30,14 +30,19 @@ window.updateParentLeaderboard=function(ps){
   gamesTotal:C().calcGamesTotal(ps),
   updatedAt:Date.now()
  };
- store.collection('profiles').doc('_leaderboard').set({updatedAt:Date.now(),[`entries.${code}`]:entry},{merge:true}).catch(()=>{});
+ store.collection('profiles').doc('_leaderboard').set({updatedAt:Date.now(),entries:{[code]:entry}},{merge:true}).catch(()=>{});
 };
 
 function listenLeaderboard(){
  if(unsubLb)return;
  const store=C().initDb();if(!store)return;
  unsubLb=store.collection('profiles').doc('_leaderboard').onSnapshot(doc=>{
-  lbEntries=(doc.exists&&doc.data()&&typeof doc.data().entries==='object')?doc.data().entries:{};
+  const d=doc.exists?(doc.data()||{}):{};
+  const merged=(d.entries&&typeof d.entries==='object')?Object.assign({},d.entries):{};
+  for(const [k,v] of Object.entries(d)){
+   if(k.startsWith('entries.')&&v&&v.code&&!merged[v.code])merged[v.code]=v;
+  }
+  lbEntries=merged;
   const cCode=C().getActiveChildCode(),stObj=C().getEffectiveChildState();
   if(cCode&&stObj&&!stObj.hideLeaderboard&&!lbEntries[cCode]){
    const docData=C().getChildDocData();
