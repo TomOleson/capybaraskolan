@@ -16,7 +16,7 @@ let setupRole='child';
 let childDocData=null,childCodeActive='';
 let chatRoomId='',chatMsgs=[],chatTitle='',chatTargetCode='';
 let lbEntries={},lbScope='global',lbCat='stars';
-let friendMsg='',friendTab='friends';
+let friendMsg='';
 let pAdminTab='home',pMsg='';
 
 const CODE_KEY='capy_sync_code';
@@ -951,6 +951,20 @@ window.pAdminAddQ=async function(){
  pMsg=`✅ Lade till läxfrågan ”${q}”!`;
  render();
 };
+window.pAdminAddMiss=async function(idx){
+ const stObj=getEffectiveChildState();
+ const missObj=(stObj&&stObj.stats&&stObj.stats.miss)?stObj.stats.miss:{};
+ const hardest=Object.values(missObj).filter(x=>x&&x.q&&x.a).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5);
+ const m=hardest[idx];
+ if(!m)return;
+ const item={s:m.s||'Läxa',q:m.q,a:m.a};
+ if(Array.isArray(m.o)&&m.o.length>=2)item.o=[...m.o];else item.t=1;
+ if(m.how)item.how=m.how;
+ if(m.v)item.v=m.v;
+ await queueParentAdminAction({type:'add_custom',items:[item]});
+ pMsg=`✅ Lade in ”${m.q}” i ${getActiveChildCode()}s läxor!`;
+ render();
+};
 window.pAdminAddGift=async function(){
  const title=(($('#pa_gt')||{}).value||'').trim()||'En hemlig överraskning!';
  const date=(($('#pa_gd')||{}).value||'').trim()||curDate();
@@ -990,11 +1004,15 @@ function renderParentDashboard(){
   </div>`;
  }
 
- const dayCnt=(stObj.day&&stObj.day.d===curDate()&&Array.isArray(stObj.day.done))?stObj.day.done.length:0;
+ const tDate=curDate();
+ const dayCnt=(stObj.day&&stObj.day.d===tDate&&Array.isArray(stObj.day.done))?stObj.day.done.length:0;
  const totDays=stObj.stats&&stObj.stats.days?Object.values(stObj.stats.days):[];
  const totQ=totDays.reduce((a,x)=>a+(x.q||0),0);
  const totOk=totDays.reduce((a,x)=>a+(x.ok||0),0);
  const acc=totQ?Math.round(totOk/totQ*100):0;
+ const giftsList=Array.isArray(stObj.gifts)?stObj.gifts:[];
+ const missObj=(stObj.stats&&stObj.stats.miss&&typeof stObj.stats.miss==='object')?stObj.stats.miss:{};
+ const hardest=Object.values(missObj).filter(x=>x&&x.q&&x.a).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5);
 
  return`<div class="card" style="text-align:center">
   <div style="display:flex;align-items:center;gap:12px;text-align:left">
@@ -1008,7 +1026,7 @@ function renderParentDashboard(){
   <div class="grid" style="margin-top:12px">
    <button class="big" style="background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="openFamilyChat()">💬 Chat${unreadChat?' (Nytt!)':''}</button>
    <button class="big" onclick="go('leaderboard')">🏆 Topplista</button>
-   <button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00" onclick="pAdminTab='admin';render()">🛠️ Läxor &amp; Bonus</button>
+   <button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00" onclick="pAdminTab='admin';render()">🛠️ Läxor &amp; Paket</button>
    <button class="big" style="background:linear-gradient(180deg,#64748b 0%,#475569 100%);box-shadow:0 4px 0 #334155" onclick="go('sync')">☁️ Profil &amp; Kod</button>
   </div>
  </div>
@@ -1034,25 +1052,40 @@ function renderParentDashboard(){
  </div>
  ${pAdminTab==='admin'?`
   <div class="card">
-   <h2>🎁 Skicka bonus eller paket till ${safeEsc(childName)}</h2>
-   <div class="row">
-    <input id="pa_s" type="number" min="0" placeholder="Stjärnor ⭐ (t.ex. 10)">
-    <input id="pa_k" type="number" min="0" placeholder="Karameller 🍬 (t.ex. 3)">
-   </div>
-   <button class="big" style="width:100%" onclick="pAdminGrant()">🎉 Ge bonus direkt</button>
-   <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--acc)">
-    <b>🎁 Schemalägg hemligt paket</b>
-    <input id="pa_gt" placeholder="Hälsning, t.ex. Överraskning från ${safeEsc(getDisplayName())}!">
+   <h2>🎁 Schemalagda paket (${giftsList.length})</h2>
+   ${giftsList.length?giftsList.map(g=>{
+    const pts=[];
+    if(g.stars>0)pts.push(`+${g.stars} ⭐`);
+    if(g.kp>0)pts.push(`+${g.kp} 🍬`);
+    const bt=pts.length?` (${pts.join(', ')})`:'';
+    const st=g.opened?`✅ Öppnad (${g.openedAt||g.date})`:tDate>=g.date?`🎁 Redo att öppnas nu!`:`⏳ Öppnas ${g.date}`;
+    return`<div class="item"><span><b>${safeEsc(g.title)}</b>${bt?` <b style="color:var(--acc)">${bt}</b>`:''}<div class="small">${st}</div></span><button onclick="queueParentAdminAction({type:'del_gift',giftId:'${safeEsc(g.id)}'});render()" aria-label="Ta bort">✕</button></div>`;
+   }).join(''):'<p class="small">Inga schemalagda paket ännu.</p>'}
+   <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--acc)">
+    <b>➕ Schemalägg nytt paket</b>
+    <input id="pa_gt" placeholder="Hälsning, t.ex. God Jul önskar tomten! 🎅">
     <div class="row">
-     <input id="pa_gd" type="date" value="${curDate()}">
+     <input id="pa_gd" type="date" value="${tDate}">
      <input id="pa_gs" type="number" min="0" placeholder="⭐">
      <input id="pa_gk" type="number" min="0" placeholder="🍬">
     </div>
     <button class="big" style="width:100%;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="pAdminAddGift()">🎁 Skicka paket</button>
    </div>
+   <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--acc)">
+    <b>🎉 Ge stjärnor &amp; karameller direkt</b>
+    <div class="row">
+     <input id="pa_s" type="number" min="0" placeholder="Stjärnor ⭐ (t.ex. 10)">
+     <input id="pa_k" type="number" min="0" placeholder="Karameller 🍬 (t.ex. 3)">
+    </div>
+    <button class="big" style="width:100%" onclick="pAdminGrant()">🎉 Ge bonus direkt</button>
+   </div>
   </div>
+  ${hardest.length?`<div class="card">
+   <h2>🎯 Svårast just nu för ${safeEsc(childName)}</h2>
+   ${hardest.map((m,idx)=>`<div class="item"><span><b>${safeEsc(m.q)}</b><div class="small">${safeEsc(m.s||'Övning')} • Rätt: ${safeEsc(m.a)} • Missad ${m.n}×</div></span><button style="background:var(--soft);font-weight:600;padding:8px 10px" onclick="pAdminAddMiss(${idx})">➕ Läxa</button></div>`).join('')}
+  </div>`:''}
   <div class="card">
-   <h2>📝 Lägg in läxfråga till ${safeEsc(childName)}</h2>
+   <h2>📝 Läxor (${(stObj.custom||[]).length})</h2>
    <select id="pa_sub">${['Matte','Svenska','Engelska','Franska','NO','SO','Teknik'].map(s=>`<option>${s}</option>`).join('')}</select>
    <input id="pa_q" placeholder="Fråga, t.ex. Vad heter hund på franska?">
    <input id="pa_a" placeholder="Rätt svar, t.ex. chien">
@@ -1060,7 +1093,7 @@ function renderParentDashboard(){
    ${(stObj.custom||[]).length?`<div style="margin-top:8px">${stObj.custom.map(c=>`<div class="item"><span class="small">${safeEsc(c.q)} → <b>${safeEsc(c.a)}</b></span><button onclick="queueParentAdminAction({type:'del_custom',q:'${safeEsc(c.q).replace(/'/g,"\\'")}',a:'${safeEsc(c.a).replace(/'/g,"\\'")}'});render()">✕</button></div>`).join('')}</div>`:''}
   </div>
   <div class="card">
-   <h2>🍬 Kiosk &amp; Uppdrag</h2>
+   <h2>🍬 Kiosk &amp; Uppdrag (${(stObj.rw||[]).length})</h2>
    <input id="pa_rn" placeholder="Uppdrag / belöning, t.ex. Läst ett kapitel">
    <div class="row">
     <input id="pa_rc" type="number" min="0" placeholder="Kostar 🍬 (0 = vuxen)">
@@ -1070,7 +1103,7 @@ function renderParentDashboard(){
    ${(stObj.rw||[]).map(r=>`<div class="item"><span><b>${safeEsc(r.n)}</b> <span class="small">${r.lock||!(r.c>0)?'(vuxen)':`(${r.c} 🍬)`}</span></span>${r.lock||!(r.c>0)?`<button style="background:var(--ok);color:#fff;padding:6px 10px" onclick="queueParentAdminAction({type:'grant_rw',name:'${safeEsc(r.n).replace(/'/g,"\\'")}'});render()">✅ Dela ut</button>`:''}<button onclick="queueParentAdminAction({type:'del_rw',name:'${safeEsc(r.n).replace(/'/g,"\\'")}'});render()">✕</button></div>`).join('')}
   </div>
   ${!pendingCount?window.parentSocialCard():''}
- `:`<button style="width:100%;background:var(--soft);font-weight:600" onclick="pAdminTab='admin';render()">🛠️ Visa alla adminverktyg (Läxor, Paket, Kiosk &amp; Vänner)</button>`}`;
+ `:`<button style="width:100%;background:var(--soft);font-weight:600" onclick="pAdminTab='admin';render()">🛠️ Visa alla adminverktyg (Julklapp, Läxor, Kiosk &amp; Vänner)</button>`}`;
 }
 
 /* --- STATUS-RAD PÅ STARTSIDAN --- */
