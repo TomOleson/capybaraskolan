@@ -134,7 +134,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .opts button{min-width:0;max-width:100%;padding:12px 10px;font-size:clamp(15px,4.3vw,20px);line-height:1.25;overflow-wrap:break-word;hyphens:auto}</style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),PIN='70283';
-let S={stars:0,owned:[],worn:{},av:'capy',scene:'winter',custom:[],mstrat:'all',tab:2};
+let S={stars:0,owned:[],worn:{},av:'capy',scene:'winter',custom:[],mstrat:'all',tab:2,unlockedGames:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cs')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cs',JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -232,15 +232,17 @@ const SUBJ=[
  ['plan','📐 Form & bråk']
 ];
 const GAMES=[],CUSTOM_VIEWS={},CLEANUPS=[];
+const STAR_GAMES=['maze','catch','snake','pirate','run','paint'];
+const isGameBought=k=>!STAR_GAMES.includes(k)||(Array.isArray(S.unlockedGames)&&S.unlockedGames.includes(k));
 const CATS=[
  {id:'math',ico:'🔢',t:'Matte & Klockan',desc:'Siffror, klockan, pengar, form & gångertabellen',keys:['matte','mult','klockan','money','plan','sub','bal']},
  {id:'sv',ico:'📖',t:'Svenska & Ord',desc:'Bokstäver, läsförståelse, ordpussel & tunggympa',keys:['svenska','alpha','trace','read','word','pop','tongue']},
  {id:'lang',ico:'🌍',t:'Franska & Engelska',desc:'Glosor med uttal och bildstöd',keys:['franska','engelska']},
  {id:'world',ico:'🌿',t:'Upptäck världen',desc:'Natur, djur, trafik & samhälle',keys:['no','so']},
- {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Labyrint, fångarspel, snake, målarbok & pyssel',keys:['maze','catch','snake','paint','dots','scratch','mem']},
+ {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Labyrint, fångarspel, snake, piratjakt, flygspel & pyssel',keys:['maze','catch','snake','pirate','run','paint','dots','scratch','mem']},
  {id:'mix',ico:'🎲',t:'Blandat',desc:'En mix av alla ämnen',keys:['mix'],direct:'mix'}
 ];
-const playKeys=()=>((CATS.find(c=>c.id==='play')||{}).keys||['maze','catch','snake','paint','dots','scratch','mem']);
+const playKeys=()=>((CATS.find(c=>c.id==='play')||{}).keys||['maze','catch','snake','pirate','run','paint','dots','scratch','mem']);
 const allWList=()=>[...SUBJ,...GAMES.map(g=>[g.k,g.t])].filter(([k])=>!playKeys().includes(k));
 const itemMeta=k=>{
  if(k==='custom')return{t:'📝 Mina läxor',fn:"start('custom')"};
@@ -846,14 +848,16 @@ function cloudBackupCard(){
  </div>`;
 }
 
-let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',exMsg='',rwMsg='',gbMsg='',giftMsg='',remoteMsg='',statMsg='',openedGift=null,liveCheer=null,sleepBanner=null,restoreConfirm=null,buyConfirm=null,confirmClear=false;
+let view='home',curCat=null,R=null,lock=false,unlocked=false,pinErr='',impMsg='',readMsg='',bkMsg='',exMsg='',rwMsg='',gbMsg='',giftMsg='',remoteMsg='',statMsg='',openedGift=null,liveCheer=null,sleepBanner=null,restoreConfirm=null,buyConfirm=null,gameConfirm=null,gameHint='',confirmClear=false;
 function nav(){
  return`<div class="nav">${[['home','Hem'],['shop','Affär'],['parent','🔒 Läxor']].map(([v,t])=>`<button class="${view===v||(v==='home'&&view==='cat')?'on':''}" onclick="go('${v}')">${t}</button>`).join('')}</div>`;
 }
 function go(v){
  clearInterval(PT);clearTimeout(spTimer);stopPraise();
  CLEANUPS.forEach(fn=>{try{fn()}catch(e){}});
+ gameConfirm=null;gameHint='';
  if(playKeys().includes(v)&&!isPlayUnlocked()){curCat='play';view='cat';R=null;render();return}
+ if(!isGameBought(v)){curCat='play';gameConfirm=S.stars>=10?v:null;gameHint=S.stars<10?`Du har ${S.stars} ⭐ – samla ${10-S.stars} ⭐ till i övningarna för att låsa upp spelet!`:'';view='cat';R=null;render();return}
  if(v==='home')curCat=null;
  if(v!=='parent'){unlocked=false;impMsg='';readMsg='';bkMsg='';exMsg='';rwMsg='';gbMsg='';giftMsg='';remoteMsg='';statMsg='';restoreConfirm=null;confirmClear=false}
  openedGift=null;pinErr='';avAnim='';buyConfirm=null;view=v;R=null;render();
@@ -901,6 +905,27 @@ function ans(v){
 function askBuy(id){buyConfirm=id;render()}
 function buy(id){const i=ITEMS.find(x=>x.id===id);if(S.stars<i.c)return;buyConfirm=null;S.stars-=i.c;S.owned.push(id);if(i.slot==='hand'&&S.worn.acc===id)S.worn.acc=null;S.worn[i.slot]=id;save();setAvAnim('jump',750);burst();fanfare(1);render()}
 function wear(id){const i=ITEMS.find(x=>x.id===id);buyConfirm=null;if(i.slot==='hand'&&S.worn.acc===id)S.worn.acc=null;S.worn[i.slot]=S.worn[i.slot]===id?null:id;save();if(S.worn[i.slot])setAvAnim('pet',600);render()}
+function askBuyGame(k){
+ if(isGameBought(k)){go(k);return}
+ if(S.stars<10){
+  gameConfirm=null;
+  gameHint=`Du har ${S.stars} ⭐ – samla ${10-S.stars} ⭐ till i övningarna för att låsa upp spelet!`;
+  render();
+  return;
+ }
+ gameHint='';
+ gameConfirm=gameConfirm===k?null:k;
+ render();
+}
+function buyGame(k){
+ if(!STAR_GAMES.includes(k)||isGameBought(k)||S.stars<10)return;
+ S.stars-=10;
+ if(!Array.isArray(S.unlockedGames))S.unlockedGames=[];
+ S.unlockedGames.push(k);
+ gameConfirm=null;gameHint='';
+ save();burst();fanfare(1);
+ go(k);
+}
 function setAv(a){S.av=a;save();setAvAnim('jump',700);render()}
 function setScene(sc){S.scene=sc;save();render()}
 
@@ -1015,9 +1040,24 @@ function render(){
    </div>`;
   }else{
    const items=cat.keys.map(k=>({k,...itemMeta(k)})).filter(x=>x.t);
+   const lockedLeft=cat.id==='play'?items.filter(x=>!isGameBought(x.k)).length:0;
    h+=`<div class="nav"><button onclick="go('home')">← Tillbaka</button></div>
-   <div class="card" style="text-align:center;padding:12px 14px"><h2 style="margin:2px 0">${cat.ico} ${cat.t}</h2><p class="small" style="margin:2px 0 0">${cat.desc}</p></div>
-   <div class="grid">${items.map(x=>`<button class="big" ${items.length===1?'style="grid-column:1/-1"':''} onclick="${x.fn}">${x.t}${cat.id!=='play'&&wk[x.k]?' ✓':''}</button>`).join('')}</div>`;
+   <div class="card" style="text-align:center;padding:12px 14px"><h2 style="margin:2px 0">${cat.ico} ${cat.t}</h2><p class="small" style="margin:2px 0 0">${cat.desc}</p>${lockedLeft?`<p class="small" style="margin:6px 0 0;color:var(--acc);font-weight:600">⭐ Nya spel kostar 10 ⭐ att låsa upp (engångskostnad)</p>`:''}</div>
+   ${gameHint?`<div class="card" style="background:var(--soft);border:2px dashed var(--pink);text-align:center;padding:10px 12px;margin:8px 0"><p style="margin:0;font-size:16px;font-weight:600">${esc(gameHint)}</p></div>`:''}
+   <div class="grid">${items.map(x=>{
+    if(cat.id==='play'&&!isGameBought(x.k)){
+     const asking=gameConfirm===x.k&&S.stars>=10;
+     const canBuy=S.stars>=10;
+     if(asking){
+      return`<button class="big" style="background:linear-gradient(180deg,#34d399 0%,var(--ok) 100%);box-shadow:0 4px 0 #1f6e3f;line-height:1.25;padding:12px 8px" onclick="buyGame('${x.k}')">✅ Lås upp nu!<br><span style="font-size:13px;opacity:.95">Betala 10 ⭐</span></button>`;
+     }
+     if(canBuy){
+      return`<button class="big" style="background:linear-gradient(180deg,#ffe08a 0%,var(--sun) 100%);color:#4a3600;box-shadow:0 4px 0 #c98a00;line-height:1.25;padding:12px 8px" onclick="askBuyGame('${x.k}')">🔒 ${x.t}<br><span style="font-size:13px">Lås upp: ⭐ 10</span></button>`;
+     }
+     return`<button class="big" style="opacity:.68;background:linear-gradient(180deg,#64748b 0%,#475569 100%);box-shadow:0 4px 0 #334155;line-height:1.25;padding:12px 8px" onclick="askBuyGame('${x.k}')">🔒 ${x.t}<br><span style="font-size:13px">⭐ ${S.stars}/10</span></button>`;
+    }
+    return`<button class="big" ${items.length===1?'style="grid-column:1/-1"':''} onclick="${x.fn}">${x.t}${cat.id!=='play'&&wk[x.k]?' ✓':''}</button>`;
+   }).join('')}</div>`;
   }
  }
  else if(view==='quiz'){
