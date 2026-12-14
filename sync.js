@@ -380,7 +380,10 @@ function checkLocalChange(){
 
 /* --- LYSSNARE FÖR CHAT & TOPPLISTA --- */
 function listenChatRoom(roomId,title,targetCode){
- if(chatRoomId===roomId&&unsubChat)return;
+ if(chatRoomId===roomId&&unsubChat){
+  if(title)chatTitle=title;
+  return;
+ }
  if(unsubChat){unsubChat();unsubChat=null;}
  chatRoomId=roomId;
  chatTitle=title||'Familjechat';
@@ -421,8 +424,16 @@ function listenLeaderboard(){
   if(doc.exists){
    const d=doc.data()||{};
    lbEntries=(d.entries&&typeof d.entries==='object')?d.entries:{};
-   if(typeof view!=='undefined'&&(view==='leaderboard'||view==='friends')&&typeof render==='function')render();
+  }else{
+   lbEntries={};
   }
+  const cCode=getActiveChildCode();
+  const stObj=getEffectiveChildState();
+  if(cCode&&stObj&&!stObj.hideLeaderboard&&!lbEntries[cCode]){
+   const cName=getRole()==='child'?getDisplayName():((childDocData&&childDocData.name)||cCode);
+   updateLeaderboardEntry(cCode,cName,stObj);
+  }
+  if(typeof view!=='undefined'&&(view==='leaderboard'||view==='friends')&&typeof render==='function')render();
  },()=>{});
 }
 
@@ -441,6 +452,13 @@ function listenChildForParent(childCode){
   }
   childDocData=doc.data()||{};
   if(Array.isArray(childDocData.backups))cloudBackups=childDocData.backups;
+  if(chatRoomId===childCodeActive+'_chat'&&childDocData.name){
+   chatTitle=`💬 Chat med ${childDocData.name}`;
+  }
+  const eff=getEffectiveChildState();
+  if(eff&&!eff.hideLeaderboard&&!lbEntries[childCodeActive]){
+   updateLeaderboardEntry(childCodeActive,childDocData.name||childCodeActive,eff);
+  }
   syncStatus='ok';
   updateBadge();
   if(typeof render==='function')render();
@@ -489,6 +507,9 @@ function listenProfile(code){
    syncStatus='ok';
    updateBadge();
    if(typeof view!=='undefined'&&view==='parent'&&typeof render==='function')render();
+  }
+  if(typeof S!=='undefined'&&!S.hideLeaderboard&&!lbEntries[code]){
+   updateLeaderboardEntry(code,getDisplayName(),S);
   }
   processChildInboxes(code,d);
  },err=>{
