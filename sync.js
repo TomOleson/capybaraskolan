@@ -21,6 +21,7 @@ const CHILD_KEY='capy_active_child';
 const TS_KEY='capy_sync_ts';
 const CMD_KEY='capy_seen_cmd';
 const CHAT_SEEN_KEY='capy_seen_chat';
+const BUSY_VIEWS=new Set(['quiz','catch','snake','pirate','run','maze','paint','dots','scratch','mem','pause']);
 
 const safeEsc=typeof esc==='function'?esc:(s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])));
 const cleanCode=raw=>String(raw||'').trim().toLowerCase().replace(/[^a-z0-9åäö_-]/g,'');
@@ -29,6 +30,7 @@ const getRole=()=>localStorage.getItem(ROLE_KEY)==='parent'?'parent':'child';
 const getActiveChildCode=()=>getRole()==='child'?getCode():cleanCode(localStorage.getItem(CHILD_KEY)||childCodeActive||'');
 const snapshotS=()=>{try{return typeof S!=='undefined'?JSON.stringify(S):'';}catch(e){return'';}};
 const curDate=()=>typeof today==='function'?today():new Date().toLocaleDateString('sv-SE');
+const isBusyView=()=>typeof view!=='undefined'&&BUSY_VIEWS.has(view);
 
 function getDisplayName(){
  const stored=(localStorage.getItem(NAME_KEY)||'').trim();
@@ -203,7 +205,7 @@ function processChildInboxes(code,d){
   if(typeof save==='function')save();
   if(celebrate){if(typeof burst==='function')burst();if(typeof fanfare==='function')fanfare(1);}
   pushNow(code);
-  if(typeof render==='function')render();
+  if(!isBusyView()&&typeof render==='function')render();
  }
 }
 
@@ -232,7 +234,7 @@ function applyRemoteState(remoteStr,remoteTs){
   localStorage.setItem(TS_KEY,String(remoteTs||Date.now()));
   if(typeof save==='function')save();
   applyingRemote=false;syncStatus='ok';syncMsg='Synkad från molnet!';
-  if(typeof render==='function')render();
+  if(!isBusyView()&&typeof render==='function')render();
   ensureSyncBar();
  }catch(e){applyingRemote=false;}
 }
@@ -259,11 +261,12 @@ function listenChildForParent(childCode){
  childCodeActive=cleanCode(childCode);
  const store=initDb();if(!store||!childCodeActive)return;
  unsubChild=store.collection('profiles').doc(childCodeActive).onSnapshot(doc=>{
-  if(!doc.exists){childDocData=null;syncStatus='err';syncMsg='Hittade ingen barnprofil med koden ”'+childCodeActive+'”.';if(typeof render==='function')render();return;}
+  if(!doc.exists){childDocData=null;syncStatus='err';syncMsg='Hittade ingen barnprofil med koden ”'+childCodeActive+'”.';if(!isBusyView()&&typeof render==='function')render();return;}
   childDocData=doc.data()||{};
   if(Array.isArray(childDocData.backups))cloudBackups=childDocData.backups;
   if(window.CSYNC_HOOKS&&window.CSYNC_HOOKS.onChildForParent)window.CSYNC_HOOKS.onChildForParent(childCodeActive,childDocData);
-  syncStatus='ok';updateBadge();if(typeof render==='function')render();
+  syncStatus='ok';updateBadge();
+  if(!isBusyView()&&typeof render==='function')render();
  },err=>{syncStatus='err';syncMsg='Anslutningsfel: '+err.message;updateBadge();});
  if(window.CSYNC_HOOKS&&window.CSYNC_HOOKS.onChildForParent)window.CSYNC_HOOKS.onChildForParent(childCodeActive,childDocData||{});
 }
@@ -291,7 +294,7 @@ function listenProfile(code){
   if(d.remoteCmd)handleIncomingCmd(d.remoteCmd);
   const localTs=Number(localStorage.getItem(TS_KEY)||0);
   if(d.state&&Number(d.updatedAt||0)>localTs+500)applyRemoteState(d.state,d.updatedAt);
-  else{syncStatus='ok';updateBadge();if(typeof view!=='undefined'&&view==='parent'&&typeof render==='function')render();}
+  else{syncStatus='ok';updateBadge();if(!isBusyView()&&typeof view!=='undefined'&&view==='parent'&&typeof render==='function')render();}
   if(window.CSYNC_HOOKS&&window.CSYNC_HOOKS.onChildSnapshot)window.CSYNC_HOOKS.onChildSnapshot(code,d);
   processChildInboxes(code,d);
  },err=>{syncStatus='err';syncMsg='Anslutningsfel: '+err.message;updateBadge();});
@@ -301,7 +304,7 @@ window.CSYNC_HOOKS=window.CSYNC_HOOKS||{};
 window.CSYNC={
  safeEsc,cleanCode,getCode,getRole,getDisplayName,getActiveChildCode,
  curWeek,curDate,calcWeekStars,calcGamesTotal,miniAvSvg,initDb,
- getChildDocData:()=>childDocData,getEffectiveChildState,applyAdminActionToObj,pushNow,CHAT_SEEN_KEY
+ getChildDocData:()=>childDocData,getEffectiveChildState,applyAdminActionToObj,pushNow,CHAT_SEEN_KEY,isBusyView
 };
 window.getSyncCode=getCode;
 window.getCloudBackups=()=>cloudBackups;
@@ -434,7 +437,7 @@ function ensureSyncBar(){
   if(window.CSYNC_HOOKS&&typeof window.CSYNC_HOOKS.renderParentHome==='function'){
    pBox.innerHTML=window.CSYNC_HOOKS.renderParentHome();
   }else{
-   pBox.innerHTML=`<div class="card" style="text-align:center"><h2>⏳ Laddar föräldrapanelen...</h2><p class="small">Kontrollera att filen heter <b>parent.js</b> (med litet <b>p</b>) i GitHub och att <code>&lt;script src="parent.js?v=1"&gt;&lt;/script&gt;</code> ligger i <b>index.html</b>.</p><button class="big" style="width:100%;margin-top:8px" onclick="location.reload()">🔄 Ladda om sidan</button><button style="width:100%;margin-top:8px;background:var(--soft)" onclick="go('sync')">☁️ Öppna Molnsynk</button></div>`;
+   pBox.innerHTML=`<div class="card" style="text-align:center"><h2>⏳ Laddar föräldrapanelen...</h2><button class="big" style="width:100%;margin-top:8px" onclick="location.reload()">🔄 Ladda om sidan</button></div>`;
   }
   return;
  }
@@ -495,12 +498,7 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
  };
 }
 
-function startObserver(){
- const appEl=document.getElementById('app');
- if(appEl&&typeof MutationObserver!=='undefined')new MutationObserver(()=>{ensureSyncBar();checkLocalChange();}).observe(appEl,{childList:true});
- ensureSyncBar();
-}
-lastJson=snapshotS();setInterval(checkLocalChange,900);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startObserver);else startObserver();
+ensureSyncBar();
+lastJson=snapshotS();setInterval(checkLocalChange,1200);
 if(getCode())setTimeout(()=>listenProfile(getCode()),250);
 })();
