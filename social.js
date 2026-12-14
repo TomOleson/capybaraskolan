@@ -10,9 +10,27 @@ const pNotify=msg=>{if(typeof window.setParentMsg==='function')window.setParentM
 
 function updateLeaderboardEntry(code,name,stObj){
  const store=C().initDb();if(!store||!code||!stObj||stObj.hideLeaderboard)return;
- const entry={code,name:name||code,av:stObj.av||'capy',worn:stObj.worn||{},stars:stObj.stars||0,weekStars:C().calcWeekStars(stObj),gamesTotal:C().calcGamesTotal(stObj),updatedAt:Date.now()};
+ const entry={code,name:name||code,role:'child',av:stObj.av||'capy',worn:stObj.worn||{},stars:stObj.stars||0,weekStars:C().calcWeekStars(stObj),gamesTotal:C().calcGamesTotal(stObj),updatedAt:Date.now()};
  store.collection('profiles').doc('_leaderboard').set({updatedAt:Date.now(),[`entries.${code}`]:entry},{merge:true}).catch(()=>{});
 }
+
+window.updateParentLeaderboard=function(ps){
+ const code=C().getCode(),store=C().initDb();
+ if(!code||!store||C().getRole()!=='parent'||!ps)return;
+ const entry={
+  code,
+  name:C().getDisplayName(),
+  role:'parent',
+  linkedChild:C().getActiveChildCode()||'',
+  av:ps.av||'capy',
+  worn:ps.worn||{},
+  stars:ps.stars||0,
+  weekStars:C().calcWeekStars(ps),
+  gamesTotal:C().calcGamesTotal(ps),
+  updatedAt:Date.now()
+ };
+ store.collection('profiles').doc('_leaderboard').set({updatedAt:Date.now(),[`entries.${code}`]:entry},{merge:true}).catch(()=>{});
+};
 
 function listenLeaderboard(){
  if(unsubLb)return;
@@ -24,6 +42,10 @@ function listenLeaderboard(){
    const docData=C().getChildDocData();
    const cName=C().getRole()==='child'?C().getDisplayName():((docData&&docData.name)||cCode);
    updateLeaderboardEntry(cCode,cName,stObj);
+  }
+  if(C().getRole()==='parent'&&typeof window.getParentPlayerStats==='function'){
+   const myPCode=C().getCode(),ps=window.getParentPlayerStats();
+   if(myPCode&&ps&&!lbEntries[myPCode])window.updateParentLeaderboard(ps);
   }
   if(typeof view!=='undefined'&&(view==='leaderboard'||view==='friends')&&typeof render==='function')render();
  },()=>{});
@@ -190,6 +212,7 @@ window.CSYNC_HOOKS=window.CSYNC_HOOKS||{};
 window.CSYNC_HOOKS.onListenStart=function(code){
  listenLeaderboard();
  if(C().getRole()==='child')listenChatRoom(code+'_chat','💬 Familjechat',code);
+ else if(typeof window.getParentPlayerStats==='function')window.updateParentLeaderboard(window.getParentPlayerStats());
 };
 window.CSYNC_HOOKS.onChildForParent=function(childCode,docData){
  const nm=(docData&&docData.name)||childCode;
@@ -283,21 +306,30 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
 
  CUSTOM_VIEWS['leaderboard']={
   render(){
-   const myCode=C().getActiveChildCode()||C().getCode();
-   const friendCodes=new Set(((typeof S!=='undefined'&&Array.isArray(S.friends))?S.friends:[]).map(f=>f.code));
-   friendCodes.add(myCode);
+   const selfCode=C().getCode();
+   const childCode=C().getActiveChildCode()||selfCode;
+   const effChild=C().getEffectiveChildState();
+   const childFriends=(effChild&&Array.isArray(effChild.friends))?effChild.friends:[];
+   const friendCodes=new Set(childFriends.map(f=>f.code));
+   friendCodes.add(childCode);
+   if(selfCode)friendCodes.add(selfCode);
+
    let list=Object.values(lbEntries||{}).filter(x=>x&&x.code);
+   list.forEach(e=>{
+    if(e.role==='parent'&&e.linkedChild===childCode)friendCodes.add(e.code);
+   });
    if(lbScope==='friends')list=list.filter(x=>friendCodes.has(x.code));
    const sortKey=lbCat==='week'?'weekStars':lbCat==='games'?'gamesTotal':'stars';
    list.sort((a,b)=>(b[sortKey]||0)-(a[sortKey]||0));
 
    const rows=list.slice(0,20).map((e,idx)=>{
-    const medal=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`${idx+1}.`,isMe=e.code===myCode;
+    const medal=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`${idx+1}.`,isMe=e.code===selfCode;
     const val=lbCat==='week'?`+${e.weekStars||0} ⭐`:lbCat==='games'?`${e.gamesTotal||0} p`:`${e.stars||0} ⭐`;
+    const roleBadge=e.role==='parent'?' <span style="font-size:11px;background:var(--card);padding:2px 6px;border-radius:999px">👨‍👩‍👧 Förälder</span>':'';
     return`<div class="item" style="background:${isMe?'rgba(255,209,102,.32)':'var(--soft)'};padding:8px 10px;border-radius:16px;border:${isMe?'2px solid #f59e0b':'1px solid transparent'}">
      <div style="font-size:20px;font-weight:600;min-width:30px;text-align:center">${medal}</div>
      <div>${C().miniAvSvg(e.av,e.worn,44)}</div>
-     <span style="flex:1"><b>${esc(e.name||e.code)}</b>${isMe?' <span class="small">(Du)</span>':''}<div class="small">⭐ ${e.stars||0} totalt</div></span>
+     <span style="flex:1"><b>${esc(e.name||e.code)}</b>${isMe?' <span class="small">(Du)</span>':''}${roleBadge}<div class="small">⭐ ${e.stars||0} totalt</div></span>
      <div style="font-weight:600;font-size:18px;color:var(--acc)">${val}</div>
     </div>`;
    }).join('');
