@@ -19,16 +19,16 @@ const PJ_COLS=13,PJ_ROWS=13;
 const PJ_MAP=[
  [1,1,1,1,1,1,1,1,1,1,1,1,1],
  [1,2,0,0,0,0,1,0,0,0,0,2,1],
- [1,0,1,1,0,0,1,0,0,1,1,0,1],
- [1,0,1,0,0,0,0,0,0,0,1,0,1],
- [1,0,0,0,1,1,0,1,1,0,0,0,1],
+ [1,0,1,1,0,1,1,1,0,1,1,0,1],
+ [1,0,0,0,0,0,0,0,0,0,0,0,1],
+ [1,0,1,1,0,1,1,1,0,1,1,0,1],
  [1,0,1,0,0,0,0,0,0,0,1,0,1],
  [0,0,1,0,1,3,3,3,1,0,1,0,0],
  [1,0,1,0,1,1,1,1,1,0,1,0,1],
  [1,0,0,0,0,0,0,0,0,0,0,0,1],
  [1,0,1,1,0,1,1,1,0,1,1,0,1],
- [1,0,0,1,0,0,0,0,0,1,0,0,1],
- [1,2,0,0,0,1,1,1,0,0,0,2,1],
+ [1,0,1,0,0,0,1,0,0,0,1,0,1],
+ [1,2,0,0,1,0,0,0,1,0,0,2,1],
  [1,1,1,1,1,1,1,1,1,1,1,1,1]
 ];
 
@@ -84,12 +84,14 @@ function newPirateMath(){
  if(kind===0){ans=a+b;q=`${a} + ${b} = ?`}
  else if(kind===1){if(a<b)[a,b]=[b,a];ans=a-b;q=`${a} − ${b} = ?`}
  else{a=1+rnd(5);b=2+rnd(5);ans=a*b;q=`${a} · ${b} = ?`}
- const d1=ans+(rnd(2)?1:-1)*(1+rnd(3));
- let d2=ans+(rnd(2)?2:-2)*(1+rnd(2));
- let d3=ans+3;
- const opts=shuf([...new Set([ans,Math.max(0,d1),d2>=0&&d2!==ans&&d2!==d1?d2:d3,ans+5])]).slice(0,4);
- if(!opts.includes(ans))opts[0]=ans;
- pj.mathQ={q,a:ans,opts:shuf(opts)};
+ const pool=new Set([ans]);
+ while(pool.size<4){
+  const cand=ans+(rnd(2)?1:-1)*(1+rnd(5));
+  if(cand>=0&&cand!==ans)pool.add(cand);
+ }
+ pj.mathQ={q,a:ans,opts:shuf([...pool])};
+ const qe=$('#pj-q');
+ if(qe)qe.textContent=`🏴‍☠️ Hitta: ${q}`;
 
  const spots=shuf([
   {x:3,y:1},{x:9,y:1},{x:1,y:5},{x:11,y:5},
@@ -547,7 +549,6 @@ window.msPirateDir=function(dx,dy){
   }
   return;
  }
- // Direkt 180°-vändning mitt i gången utan att hoppa bakåt
  if(dx===-pj.dir.x&&dy===-pj.dir.y&&Math.abs(pj.px-pj.prevX)<=1&&canWalk(pj.prevX,pj.prevY,false)){
   const t=Math.max(0,Math.min(1,pj.accP/pj.stepP));
   const ox=pj.px,oy=pj.py;
@@ -590,7 +591,7 @@ CUSTOM_VIEWS['pirate']={
     <span>🏆 ${curHi} p</span>
     <span>${'❤️'.repeat(Math.max(0,pj.lives))}</span>
    </div>
-   ${pj.mode==='math'&&pj.mathQ?`<div style="background:var(--sun);color:#4a3600;font-weight:600;font-size:20px;border-radius:14px;padding:5px 12px;max-width:240px;margin:0 auto 8px;box-shadow:0 3px 0 #d4a024">🏴‍☠️ Hitta: ${pj.mathQ.q}</div>`:''}
+   ${pj.mode==='math'&&pj.mathQ?`<div id="pj-q" style="background:var(--sun);color:#4a3600;font-weight:600;font-size:20px;border-radius:14px;padding:5px 12px;max-width:240px;margin:0 auto 8px;box-shadow:0 3px 0 #d4a024">🏴‍☠️ Hitta: ${pj.mathQ.q}</div>`:''}
    <div style="display:inline-block;border:4px solid var(--acc);border-radius:18px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.12)">
     <canvas id="pj-cv" width="312" height="312" style="display:block;max-width:100%;height:auto;touch-action:none"></canvas>
    </div>
