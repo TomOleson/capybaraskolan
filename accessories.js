@@ -56,6 +56,7 @@ const ITEMS=[
 {id:'star_collar',slot:'acc',n:'Diamanthalsband',c:240,col:'#22d3ee',hi:'#e0f2fe',sh:'#0e7490'},
 {id:'cyber_visor',slot:'acc',n:'K-pop Visir',c:290,col:'#7e22ce',hi:'#22d3ee',sh:'#3b0764'},
 
+{id:'snail',slot:'pet',n:'Lilla snigeln',c:30,col:'#b5651d',hi:'#f5d0a9',sh:'#6e380a'},
 {id:'hamsters',slot:'pet',n:'Två hamstrar',c:750,col:'#f4a261',hi:'#fff8eb',sh:'#b5651d'},
 {id:'labubu',slot:'pet',n:'Labubu-figur',c:1300,col:'#f9a8d4',hi:'#fce7f3',sh:'#9d174d'},
 {id:'pony',slot:'pet',n:'Vit enhörning',c:1400,col:'#ffffff',hi:'#f472b6',sh:'#cbd5e1'},
@@ -79,7 +80,7 @@ const ITEMS=[
 {id:'star_wand',slot:'hand',n:'Stjärntrollspö',c:200,col:'#ff85ad',hi:'#ffd166',sh:'#be185d'},
 {id:'demon_sword',slot:'hand',n:'Demonjägar-svärd',c:1000,col:'#22d3ee',hi:'#c084fc',sh:'#0e7490'}];
 
-const PET_IDS=['hamsters','labubu','pony','spirit_tiger','gold_capy'];
+const PET_IDS=['snail','hamsters','labubu','pony','spirit_tiger','gold_capy'];
 function migratePetSlot(){
  if(typeof S!=='undefined'&&S.worn&&S.worn.acc&&PET_IDS.includes(S.worn.acc)){
   if(!S.worn.pet)S.worn.pet=S.worn.acc;
@@ -500,7 +501,21 @@ function drawCompanion(ac,cx,cy,sc=1,happy=0){
  if(!ac)return'';
  const cls=happy?'av-pet-ok':'av-pet-bob';
  let inner='';
- if(ac.id==='hamsters'){
+ if(ac.id==='snail'){
+  inner=`<ellipse cx='0' cy='21' rx='20' ry='4.2' fill='rgba(15,23,42,.2)'/>
+   <path d='M-19 18 Q-12 12 2 12 Q8 2 14 2 Q20 2 20 9 Q20 16 12 18 Q-4 20 -19 18 Z' fill='#f3d5b5' stroke='#9c6644' stroke-width='1.4' stroke-linejoin='round'/>
+   <path d='M-18 18 Q-12 20 -6 18 Q0 20 6 18 Q12 20 17 18' fill='none' stroke='#d4a373' stroke-width='1.3' stroke-linecap='round'/>
+   <path d='M11 3 Q9 -6 8 -9' fill='none' stroke='#9c6644' stroke-width='1.8' stroke-linecap='round'/>
+   <path d='M16 3 Q18 -6 19 -9' fill='none' stroke='#9c6644' stroke-width='1.8' stroke-linecap='round'/>
+   <circle cx='8' cy='-10' r='2.8' fill='#fff' stroke='#9c6644' stroke-width='1.1'/><circle cx='8.4' cy='-10' r='1.4' fill='#1e1b4b'/>
+   <circle cx='19' cy='-10' r='2.8' fill='#fff' stroke='#9c6644' stroke-width='1.1'/><circle cx='19.4' cy='-10' r='1.4' fill='#1e1b4b'/>
+   <ellipse cx='15' cy='9' rx='2.4' ry='1.4' fill='#f7968b' opacity='.85'/>
+   <path d='M12 11 Q14.5 13 17 11' fill='none' stroke='#6e380a' stroke-width='1.3' stroke-linecap='round'/>
+   <circle cx='-3' cy='4' r='13.5' fill='#b5651d' stroke='#6e380a' stroke-width='1.5'/>
+   <path d='M-11 -3 A10 10 0 0 1 4 -5' fill='none' stroke='#f5d0a9' stroke-width='2.2' stroke-linecap='round' opacity='.7'/>
+   <path d='M-3 4 C-3 1.5 0 1 1 3.5 C2 6.5 -2 9 -5.5 7 C-9.5 4.5 -9 -2 -4 -5 C1.5 -8 8 -4 8 3' fill='none' stroke='#6e380a' stroke-width='1.6' stroke-linecap='round'/>
+   <text x='-14' y='-13' font-size='8.5' font-weight='700' fill='#6e380a' opacity='.8'>zZz</text>`;
+ }else if(ac.id==='hamsters'){
   inner=`<ellipse cx='0' cy='21' rx='24' ry='4.5' fill='rgba(15,23,42,.2)'/>
    <g transform='translate(-11.5,2)'>
     <circle cx='-7' cy='-15' r='4.3' fill='#e08e45' stroke='#9c562c' stroke-width='1.2'/>
