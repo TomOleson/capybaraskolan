@@ -40,7 +40,7 @@ window.resetParentStats=function(){
  if(typeof render==='function')render();
 };
 
-function syncPlayFromS(){
+function syncPlayFromS(forceStats){
  if(!parentPlayActive||typeof S==='undefined')return;
  const ps=getParentStats();
  let changed=false;
@@ -49,15 +49,16 @@ function syncPlayFromS(){
   if((S[k]||0)>(ps[k]||0)){ps[k]=S[k];changed=true;}
  });
  if((S.mazeLvl||1)>(ps.mazeLvl||1)){ps.mazeLvl=S.mazeLvl;changed=true;}
- const sDays=JSON.stringify((S.stats&&S.stats.days)||{});
- const pDays=JSON.stringify((ps.stats&&ps.stats.days)||{});
- if(sDays!==pDays){ps.stats={days:JSON.parse(sDays)};changed=true;}
- if(changed)saveParentStats(ps);
+ if(changed||forceStats){
+  if(S.stats&&S.stats.days)ps.stats={days:JSON.parse(JSON.stringify(S.stats.days))};
+  saveParentStats(ps);
+ }
 }
+window.syncParentPlayNow=()=>syncPlayFromS(true);
 
 function restoreSandbox(){
  if(!parentPlayActive)return;
- syncPlayFromS();
+ syncPlayFromS(true);
  parentPlayActive=false;
  if(savedSandboxBackup&&typeof S!=='undefined'){
   try{
@@ -123,7 +124,7 @@ function syncPlayBanner(){
   return;
  }
  if(!parentPlayActive)return;
- syncPlayFromS();
+ syncPlayFromS(false);
  const app=document.getElementById('app');
  if(!app)return;
  let bar=document.getElementById('parent-test-banner');
@@ -139,15 +140,12 @@ function syncPlayBanner(){
  bar.innerHTML=`<span>🏆 Tävlingsläge • Dina ⭐: <b>${curStars}</b></span><button style="background:#fff;color:#312e81;font-weight:600;padding:6px 10px;min-height:34px;font-size:13px;border-radius:12px" onclick="exitParentPlay()">Klar</button>`;
 }
 
-setInterval(()=>{if(parentPlayActive)syncPlayFromS();},900);
-
-if(typeof MutationObserver!=='undefined'){
- const attachObs=()=>{
-  const appEl=document.getElementById('app');
-  if(appEl)new MutationObserver(syncPlayBanner).observe(appEl,{childList:true});
+const _pOrigRender=window.render;
+if(typeof _pOrigRender==='function'){
+ window.render=function(){
+  _pOrigRender();
+  syncPlayBanner();
  };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attachObs);
- else attachObs();
 }
 
 function renderDuelCatalog(stObj){
