@@ -4,8 +4,18 @@ const PARENT_STATS_KEY='capy_parent_stats';
 const C=()=>window.CSYNC||{};
 const esc=s=>C().safeEsc?C().safeEsc(s):String(s||'');
 
+if(typeof ITEMS!=='undefined'&&Array.isArray(ITEMS)){
+ const hamsterNames=['Sally','Betty'];
+ let hIdx=0;
+ ITEMS.forEach(it=>{
+  if(it&&it.slot==='pet'&&/hamster/i.test(it.n||'')&&hIdx<hamsterNames.length){
+   it.n=hamsterNames[hIdx++];
+  }
+ });
+}
+
 function defaultParentStats(){
- return{stars:0,catchHiFruit:0,catchHiMath:0,snakeHi:0,pirateHi:0,runHi:0,mazeLvl:1,av:'capy',worn:{},stats:{days:{}}};
+ return{stars:0,catchHiFruit:0,catchHiMath:0,snakeHi:0,pirateHi:0,runHi:0,mazeLvl:1,av:'capy',worn:{},scene:'winter',stats:{days:{}}};
 }
 
 function getParentStats(){
@@ -25,16 +35,75 @@ function saveParentStats(ps){
  if(typeof window.updateParentLeaderboard==='function')window.updateParentLeaderboard(ps);
 }
 
+function renderParentStage(ps,size=260){
+ if(typeof avStage==='function'&&typeof S!=='undefined'){
+  const oAv=S.av,oWorn=S.worn,oSc=S.scene;
+  try{
+   S.av=ps.av||'capy';
+   S.worn=(ps.worn&&typeof ps.worn==='object')?ps.worn:{};
+   S.scene=ps.scene||'winter';
+   return avStage(size,'',1);
+  }catch(e){}
+  finally{S.av=oAv;S.worn=oWorn;S.scene=oSc;}
+ }
+ return C().miniAvSvg(ps.av,ps.worn,Math.round(size*0.5));
+}
+
 window.setParentAvatar=function(av){
  const ps=getParentStats();
  ps.av=av;
  saveParentStats(ps);
+ if(typeof setAvAnim==='function')setAvAnim('jump',700);
+ if(typeof render==='function')render();
+};
+
+window.setParentScene=function(sc){
+ const ps=getParentStats();
+ ps.scene=sc;
+ saveParentStats(ps);
+ if(typeof render==='function')render();
+};
+
+window.toggleParentWear=function(id){
+ const items=typeof ITEMS!=='undefined'?ITEMS:[];
+ const it=items.find(x=>x.id===id);
+ if(!it)return;
+ const ps=getParentStats();
+ ps.worn=(ps.worn&&typeof ps.worn==='object')?ps.worn:{};
+ if(it.slot==='hand'&&ps.worn.acc===id)ps.worn.acc=null;
+ ps.worn[it.slot]=ps.worn[it.slot]===id?null:id;
+ saveParentStats(ps);
+ if(ps.worn[it.slot]&&typeof setAvAnim==='function')setAvAnim('pet',600);
+ if(typeof render==='function')render();
+};
+
+window.clearParentWorn=function(){
+ const ps=getParentStats();
+ ps.worn={};
+ saveParentStats(ps);
+ if(typeof render==='function')render();
+};
+
+window.randomParentOutfit=function(){
+ const items=typeof ITEMS!=='undefined'?ITEMS:[];
+ const ps=getParentStats();
+ const worn={};
+ ['hat','skirt','shoes','hand','acc','pet'].forEach(sl=>{
+  const pool=items.filter(x=>x.slot===sl);
+  if(pool.length&&Math.random()>0.2)worn[sl]=pool[Math.floor(Math.random()*pool.length)].id;
+ });
+ ps.worn=worn;
+ saveParentStats(ps);
+ if(typeof setAvAnim==='function')setAvAnim('jump',700);
  if(typeof render==='function')render();
 };
 
 window.resetParentStats=function(){
+ const cur=getParentStats();
  const fresh=defaultParentStats();
- fresh.av=getParentStats().av||'capy';
+ fresh.av=cur.av||'capy';
+ fresh.worn=cur.worn||{};
+ fresh.scene=cur.scene||'winter';
  saveParentStats(fresh);
  pMsg='🔄 Dina tävlingspoäng är nollställda – redo för ny match!';
  if(typeof render==='function')render();
@@ -57,9 +126,7 @@ function syncPlayFromS(forceStats){
   else ps.stats=ps.stats||{days:{}};
   ps.stats.days=ps.stats.days||{};
   const curDay=ps.stats.days[dKey]||(ps.stats.days[dKey]={q:0,ok:0,stars:0});
-  if(starDiff>0&&(curDay.stars||0)<=prevDayStars){
-   curDay.stars=prevDayStars+starDiff;
-  }
+  if(starDiff>0&&(curDay.stars||0)<=prevDayStars)curDay.stars=prevDayStars+starDiff;
   saveParentStats(ps);
  }
 }
@@ -91,8 +158,8 @@ window.startParentPlay=function(k){
  const ps=getParentStats();
  const childS=C().getEffectiveChildState();
  S.av=ps.av||'capy';
- S.worn=ps.worn||{};
- S.scene=(childS&&childS.scene)||'winter';
+ S.worn=ps.worn?JSON.parse(JSON.stringify(ps.worn)):{};
+ S.scene=ps.scene||(childS&&childS.scene)||'winter';
  S.custom=(childS&&Array.isArray(childS.custom))?JSON.parse(JSON.stringify(childS.custom)):[];
  S.stars=ps.stars||0;
  S.kp=99;
@@ -126,6 +193,36 @@ window.exitParentPlay=function(){
  if(typeof go==='function')go('home');
 };
 
+function renderParentWardrobe(){
+ const ps=getParentStats();
+ const sc=ps.scene||'winter';
+ const items=typeof ITEMS!=='undefined'?ITEMS:[];
+ const slots=[['hat','🎩 Hattar & Kronor'],['skirt','👗 Kläder & Mantlar'],['shoes','👟 Skor'],['hand','🪄 I handen'],['acc','✨ Accessoarer'],['pet','🐾 Minikompisar']];
+
+ const cards=slots.map(([sl,title])=>{
+  const list=items.filter(i=>i.slot===sl);
+  if(!list.length)return'';
+  return`<div class="card"><h2>${title}</h2>${list.map(i=>{
+   const on=ps.worn&&ps.worn[sl]===i.id;
+   const thumb=typeof itemThumbSvg==='function'?itemThumbSvg(i):'';
+   return`<div class="item">${thumb}<span><b>${esc(i.n)}</b> <span class="small">(⭐ ${i.c})</span></span><button style="${on?'background:var(--acc);color:#fff;font-weight:600;box-shadow:0 3px 0 var(--acc2)':'background:var(--soft);font-weight:600'}" onclick="toggleParentWear('${esc(i.id)}')">${on?'Ta av':'Ta på'}</button></div>`;
+  }).join('')}</div>`;
+ }).join('');
+
+ return`<div class="stage">${renderParentStage(ps,280)}<p class="small" style="margin:6px 0 2px">Föräldragarderob – byt figur och prova alla accessoarer fritt!</p></div>
+ <div class="sc-bar">${[['winter','❄️ Vinter'],['meadow','🌲 Glänta'],['beach','🏝️ Strand'],['space','🌌 Natt']].map(([k,t])=>`<button class="sc-pill ${sc===k?'on':''}" onclick="setParentScene('${k}')">${t}</button>`).join('')}</div>
+ <div class="row">
+  <button style="${(ps.av||'capy')==='capy'?'background:var(--acc);color:#fff':''}" onclick="setParentAvatar('capy')">🦫 Capy</button>
+  <button style="${(ps.av||'capy')==='paquito'?'background:var(--acc);color:#fff':''}" onclick="setParentAvatar('paquito')">🐶 Paquito</button>
+  <button style="${(ps.av||'capy')==='horse'?'background:var(--acc);color:#fff':''}" onclick="setParentAvatar('horse')">🐴 Blomman</button>
+ </div>
+ <div class="row" style="margin-top:8px">
+  <button style="background:var(--soft);font-size:15px;font-weight:600" onclick="randomParentOutfit()">🎲 Slumpa outfit</button>
+  <button style="background:var(--soft);font-size:15px;font-weight:600" onclick="clearParentWorn()">🧹 Ta av allt</button>
+ </div>
+ ${cards}`;
+}
+
 function syncPlayBanner(){
  const isHome=(typeof view==='undefined')||(view==='home');
  if(isHome){
@@ -149,10 +246,35 @@ function syncPlayBanner(){
  bar.innerHTML=`<span>🏆 Tävlingsläge • Dina ⭐: <b>${curStars}</b></span><button style="background:#fff;color:#312e81;font-weight:600;padding:6px 10px;min-height:34px;font-size:13px;border-radius:12px" onclick="exitParentPlay()">Klar</button>`;
 }
 
+function syncParentShopView(){
+ if(C().getRole()!=='parent'||!C().getCode())return;
+ if(typeof view==='undefined'||view!=='shop')return;
+ if(parentPlayActive)return;
+ const app=document.getElementById('app');
+ if(!app)return;
+ const navEl=app.querySelector('.nav');
+ let box=document.getElementById('parent-shop-root');
+ if(!box){
+  box=document.createElement('div');
+  box.id='parent-shop-root';
+  if(navEl&&navEl.nextSibling)app.insertBefore(box,navEl.nextSibling);
+  else app.appendChild(box);
+ }
+ while(box.nextSibling)box.nextSibling.remove();
+ box.innerHTML=renderParentWardrobe();
+}
+
 const _pOrigRender=window.render;
 if(typeof _pOrigRender==='function'){
  window.render=function(){
   _pOrigRender();
+  const appEl=document.getElementById('app');
+  if(appEl){
+   appEl.querySelectorAll('button').forEach(b=>{
+    if(b.textContent.includes('🐴 Häst'))b.innerHTML=b.innerHTML.replace('🐴 Häst','🐴 Blomman');
+   });
+  }
+  syncParentShopView();
   syncPlayBanner();
  };
 }
@@ -198,8 +320,12 @@ function renderDuelCatalog(stObj){
    <button style="background:var(--soft);padding:6px 12px;min-height:38px;font-size:14px;font-weight:600" onclick="setParentTab('home')">✕ Stäng</button>
   </div>
   <p class="small" style="margin:6px 0">Dina stjärnor och spelrekord sparas på din profil och syns på <b>🏆 Topplista</b>!</p>
-  <div class="row" style="margin:6px 0 10px">
-   ${[['capy','🦫 Capy'],['paquito','🐶 Paquito'],['horse','🐴 Häst']].map(([k,t])=>`<button style="${(ps.av||'capy')===k?'background:var(--acc);color:#fff':'background:var(--soft)'};padding:6px;min-height:36px;font-size:14px" onclick="setParentAvatar('${k}')">${t}</button>`).join('')}
+  <div style="display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:8px 10px;margin:6px 0 10px">
+   <div>${C().miniAvSvg(ps.av,ps.worn,58)}</div>
+   <div style="flex:1;display:flex;gap:5px;flex-wrap:wrap">
+    ${[['capy','🦫 Capy'],['paquito','🐶 Paquito'],['horse','🐴 Blomman']].map(([k,t])=>`<button style="${(ps.av||'capy')===k?'background:var(--acc);color:#fff':'background:var(--card)'};padding:6px 8px;min-height:34px;font-size:13px;flex:1" onclick="setParentAvatar('${k}')">${t}</button>`).join('')}
+    <button style="background:var(--sun);color:#4a3600;font-weight:600;padding:6px 10px;min-height:34px;font-size:13px;width:100%" onclick="go('shop')">👗 Prova accessoarer i garderoben</button>
+   </div>
   </div>
   <div style="background:var(--soft);border-radius:16px;padding:10px;margin-bottom:10px;text-align:left">
    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;opacity:.8;margin-bottom:4px">
@@ -382,8 +508,9 @@ function renderParentDashboard(){
   </div>
   <div class="row" style="margin-top:8px">
    <button style="background:linear-gradient(180deg,#818cf8 0%,#6366f1 100%);color:#fff;font-size:14px;font-weight:600;min-height:40px;box-shadow:0 3px 0 #4338ca" onclick="setParentTab('play')">🏆 Spela &amp; tävla (⭐ ${ps.stars||0})</button>
-   <button style="background:var(--soft);font-size:14px;min-height:40px" onclick="go('sync')">☁️ Profil &amp; Kod</button>
+   <button style="background:var(--soft);font-size:14px;font-weight:600;min-height:40px" onclick="go('shop')">👗 Garderob &amp; Avatar</button>
   </div>
+  <button style="width:100%;margin-top:6px;background:var(--soft);font-size:13px;min-height:36px" onclick="go('sync')">☁️ Profil &amp; Kod (${esc(C().getCode())})</button>
  </div>
  ${pAdminTab==='play'?renderDuelCatalog(stObj):''}
  ${waitCount||pAdminTab==='social'?window.parentSocialCard():''}
