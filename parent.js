@@ -4,15 +4,22 @@ const PARENT_STATS_KEY='capy_parent_stats';
 const C=()=>window.CSYNC||{};
 const esc=s=>C().safeEsc?C().safeEsc(s):String(s||'');
 
-if(typeof ITEMS!=='undefined'&&Array.isArray(ITEMS)){
- const hamsterNames=['Sally','Betty'];
- let hIdx=0;
- ITEMS.forEach(it=>{
-  if(it&&it.slot==='pet'&&/hamster/i.test(it.n||'')&&hIdx<hamsterNames.length){
-   it.n=hamsterNames[hIdx++];
-  }
- });
+function applyCustomNames(){
+ if(typeof ITEMS!=='undefined'&&Array.isArray(ITEMS)){
+  ITEMS.forEach(it=>{
+   if(it&&it.slot==='pet'&&/hamster/i.test(it.n||''))it.n='Sally & Betty';
+  });
+ }
+ const appEl=document.getElementById('app');
+ if(appEl){
+  appEl.querySelectorAll('button, b').forEach(el=>{
+   if(el.textContent.includes('🐴 Häst'))el.innerHTML=el.innerHTML.replace('🐴 Häst','🐴 Blomman');
+   if(el.textContent.includes('Två hamstrar'))el.innerHTML=el.innerHTML.replace('Två hamstrar','Sally & Betty');
+  });
+ }
 }
+applyCustomNames();
+setInterval(applyCustomNames,600);
 
 function defaultParentStats(){
  return{stars:0,catchHiFruit:0,catchHiMath:0,snakeHi:0,pirateHi:0,runHi:0,mazeLvl:1,av:'capy',worn:{},scene:'winter',stats:{days:{}}};
@@ -268,12 +275,7 @@ const _pOrigRender=window.render;
 if(typeof _pOrigRender==='function'){
  window.render=function(){
   _pOrigRender();
-  const appEl=document.getElementById('app');
-  if(appEl){
-   appEl.querySelectorAll('button').forEach(b=>{
-    if(b.textContent.includes('🐴 Häst'))b.innerHTML=b.innerHTML.replace('🐴 Häst','🐴 Blomman');
-   });
-  }
+  applyCustomNames();
   syncParentShopView();
   syncPlayBanner();
  };
