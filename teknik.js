@@ -1,6 +1,7 @@
 (function () {
   const recentPool = [];
   let activeTeknikItem = null;
+  let pendingFeedbackTip = null;
 
   /* =========================================================
      1. RUMSILLUSTRATIONER (MÖBLER/VÄXTER + TEKNISKA PRYLAR)
@@ -239,27 +240,34 @@
      3. FRÅGEBANK – TEKNIK (42 ÖVNINGAR ENLIGT LGR22)
      ========================================================= */
   const LIVING_GROUPS = [
-    ['tv', 'tv-apparat', 'tvn', 'tv:n', 'television', 'teve'],
-    ['högtalare', 'högtalaren', 'musikspelare'],
-    ['lampa', 'golvlampa', 'lampan'],
-    ['fjärrkontroll', 'fjärrkontrollen']
+    { label: 'TV', words: ['tv', 'tv-apparat', 'tvapparat', 'tvn', 'tv:n', 'tv-n', 'television', 'teve'] },
+    { label: 'Högtalare', words: ['högtalare', 'högtalaren', 'högtalarna', 'musikspelare'] },
+    { label: 'Lampa', words: ['lampa', 'lampan', 'golvlampa', 'golvlampan'] },
+    { label: 'Fjärrkontroll', words: ['fjärrkontroll', 'fjärrkontrollen', 'fjärr'] }
   ];
   const KITCHEN_GROUPS = [
-    ['kylskåp', 'kylskåpet', 'kyl', 'frys'],
-    ['spis', 'spisen', 'ugn', 'ugnen'],
-    ['brödrost', 'brödrosten'],
-    ['vattenkokare', 'vattenkokaren']
+    { label: 'Kylskåp', words: ['kylskåp', 'kylskåpet', 'kyl', 'kylen', 'frys', 'frysen'] },
+    { label: 'Spis', words: ['spis', 'spisen', 'spisplatta', 'ugn', 'ugnen'] },
+    { label: 'Brödrost', words: ['brödrost', 'brödrosten'] },
+    { label: 'Vattenkokare', words: ['vattenkokare', 'vattenkokaren'] }
   ];
   const BEDROOM_GROUPS = [
-    ['dator', 'bärbar dator', 'laptop', 'datorn'],
-    ['hörlurar', 'hörlurarna', 'headset'],
-    ['väckarklocka', 'väckarklockan', 'klocka', 'klockan']
+    { label: 'Dator', words: ['dator', 'datorn', 'bärbar dator', 'bärbardator', 'laptop', 'laptopen'] },
+    { label: 'Hörlurar', words: ['hörlurar', 'hörlurarna', 'hörlur', 'lurar', 'headset'] },
+    { label: 'Väckarklocka', words: ['väckarklocka', 'väckarklockan', 'klocka', 'klockan'] }
   ];
   const BATHROOM_GROUPS = [
-    ['tvättmaskin', 'tvättmaskinen'],
-    ['hårtork', 'hårtorken', 'hårfön', 'fön'],
-    ['eltandborste', 'eltandborsten', 'tandborste']
+    { label: 'Tvättmaskin', words: ['tvättmaskin', 'tvättmaskinen'] },
+    { label: 'Hårtork', words: ['hårtork', 'hårtorken', 'hårfön', 'fön', 'fönen'] },
+    { label: 'Eltandborste', words: ['eltandborste', 'eltandborsten', 'tandborste', 'tandborsten'] }
   ];
+
+  const NON_TECH_WORDS = new Set([
+    'soffa', 'soffan', 'matta', 'mattan', 'kudde', 'kudden', 'blomma', 'blomman', 'kruka', 'krukan',
+    'fönster', 'fönstret', 'bord', 'bordet', 'träbord', 'träbordet', 'äpple', 'äpplen', 'frukt',
+    'fruktskål', 'säng', 'sängen', 'täcke', 'täcket', 'nalle', 'nallen', 'gosedjur', 'badkar',
+    'badkaret', 'handduk', 'handduken', 'badanka', 'badankan'
+  ]);
 
   const TEKNIK_BANK = [
     /* === 1. HITTA TEKNIKEN I RUMMET (SKRIV- & BILDÖVNINGAR) === */
@@ -274,7 +282,7 @@
       how: {
         t: 'fact',
         tx: 'I vardagsrummet finns fyra tekniska prylar: TV, högtalare, golvlampa och fjärrkontroll. Soffan, mattan och blomman är möbler och växter.',
-        tip: 'Skriv minst två av dem med kommatecken eller ”och” emellan!'
+        tip: 'Skriv minst två av dem med kommatecken, mellanslag eller ”och” emellan!'
       }
     },
     {
@@ -282,7 +290,7 @@
       q: 'Titta i vardagsrummet! Skriv vad den stora skärmen på bänken heter:',
       a: 'TV',
       t: 1,
-      accept: ['tv', 'tv-apparat', 'tvn', 'tv:n', 'television', 'teve', 'en tv'],
+      accept: ['tv', 'tv-apparat', 'tvapparat', 'tvn', 'tv:n', 'tv-n', 'television', 'teve'],
       v: () => roomBox(roomLivingSvg()),
       how: {
         t: 'fact',
@@ -295,7 +303,7 @@
       q: 'Titta i vardagsrummet igen! Bredvid TV:n står en teknisk sak som spelar musik. Skriv vad den heter:',
       a: 'Högtalare',
       t: 1,
-      accept: ['högtalare', 'högtalaren', 'en högtalare', 'musikspelare'],
+      accept: ['högtalare', 'högtalaren', 'högtalarna', 'musikspelare'],
       v: () => roomBox(roomLivingSvg()),
       how: {
         t: 'fact',
@@ -308,7 +316,7 @@
       q: 'Hitta en sak i vardagsrummet som lyser upp rummet med el! Skriv vad den heter:',
       a: 'Lampa',
       t: 1,
-      accept: ['lampa', 'golvlampa', 'lampan', 'en lampa', 'en golvlampa'],
+      accept: ['lampa', 'lampan', 'golvlampa', 'golvlampan'],
       v: () => roomBox(roomLivingSvg()),
       how: {
         t: 'fact',
@@ -352,7 +360,7 @@
       q: 'Titta i köket! Skriv namnet på den röda apparaten på bänken som rostar bröd:',
       a: 'Brödrost',
       t: 1,
-      accept: ['brödrost', 'brödrosten', 'en brödrost'],
+      accept: ['brödrost', 'brödrosten'],
       v: () => roomBox(roomKitchenSvg()),
       how: {
         t: 'fact',
@@ -365,7 +373,7 @@
       q: 'Titta i köket! Till vänster står ett högt skåp som håller maten kall med el. Skriv vad det heter:',
       a: 'Kylskåp',
       t: 1,
-      accept: ['kylskåp', 'kylskåpet', 'kyl', 'kyl och frys', 'ett kylskåp'],
+      accept: ['kylskåp', 'kylskåpet', 'kyl', 'kylen'],
       v: () => roomBox(roomKitchenSvg()),
       how: {
         t: 'fact',
@@ -409,7 +417,7 @@
       q: 'Titta i sovrummet! På skrivbordet står en teknisk sak med skärm och tangentbord. Skriv vad den heter:',
       a: 'Dator',
       t: 1,
-      accept: ['dator', 'bärbar dator', 'laptop', 'datorn', 'en dator'],
+      accept: ['dator', 'datorn', 'bärbar dator', 'bärbardator', 'laptop', 'laptopen'],
       v: () => roomBox(roomBedroomSvg()),
       how: {
         t: 'fact',
@@ -453,7 +461,7 @@
       q: 'Titta i badrummet! Skriv vad den stora maskinen med runt fönster heter:',
       a: 'Tvättmaskin',
       t: 1,
-      accept: ['tvättmaskin', 'tvättmaskinen', 'en tvättmaskin'],
+      accept: ['tvättmaskin', 'tvättmaskinen'],
       v: () => roomBox(roomBathroomSvg()),
       how: {
         t: 'fact',
@@ -842,14 +850,100 @@
   ];
 
   /* =========================================================
-     4. NORMALISERING FÖR SKRIV-ÖVNINGAR I TEKNIK
+     4. SVENSK LJUDENLIG & MJUK STAVNINGSKOLL (T.EX. TVETMASJIN)
      ========================================================= */
-  function normTxt(s) {
+  function cleanWord(s) {
     return String(s || '')
       .trim()
       .toLowerCase()
+      .replace(/^[\s.,;:!?()[\]"'–-]+|[\s.,;:!?()[\]"'–-]+$/g, '')
       .replace(/^(en|ett|den|det)\s+/i, '')
-      .replace(/[.!?]+$/g, '');
+      .trim();
+  }
+
+  function phoneticSv(s) {
+    return cleanWord(s)
+      .replace(/[\s-]+/g, '')
+      .replace(/ä/g, 'e')
+      .replace(/å/g, 'o')
+      .replace(/ck/g, 'k')
+      .replace(/sk(?=[eiyäö])/g, 'S')
+      .replace(/sj|skj|stj|sch|sh/g, 'S')
+      .replace(/k(?=[eiyäö])/g, 'C')
+      .replace(/tj|kj|ch/g, 'C')
+      .replace(/([bcdfghjklmnpqrstvwxz])\1+/g, '$1');
+  }
+
+  function editDistance(a, b) {
+    if (a === b) return 0;
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const dp = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      let prev = dp[0];
+      dp[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const tmp = dp[j];
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+        prev = tmp;
+      }
+    }
+    return dp[n];
+  }
+
+  /* Returnerar { ok: boolean, exact: boolean } */
+  function matchCandidate(rawToken, targetWords) {
+    const cleaned = cleanWord(rawToken);
+    if (!cleaned) return { ok: false, exact: false };
+    const compact = cleaned.replace(/[\s-]+/g, '');
+
+    for (let i = 0; i < targetWords.length; i++) {
+      const w = cleanWord(targetWords[i]);
+      if (cleaned === w || compact === w.replace(/[\s-]+/g, '')) {
+        return { ok: true, exact: true };
+      }
+    }
+
+    /* Korta ord (2–3 bokstäver som "tv", "kyl", "ugn") kräver exakt träff */
+    if (compact.length < 4) return { ok: false, exact: false };
+
+    const pIn = phoneticSv(cleaned);
+    for (let i = 0; i < targetWords.length; i++) {
+      const w = cleanWord(targetWords[i]);
+      const wCompact = w.replace(/[\s-]+/g, '');
+      if (wCompact.length < 4) continue;
+      const pTarget = phoneticSv(w);
+      if (pIn === pTarget) {
+        return { ok: true, exact: false };
+      }
+      const maxDist = wCompact.length >= 8 ? 2 : 1;
+      if (Math.abs(pIn.length - pTarget.length) <= maxDist && editDistance(pIn, pTarget) <= maxDist) {
+        return { ok: true, exact: false };
+      }
+    }
+    return { ok: false, exact: false };
+  }
+
+  function extractTokens(raw) {
+    const primary = String(raw || '')
+      .split(/[,;./\\+&|\n]+|\boch\b|\bsamt\b/i)
+      .map(s => cleanWord(s))
+      .filter(Boolean);
+
+    const expanded = [];
+    primary.forEach(chunk => {
+      expanded.push(chunk);
+      const parts = chunk.split(/\s+/).filter(Boolean);
+      if (parts.length > 1) {
+        parts.forEach(p => expanded.push(cleanWord(p)));
+        for (let i = 0; i < parts.length - 1; i++) {
+          expanded.push(cleanWord(parts[i] + ' ' + parts[i + 1]));
+        }
+      }
+    });
+    return expanded;
   }
 
   function applySmartAnswerMatch() {
@@ -860,42 +954,134 @@
     const raw = String(inp.value || '').trim();
     if (!raw) return;
 
-    /* Kontrollera om flera tekniska saker i rummet skrivits in (t.ex. "tv, högtalare") */
+    /* 1. Flera tekniska saker i samma rum (t.ex. "tv, högtalare." eller "tvetmasjin och hårtork") */
     if (Array.isArray(activeTeknikItem.groups)) {
-      const tokens = raw
-        .toLowerCase()
-        .split(/[,;/+&]+|\boch\b|\bsamt\b|\s+/)
-        .map(w => w.replace(/^(en|ett|den|det)|[.!?]+$/g, '').trim())
-        .filter(Boolean);
-      const matchedGroups = new Set();
+      const tokens = extractTokens(raw);
+      const matchedGroups = new Map();
+      const nonTechFound = [];
+
       tokens.forEach(tok => {
+        if (NON_TECH_WORDS.has(tok) && !nonTechFound.includes(tok)) {
+          nonTechFound.push(tok);
+        }
         activeTeknikItem.groups.forEach((grp, gIdx) => {
-          if (grp.some(alias => alias.toLowerCase() === tok)) {
-            matchedGroups.add(gIdx);
+          const res = matchCandidate(tok, grp.words);
+          if (res.ok) {
+            const prev = matchedGroups.get(gIdx);
+            if (!prev || (!prev.exact && res.exact)) {
+              matchedGroups.set(gIdx, {
+                typed: tok,
+                label: grp.label,
+                exact: res.exact
+              });
+            }
           }
         });
       });
-      if (matchedGroups.size >= (activeTeknikItem.minCount || 2)) {
+
+      const minNeeded = activeTeknikItem.minCount || 2;
+      if (matchedGroups.size >= minNeeded) {
+        const spellingFixes = [];
+        matchedGroups.forEach(info => {
+          if (!info.exact) {
+            spellingFixes.push({ typed: info.typed, correct: info.label });
+          }
+        });
+        pendingFeedbackTip = spellingFixes.length
+          ? { type: 'spelling', q: activeTeknikItem.q, fixes: spellingFixes }
+          : null;
         inp.value = activeTeknikItem.a;
+        return;
+      }
+
+      if (matchedGroups.size === 1) {
+        const foundOne = Array.from(matchedGroups.values())[0];
+        pendingFeedbackTip = {
+          type: 'hint',
+          q: activeTeknikItem.q,
+          text: `Bra början – du hittade <b>${foundOne.label}</b>! Skriv minst en teknisk sak till från rummet.`
+        };
+        return;
+      }
+
+      if (nonTechFound.length) {
+        pendingFeedbackTip = {
+          type: 'hint',
+          q: activeTeknikItem.q,
+          text: `”<b>${nonTechFound[0]}</b>” är en vanlig sak/växt i rummet, inte teknik. Leta efter prylar med el, skärm eller knappar!`
+        };
         return;
       }
     }
 
-    /* Kontrollera enstaka ord med synonymer */
+    /* 2. Enskilt tekniskt ord med ljudenlig & mjuk stavningskoll */
     if (Array.isArray(activeTeknikItem.accept)) {
-      const typed = normTxt(raw);
-      if (activeTeknikItem.accept.some(ok => normTxt(ok) === typed)) {
+      const res = matchCandidate(raw, activeTeknikItem.accept);
+      if (res.ok) {
+        const cleaned = cleanWord(raw);
+        pendingFeedbackTip = !res.exact
+          ? {
+              type: 'spelling',
+              q: activeTeknikItem.q,
+              fixes: [{ typed: cleaned, correct: activeTeknikItem.a }]
+            }
+          : null;
         inp.value = activeTeknikItem.a;
+      } else if (NON_TECH_WORDS.has(cleanWord(raw))) {
+        pendingFeedbackTip = {
+          type: 'hint',
+          q: activeTeknikItem.q,
+          text: `”<b>${cleanWord(raw)}</b>” är inte teknik – titta på de tekniska prylarna i rummet!`
+        };
       }
     }
   }
 
+  function syncTeknikFeedbackBanner() {
+    const old = document.getElementById('teknik-spelling-tip');
+    if (typeof view !== 'undefined' && view !== 'quiz') {
+      if (old) old.remove();
+      return;
+    }
+    const card = document.querySelector('#app .card');
+    if (!card || !pendingFeedbackTip) {
+      if (old) old.remove();
+      return;
+    }
+    if (!card.textContent.includes(pendingFeedbackTip.q.slice(0, 24))) {
+      if (old) old.remove();
+      return;
+    }
+
+    let box = old;
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'teknik-spelling-tip';
+      card.appendChild(box);
+    }
+
+    if (pendingFeedbackTip.type === 'spelling') {
+      const parts = pendingFeedbackTip.fixes
+        .map(f => `<i>”${f.typed}”</i> stavas <b>${f.correct}</b>`)
+        .join(' • ');
+      box.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,209,102,.28);border:2px solid #f59e0b;font-size:15px;line-height:1.4';
+      box.innerHTML = `✏️ <b>Rätt tänkt!</b> Tips på stavning till nästa gång: ${parts}.`;
+    } else {
+      box.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(56,189,248,.18);border:2px solid #0284c7;font-size:15px;line-height:1.4';
+      box.innerHTML = `💡 ${pendingFeedbackTip.text}`;
+    }
+  }
+
   document.addEventListener('keydown', e => {
-    if (e.key === 'Enter') applySmartAnswerMatch();
+    if (e.key === 'Enter') {
+      applySmartAnswerMatch();
+      setTimeout(syncTeknikFeedbackBanner, 40);
+    }
   }, true);
 
   document.addEventListener('submit', () => {
     applySmartAnswerMatch();
+    setTimeout(syncTeknikFeedbackBanner, 40);
   }, true);
 
   document.addEventListener('click', e => {
@@ -903,8 +1089,18 @@
     if (!btn) return;
     if (!/tillbaka|läs upp|visa hur/i.test(btn.textContent || '')) {
       applySmartAnswerMatch();
+      setTimeout(syncTeknikFeedbackBanner, 40);
     }
   }, true);
+
+  const _tOrigRender = window.render;
+  if (typeof _tOrigRender === 'function') {
+    window.render = function () {
+      _tOrigRender();
+      syncTeknikFeedbackBanner();
+    };
+  }
+  setInterval(syncTeknikFeedbackBanner, 350);
 
   /* =========================================================
      5. GENERATOR & REGISTRERING UNDER "UPPTÄCK VÄRLDEN"
@@ -920,6 +1116,7 @@
 
     const item = TEKNIK_BANK[idx];
     activeTeknikItem = item;
+    pendingFeedbackTip = null;
     const shufFn = typeof shuf === 'function' ? shuf : (a => a.slice().sort(() => Math.random() - 0.5));
 
     const out = {
