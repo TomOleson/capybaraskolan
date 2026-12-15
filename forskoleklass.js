@@ -741,10 +741,140 @@
     }
   ];
 
+  /* --- 7. LEKFULL NYBÖRJARFRANSKA MED BILDSTÖD (UTAN STAVNINGSKRAV) --- */
+  const F_FRANSKA = [
+    {
+      cat: 'Franska 🌱 • Hälsa',
+      q: 'Vad säger man när man säger HEJ på franska?',
+      a: 'Bonjour 👋',
+      o: ['Bonjour 👋', 'Merci 🙏', 'Chat 🐱', 'Pomme 🍎'],
+      v: () => pictureCardSvg('👋', 'BONJOUR'),
+      how: { t: 'fact', tx: 'Bonjour (uttalas bånn-zjor) betyder god dag / hej på franska!', tip: 'Bonjour = Hej!' }
+    },
+    {
+      cat: 'Franska 🌱 • Artighet',
+      q: 'Vad betyder MERCI på franska?',
+      a: 'Tack 🙏',
+      o: ['Tack 🙏', 'Hejdå 👋', 'God natt 🌙', 'Vatten 💧'],
+      v: () => pictureCardSvg('🙏', 'MERCI'),
+      how: { t: 'fact', tx: 'Merci (uttalas mär-si) betyder tack på franska.', tip: 'Merci = Tack!' }
+    },
+    {
+      cat: 'Franska 🌱 • Hälsa',
+      q: 'Vad säger man när man vinkar HEJDÅ på franska?',
+      a: 'Au revoir 👋',
+      o: ['Au revoir 👋', 'Bonjour ☀️', 'Oui 👍', 'Maman ❤️'],
+      v: () => pictureCardSvg('👋', 'AU REVOIR'),
+      how: { t: 'fact', tx: 'Au revoir (uttalas å röv-voar) betyder på återseende / hejdå!', tip: 'Au revoir = Hejdå!' }
+    },
+    {
+      cat: 'Franska 🌱 • Vardagsord',
+      q: 'Vad betyder OUI på franska?',
+      a: 'Ja 👍',
+      o: ['Ja 👍', 'Nej 👎', 'Katt 🐱', 'Blå 🔵'],
+      how: { t: 'fact', tx: 'Oui (uttalas oi/vi) betyder ja, och non (uttalas nånn) betyder nej!', tip: 'Oui = Ja, Non = Nej!' }
+    },
+    {
+      cat: 'Franska 🌱 • Djur',
+      q: 'Vilket djur är UN CHAT på franska?',
+      a: 'Katt 🐱',
+      o: ['Katt 🐱', 'Hund 🐶', 'Fisk 🐟', 'Häst 🐴'],
+      v: () => pictureCardSvg('🐱', 'UN CHAT'),
+      how: { t: 'fact', tx: 'Chat (uttalas sja – t:et på slutet är stumt!) betyder katt på franska.', tip: 'Chat = Katt!' }
+    },
+    {
+      cat: 'Franska 🌱 • Djur',
+      q: 'Vilket djur är UN CHIEN på franska?',
+      a: 'Hund 🐶',
+      o: ['Hund 🐶', 'Katt 🐱', 'Fågel 🐦', 'Björn 🐻'],
+      v: () => pictureCardSvg('🐶', 'UN CHIEN'),
+      how: { t: 'fact', tx: 'Chien (uttalas sjäng) betyder hund på franska.', tip: 'Chien = Hund, Chat = Katt!' }
+    },
+    {
+      cat: 'Franska 🌱 • Djur',
+      q: 'Vilket djur simmar i vattnet och heter POISSON på franska?',
+      a: 'Fisk 🐟',
+      o: ['Fisk 🐟', 'Häst 🐴', 'Katt 🐱', 'Fågel 🐦'],
+      v: () => pictureCardSvg('🐟', 'POISSON'),
+      how: { t: 'fact', tx: 'Poisson (uttalas poa-sånn) betyder fisk på franska.', tip: 'Poisson = Fisk!' }
+    },
+    {
+      cat: 'Franska 🌱 • Djur',
+      q: 'Vilket djur är UN CHEVAL på franska?',
+      a: 'Häst 🐴',
+      o: ['Häst 🐴', 'Hund 🐶', 'Katt 🐱', 'Fisk 🐟'],
+      v: () => pictureCardSvg('🐴', 'UN CHEVAL'),
+      how: { t: 'fact', tx: 'Cheval (uttalas sjö-vall) betyder häst på franska.', tip: 'Un cheval = En häst!' }
+    },
+    {
+      cat: 'Franska 🌱 • Färger',
+      q: 'Vilken färg är ROUGE på franska?',
+      a: 'Röd',
+      o: ['Röd', 'Blå', 'Gul', 'Grön'],
+      v: () => colorSwatchSvg('#ef4444', '#991b1b'),
+      how: { t: 'fact', tx: 'Rouge (uttalas rozj) betyder röd på franska.', tip: 'Rouge = Röd!' }
+    },
+    {
+      cat: 'Franska 🌱 • Färger',
+      q: 'Vilken färg är BLEU på franska?',
+      a: 'Blå',
+      o: ['Blå', 'Röd', 'Gul', 'Grön'],
+      v: () => colorSwatchSvg('#3b82f6', '#1d4ed8'),
+      how: { t: 'fact', tx: 'Bleu (uttalas blö) betyder blå på franska.', tip: 'Bleu = Blå!' }
+    },
+    {
+      cat: 'Franska 🌱 • Färger',
+      q: 'Vilken solig färg är JAUNE på franska?',
+      a: 'Gul',
+      o: ['Gul', 'Blå', 'Röd', 'Grön'],
+      v: () => colorSwatchSvg('#facc15', '#ca8a04'),
+      how: { t: 'fact', tx: 'Jaune (uttalas zjån) betyder gul på franska.', tip: 'Jaune = Gul som solen!' }
+    },
+    {
+      cat: 'Franska 🌱 • Färger',
+      q: 'Vilken färg är VERT på franska?',
+      a: 'Grön',
+      o: ['Grön', 'Gul', 'Röd', 'Blå'],
+      v: () => colorSwatchSvg('#22c55e', '#15803d'),
+      how: { t: 'fact', tx: 'Vert (uttalas vär) betyder grön på franska.', tip: 'Vert = Grön som gräset!' }
+    },
+    {
+      cat: 'Franska 🌱 • Räkna 1–5',
+      q: 'Hur många äpplen är TROIS pommes på franska?',
+      a: '3 (tre)',
+      o: ['3 (tre)', '1 (ett)', '2 (två)', '5 (fem)'],
+      v: () => tenFrameSvg(3, '🍎'),
+      how: { t: 'fact', tx: 'Un (1), deux (2), trois (3 – uttalas troa)! Trois betyder tre.', tip: 'Un, deux, trois = 1, 2, 3!' }
+    },
+    {
+      cat: 'Franska 🌱 • Räkna 1–5',
+      q: 'Hur många stjärnor är CINQ étoiles på franska?',
+      a: '5 (fem)',
+      o: ['5 (fem)', '2 (två)', '3 (tre)', '4 (fyra)'],
+      v: () => tenFrameSvg(5, '⭐'),
+      how: { t: 'fact', tx: 'Un (1), deux (2), trois (3), quatre (4), cinq (5 – uttalas sänk)!', tip: 'Cinq = 5!' }
+    },
+    {
+      cat: 'Franska 🌱 • Frukt & Mat',
+      q: 'Vilken frukt är UNE POMME på franska?',
+      a: 'Äpple 🍎',
+      o: ['Äpple 🍎', 'Banan 🍌', 'Jordgubbe 🍓', 'Apelsin 🍊'],
+      v: () => pictureCardSvg('🍎', 'UNE POMME'),
+      how: { t: 'fact', tx: 'Pomme (uttalas påmm) betyder äpple på franska.', tip: 'Une pomme = Ett äpple!' }
+    },
+    {
+      cat: 'Franska 🌱 • Familj',
+      q: 'Vilka är MAMAN och PAPA på franska?',
+      a: 'Mamma och pappa ❤️',
+      o: ['Mamma och pappa ❤️', 'Katt och hund 🐾', 'Sol och måne ☀️', 'Äpple och päron 🍏'],
+      how: { t: 'fact', tx: 'Maman (ma-mann) och Papa (pa-pa) betyder mamma och pappa!', tip: 'Nästan precis som på svenska!' }
+    }
+  ];
+
   /* =========================================================
-     3. DÖLJ LÄSLÄXA ROBIN & FRANSKA NÄR FÖRSKOLEKLASS ÄR VALT
+     3. DÖLJ ENDAST LÄSLÄXA ROBIN NÄR FÖRSKOLEKLASS ÄR VALT
      ========================================================= */
-  const HIDE_IN_F_RE = /robin|läsläxa|laslaxa|franska/i;
+  const HIDE_IN_F_RE = /robin|läsläxa|laslaxa/i;
 
   function captureOriginals() {
     if (!origCatsSnapshot && typeof CATS !== 'undefined' && Array.isArray(CATS)) {
@@ -778,7 +908,7 @@
             return true;
           });
           if (c.id === 'lang') {
-            c.desc = 'Teckenspråk och lekfull nybörjarengelska med bildstöd';
+            c.desc = 'Teckenspråk, engelska och lekfull franska med bildstöd';
           }
         } else {
           c.keys = [...snap.keys];
@@ -831,8 +961,9 @@
   wrapGenerator('so', F_SO, 'SO & Trafik 🌱');
   wrapGenerator('teknik', F_TEKNIK, 'Teknik 🌱');
   wrapGenerator('engelska', F_ENGELSKA, 'Engelska 🌱');
+  wrapGenerator('franska', F_FRANSKA, 'Franska 🌱');
 
-  /* Skydd ifall Läsläxa Robin eller Franska ändå anropas direkt i Förskoleklass */
+  /* Skydd ifall Läsläxa Robin ändå anropas direkt i Förskoleklass */
   if (typeof GEN !== 'undefined') {
     Object.keys(GEN).forEach(k => {
       if (/robin|läs|las/i.test(k) && typeof GEN[k] === 'function') {
@@ -843,13 +974,7 @@
         };
       }
     });
-    if (typeof GEN['franska'] === 'function') {
-      const origFr = GEN['franska'];
-      GEN['franska'] = function () {
-        if (isF()) return buildQuestion(pickFrom(F_ENGELSKA, 'engelska'), 'Engelska 🌱');
-        return origFr();
-      };
-    }
+
     /* I Förskoleklass: håll Teckenspråk till bokstäver, vardagsord & tal 1–10 */
     if (typeof GEN['teckensprak'] === 'function') {
       const origSts = GEN['teckensprak'];
@@ -868,7 +993,7 @@
   }
 
   /* =========================================================
-     5. UI-ANPASSNING (DÖLJ EV. DIREKTKNAPPAR & VISA ÅRSKURS-ETIKETT)
+     5. UI-ANPASSNING (DÖLJ LÄSLÄXA ROBIN & VISA ÅRSKURS-ETIKETT)
      ========================================================= */
   function syncPreschoolUi() {
     applyGradeMenus();
@@ -878,7 +1003,6 @@
     const isParent = typeof window.CSYNC !== 'undefined' && window.CSYNC.getRole && window.CSYNC.getRole() === 'parent';
     const fMode = isF() && !isParent;
 
-    /* Dölj eventuella direktknappar på startsidan för Läsläxa Robin eller Franska i F-klass */
     app.querySelectorAll('button').forEach(btn => {
       if (btn.closest('#student-grade-card')) return;
       const txt = btn.textContent || '';
