@@ -1,26 +1,29 @@
 (function () {
-  const pools = { matte: [], svenska: [], no: [], so: [], teknik: [] };
-
-  function pickFrom(bank, key) {
-    const recent = pools[key] || (pools[key] = []);
-    let idx = Math.floor(Math.random() * bank.length);
-    for (let tries = 0; tries < 18; tries++) {
-      if (!recent.includes(idx)) break;
-      idx = Math.floor(Math.random() * bank.length);
-    }
-    recent.push(idx);
-    if (recent.length > Math.min(14, Math.floor(bank.length * 0.6))) {
-      recent.shift();
-    }
-    return bank[idx];
-  }
+  const pools = {};
+  let origCatsSnapshot = null;
+  let origSubjSnapshot = null;
+  let lastAppliedGrade = null;
 
   function isF() {
     if (typeof window.isPreschoolClass === 'function') return window.isPreschoolClass();
     return typeof S !== 'undefined' && S && S.grade === 'f';
   }
 
-  function wrapSvg(inner, maxW = 300) {
+  function pickFrom(bank, key) {
+    const recent = pools[key] || (pools[key] = []);
+    let idx = Math.floor(Math.random() * bank.length);
+    for (let tries = 0; tries < 20; tries++) {
+      if (!recent.includes(idx)) break;
+      idx = Math.floor(Math.random() * bank.length);
+    }
+    recent.push(idx);
+    if (recent.length > Math.min(16, Math.floor(bank.length * 0.65))) {
+      recent.shift();
+    }
+    return bank[idx];
+  }
+
+  function wrapSvg(inner, maxW = 304) {
     return `
       <div class="sketch" style="max-width:${maxW}px;background:linear-gradient(180deg,#f8fffd 0%,#e6f6f2 100%);border:3px solid var(--acc);padding:8px">
         ${inner}
@@ -28,10 +31,10 @@
   }
 
   /* =========================================================
-     1. VISUELLA BILDSTÖD FÖR FÖRSKOLEKLASS (10-RAM, FORMER, MÖNSTER)
+     1. PEDAGOGISKA ILLUSTRATIONER (CRA-MODELLEN, 10-RAM, LÄGESORD)
      ========================================================= */
 
-  /* Pedagogisk 10-ram (5x2) som tränar taluppfattning & tiokompisar */
+  /* Tioram (5x2) för subitisering, antal & tiokompisar */
   function tenFrameSvg(count, emoji = '🍎', secondCount = 0, secondEmoji = '🍌', showEmptyHint = false) {
     const cells = [];
     for (let i = 0; i < 10; i++) {
@@ -64,9 +67,7 @@
     `);
   }
 
-  /* Två grupper bredvid varandra (för subtraktion eller jämförelse) */
   function groupItemsSvg(emoji, total, crossed = 0) {
-    const cols = Math.min(5, Math.max(total, 1));
     const items = [];
     for (let i = 0; i < total; i++) {
       const col = i % 5;
@@ -83,6 +84,37 @@
     return wrapSvg(`
       <svg viewBox="0 0 264 ${h}" width="256" height="${h}" role="img" aria-label="Räknebilder" style="display:block;margin:0 auto">
         ${items.join('')}
+      </svg>
+    `);
+  }
+
+  /* Lägesord (över, under, framför, bakom, i) – centralt i Hitta matematiken */
+  function positionSvg(pos) {
+    const table = `
+      <rect x="64" y="88" width="132" height="12" rx="4" fill="#b08968" stroke="#7f5539" stroke-width="2"/>
+      <line x1="78" y1="100" x2="78" y2="146" stroke="#7f5539" stroke-width="5" stroke-linecap="round"/>
+      <line x1="182" y1="100" x2="182" y2="146" stroke="#7f5539" stroke-width="5" stroke-linecap="round"/>
+    `;
+    const ball = (cx, cy) => `
+      <circle cx="${cx}" cy="${cy}" r="16" fill="#ef4444" stroke="#991b1b" stroke-width="2.2"/>
+      <path d="M ${cx - 10} ${cy - 6} Q ${cx} ${cy - 13} ${cx + 10} ${cy - 6}" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-linecap="round"/>
+    `;
+
+    let scene = '';
+    if (pos === 'under') {
+      scene = table + ball(130, 128);
+    } else if (pos === 'over') {
+      scene = table + ball(130, 70);
+    } else if (pos === 'beside') {
+      scene = table + ball(222, 130);
+    } else if (pos === 'behind') {
+      scene = ball(142, 76) + table;
+    }
+
+    return wrapSvg(`
+      <svg viewBox="0 0 260 158" width="252" height="153" role="img" aria-label="Lägesord med bord och boll" style="display:block;margin:0 auto">
+        <rect x="0" y="144" width="260" height="14" fill="#e9c46a"/>
+        ${scene}
       </svg>
     `);
   }
@@ -117,12 +149,20 @@
     `);
   }
 
-  function pictureCardSvg(emoji, caption = '') {
+  function pictureCardSvg(emoji, caption = '', bg = '#ffffff') {
     return wrapSvg(`
       <svg viewBox="0 0 260 124" width="252" height="120" role="img" aria-label="Bildkort" style="display:block;margin:0 auto">
-        <circle cx="130" cy="54" r="42" fill="#ffffff" stroke="#2f8f83" stroke-width="2.5"/>
+        <circle cx="130" cy="54" r="42" fill="${bg}" stroke="#2f8f83" stroke-width="2.5"/>
         <text x="130" y="70" text-anchor="middle" font-size="48">${emoji}</text>
         ${caption ? `<text x="130" y="114" text-anchor="middle" font-size="18" font-weight="700" fill="#1e4e48">${caption}</text>` : ''}
+      </svg>
+    `);
+  }
+
+  function colorSwatchSvg(hex, strokeHex) {
+    return wrapSvg(`
+      <svg viewBox="0 0 260 120" width="252" height="116" role="img" aria-label="Färgkort" style="display:block;margin:0 auto">
+        <circle cx="130" cy="60" r="44" fill="${hex}" stroke="${strokeHex}" stroke-width="4"/>
       </svg>
     `);
   }
@@ -133,15 +173,12 @@
         <svg viewBox="0 0 280 155" width="272" height="150" role="img" aria-label="Kök med teknik och frukt" style="display:block;margin:0 auto">
           <rect x="0" y="0" width="280" height="115" fill="#f1faee"/>
           <rect x="0" y="115" width="280" height="40" fill="#e9c46a"/>
-          <!-- Kylskåp -->
           <rect x="16" y="24" width="44" height="92" rx="5" fill="#fff" stroke="#475569" stroke-width="2"/>
           <line x1="16" y1="60" x2="60" y2="60" stroke="#64748b" stroke-width="1.8"/>
-          <!-- Brödrost på bänk -->
           <rect x="74" y="76" width="84" height="40" fill="#a8dadc" stroke="#457b9d" stroke-width="2"/>
           <rect x="96" y="54" width="32" height="22" rx="5" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
           <rect x="103" y="45" width="8" height="10" rx="2" fill="#d97706"/>
           <rect x="114" y="45" width="8" height="10" rx="2" fill="#d97706"/>
-          <!-- Träbord med äpple -->
           <rect x="176" y="92" width="84" height="8" rx="3" fill="#bc6c25"/>
           <line x1="186" y1="100" x2="186" y2="132" stroke="#603808" stroke-width="3"/>
           <line x1="250" y1="100" x2="250" y2="132" stroke="#603808" stroke-width="3"/>
@@ -149,16 +186,29 @@
         </svg>
       `);
     }
+    if (room === 'bedroom') {
+      return wrapSvg(`
+        <svg viewBox="0 0 280 155" width="272" height="150" role="img" aria-label="Sovrum med säng, nalle och dator" style="display:block;margin:0 auto">
+          <rect x="0" y="0" width="280" height="115" fill="#ede9fe"/>
+          <rect x="0" y="115" width="280" height="40" fill="#ddb892"/>
+          <rect x="16" y="88" width="96" height="26" rx="5" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+          <circle cx="52" cy="79" r="9" fill="#b08968" stroke="#6f4518" stroke-width="1.6"/>
+          <rect x="142" y="86" width="120" height="8" rx="3" fill="#b08968"/>
+          <line x1="152" y1="94" x2="152" y2="128" stroke="#7f5539" stroke-width="3"/>
+          <line x1="252" y1="94" x2="252" y2="128" stroke="#7f5539" stroke-width="3"/>
+          <rect x="164" y="54" width="46" height="29" rx="3" fill="#334155"/>
+          <rect x="168" y="58" width="38" height="21" rx="2" fill="#7dd3fc"/>
+          <rect x="158" y="82" width="58" height="4" rx="2" fill="#64748b"/>
+        </svg>
+      `);
+    }
     return wrapSvg(`
       <svg viewBox="0 0 280 155" width="272" height="150" role="img" aria-label="Vardagsrum med soffa, blomma och TV" style="display:block;margin:0 auto">
         <rect x="0" y="0" width="280" height="115" fill="#fef6e4"/>
         <rect x="0" y="115" width="280" height="40" fill="#d4a373"/>
-        <!-- Blomma -->
         <polygon points="24,115 38,115 35,95 27,95" fill="#e07a5f"/>
         <circle cx="31" cy="84" r="9" fill="#2a9d8f"/>
-        <!-- Soffa -->
         <rect x="52" y="78" width="86" height="36" rx="8" fill="#52796f" stroke="#2f3e46" stroke-width="2"/>
-        <!-- TV på bänk -->
         <rect x="160" y="92" width="98" height="24" rx="4" fill="#9c6644"/>
         <rect x="174" y="44" width="68" height="42" rx="5" fill="#1e293b"/>
         <rect x="179" y="49" width="58" height="32" rx="3" fill="#38bdf8"/>
@@ -168,50 +218,50 @@
   }
 
   /* =========================================================
-     2. ÖVNINGSBANKER FÖR FÖRSKOLEKLASS (LGR22)
+     2. ÄMNESBANKER FÖR FÖRSKOLEKLASS (LGR22 & SKOLVERKET)
      ========================================================= */
 
-  /* --- MATTE (HITTA MATEMATIKEN: ANTAL, 10-RAM, FORMER, MÖNSTER) --- */
+  /* --- 1. MATTE (CRA-MODELLEN, TIORAM, LÄGESORD, FORMER, MÖNSTER) --- */
   const F_MATTE = [
     {
-      cat: 'Matte 🌱 • Räkna antal',
+      cat: 'Matte 🌱 • Subitisering & Antal',
       q: 'Hur många äpplen ligger i tioramen?',
       a: '4',
       o: ['4', '3', '5', '6'],
       v: () => tenFrameSvg(4, '🍎'),
-      how: { t: 'fact', tx: 'Räkna äpplena i den översta raden: 1, 2, 3, 4.', tip: 'En hel rad har 5 rutor – här är en ruta tom!' }
+      how: { t: 'fact', tx: 'Översta raden har 5 rutor och här är 1 ruta tom: 5 − 1 = 4 äpplen.', tip: 'Du behöver inte räkna ett i taget – se att det saknas 1 till 5!' }
     },
     {
-      cat: 'Matte 🌱 • Räkna antal',
-      q: 'Hur många stjärnor ser du i tioramen?',
+      cat: 'Matte 🌱 • Subitisering & Antal',
+      q: 'Hur många stjärnor ser du när hela översta raden är full?',
       a: '5',
       o: ['5', '4', '6', '10'],
       v: () => tenFrameSvg(5, '⭐'),
-      how: { t: 'fact', tx: 'Hela översta raden är full – det är 5 stjärnor!', tip: 'Precis som fingrarna på en hand: 5!' }
+      how: { t: 'fact', tx: 'En hel rad i en tioram är alltid 5!', tip: 'Precis som fem fingrar på en hand.' }
     },
     {
-      cat: 'Matte 🌱 • Räkna antal',
+      cat: 'Matte 🌱 • Subitisering & Antal',
       q: 'Hur många jordgubbar är det sammanlagt (5 + 2)?',
       a: '7',
       o: ['7', '6', '8', '5'],
       v: () => tenFrameSvg(7, '🍓'),
-      how: { t: 'fact', tx: 'Översta raden har 5 jordgubbar och undre raden har 2. 5 + 2 = 7!', tip: 'Börja räkna från 5 och fortsätt: 6, 7!' }
+      how: { t: 'fact', tx: 'Översta raden är full (5) och i nedre raden ligger 2. 5 + 2 = 7!', tip: 'Börja på 5 och räkna vidare: 6, 7!' }
     },
     {
-      cat: 'Matte 🌱 • Räkna antal',
-      q: 'Hur många katter ser du i rutorna?',
+      cat: 'Matte 🌱 • Subitisering & Antal',
+      q: 'Hur många katter ser du i tioramen?',
       a: '9',
       o: ['9', '8', '10', '7'],
       v: () => tenFrameSvg(9, '🐱'),
-      how: { t: 'fact', tx: 'Alla rutor utom en är fyllda. 10 minus 1 = 9!', tip: 'Det saknas bara 1 till 10!' }
+      how: { t: 'fact', tx: 'Hela tioramen har 10 rutor och bara 1 är tom: 10 − 1 = 9!', tip: 'Det fattas bara 1 till 10!' }
     },
     {
       cat: 'Matte 🌱 • Tiokompisar',
-      q: 'Tiokompisar! Det är 6 bollar. Hur många saknas för att det ska bli 10?',
+      q: 'Tiokompisar! Det är 6 bollar. Hur många saknas för att fylla tioramen (10)?',
       a: '4',
       o: ['4', '3', '5', '6'],
       v: () => tenFrameSvg(6, '⚽', 0, '', true),
-      how: { t: 'fact', tx: 'Räkna de gula rutorna med frågetecken: 1, 2, 3, 4. 6 och 4 är tiokompisar!', tip: '6 + 4 = 10!' }
+      how: { t: 'fact', tx: 'Räkna de gula rutorna med frågetecken: 4 stycken. 6 och 4 är tiokompisar!', tip: '6 + 4 = 10!' }
     },
     {
       cat: 'Matte 🌱 • Tiokompisar',
@@ -223,11 +273,11 @@
     },
     {
       cat: 'Matte 🌱 • Tiokompisar',
-      q: 'Tiokompisar! Det är 5 solar i övre raden. Hur många saknas till 10?',
-      a: '5',
-      o: ['5', '4', '6', '10'],
-      v: () => tenFrameSvg(5, '☀️', 0, '', true),
-      how: { t: 'fact', tx: 'Hela nedre raden (5 rutor) är ledig. 5 + 5 = 10!', tip: 'Två händer med 5 fingrar på varje blir 10!' }
+      q: 'Tiokompisar! Det är 7 solar. Hur många saknas till 10?',
+      a: '3',
+      o: ['3', '2', '4', '5'],
+      v: () => tenFrameSvg(7, '☀️', 0, '', true),
+      how: { t: 'fact', tx: '7 solar + 3 gula rutor = 10. 7 och 3 är tiokompisar!', tip: '7 + 3 = 10!' }
     },
     {
       cat: 'Matte 🌱 • Plus & Minus',
@@ -247,38 +297,62 @@
     },
     {
       cat: 'Matte 🌱 • Plus & Minus',
-      q: '4 ballonger och 4 ballonger till. Hur många blir det dubbelt?',
-      a: '8',
-      o: ['8', '6', '7', '10'],
-      v: () => tenFrameSvg(4, '🎈', 4, '🎈'),
-      how: { t: 'fact', tx: 'Dubbelt av 4 är 4 + 4 = 8!', tip: 'Räkna alla ballongerna: 8!' }
+      q: 'Det är 7 stjärnor och 3 försvinner. Hur många är kvar?',
+      a: '4',
+      o: ['4', '3', '5', '6'],
+      v: () => groupItemsSvg('⭐', 7, 3),
+      how: { t: 'fact', tx: '7 minus 3 överkorsade stjärnor = 4 stjärnor kvar!', tip: '7 − 3 = 4!' }
     },
     {
-      cat: 'Matte 🌱 • Former',
-      q: 'Vad heter den här runda formen utan hörn?',
+      cat: 'Matte 🌱 • Lägesord',
+      q: 'Titta på bilden! Var ligger den röda bollen?',
+      a: 'Under bordet',
+      o: ['Under bordet', 'På (över) bordet', 'Bakom bordet', 'Bredvid bordet'],
+      v: () => positionSvg('under'),
+      how: { t: 'fact', tx: 'Bollen ligger på golvet under bordsskivan.', tip: 'Lägesord som under, på, framför och bakom beskriver var saker finns!' }
+    },
+    {
+      cat: 'Matte 🌱 • Lägesord',
+      q: 'Titta på bilden! Var ligger den röda bollen nu?',
+      a: 'På (över) bordet',
+      o: ['På (över) bordet', 'Under bordet', 'Bredvid bordet', 'Bakom bordet'],
+      v: () => positionSvg('over'),
+      how: { t: 'fact', tx: 'Bollen ligger uppe på bordsskivan.', tip: 'På / ovanpå betyder att den vilar uppe på bordet!' }
+    },
+    {
+      cat: 'Matte 🌱 • Lägesord',
+      q: 'Titta på bilden! Var ligger bollen i förhållande till bordet?',
+      a: 'Bredvid bordet',
+      o: ['Bredvid bordet', 'Under bordet', 'På bordet', 'Inuti bordet'],
+      v: () => positionSvg('beside'),
+      how: { t: 'fact', tx: 'Bollen ligger vid sidan av – alltså bredvid – bordet.', tip: 'Bredvid = vid sidan av!' }
+    },
+    {
+      cat: 'Matte 🌱 • Geometriska former',
+      q: 'Vad heter den här runda formen som saknar hörn?',
       a: 'Cirkel',
       o: ['Cirkel', 'Triangel', 'Kvadrat', 'Rektangel'],
       v: () => shapeSvg('circle'),
       how: { t: 'fact', tx: 'En cirkel är helt rund och har inga hörn alls – precis som ett hjul eller en boll!', tip: 'Cirkel = rund!' }
     },
     {
-      cat: 'Matte 🌱 • Former',
-      q: 'Vad heter den här formen som har tre hörn och tre sidor?',
+      cat: 'Matte 🌱 • Geometriska former',
+      q: 'Vad heter den här formen som har tre hörn och tre raka sidor?',
       a: 'Triangel',
       o: ['Triangel', 'Cirkel', 'Kvadrat', 'Rektangel'],
       v: () => shapeSvg('triangle'),
-      how: { t: 'fact', tx: 'Tri betyder tre – en triangel har tre hörn och tre raka sidor.', tip: 'Räkna hörnen: 1, 2, 3 = Triangel!' }
+      how: { t: 'fact', tx: 'Tri betyder tre – en triangel har tre hörn och tre sidor.', tip: 'Räkna hörnen: 1, 2, 3 = Triangel!' }
     },
     {
-      cat: 'Matte 🌱 • Former',
-      q: 'Vad heter den här formen där alla fyra sidor är lika långa?',
+      cat: 'Matte 🌱 • Geometriska former',
+      q: 'Vad heter den här fyrkanten där alla fyra sidor är lika långa?',
       a: 'Kvadrat',
       o: ['Kvadrat', 'Triangel', 'Cirkel', 'Rektangel'],
       v: () => shapeSvg('square'),
       how: { t: 'fact', tx: 'En kvadrat har fyra hörn och fyra sidor som är exakt lika långa.', tip: 'Kvadrat = fyrkant med lika långa sidor!' }
     },
     {
-      cat: 'Matte 🌱 • Former',
+      cat: 'Matte 🌱 • Geometriska former',
       q: 'Vad heter den här avlånga fyrkanten (som en dörr eller ett papper)?',
       a: 'Rektangel',
       o: ['Rektangel', 'Kvadrat', 'Cirkel', 'Triangel'],
@@ -300,25 +374,10 @@
       o: ['🍎', '🍌', '🍓', '🍊'],
       v: () => patternSvg(['🍎', '🍎', '🍌', '🍎', '?']),
       how: { t: 'fact', tx: 'Mönstret är två äpplen och en banan (🍎 🍎 🍌). Efter ett äpple kommer ett äpple till!', tip: '🍎 🍎 🍌 → 🍎 🍎 🍌!' }
-    },
-    {
-      cat: 'Matte 🌱 • Begrepp',
-      q: 'Vad är hälften av 6 godisbitar?',
-      a: '3',
-      o: ['3', '2', '4', '6'],
-      v: () => groupItemsSvg('🍬', 6, 0),
-      how: { t: 'fact', tx: 'Om två kompisar delar lika på 6 godisbitar får de 3 var. Hälften av 6 är 3!', tip: '3 + 3 = 6!' }
-    },
-    {
-      cat: 'Matte 🌱 • Begrepp',
-      q: 'Vilket tal kommer precis efter 7 när du räknar uppåt?',
-      a: '8',
-      o: ['8', '6', '9', '10'],
-      how: { t: 'fact', tx: 'När vi räknar 5, 6, 7 kommer 8 direkt efter 7.', tip: 'Räkna: 5, 6, 7, 8!' }
     }
   ];
 
-  /* --- SVENSKA (HITTA SPRÅKET: SPRÅKLJUD, RIM, STAVELSER & BOKSTÄVER) --- */
+  /* --- 2. SVENSKA (BORNHOLMSMODELLEN: RIM, STAVELSER, SPRÅKLJUD & HÖRFÖRSTÅELSE) --- */
   const F_SVENSKA = [
     {
       cat: 'Svenska 🌱 • Första ljudet',
@@ -326,7 +385,7 @@
       a: 'S',
       o: ['S', 'M', 'L', 'K'],
       v: () => pictureCardSvg('☀️', 'S O L'),
-      how: { t: 'fact', tx: 'Säg ordet långsamt: Sss-o-l. Det första ljudet är S!', tip: 'Sss som en orm = S!' }
+      how: { t: 'fact', tx: 'Bornholmsmodellen: Säg ordet långsamt: Sss-o-l. Det första språkljudet är S!', tip: 'Sss som en orm = S!' }
     },
     {
       cat: 'Svenska 🌱 • Första ljudet',
@@ -354,19 +413,27 @@
     },
     {
       cat: 'Svenska 🌱 • Första ljudet',
-      q: 'Vilken bokstav börjar ordet APELSIN på?',
-      a: 'A',
-      o: ['A', 'O', 'E', 'I'],
-      v: () => pictureCardSvg('🍊', '_ P E L S I N'),
-      how: { t: 'fact', tx: 'A-pelsin börjar på vokalen A!', tip: 'A som i apa och apelsin!' }
+      q: 'Vilken bokstav börjar ordet MÅNE på?',
+      a: 'M',
+      o: ['M', 'N', 'S', 'R'],
+      v: () => pictureCardSvg('🌙', '_ Å N E'),
+      how: { t: 'fact', tx: 'Mmm-åne börjar på bokstaven M!', tip: 'M som i måne och mamma!' }
     },
     {
-      cat: 'Svenska 🌱 • Första ljudet',
-      q: 'Vilken bokstav börjar ordet ORM på?',
-      a: 'O',
-      o: ['O', 'A', 'U', 'Å'],
-      v: () => pictureCardSvg('🐍', '_ R M'),
-      how: { t: 'fact', tx: 'O-r-m börjar på bokstaven O!', tip: 'Forma munnen runt som ett O!' }
+      cat: 'Svenska 🌱 • Sista ljudet',
+      q: 'Lyssna noga på slutet av ordet BIL. Vilken bokstav slutar BI-L på?',
+      a: 'L',
+      o: ['L', 'B', 'I', 'S'],
+      v: () => pictureCardSvg('🚗', 'B I _'),
+      how: { t: 'fact', tx: 'Säg ordet och håll kvar sista ljudet: bi-lll. Det slutar på L!', tip: 'Börjar på B, slutar på L!' }
+    },
+    {
+      cat: 'Svenska 🌱 • Sista ljudet',
+      q: 'Lyssna på slutet av ordet ORM. Vilken bokstav slutar OR-M på?',
+      a: 'M',
+      o: ['M', 'O', 'R', 'N'],
+      v: () => pictureCardSvg('🐍', 'O R _'),
+      how: { t: 'fact', tx: 'Säg ordet: or-mmm. Läpparna stängs på M!', tip: 'Börjar på O, slutar på M!' }
     },
     {
       cat: 'Svenska 🌱 • Rimord',
@@ -421,7 +488,7 @@
       q: 'Vilken liten bokstav hör ihop med stora A?',
       a: 'a',
       o: ['a', 'e', 'o', 'b'],
-      how: { t: 'fact', tx: 'Stora A och lilla a är samma bokstav.', tip: 'A – a!' }
+      how: { t: 'fact', tx: 'Stora A (versal) och lilla a (gemen) är samma bokstav.', tip: 'A – a!' }
     },
     {
       cat: 'Svenska 🌱 • Stora & små bokstäver',
@@ -431,13 +498,6 @@
       how: { t: 'fact', tx: 'Lilla b har magen åt höger – precis som stora B har sina två magar åt höger!', tip: 'Kom ihåg: B och b har magen åt samma håll!' }
     },
     {
-      cat: 'Svenska 🌱 • Stora & små bokstäver',
-      q: 'Vilken liten bokstav hör ihop med stora M?',
-      a: 'm',
-      o: ['m', 'n', 'w', 'r'],
-      how: { t: 'fact', tx: 'Stora M och lilla m har båda två bågar/ben.', tip: 'M – m som i mamma!' }
-    },
-    {
       cat: 'Svenska 🌱 • Motsatsord',
       q: 'Vad är motsatsen till STOR?',
       a: 'Liten',
@@ -445,15 +505,16 @@
       how: { t: 'fact', tx: 'Motsatsord betyder tvärtom: stor och liten!', tip: 'En elefant är stor, en myra är liten.' }
     },
     {
-      cat: 'Svenska 🌱 • Motsatsord',
-      q: 'Vad är motsatsen till VARM?',
-      a: 'Kall',
-      o: ['Kall', 'Solig', 'Mjuk', 'Glad'],
-      how: { t: 'fact', tx: 'Motsatsen till varm är kall – som varm choklad och kall glass!', tip: 'Varm ↔ Kall!' }
+      cat: 'Svenska 🌱 • Hörförståelse',
+      q: 'Lyssna på berättelsen (tryck gärna på Läs upp): ”Maja tar på sig gummistövlar och regnjacka innan hon går ut.” Hur är vädret ute?',
+      a: 'Det regnar 🌧️',
+      o: ['Det regnar 🌧️', 'Det är strålande sol och badväder 🏖️', 'Det är snöstorm ❄️', 'Det är natt och läggdags 🌙'],
+      v: () => pictureCardSvg('☔'),
+      how: { t: 'fact', tx: 'Att kunna räkna ut vad som händer utifrån ledtrådar (gummistövlar och regnjacka) kallas att läsa mellan raderna!', tip: 'Gummistövlar skyddar fötterna mot vattenpölar!' }
     }
   ];
 
-  /* --- NO & NATUR (ÅRSTIDER, DJUR, SINNEN & VATTEN) --- */
+  /* --- 3. NO & NATUR (LGR22: ÅRSTIDER, DJUR, VATTEN & SINNEN) --- */
   const F_NO = [
     {
       cat: 'NO & Natur 🌱',
@@ -470,6 +531,14 @@
       o: ['Höst 🍂', 'Sommar ☀️', 'Vår 🌱', 'Vinter ❄️'],
       v: () => pictureCardSvg('🍁', 'HÖST'),
       how: { t: 'fact', tx: 'På hösten blir det svalare och lövträden släpper sina löv inför vintern.', tip: 'På hösten mognar också äpplen och svamp!' }
+    },
+    {
+      cat: 'NO & Natur 🌱',
+      q: 'Vilken årstid kommer efter vintern när snön smälter och tussilagon blommar?',
+      a: 'Vår 🌱',
+      o: ['Vår 🌱', 'Höst 🍂', 'Vinter ❄️', 'Sommar ☀️'],
+      v: () => pictureCardSvg('🌼', 'VÅR'),
+      how: { t: 'fact', tx: 'På våren blir dagarna ljusare och varmare, och flyttfåglarna kommer tillbaka.', tip: 'Vinter → Vår → Sommar → Höst!' }
     },
     {
       cat: 'NO & Natur 🌱',
@@ -499,20 +568,13 @@
       cat: 'NO & Natur 🌱',
       q: 'Vilket djur lägger ägg och har fjädrar och vingar?',
       a: 'Fågeln 🐦',
-      o: ['Fågeln 🐦', 'Hunden 🐶', 'Katten 🐱', 'Häst 🐴'],
+      o: ['Fågeln 🐦', 'Hunden 🐶', 'Katten 🐱', 'Hästen 🐴'],
       v: () => pictureCardSvg('🐦'),
       how: { t: 'fact', tx: 'Alla fåglar har fjädrar, näbb, två vingar och lägger ägg.', tip: 'Till exempel talgoxe, skata och and!' }
-    },
-    {
-      cat: 'NO & Natur 🌱',
-      q: 'Var ska man slänga ett bananskal eller äppelskrutt om man är ute i skogen?',
-      a: 'Ta med det hem eller i soptunnan 🗑️',
-      o: ['Ta med det hem eller i soptunnan 🗑️', 'Kasta det mitt på stigen', 'Gömma det under en sten', 'Slänga det i sjön'],
-      how: { t: 'fact', tx: 'Vi skräpar aldrig ner i naturen – ta alltid med skräp och matrester till närmaste papperskorg eller kompost.', tip: 'Håll naturen ren för djuren!' }
     }
   ];
 
-  /* --- SO & TRAFIK (SAMHÄLLE, TRAFIKREGLER & KAMRATSKAP) --- */
+  /* --- 4. SO & TRAFIK (LGR22: SKOLVÄG, TRAFIK & KAMRATSKAP) --- */
   const F_SO = [
     {
       cat: 'SO & Trafik 🚦',
@@ -548,10 +610,18 @@
         'Knuffas i kön'
       ],
       how: { t: 'fact', tx: 'En bra kompis är snäll, lyssnar och hjälper till om någon är ledsen eller utanför.', tip: 'Alla barn har rätt att känna sig trygga i skolan!' }
+    },
+    {
+      cat: 'SO & Trafik 🚦',
+      q: 'Vem ringer man efter om det börjar brinna någonstans?',
+      a: 'Brandkåren (112) 🚒',
+      o: ['Brandkåren (112) 🚒', 'Busschauffören 🚌', 'Bagaren 🥐', 'Glassbilen 🍦'],
+      v: () => pictureCardSvg('🚒'),
+      how: { t: 'fact', tx: 'Nödnumret 112 går till polis, ambulans och brandkår när det är en riktig nödsituation.', tip: '1-1-2 är lätt att komma ihåg: en mun, en näsa, två ögon!' }
     }
   ];
 
-  /* --- TEKNIK (VARDAGSTEKNIK FÖR FÖRSKOLEKLASS – FLERVAL UTAN STAVNING) --- */
+  /* --- 5. TEKNIK (LGR22: VARDAGSTEKNIK & KONSTRUKTION MED BILDSTÖD) --- */
   const F_TEKNIK = [
     {
       cat: 'Teknik 🌱 • Hitta tekniken',
@@ -570,8 +640,16 @@
       how: { t: 'fact', tx: 'Kylskåpet (som håller maten kall) och den röda brödrosten är köksteknik!', tip: 'Äpplet växer på ett träd i naturen.' }
     },
     {
+      cat: 'Teknik 🌱 • Hitta tekniken',
+      q: 'Titta i sovrummet! Sängen och nallen är inte teknik. Vilken sak på skrivbordet är TEKNIK?',
+      a: 'Datorn 💻',
+      o: ['Datorn 💻', 'Nallen 🧸', 'Sängen 🛏️', 'Golvet'],
+      v: () => miniRoomSvg('bedroom'),
+      how: { t: 'fact', tx: 'Datorn på skrivbordet är teknik med skärm och tangentbord.', tip: 'Nallen är ett mjukt gosedjur!' }
+    },
+    {
       cat: 'Teknik 🌱 • Vardagsteknik',
-      q: 'Vilken av dessa saker är TEKNIK som människor byggt?',
+      q: 'Vilken av dessa saker är TEKNIK som människor uppfunnit och byggt?',
       a: 'En cykel 🚲',
       o: ['En cykel 🚲', 'En kotte 🌲', 'En sten 🪨', 'Ett moln ☁️'],
       how: { t: 'fact', tx: 'Cykeln har hjul, kedja, styre och broms – smart teknik som tar oss fram snabbt!', tip: 'Kotte, sten och moln finns i naturen.' }
@@ -611,8 +689,117 @@
     }
   ];
 
+  /* --- 6. LEKFULL NYBÖRJARENGELSKA MED BILDSTÖD --- */
+  const F_ENGELSKA = [
+    {
+      cat: 'Engelska 🌱 • Djur',
+      q: 'Vad heter HUND på engelska?',
+      a: 'Dog 🐶',
+      o: ['Dog 🐶', 'Cat 🐱', 'Fish 🐟', 'Bird 🐦'],
+      v: () => pictureCardSvg('🐶'),
+      how: { t: 'fact', tx: 'Hund heter dog på engelska (uttalas dågg).', tip: 'Dog = hund, Cat = katt!' }
+    },
+    {
+      cat: 'Engelska 🌱 • Djur',
+      q: 'Vad heter KATT på engelska?',
+      a: 'Cat 🐱',
+      o: ['Cat 🐱', 'Dog 🐶', 'Horse 🐴', 'Pig 🐷'],
+      v: () => pictureCardSvg('🐱'),
+      how: { t: 'fact', tx: 'Katt heter cat på engelska (uttalas kätt).', tip: 'Nästan som på svenska!' }
+    },
+    {
+      cat: 'Engelska 🌱 • Färger',
+      q: 'Vilken färg är RED på engelska?',
+      a: 'Röd',
+      o: ['Röd', 'Blå', 'Gul', 'Grön'],
+      v: () => colorSwatchSvg('#ef4444', '#991b1b'),
+      how: { t: 'fact', tx: 'Red betyder röd på engelska.', tip: 'Red = röd!' }
+    },
+    {
+      cat: 'Engelska 🌱 • Färger',
+      q: 'Vilken färg är BLUE på engelska?',
+      a: 'Blå',
+      o: ['Blå', 'Röd', 'Gul', 'Grön'],
+      v: () => colorSwatchSvg('#3b82f6', '#1d4ed8'),
+      how: { t: 'fact', tx: 'Blue betyder blå på engelska (uttalas blo).', tip: 'Blue = blå som himlen!' }
+    },
+    {
+      cat: 'Engelska 🌱 • Räkna 1–5',
+      q: 'Hur många äpplen är THREE apples?',
+      a: '3 (tre)',
+      o: ['3 (tre)', '1 (ett)', '2 (två)', '5 (fem)'],
+      v: () => tenFrameSvg(3, '🍎'),
+      how: { t: 'fact', tx: 'One (1), two (2), three (3) – three betyder tre!', tip: '1 = one, 2 = two, 3 = three!' }
+    },
+    {
+      cat: 'Engelska 🌱 • Hälsa',
+      q: 'Vad säger man när man säger HEJ på engelska?',
+      a: 'Hello 👋',
+      o: ['Hello 👋', 'Good night 🌙', 'Thank you 🙏', 'Apple 🍎'],
+      v: () => pictureCardSvg('👋'),
+      how: { t: 'fact', tx: 'Hello (eller Hi) betyder hej på engelska!', tip: 'Hello = Hej!' }
+    }
+  ];
+
   /* =========================================================
-     3. KOPPLA IN FÖRSKOLEKLASS-GENERATORERNA NÄR S.grade === 'f'
+     3. DÖLJ LÄSLÄXA ROBIN & FRANSKA NÄR FÖRSKOLEKLASS ÄR VALT
+     ========================================================= */
+  const HIDE_IN_F_RE = /robin|läsläxa|laslaxa|franska/i;
+
+  function captureOriginals() {
+    if (!origCatsSnapshot && typeof CATS !== 'undefined' && Array.isArray(CATS)) {
+      origCatsSnapshot = CATS.map(c => ({
+        id: c.id,
+        t: c.t,
+        desc: c.desc,
+        keys: Array.isArray(c.keys) ? [...c.keys] : []
+      }));
+    }
+    if (!origSubjSnapshot && typeof SUBJ !== 'undefined' && Array.isArray(SUBJ)) {
+      origSubjSnapshot = SUBJ.map(pair => [...pair]);
+    }
+  }
+
+  function applyGradeMenus() {
+    captureOriginals();
+    const fMode = isF();
+    if (lastAppliedGrade === (fMode ? 'f' : '2')) return;
+    lastAppliedGrade = fMode ? 'f' : '2';
+
+    if (typeof CATS !== 'undefined' && Array.isArray(CATS) && origCatsSnapshot) {
+      CATS.forEach(c => {
+        const snap = origCatsSnapshot.find(s => s.id === c.id && s.t === c.t);
+        if (!snap) return;
+        if (fMode) {
+          c.keys = snap.keys.filter(k => {
+            if (HIDE_IN_F_RE.test(k)) return false;
+            const sEntry = origSubjSnapshot && origSubjSnapshot.find(x => x[0] === k);
+            if (sEntry && HIDE_IN_F_RE.test(sEntry[1])) return false;
+            return true;
+          });
+          if (c.id === 'lang') {
+            c.desc = 'Teckenspråk och lekfull nybörjarengelska med bildstöd';
+          }
+        } else {
+          c.keys = [...snap.keys];
+          c.desc = snap.desc;
+        }
+      });
+    }
+
+    if (typeof SUBJ !== 'undefined' && Array.isArray(SUBJ) && origSubjSnapshot) {
+      SUBJ.length = 0;
+      origSubjSnapshot.forEach(pair => {
+        if (fMode) {
+          if (HIDE_IN_F_RE.test(pair[0]) || HIDE_IN_F_RE.test(pair[1])) return;
+        }
+        SUBJ.push([...pair]);
+      });
+    }
+  }
+
+  /* =========================================================
+     4. KOPPLA IN FÖRSKOLEKLASS-GENERATORERNA
      ========================================================= */
   function buildQuestion(item, defaultBadge) {
     const shufFn = typeof shuf === 'function' ? shuf : (a => a.slice().sort(() => Math.random() - 0.5));
@@ -643,14 +830,65 @@
   wrapGenerator('no', F_NO, 'NO & Natur 🌱');
   wrapGenerator('so', F_SO, 'SO & Trafik 🌱');
   wrapGenerator('teknik', F_TEKNIK, 'Teknik 🌱');
+  wrapGenerator('engelska', F_ENGELSKA, 'Engelska 🌱');
 
-  /* Visa diskret årskurs-etikett i toppen när Förskoleklass är aktiv */
-  function syncGradePill() {
+  /* Skydd ifall Läsläxa Robin eller Franska ändå anropas direkt i Förskoleklass */
+  if (typeof GEN !== 'undefined') {
+    Object.keys(GEN).forEach(k => {
+      if (/robin|läs|las/i.test(k) && typeof GEN[k] === 'function') {
+        const origRobin = GEN[k];
+        GEN[k] = function () {
+          if (isF()) return buildQuestion(pickFrom(F_SVENSKA, 'svenska'), 'Svenska 🌱');
+          return origRobin();
+        };
+      }
+    });
+    if (typeof GEN['franska'] === 'function') {
+      const origFr = GEN['franska'];
+      GEN['franska'] = function () {
+        if (isF()) return buildQuestion(pickFrom(F_ENGELSKA, 'engelska'), 'Engelska 🌱');
+        return origFr();
+      };
+    }
+    /* I Förskoleklass: håll Teckenspråk till bokstäver, vardagsord & tal 1–10 */
+    if (typeof GEN['teckensprak'] === 'function') {
+      const origSts = GEN['teckensprak'];
+      GEN['teckensprak'] = function () {
+        let q = origSts();
+        if (isF()) {
+          for (let i = 0; i < 16; i++) {
+            const numVal = parseInt(String(q && q.a).trim(), 10);
+            if (isNaN(numVal) || numVal <= 10) break;
+            q = origSts();
+          }
+        }
+        return q;
+      };
+    }
+  }
+
+  /* =========================================================
+     5. UI-ANPASSNING (DÖLJ EV. DIREKTKNAPPAR & VISA ÅRSKURS-ETIKETT)
+     ========================================================= */
+  function syncPreschoolUi() {
+    applyGradeMenus();
     const app = document.getElementById('app');
     if (!app) return;
-    let pill = document.getElementById('grade-active-pill');
 
-    if (!isF() || (typeof window.CSYNC !== 'undefined' && window.CSYNC.getRole && window.CSYNC.getRole() === 'parent')) {
+    const isParent = typeof window.CSYNC !== 'undefined' && window.CSYNC.getRole && window.CSYNC.getRole() === 'parent';
+    const fMode = isF() && !isParent;
+
+    /* Dölj eventuella direktknappar på startsidan för Läsläxa Robin eller Franska i F-klass */
+    app.querySelectorAll('button').forEach(btn => {
+      if (btn.closest('#student-grade-card')) return;
+      const txt = btn.textContent || '';
+      if (HIDE_IN_F_RE.test(txt)) {
+        btn.style.display = fMode ? 'none' : '';
+      }
+    });
+
+    let pill = document.getElementById('grade-active-pill');
+    if (!fMode) {
       if (pill) pill.remove();
       return;
     }
@@ -668,12 +906,15 @@
     pill.innerHTML = `<span style="display:inline-block;background:rgba(47,143,131,.15);color:#134e4a;border:1.5px solid var(--acc);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700">🌱 Förskoleklass</span>`;
   }
 
+  applyGradeMenus();
+
   const _fOrigRender = window.render;
   if (typeof _fOrigRender === 'function') {
     window.render = function () {
+      applyGradeMenus();
       _fOrigRender();
-      syncGradePill();
+      syncPreschoolUi();
     };
   }
-  setTimeout(syncGradePill, 150);
+  setTimeout(syncPreschoolUi, 150);
 })();
