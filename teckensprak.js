@@ -1,6 +1,9 @@
 (function () {
   const recentPool = [];
 
+  /* =========================================================
+     1. DETALJERADE HANDFORMER (FÖR HANDALFABET & SIFFROR)
+     ========================================================= */
   function handCore(kind, uid) {
     const stroke = '#7c4620';
 
@@ -174,18 +177,30 @@
       </defs>`;
   }
 
-  function handSvg(kind) {
-    const uid = 'h' + Math.random().toString(36).slice(2, 6);
+  function suVideoFooter(item) {
+    const queryWord = encodeURIComponent(item.su || item.a.split('/')[0].trim().toLowerCase());
+    const url = `https://teckensprakslexikon.su.se/sok?q=${queryWord}`;
     return `
-      <div class="sketch" style="max-width:276px;background:linear-gradient(180deg,#f5fcfa 0%,#e2f3ee 100%);border:3px solid var(--acc);padding:8px">
-        <svg viewBox="0 0 230 185" width="230" height="185" role="img" aria-label="Teckenspråksbild" style="display:block;margin:0 auto">
-          ${svgDefs(uid)}
-          ${handCore(kind, uid)}
-        </svg>
+      <div style="margin-top:7px;padding-top:6px;border-top:1px dashed rgba(47,143,131,.35);text-align:center">
+        <a href="${url}" target="_blank" rel="noopener noreferrer"
+           style="display:inline-block;background:#2f8f83;color:#fff;text-decoration:none;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;box-shadow:0 2px 0 #1e5e56">
+          🎬 Se video i Svenskt teckenspråkslexikon
+        </a>
+        <div style="font-size:10px;color:#3d5a54;margin-top:3px">
+          Video: Svenskt teckenspråkslexikon, Stockholms universitet (CC BY-NC-SA)
+        </div>
       </div>`;
   }
 
-  /* Visar ett eller flera talsteg (t.ex. 5+1 för 6, eller (5+2) -> 5 för 75, eller 1 -> 0 -> 0 för 100) */
+  function handSvg(kind) {
+    const uid = 'h' + Math.random().toString(36).slice(2, 6);
+    return `
+      <svg viewBox="0 0 230 185" width="224" height="180" role="img" aria-label="Handform i svenskt teckenspråk" style="display:block;margin:0 auto">
+        ${svgDefs(uid)}
+        ${handCore(kind, uid)}
+      </svg>`;
+  }
+
   function multiNumSvg(badgeLabel, steps) {
     const uid = 'm' + Math.random().toString(36).slice(2, 6);
     const totalW = 300;
@@ -219,163 +234,269 @@
     }).join('');
 
     return `
-      <div class="sketch" style="max-width:312px;background:linear-gradient(180deg,#f5fcfa 0%,#e2f3ee 100%);border:3px solid var(--acc);padding:8px">
-        <svg viewBox="0 0 300 185" width="290" height="179" role="img" aria-label="Tal på teckenspråk" style="display:block;margin:0 auto">
-          ${svgDefs(uid)}
-          <rect x="62" y="4" width="176" height="23" rx="11.5" fill="#2f8f83"/>
-          <text x="150" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${badgeLabel}</text>
-          ${renderedSteps}
-        </svg>
-      </div>`;
+      <svg viewBox="0 0 300 185" width="286" height="176" role="img" aria-label="Tal på svenskt teckenspråk" style="display:block;margin:0 auto">
+        ${svgDefs(uid)}
+        <rect x="62" y="4" width="176" height="23" rx="11.5" fill="#2f8f83"/>
+        <text x="150" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${badgeLabel}</text>
+        ${renderedSteps}
+      </svg>`;
   }
 
-  function capySignSvg(id) {
-    const uid = 'c' + Math.random().toString(36).slice(2, 6);
-    const arm = (x1, y1, cx, cy, x2, y2) => `
-      <path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="#c78e52" stroke-width="15" stroke-linecap="round"/>
-      <path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="#6e411d" stroke-width="2" stroke-linecap="round" opacity=".35"/>`;
+  /* =========================================================
+     2. TECKENLÄRARE MED RIKTIGA ARTIKULERADE HÄNDER & FINGRAR
+     ========================================================= */
+  function miniHand(type, x, y, rot = 0, flipX = false, scale = 1) {
+    const stroke = '#7c4620';
+    const skin = '#f3c39d';
+    const shade = '#df9f73';
+    const scX = flipX ? -scale : scale;
 
-    const paw = (x, y, rot = 0) => `
-      <g transform="rotate(${rot} ${x} ${y})">
-        <ellipse cx="${x}" cy="${y}" rx="14" ry="10.5" fill="#e2b278" stroke="#5e3616" stroke-width="2.1"/>
-        <circle cx="${x - 6}" cy="${y - 6}" r="3.2" fill="#8c5427"/>
-        <circle cx="${x}" cy="${y - 8}" r="3.2" fill="#8c5427"/>
-        <circle cx="${x + 6}" cy="${y - 6}" r="3.2" fill="#8c5427"/>
+    const fUp = (fx, fy, fw, fh, frot = 0) => `
+      <g transform="rotate(${frot} ${fx + fw / 2} ${fy + fh})">
+        <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="${fw / 2}" fill="${skin}" stroke="${stroke}" stroke-width="1.5"/>
       </g>`;
 
-    const arrow = (d) => `
-      <path class="dot-pulse" d="${d}" fill="none" stroke="#ef6f9a" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="5 4"/>`;
+    const fCurl = (fx, fy, fw = 5.4, fh = 8) =>
+      `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="2.7" fill="${shade}" stroke="${stroke}" stroke-width="1.4"/>`;
 
-    let faceMood = `
-      <circle cx="113" cy="73" r="4.8" fill="#231810"/>
-      <circle cx="147" cy="73" r="4.8" fill="#231810"/>
-      <circle cx="114.6" cy="71.4" r="1.7" fill="#fff"/>
-      <circle cx="148.6" cy="71.4" r="1.7" fill="#fff"/>
-      <path d="M122 99 Q130 106 138 99" stroke="#2b1608" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    const palm = `<rect x="-11" y="-11" width="22" height="22" rx="7" fill="${skin}" stroke="${stroke}" stroke-width="1.6"/>`;
 
-    if (['glad', 'hej', 'tack', 'hjarta', 'jul', 'julklapp', 'tomte', 'leka', 'snogubbe', 'pulka'].includes(id)) {
-      faceMood = `
-        <path d="M107 73 Q113 66 119 73" stroke="#231810" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-        <path d="M141 73 Q147 66 153 73" stroke="#231810" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-        <path d="M119 98 Q130 110 141 98" stroke="#2b1608" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
-    } else if (id === 'ledsen' || id === 'forlat') {
-      faceMood = `
-        <path d="M107 75 Q113 80 119 75" stroke="#231810" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-        <path d="M141 75 Q147 80 153 75" stroke="#231810" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-        <path d="M120 105 Q130 96 140 105" stroke="#2b1608" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-        ${id === 'ledsen' ? '<path d="M104 83 Q101 90 104 93 Q107 90 104 83 Z" fill="#38bdf8"/>' : ''}`;
-    } else if (id === 'sova') {
-      faceMood = `
-        <path d="M107 74 Q113 79 119 74" stroke="#231810" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-        <path d="M141 74 Q147 79 153 74" stroke="#231810" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-        <circle cx="130" cy="101" r="3.5" fill="#2b1608"/>
-        <text x="176" y="48" font-size="18" font-weight="600" fill="#2f8f83">Zzz</text>`;
-    }
+    const types = {
+      /* Platt B-hand med 4 raka fingrar och invikt/ansluten tumme */
+      flat: () => palm
+        + fUp(-10.5, -28, 5, 19, 0)
+        + fUp(-5.2, -30, 5, 21, 0)
+        + fUp(0.1, -29, 5, 20, 0)
+        + fUp(5.4, -26, 4.8, 17, 0)
+        + `<rect x="-8" y="-5" width="15" height="5" rx="2.5" fill="${shade}" stroke="${stroke}" stroke-width="1.4"/>`,
 
-    const overlays = {
-      hej: () => arm(164, 132, 178, 98, 172, 62) + paw(172, 60, 22) + arrow('M182 54 Q200 42 210 58') + `<polygon points="212,62 204,57 211,52" fill="#ef6f9a"/>`,
-      tack: () => arm(160, 136, 154, 122, 132, 115) + paw(130, 115, 0) + arrow('M130 123 Q134 142 152 150') + `<polygon points="156,152 147,152 151,144" fill="#ef6f9a"/>`,
-      forlat: () => arm(160, 138, 152, 136, 134, 138) + paw(132, 138, 0) + `<path class="dot-pulse" d="M 116 138 A 16 12 0 1 1 148 138" fill="none" stroke="#ef6f9a" stroke-width="3.4" stroke-linecap="round"/>`,
-      ja: () => arm(164, 138, 174, 132, 172, 122) + paw(172, 120, 0) + arrow('M194 106 V136') + `<polygon points="194,140 189,132 199,132" fill="#ef6f9a"/><polygon points="194,102 189,110 199,110" fill="#ef6f9a"/>`,
-      nej: () => arm(164, 136, 174, 124, 173, 116) + `<rect x="167" y="84" width="11" height="32" rx="5.5" fill="#e2b278" stroke="#5e3616" stroke-width="2"/>` + paw(172, 120, 0) + arrow('M152 80 H194') + `<polygon points="148,80 156,75 156,85" fill="#ef6f9a"/><polygon points="198,80 190,75 190,85" fill="#ef6f9a"/>`,
-      glad: () => arm(94, 140, 96, 136, 108, 136) + arm(166, 140, 164, 136, 152, 136) + paw(108, 136, -12) + paw(152, 136, 12) + arrow('M88 152 V120') + arrow('M172 152 V120') + `<polygon points="88,116 83,124 93,124" fill="#ef6f9a"/><polygon points="172,116 167,124 177,124" fill="#ef6f9a"/>`,
-      ledsen: () => arm(92, 138, 84, 114, 96, 94) + arm(168, 138, 176, 114, 164, 94) + paw(96, 94, -15) + paw(164, 94, 15) + arrow('M80 98 V126') + arrow('M180 98 V126') + `<polygon points="80,130 75,122 85,122" fill="#ef6f9a"/><polygon points="180,130 175,122 185,122" fill="#ef6f9a"/>`,
-      sova: () => arm(164, 134, 178, 108, 166, 88) + paw(164, 86, 18) + paw(173, 92, 24),
-      ata: () => arm(164, 136, 164, 116, 148, 104) + paw(146, 104, -25) + arrow('M170 116 L152 104') + `<polygon points="149,102 158,102 153,110" fill="#ef6f9a"/>`,
-      dricka: () => arm(164, 136, 174, 116, 162, 102) + `<path d="M160 88 C146 88 146 110 160 110" fill="none" stroke="#e2b278" stroke-width="11" stroke-linecap="round"/><path d="M160 88 C146 88 146 110 160 110" fill="none" stroke="#5e3616" stroke-width="2.2" stroke-linecap="round"/>` + arrow('M172 114 Q165 96 150 92'),
-      katt: () => arm(92, 138, 82, 112, 96, 92) + arm(168, 138, 178, 112, 164, 92) + paw(96, 92, -20) + paw(164, 92, 20) + arrow('M88 88 H60') + arrow('M172 88 H200') + `<polygon points="56,88 64,83 64,93" fill="#ef6f9a"/><polygon points="204,88 196,83 196,93" fill="#ef6f9a"/>`,
-      hast: () => arm(164, 134, 182, 96, 174, 64) + `<rect x="163" y="32" width="9.5" height="27" rx="4.7" fill="#e2b278" stroke="#5e3616" stroke-width="2"/><rect x="174.5" y="34" width="9.5" height="26" rx="4.7" fill="#e2b278" stroke="#5e3616" stroke-width="2"/>` + paw(173, 63, 10) + arrow('M162 26 Q174 18 186 26'),
-      hjarta: () => arm(94, 142, 98, 136, 112, 136) + arm(166, 142, 162, 136, 148, 136) + `<path d="M130 160 C102 140 96 121 113 114 C122 111 128 118 130 124 C132 118 138 111 147 114 C164 121 158 140 130 160 Z" fill="#ef6f9a" stroke="#be185d" stroke-width="1.8" opacity=".92"/>` + paw(112, 136, -25) + paw(148, 136, 25),
-      bok: () => arm(92, 144, 88, 144, 92, 144) + arm(168, 144, 172, 144, 168, 144) + `<path d="M88 124 L130 132 L172 124 L172 160 L130 168 L88 160 Z" fill="#fff" stroke="#2f8f83" stroke-width="2.5"/><line x1="130" y1="132" x2="130" y2="168" stroke="#2f8f83" stroke-width="2.5"/>` + paw(92, 146, -10) + paw(168, 146, 10),
-      hus: () => arm(94, 140, 98, 128, 114, 122) + arm(166, 140, 162, 128, 146, 122) + `<polyline points="82,146 130,111 178,146" fill="none" stroke="#ffd166" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="82,146 130,111 178,146" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` + paw(114, 122, -32) + paw(146, 122, 32),
-      sol: () => arm(164, 132, 184, 100, 186, 68) + `<circle cx="194" cy="42" r="16" fill="#ffd166" stroke="#d97706" stroke-width="2"/>` + arrow('M173 42 A21 21 0 1 1 215 42') + paw(186, 66, 0),
-      regn: () => arm(92, 138, 82, 114, 86, 96) + arm(168, 138, 178, 114, 174, 96) + paw(86, 96, 0) + paw(174, 96, 0) + arrow('M86 112 V148') + arrow('M174 112 V148') + `<path d="M74 128 Q71 134 74 137 Q77 134 74 128 Z" fill="#38bdf8"/><path d="M186 128 Q183 134 186 137 Q189 134 186 128 Z" fill="#38bdf8"/>`,
-      mamma: () => arm(164, 136, 174, 116, 158, 100) + paw(156, 99, -18) + arrow('M162 92 Q168 102 158 112'),
-      pappa: () => arm(164, 134, 180, 96, 166, 64) + paw(164, 62, 15) + arrow('M166 56 Q178 64 166 74'),
-      kompis: () => arm(94, 142, 102, 138, 120, 138) + arm(166, 142, 158, 138, 140, 138) + paw(122, 138, -10) + paw(138, 138, 10) + arrow('M116 124 Q130 116 144 124'),
-      hund: () => arm(164, 138, 186, 144, 190, 158) + paw(190, 158, 20) + arrow('M182 144 Q198 144 198 162'),
-      fagel: () => arm(162, 136, 162, 118, 148, 105) + `<polygon points="138,101 154,96 151,105" fill="#ffd166" stroke="#b45309" stroke-width="1.6"/><polygon points="138,104 153,106 150,113" fill="#ffd166" stroke="#b45309" stroke-width="1.6"/>` + paw(154, 105, -20),
-      fisk: () => arm(164, 138, 182, 132, 194, 132) + paw(194, 132, 0) + arrow('M176 120 Q188 112 200 120 Q212 128 224 120'),
-      leka: () => arm(92, 138, 84, 120, 90, 108) + arm(168, 138, 176, 120, 170, 108) + paw(90, 108, -25) + paw(170, 108, 25) + arrow('M74 102 Q88 92 102 102') + arrow('M158 102 Q172 92 186 102'),
-      rod: () => arm(160, 136, 154, 116, 140, 102) + `<ellipse cx="130" cy="100" rx="10" ry="4.5" fill="#ef4444" opacity=".8"/>` + paw(142, 103, -25) + arrow('M146 108 V124'),
-      bla: () => arm(164, 136, 176, 112, 162, 88) + `<circle cx="154" cy="84" r="5" fill="#3b82f6" opacity=".75"/>` + paw(162, 88, 16) + arrow('M166 84 L188 78'),
-      gron: () => arm(164, 136, 176, 114, 162, 94) + `<ellipse cx="154" cy="92" rx="7" ry="4" transform="rotate(-25 154 92)" fill="#22c55e" opacity=".8"/>` + paw(162, 94, 15) + arrow('M160 88 Q174 96 164 108'),
-      gul: () => arm(164, 136, 178, 116, 166, 96) + `<circle cx="192" cy="96" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="1.6"/>` + paw(166, 96, 10) + arrow('M176 86 Q190 78 202 88'),
+      /* Platt hand från sidan med tummen upp (t.ex. Fisk) */
+      flat_side: () => `<ellipse cx="0" cy="0" rx="17" ry="9" fill="${skin}" stroke="${stroke}" stroke-width="1.6"/>`
+        + `<line x1="-2" y1="-3" x2="15" y2="-3" stroke="${stroke}" stroke-width="1.1" opacity=".55"/>`
+        + `<line x1="-2" y1="1" x2="15" y2="1" stroke="${stroke}" stroke-width="1.1" opacity=".55"/>`
+        + `<line x1="-2" y1="5" x2="13" y2="5" stroke="${stroke}" stroke-width="1.1" opacity=".55"/>`
+        + fUp(-10, -17, 5.5, 12, -18),
 
-      /* Jul & Vinter overlays */
-      jul: () => `<polygon points="130,14 134,24 145,24 136,30 139,40 130,34 121,40 124,30 115,24 126,24" fill="#ffd166" stroke="#d97706" stroke-width="1.6"/>` + arm(94, 142, 102, 132, 116, 124) + arm(166, 142, 158, 132, 144, 124) + paw(116, 124, -25) + paw(144, 124, 25) + arrow('M102 120 L84 152') + arrow('M158 120 L176 152'),
-      tomte: () => `<path d="M110 104 Q130 156 150 104 Q130 114 110 104 Z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>` + arm(160, 138, 154, 126, 134, 122) + paw(132, 122, 0) + arrow('M130 116 V154') + `<polygon points="130,158 125,150 135,150" fill="#ef6f9a"/>`,
-      julklapp: () => `<rect x="108" y="122" width="44" height="36" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><rect x="126" y="122" width="8" height="36" fill="#ffd166"/><rect x="108" y="136" width="44" height="8" fill="#ffd166"/>` + arm(94, 140, 98, 124, 114, 118) + arm(166, 140, 162, 124, 146, 118) + paw(114, 118, -15) + paw(146, 118, 15),
-      sno: () => arm(92, 138, 82, 112, 86, 92) + arm(168, 138, 178, 112, 174, 92) + paw(86, 92, 0) + paw(174, 92, 0) + arrow('M86 108 Q80 126 88 146') + arrow('M174 108 Q180 126 172 146') + `<text x="64" y="126" font-size="16" fill="#0284c7">❄️</text><text x="184" y="136" font-size="16" fill="#0284c7">❄️</text>`,
-      snogubbe: () => `<circle cx="192" cy="146" r="16" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="192" cy="122" r="11" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="189" cy="120" r="1.5" fill="#1e293b"/><circle cx="195" cy="120" r="1.5" fill="#1e293b"/>` + arm(164, 136, 174, 126, 180, 122) + paw(180, 122, 10),
-      stjarna: () => arm(92, 136, 86, 102, 94, 72) + arm(168, 136, 174, 102, 166, 72) + `<rect x="90" y="46" width="9" height="26" rx="4.5" fill="#e2b278" stroke="#5e3616" stroke-width="2"/><rect x="161" y="46" width="9" height="26" rx="4.5" fill="#e2b278" stroke="#5e3616" stroke-width="2"/>` + paw(94, 72, 0) + paw(166, 72, 0) + `<text x="80" y="36" font-size="18">✨</text><text x="162" y="36" font-size="18">✨</text>`,
-      julgran: () => `<polygon points="130,104 94,158 166,158" fill="#16a34a" stroke="#14532d" stroke-width="2" opacity=".88"/><polygon points="130,96 133,103 140,103 134,107 136,114 130,110 124,114 126,107 120,103 127,103" fill="#ffd166"/>` + arm(94, 142, 96, 128, 112, 116) + arm(166, 142, 164, 128, 148, 116) + paw(112, 116, -25) + paw(148, 116, 25),
-      pepparkaka: () => `<path d="M150 96 C140 88 132 94 136 104 C140 112 150 118 150 118 C150 118 160 112 164 104 C168 94 160 88 150 96 Z" fill="#9a4e1c" stroke="#5e3616" stroke-width="2"/>` + arm(164, 136, 174, 118, 162, 106) + paw(162, 106, -20) + arrow('M166 112 L152 104'),
-      lucia: () => `<ellipse cx="130" cy="46" rx="28" ry="6" fill="#16a34a" stroke="#14532d" stroke-width="1.6"/><rect x="114" y="30" width="4" height="15" fill="#fff"/><rect x="128" y="28" width="4" height="17" fill="#fff"/><rect x="142" y="30" width="4" height="15" fill="#fff"/><circle cx="116" cy="26" r="3" fill="#f59e0b"/><circle cx="130" cy="24" r="3" fill="#f59e0b"/><circle cx="144" cy="26" r="3" fill="#f59e0b"/>` + arm(92, 136, 80, 96, 94, 58) + arm(168, 136, 180, 96, 166, 58) + paw(94, 58, -15) + paw(166, 58, 15),
-      ljus: () => `<rect x="184" y="72" width="10" height="36" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/><path class="dot-pulse" d="M189 54 Q183 64 189 70 Q195 64 189 54 Z" fill="#f97316"/>` + arm(164, 134, 178, 114, 176, 98) + paw(176, 98, 15),
-      pulka: () => `<path d="M100 154 Q130 164 160 154" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>` + arm(94, 140, 100, 136, 114, 136) + arm(166, 140, 160, 136, 146, 136) + paw(114, 136, -10) + paw(146, 136, 10) + arrow('M104 148 L156 158'),
-      vantar: () => `<rect x="112" y="124" width="26" height="22" rx="10" fill="#ef6f9a" stroke="#be185d" stroke-width="2"/>` + arm(94, 142, 102, 136, 116, 134) + arm(166, 142, 156, 134, 140, 134) + paw(140, 134, 12) + arrow('M152 134 L132 134')
+      /* Knuten hand (A/S-hand, t.ex. Ja, Pulka) */
+      fist: () => `<rect x="-11" y="-10" width="22" height="20" rx="8" fill="${skin}" stroke="${stroke}" stroke-width="1.6"/>`
+        + fCurl(-10, -11) + fCurl(-4.8, -12) + fCurl(0.4, -11) + fCurl(5.6, -10, 5, 7.5)
+        + `<rect x="-10" y="-4" width="17" height="5.5" rx="2.7" fill="${skin}" stroke="${stroke}" stroke-width="1.5"/>`,
+
+      /* Pekfinger (G-hand, t.ex. Nej, Röd, Stjärna, Ljus) */
+      point: () => palm
+        + fUp(-9.5, -30, 5.6, 21, -2)
+        + fCurl(-3.5, -11) + fCurl(1.8, -10.5) + fCurl(6.8, -9.5, 4.8, 7.5)
+        + `<rect x="-8" y="-4" width="14" height="5" rx="2.5" fill="${shade}" stroke="${stroke}" stroke-width="1.4"/>`,
+
+      /* V-hand (pek- och långfinger isär, t.ex. Häst) */
+      v_hand: () => palm
+        + fUp(-10, -29, 5.4, 20, -11)
+        + fUp(-1, -29, 5.4, 20, 11)
+        + fCurl(3.5, -10.5) + fCurl(7.8, -9.5, 4.6, 7.5)
+        + `<rect x="-7" y="-4" width="13" height="5" rx="2.5" fill="${shade}" stroke="${stroke}" stroke-width="1.4"/>`,
+
+      /* C-hand / grepphand (t.ex. Dricka, Tomte, Snögubbe, Pepparkaka) */
+      c_hand: () => `
+        <path d="M 10 -16 C -4 -22 -16 -12 -16 0 C -16 12 -4 22 10 16 C 14 14 12 9 8 11 C -1 15 -8 9 -8 0 C -8 -9 -1 -15 8 -11 C 12 -9 14 -14 10 -16 Z"
+              fill="${skin}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>`,
+
+      /* Samlade fingertoppar / nypgrepp (t.ex. Äta, Katt, Julklapp) */
+      pinch: () => `
+        <path d="M -8 10 L -11 -4 L -3 -19 L 4 -19 L 11 -4 L 8 10 Z"
+              fill="${skin}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+        <line x1="-4" y1="-6" x2="-2" y2="-18" stroke="${stroke}" stroke-width="1.2" opacity=".6"/>
+        <line x1="0" y1="-6" x2="0" y2="-18" stroke="${stroke}" stroke-width="1.2" opacity=".6"/>
+        <line x1="4" y1="-6" x2="2" y2="-18" stroke="${stroke}" stroke-width="1.2" opacity=".6"/>`,
+
+      /* Näbbhand (tumme och pekfinger öppna som en näbb, t.ex. Fågel) */
+      beak: () => palm
+        + fCurl(-2, -11) + fCurl(3, -10.5) + fCurl(7.5, -9.5, 4.6, 7.5)
+        + `<polygon points="-6,-10 -22,-17 -6,-5" fill="${skin}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>
+           <polygon points="-6,-2 -21,3 -6,4" fill="${shade}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>`,
+
+      /* Öppen 5-hand med spretande fingrar (t.ex. Sol, Regn, Snö, Julgran, Lucia) */
+      spread: () => palm
+        + `<g transform="rotate(-38 -9 2)"><rect x="-21" y="-1" width="13" height="5" rx="2.5" fill="${skin}" stroke="${stroke}" stroke-width="1.5"/></g>`
+        + fUp(-11, -27, 4.8, 18, -13)
+        + fUp(-5.2, -30, 4.8, 21, -4)
+        + fUp(0.8, -29, 4.8, 20, 5)
+        + fUp(6.5, -25, 4.6, 16, 15),
+
+      /* Y-hand (tumme och lillfinger utsträckta, t.ex. Leka, Gul) */
+      y_hand: () => palm
+        + `<g transform="rotate(-32 -9 0)"><rect x="-22" y="-2" width="14" height="5.2" rx="2.6" fill="${skin}" stroke="${stroke}" stroke-width="1.5"/></g>`
+        + fCurl(-9.5, -11) + fCurl(-4.2, -11.5) + fCurl(1, -11)
+        + fUp(6.2, -25, 4.8, 16, 18),
+
+      /* Krokfinger (t.ex. Kompis) */
+      hook: () => palm
+        + `<path d="M -9 -10 L -9 -22 Q -9 -27 -3 -27 Q 2 -27 1 -20" fill="none" stroke="${skin}" stroke-width="5.5" stroke-linecap="round"/>
+           <path d="M -9 -10 L -9 -22 Q -9 -27 -3 -27 Q 2 -27 1 -20" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round"/>`
+        + fCurl(-2, -11) + fCurl(3, -10.5) + fCurl(7.5, -9.5, 4.6, 7.5)
     };
 
     return `
-      <div class="sketch" style="max-width:288px;background:linear-gradient(180deg,#f5fcfa 0%,#e2f3ee 100%);border:3px solid var(--acc);padding:8px">
-        <svg viewBox="0 0 260 184" width="260" height="184" role="img" aria-label="Capy visar tecken" style="display:block;margin:0 auto">
-          <defs>
-            <linearGradient id="${uid}fur" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#e4b67c"/>
-              <stop offset="100%" stop-color="#b57a3e"/>
-            </linearGradient>
-            <linearGradient id="${uid}sn" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#8b5528"/>
-              <stop offset="100%" stop-color="#613716"/>
-            </linearGradient>
-          </defs>
-          <ellipse cx="130" cy="175" rx="56" ry="6" fill="rgba(35,64,59,.15)"/>
-          <ellipse cx="130" cy="152" rx="46" ry="27" fill="url(#${uid}fur)" stroke="#6e411d" stroke-width="2"/>
-          <path d="M 96 124 Q 130 135 164 124 L 160 136 Q 130 146 100 136 Z" fill="#2f8f83" stroke="#1e5e56" stroke-width="1.8"/>
-          <ellipse cx="97" cy="53" rx="11.5" ry="14.5" transform="rotate(-22 97 53)" fill="#6e411d"/>
-          <ellipse cx="98" cy="54" rx="6" ry="9" transform="rotate(-22 98 54)" fill="#9d6334"/>
-          <ellipse cx="163" cy="53" rx="11.5" ry="14.5" transform="rotate(22 163 53)" fill="#6e411d"/>
-          <ellipse cx="162" cy="54" rx="6" ry="9" transform="rotate(22 162 54)" fill="#9d6334"/>
-          <path d="M89 80 C89 53 105 45 130 45 C155 45 171 53 171 80 C171 107 155 117 130 117 C105 117 89 107 89 80 Z"
-                fill="url(#${uid}fur)" stroke="#6e411d" stroke-width="2"/>
-          <ellipse cx="102" cy="88" rx="8.5" ry="5" fill="#ef6f9a" opacity=".32"/>
-          <ellipse cx="158" cy="88" rx="8.5" ry="5" fill="#ef6f9a" opacity=".32"/>
-          <path d="M107 64 Q113 61 119 64" stroke="#5e3616" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-          <path d="M141 64 Q147 61 153 64" stroke="#5e3616" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-          <rect x="107" y="79" width="46" height="32" rx="16" fill="url(#${uid}sn)"/>
-          <ellipse cx="120" cy="90" rx="2.8" ry="3.8" transform="rotate(-14 120 90)" fill="#2b1608"/>
-          <ellipse cx="140" cy="90" rx="2.8" ry="3.8" transform="rotate(14 140 90)" fill="#2b1608"/>
-          ${faceMood}
-          ${(overlays[id] || overlays.hej)()}
-        </svg>
-      </div>`;
+      <g transform="translate(${x}, ${y}) scale(${scX}, ${scale}) rotate(${rot})">
+        ${(types[type] || types.flat)()}
+      </g>`;
+  }
+
+  function personSignSvg(id) {
+    const uid = 'p' + Math.random().toString(36).slice(2, 6);
+    const stroke = '#6e411d';
+    const skin = '#f4c49e';
+
+    const arm = (x1, y1, cx, cy, x2, y2) => `
+      <path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="#267a70" stroke-width="17" stroke-linecap="round"/>
+      <path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="#184e48" stroke-width="2" stroke-linecap="round" opacity=".35"/>`;
+
+    const arrow = (d) => `
+      <path class="dot-pulse" d="${d}" fill="none" stroke="#ef6f9a" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="5 4"/>`;
+
+    /* Ansiktsmimik (icke-manuella signaler är en viktig del av teckenspråkets grammatik) */
+    let faceExpr = `
+      <circle cx="127" cy="68" r="3.4" fill="#231810"/>
+      <circle cx="153" cy="68" r="3.4" fill="#231810"/>
+      <circle cx="128" cy="67" r="1.2" fill="#fff"/>
+      <circle cx="154" cy="67" r="1.2" fill="#fff"/>
+      <path d="M 133 88 Q 140 93 147 88" stroke="#8c3b2b" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+
+    if (['glad', 'hej', 'tack', 'hjarta', 'jul', 'julklapp', 'tomte', 'leka', 'snogubbe', 'pulka'].includes(id)) {
+      faceExpr = `
+        <path d="M 122 68 Q 127 63 132 68" stroke="#231810" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M 148 68 Q 153 63 158 68" stroke="#231810" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M 131 87 Q 140 97 149 87" stroke="#8c3b2b" stroke-width="2.6" fill="#fff" stroke-linecap="round"/>`;
+    } else if (id === 'ledsen' || id === 'forlat') {
+      faceExpr = `
+        <path d="M 122 69 Q 127 73 132 69" stroke="#231810" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        <path d="M 148 69 Q 153 73 158 69" stroke="#231810" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        <path d="M 132 93 Q 140 86 148 93" stroke="#8c3b2b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        ${id === 'ledsen' ? '<path d="M 118 76 Q 115 83 118 86 Q 121 83 118 76 Z" fill="#38bdf8"/>' : ''}`;
+    } else if (id === 'sova') {
+      faceExpr = `
+        <path d="M 122 69 Q 127 73 132 69" stroke="#231810" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        <path d="M 148 69 Q 153 73 158 69" stroke="#231810" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        <circle cx="140" cy="90" r="2.8" fill="#8c3b2b"/>
+        <text x="184" y="42" font-size="17" font-weight="600" fill="#2f8f83">Zzz</text>`;
+    }
+
+    const headTilt = id === 'sova' ? 'transform="rotate(11 140 72)"' : '';
+
+    const overlays = {
+      /* Vardag, familj, känslor, djur & färger */
+      hej: () => arm(176, 134, 198, 102, 186, 62) + miniHand('flat', 186, 60, 14, true, 1.05) + arrow('M 198 46 Q 214 36 226 52') + `<polygon points="228,56 220,51 227,46" fill="#ef6f9a"/>`,
+      tack: () => arm(176, 136, 174, 114, 152, 102) + miniHand('flat', 150, 102, -32, false, 1.0) + arrow('M 150 112 Q 156 130 176 138') + `<polygon points="180,140 171,140 175,132" fill="#ef6f9a"/>`,
+      forlat: () => arm(176, 138, 168, 134, 146, 134) + miniHand('flat', 144, 134, -15, false, 1.0) + `<path class="dot-pulse" d="M 128 134 A 16 12 0 1 1 160 134" fill="none" stroke="#ef6f9a" stroke-width="3.2" stroke-linecap="round"/>`,
+      ja: () => arm(176, 136, 194, 124, 188, 106) + miniHand('fist', 188, 104, 0, true, 1.05) + arrow('M 208 88 V 118') + `<polygon points="208,122 203,114 213,114" fill="#ef6f9a"/><polygon points="208,84 203,92 213,92" fill="#ef6f9a"/>`,
+      nej: () => arm(176, 136, 194, 124, 188, 108) + miniHand('point', 188, 106, 0, true, 1.05) + arrow('M 168 74 H 208') + `<polygon points="164,74 172,69 172,79" fill="#ef6f9a"/><polygon points="212,74 204,69 204,79" fill="#ef6f9a"/>`,
+      mamma: () => arm(176, 136, 184, 110, 168, 86) + miniHand('flat', 166, 86, -18, false, 1.0) + arrow('M 176 76 Q 184 86 174 98'),
+      pappa: () => arm(176, 134, 192, 92, 174, 56) + miniHand('flat', 172, 56, -12, false, 1.0) + arrow('M 182 48 Q 192 56 182 68'),
+      kompis: () => arm(104, 138, 114, 136, 132, 136) + arm(176, 138, 166, 136, 148, 136) + miniHand('hook', 132, 138, 70, false, 0.95) + miniHand('hook', 148, 134, -70, true, 0.95) + arrow('M 124 120 Q 140 112 156 120'),
+      glad: () => arm(104, 140, 108, 136, 122, 134) + arm(176, 140, 172, 136, 158, 134) + miniHand('flat', 122, 134, 18, false, 0.95) + miniHand('flat', 158, 134, -18, true, 0.95) + arrow('M 102 152 V 118') + arrow('M 178 152 V 118') + `<polygon points="102,114 97,122 107,122" fill="#ef6f9a"/><polygon points="178,114 173,122 183,122" fill="#ef6f9a"/>`,
+      ledsen: () => arm(104, 138, 96, 112, 112, 88) + arm(176, 138, 184, 112, 168, 88) + miniHand('point', 112, 88, 12, false, 0.95) + miniHand('point', 168, 88, -12, true, 0.95) + arrow('M 94 84 V 114') + arrow('M 186 84 V 114') + `<polygon points="94,118 89,110 99,110" fill="#ef6f9a"/><polygon points="186,118 181,110 191,110" fill="#ef6f9a"/>`,
+      sova: () => arm(176, 134, 190, 104, 174, 80) + miniHand('flat', 172, 80, -24, false, 1.0) + miniHand('flat', 177, 83, -24, false, 1.0),
+      ata: () => arm(176, 136, 178, 114, 158, 96) + miniHand('pinch', 156, 96, -28, false, 1.05) + arrow('M 178 108 L 160 96') + `<polygon points="157,94 166,94 161,102" fill="#ef6f9a"/>`,
+      dricka: () => arm(176, 136, 188, 114, 172, 94) + miniHand('c_hand', 168, 92, -25, false, 1.05) + arrow('M 186 106 Q 178 88 162 84'),
+      leka: () => arm(104, 138, 94, 118, 102, 104) + arm(176, 138, 186, 118, 178, 104) + miniHand('y_hand', 102, 104, -15, false, 1.0) + miniHand('y_hand', 178, 104, 15, true, 1.0) + arrow('M 84 94 Q 100 84 116 94') + arrow('M 164 94 Q 180 84 196 94'),
+      katt: () => arm(104, 138, 94, 110, 112, 88) + arm(176, 138, 186, 110, 168, 88) + miniHand('pinch', 112, 88, -65, false, 0.95) + miniHand('pinch', 168, 88, 65, true, 0.95) + arrow('M 102 82 H 72') + arrow('M 178 82 H 208') + `<polygon points="68,82 76,77 76,87" fill="#ef6f9a"/><polygon points="212,82 204,77 204,87" fill="#ef6f9a"/>`,
+      hast: () => arm(176, 134, 196, 94, 180, 56) + miniHand('v_hand', 178, 56, 12, true, 1.05) + arrow('M 168 24 Q 180 16 192 24'),
+      hund: () => arm(176, 138, 198, 144, 204, 162) + miniHand('flat', 204, 162, 145, true, 1.0) + arrow('M 192 144 Q 212 144 212 166'),
+      fagel: () => arm(174, 136, 174, 114, 158, 94) + miniHand('beak', 158, 94, 0, false, 1.1) + arrow('M 134 80 Q 124 88 134 96'),
+      fisk: () => arm(176, 138, 194, 132, 208, 132) + miniHand('flat_side', 208, 132, 0, false, 1.1) + arrow('M 190 116 Q 204 108 218 116 Q 232 124 246 116'),
+      hjarta: () => arm(104, 140, 110, 136, 126, 136) + arm(176, 140, 170, 136, 154, 136) + `<path d="M 140 162 C 112 142 106 123 123 116 C 132 113 138 120 140 126 C 142 120 148 113 157 116 C 174 123 168 142 140 162 Z" fill="#ef6f9a" stroke="#be185d" stroke-width="1.8" opacity=".92"/>` + miniHand('pinch', 124, 136, 35, false, 0.9) + miniHand('pinch', 156, 136, -35, true, 0.9),
+      bok: () => arm(104, 142, 98, 142, 106, 144) + arm(176, 142, 182, 142, 174, 144) + `<path d="M 98 124 L 140 132 L 182 124 L 182 160 L 140 168 L 98 160 Z" fill="#fff" stroke="#2f8f83" stroke-width="2.4"/><line x1="140" y1="132" x2="140" y2="168" stroke="#2f8f83" stroke-width="2.4"/>` + miniHand('flat', 106, 146, 75, false, 0.9) + miniHand('flat', 174, 146, -75, true, 0.9),
+      hus: () => arm(104, 140, 108, 126, 124, 118) + arm(176, 140, 172, 126, 156, 118) + `<polyline points="92,146 140,108 188,146" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="92,146 140,108 188,146" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` + miniHand('flat', 126, 120, 42, false, 0.95) + miniHand('flat', 154, 120, -42, true, 0.95),
+      sol: () => arm(176, 132, 198, 98, 200, 62) + `<circle cx="208" cy="34" r="15" fill="#ffd166" stroke="#d97706" stroke-width="2"/>` + arrow('M 188 34 A 20 20 0 1 1 228 34') + miniHand('spread', 200, 60, 0, true, 1.0),
+      regn: () => arm(104, 138, 92, 112, 98, 92) + arm(176, 138, 188, 112, 182, 92) + miniHand('spread', 98, 92, 160, false, 0.95) + miniHand('spread', 182, 92, -160, true, 0.95) + arrow('M 94 114 V 148') + arrow('M 186 114 V 148') + `<path d="M 80 128 Q 77 134 80 137 Q 83 134 80 128 Z" fill="#38bdf8"/><path d="M 200 128 Q 197 134 200 137 Q 203 134 200 128 Z" fill="#38bdf8"/>`,
+      rod: () => arm(174, 136, 168, 114, 152, 96) + `<ellipse cx="140" cy="91" rx="9" ry="4" fill="#ef4444" opacity=".8"/>` + miniHand('point', 152, 98, -22, false, 1.0) + arrow('M 162 104 V 124'),
+      bla: () => arm(176, 136, 192, 110, 176, 82) + `<circle cx="166" cy="78" r="5" fill="#3b82f6" opacity=".75"/>` + miniHand('flat', 176, 82, 18, true, 1.0) + arrow('M 184 74 L 210 66'),
+      gron: () => arm(176, 136, 188, 112, 172, 88) + `<ellipse cx="164" cy="86" rx="7" ry="4" transform="rotate(-25 164 86)" fill="#22c55e" opacity=".8"/>` + miniHand('flat', 172, 88, -14, false, 1.0) + arrow('M 176 80 Q 190 88 178 102'),
+      gul: () => arm(176, 136, 194, 112, 184, 86) + `<circle cx="212" cy="84" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="1.6"/>` + miniHand('y_hand', 184, 86, 10, true, 1.0) + arrow('M 196 74 Q 210 66 222 76'),
+
+      /* Jul & Vinter */
+      jul: () => `<polygon points="140,10 144,20 155,20 146,26 149,36 140,30 131,36 134,26 125,20 136,20" fill="#ffd166" stroke="#d97706" stroke-width="1.6"/>` + arm(104, 140, 112, 128, 126, 118) + arm(176, 140, 168, 128, 154, 118) + miniHand('spread', 126, 118, -20, false, 0.95) + miniHand('spread', 154, 118, 20, true, 0.95) + arrow('M 110 116 L 92 150') + arrow('M 170 116 L 188 150'),
+      tomte: () => `<path d="M 122 94 Q 140 152 158 94 Q 140 104 122 94 Z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>` + arm(174, 138, 168, 124, 148, 118) + miniHand('c_hand', 146, 118, 0, false, 1.0) + arrow('M 140 112 V 154') + `<polygon points="140,158 135,150 145,150" fill="#ef6f9a"/>`,
+      julklapp: () => `<rect x="118" y="122" width="44" height="36" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><rect x="136" y="122" width="8" height="36" fill="#ffd166"/><rect x="118" y="136" width="44" height="8" fill="#ffd166"/>` + arm(104, 140, 110, 124, 126, 116) + arm(176, 140, 170, 124, 154, 116) + miniHand('pinch', 126, 116, 40, false, 0.95) + miniHand('pinch', 154, 116, -40, true, 0.95),
+      sno: () => arm(104, 138, 92, 110, 98, 88) + arm(176, 138, 188, 110, 182, 88) + miniHand('spread', 98, 88, -10, false, 0.95) + miniHand('spread', 182, 88, 10, true, 0.95) + arrow('M 94 106 Q 86 126 96 146') + arrow('M 186 106 Q 194 126 184 146') + `<text x="70" y="126" font-size="16">❄️</text><text x="196" y="136" font-size="16">❄️</text>`,
+      snogubbe: () => `<circle cx="206" cy="146" r="16" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="206" cy="122" r="11" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="203" cy="120" r="1.5" fill="#1e293b"/><circle cx="209" cy="120" r="1.5" fill="#1e293b"/>` + arm(176, 136, 186, 126, 192, 122) + miniHand('c_hand', 192, 122, 10, true, 0.95),
+      stjarna: () => arm(104, 136, 94, 100, 104, 68) + arm(176, 136, 186, 100, 176, 68) + miniHand('point', 104, 68, -8, false, 1.0) + miniHand('point', 176, 68, 8, true, 1.0) + `<text x="88" y="34" font-size="18">✨</text><text x="174" y="34" font-size="18">✨</text>`,
+      julgran: () => `<polygon points="140,104 104,158 176,158" fill="#16a34a" stroke="#14532d" stroke-width="2" opacity=".88"/><polygon points="140,96 143,103 150,103 144,107 146,114 140,110 134,114 136,107 130,103 137,103" fill="#ffd166"/>` + arm(104, 140, 108, 126, 122, 114) + arm(176, 140, 172, 126, 158, 114) + miniHand('spread', 122, 114, -20, false, 0.95) + miniHand('spread', 158, 114, 20, true, 0.95),
+      pepparkaka: () => `<path d="M 164 92 C 154 84 146 90 150 100 C 154 108 164 114 164 114 C 164 114 174 108 178 100 C 182 90 174 84 164 92 Z" fill="#9a4e1c" stroke="#5e3616" stroke-width="2"/>` + arm(176, 136, 186, 116, 174, 102) + miniHand('c_hand', 174, 102, -20, false, 1.0) + arrow('M 178 108 L 162 98'),
+      lucia: () => `<ellipse cx="140" cy="40" rx="28" ry="6" fill="#16a34a" stroke="#14532d" stroke-width="1.6"/><rect x="124" y="24" width="4" height="15" fill="#fff"/><rect x="138" y="22" width="4" height="17" fill="#fff"/><rect x="152" y="24" width="4" height="15" fill="#fff"/><circle cx="126" cy="20" r="3" fill="#f59e0b"/><circle cx="140" cy="18" r="3" fill="#f59e0b"/><circle cx="154" cy="20" r="3" fill="#f59e0b"/>` + arm(104, 136, 90, 94, 104, 54) + arm(176, 136, 190, 94, 176, 54) + miniHand('spread', 104, 54, -10, false, 0.95) + miniHand('spread', 176, 54, 10, true, 0.95),
+      ljus: () => `<path class="dot-pulse" d="M 190 48 Q 184 58 190 64 Q 196 58 190 48 Z" fill="#f97316"/>` + arm(176, 134, 194, 114, 190, 94) + miniHand('point', 190, 94, 0, true, 1.05),
+      pulka: () => `<path d="M 108 156 Q 140 166 172 156" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>` + arm(104, 140, 110, 136, 124, 136) + arm(176, 140, 170, 136, 156, 136) + miniHand('fist', 124, 136, 0, false, 0.95) + miniHand('fist', 156, 136, 0, true, 0.95) + arrow('M 114 148 L 166 158'),
+      vantar: () => arm(104, 140, 112, 136, 128, 136) + arm(176, 140, 166, 134, 150, 132) + miniHand('flat', 128, 138, 75, false, 0.95) + miniHand('flat', 150, 130, -75, true, 0.95) + arrow('M 162 128 L 138 134')
+    };
+
+    return `
+      <svg viewBox="0 0 280 192" width="272" height="186" role="img" aria-label="Teckenlärare visar tecken" style="display:block;margin:0 auto">
+        <defs>
+          <linearGradient id="${uid}sh" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38a396"/>
+            <stop offset="100%" stop-color="#226c63"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="140" cy="182" rx="64" ry="6" fill="rgba(35,64,59,.15)"/>
+        <!-- Bål / Tröja -->
+        <path d="M 94 178 C 94 138 112 122 140 122 C 168 122 186 138 186 178 Z"
+              fill="url(#${uid}sh)" stroke="#184e48" stroke-width="2"/>
+        <path d="M 126 123 L 140 137 L 154 123" fill="#fff" stroke="#184e48" stroke-width="1.6"/>
+        <!-- Hals -->
+        <rect x="131" y="102" width="18" height="24" rx="7" fill="${skin}" stroke="${stroke}" stroke-width="1.8"/>
+        <!-- Huvud & Ansikte -->
+        <g ${headTilt}>
+          <circle cx="113" cy="74" r="6" fill="${skin}" stroke="${stroke}" stroke-width="1.6"/>
+          <circle cx="167" cy="74" r="6" fill="${skin}" stroke="${stroke}" stroke-width="1.6"/>
+          <path d="M 114 68 C 114 44 126 38 140 38 C 154 38 166 44 166 68 C 166 91 154 104 140 104 C 126 104 114 91 114 68 Z"
+                fill="${skin}" stroke="${stroke}" stroke-width="2"/>
+          <!-- Hår -->
+          <path d="M 113 64 C 112 40 126 33 142 33 C 158 33 168 42 167 64 C 163 48 152 46 140 48 C 128 50 118 52 113 64 Z"
+                fill="#5c3818" stroke="#3b220c" stroke-width="1.6"/>
+          <!-- Ögonbryn & Kinder -->
+          <path d="M 122 61 Q 127 58 132 61" stroke="#4a2c12" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <path d="M 148 61 Q 153 58 158 61" stroke="#4a2c12" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <ellipse cx="122" cy="79" rx="5.5" ry="3.2" fill="#ef6f9a" opacity=".28"/>
+          <ellipse cx="158" cy="79" rx="5.5" ry="3.2" fill="#ef6f9a" opacity=".28"/>
+          <path d="M 140 69 L 138 78 L 142 79" stroke="#b9774b" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+          ${faceExpr}
+        </g>
+        ${(overlays[id] || overlays.hej)()}
+      </svg>`;
   }
 
   function renderVisual(item) {
     const svgHtml = item.v();
-    if (!item.img) return svgHtml;
-    const safeSrc = String(item.img).replace(/"/g, '&quot;');
-    return `
-      <div class="sketch" style="max-width:288px;background:linear-gradient(180deg,#f5fcfa 0%,#e2f3ee 100%);border:3px solid var(--acc);padding:8px">
+    let mediaHtml = svgHtml;
+    if (item.img) {
+      const safeSrc = String(item.img).replace(/"/g, '&quot;');
+      mediaHtml = `
         <img src="${safeSrc}" alt="Teckenspråksbild"
              style="width:100%;max-height:190px;object-fit:contain;border-radius:14px;display:block;margin:0 auto"
-             onerror="this.parentElement.outerHTML=this.nextElementSibling.innerHTML">
-        <template>${svgHtml}</template>
+             onerror="this.outerHTML=this.nextElementSibling.innerHTML">
+        <template>${svgHtml}</template>`;
+    }
+    return `
+      <div class="sketch" style="max-width:308px;background:linear-gradient(180deg,#f5fcfa 0%,#e2f3ee 100%);border:3px solid var(--acc);padding:8px">
+        ${mediaHtml}
+        ${suVideoFooter(item)}
       </div>`;
   }
 
+  /* =========================================================
+     3. FRÅGEBANK (95 ÖVNINGAR MED PEDAGOGISKA FÖRKLARINGAR)
+     ========================================================= */
   const STS_BANK = [
     /* === 1. JUL & VINTER (12 SÄSONGSÖVNINGAR) === */
     {
       cat: 'Jul & Vinter 🎄',
-      q: 'Vilket julord tecknar Capy här?',
+      q: 'Vilket julord tecknas här?',
       a: 'Jul',
+      su: 'jul',
       o: ['Jul', 'Sommar', 'Skola', 'Fisk'],
-      v: () => capySignSvg('jul'),
+      v: () => personSignSvg('jul'),
       how: {
         t: 'fact',
-        tx: 'Händerna formar en julgran uppifrån och ner (eller J-rörelse) med glatt uttryck!',
+        tx: 'Handform & rörelse: Båda 5-händerna formar en julgran uppifrån och utåt nedåt med ett glatt leende.',
         tip: 'Perfekt tecken att använda hela december!'
       }
     },
@@ -383,35 +504,38 @@
       cat: 'Jul & Vinter 🎄',
       q: 'Vem kommer med klappar och har långt skägg?',
       a: 'Tomte',
+      su: 'tomte',
       o: ['Tomte', 'Katt', 'Pappa', 'Fågel'],
-      v: () => capySignSvg('tomte'),
+      v: () => personSignSvg('tomte'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Händerna drar ett långt, fluffigt tomteskägg från hakan rakt nedåt.',
+        tx: 'Handform & plats: C-handen drar ett långt, fluffigt tomteskägg från hakan rakt nedåt.',
         tip: 'Tänk på tomtens långa vita skägg!'
       }
     },
     {
       cat: 'Jul & Vinter 🎄',
-      q: 'Vad knyter Capy snöre och rosett runt?',
+      q: 'Vad knyter händerna snöre och rosett runt?',
       a: 'Julklapp / Paket',
+      su: 'julklapp',
       o: ['Julklapp / Paket', 'Bok', 'Pepparkaka', 'Regn'],
-      v: () => capySignSvg('julklapp'),
+      v: () => personSignSvg('julklapp'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Händerna knyter ett snöre och en rosett ovanpå ett paket.',
+        tx: 'Handform & rörelse: Fingrarna knyter ett snöre och en rosett ovanpå ett paket.',
         tip: 'Precis som när man slår in en julklapp!'
       }
     },
     {
       cat: 'Jul & Vinter 🎄',
-      q: 'Vilket julträd formar Capy med händerna?',
+      q: 'Vilket julträd formas med båda händerna?',
       a: 'Julgran',
+      su: 'julgran',
       o: ['Julgran', 'Hus', 'Sol', 'Häst'],
-      v: () => capySignSvg('julgran'),
+      v: () => personSignSvg('julgran'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Händerna ritar granens grenar från toppen och utåt nedåt.',
+        tx: 'Handform & rörelse: Båda 5-händerna ritar granens grenar från toppen och utåt nedåt.',
         tip: 'Tänk på hur en gran är smal i toppen och bred nertill!'
       }
     },
@@ -419,47 +543,51 @@
       cat: 'Jul & Vinter 🎄',
       q: 'Vad dalar mjukt ner från himlen på vintern?',
       a: 'Snö',
+      su: 'snö',
       o: ['Snö', 'Sol', 'Äta', 'Hund'],
-      v: () => capySignSvg('sno'),
+      v: () => personSignSvg('sno'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Händerna med spretande fingrar svävar sakta från sida till sida nedåt.',
+        tx: 'Handform & rörelse: Båda 5-händerna med spretande fingrar svävar sakta från sida till sida nedåt.',
         tip: 'Låt händerna dansa som lätta snöflingor!'
       }
     },
     {
       cat: 'Jul & Vinter 🎄',
-      q: 'Vad bygger man av tre snöbollar på vintern?',
+      q: 'Vad formas av runda snöbollar på vintern?',
       a: 'Snögubbe',
+      su: 'snögubbe',
       o: ['Snögubbe', 'Tomte', 'Hus', 'Bok'],
-      v: () => capySignSvg('snogubbe'),
+      v: () => personSignSvg('snogubbe'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Händerna formar runda snöbollar på varandra framför kroppen.',
+        tx: 'Handform & rörelse: C-händerna formar runda snöbollar staplade på varandra.',
         tip: 'Forma först en stor snöboll nertill och en mindre upptill!'
       }
     },
     {
       cat: 'Jul & Vinter 🎄',
-      q: 'Vad pekar Capy på som glittrar på vinterhimlen?',
+      q: 'Vad pekar fingrarna på som glittrar på vinterhimlen?',
       a: 'Stjärna',
+      su: 'stjärna',
       o: ['Stjärna', 'Regn', 'Bok', 'Sova'],
-      v: () => capySignSvg('stjarna'),
+      v: () => personSignSvg('stjarna'),
       how: {
         t: 'fact',
-        tx: 'Handform & plats: Pekfingrarna pekar uppåt mot himlen och blinkar/gnistrar.',
+        tx: 'Handform & plats: Pekfingrarna (G-händer) pekar uppåt mot himlen och blinkar/gnistrar.',
         tip: 'Titta upp mot stjärnorna när du tecknar!'
       }
     },
     {
       cat: 'Jul & Vinter 🎄',
-      q: 'Vilket gott julbak tecknar Capy?',
+      q: 'Vilket gott julbak tecknas här?',
       a: 'Pepparkaka / Kaka',
+      su: 'pepparkaka',
       o: ['Pepparkaka / Kaka', 'Dricka', 'Katt', 'Hus'],
-      v: () => capySignSvg('pepparkaka'),
+      v: () => personSignSvg('pepparkaka'),
       how: {
         t: 'fact',
-        tx: 'Handform & plats: Krökt hand (C-hand) förs mot munnen som när man tar en tugga av en kaka.',
+        tx: 'Handform & plats: Krökt C-hand förs mot munnen som när man tar en tugga av en kaka.',
         tip: 'Man kan också forma ett hjärta först för pepparkakshjärta!'
       }
     },
@@ -467,11 +595,12 @@
       cat: 'Jul & Vinter 🎄',
       q: 'Vem har ljus i håret den 13 december?',
       a: 'Lucia',
+      su: 'lucia',
       o: ['Lucia', 'Tomte', 'Kompis', 'Häst'],
-      v: () => capySignSvg('lucia'),
+      v: () => personSignSvg('lucia'),
       how: {
         t: 'fact',
-        tx: 'Plats & handform: Händerna med spretande fingrar hålls ovanför huvudet som ljuslågor.',
+        tx: 'Handform & plats: Båda 5-händerna hålls ovanför huvudet med spretande fingrar som ljuslågor.',
         tip: 'Fingrarna föreställer ljusen i Luciakronan!'
       }
     },
@@ -479,35 +608,38 @@
       cat: 'Jul & Vinter 🎄',
       q: 'Vad tänder vi i adventsljusstaken på vintern?',
       a: 'Ljus / Stearinljus',
+      su: 'ljus',
       o: ['Ljus / Stearinljus', 'Snö', 'Fisk', 'Regn'],
-      v: () => capySignSvg('ljus'),
+      v: () => personSignSvg('ljus'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Pekfingret hålls rakt upp som ett ljus medan andra handen viftar som lågan.',
-        tip: 'Pekfingret är själva ljuset och fingrarna upptill är lågan!'
+        tx: 'Handform: Pekfingret hålls rakt upp som ett ljus medan lågan glöder i toppen.',
+        tip: 'Pekfingret är själva ljuset!'
       }
     },
     {
       cat: 'Jul & Vinter 🎄',
-      q: 'Vad åker Capy nerför snöbacken i?',
+      q: 'Vad åker man nerför snöbacken i?',
       a: 'Pulka / Åka pulka',
+      su: 'pulka',
       o: ['Pulka / Åka pulka', 'Bok', 'Sova', 'Katt'],
-      v: () => capySignSvg('pulka'),
+      v: () => personSignSvg('pulka'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Händerna håller i pulkasnöret och glider framåt/nedåt.',
+        tx: 'Handform & rörelse: Knutna händer håller i pulkasnöret och glider framåt/nedåt.',
         tip: 'Luta dig lite bakåt precis som när man susar nerför backen!'
       }
     },
     {
       cat: 'Jul & Vinter 🎄',
-      q: 'Vad drar Capy på händerna när det är kallt ute?',
+      q: 'Vad drar man på händerna när det är kallt ute?',
       a: 'Vantar / Handskar',
+      su: 'vante',
       o: ['Vantar / Handskar', 'Sol', 'Äta', 'Häst'],
-      v: () => capySignSvg('vantar'),
+      v: () => personSignSvg('vantar'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Ena handen stryker över den andra handens ovansida som när man drar på en vante.',
+        tx: 'Handform & rörelse: Ena flata handen stryker över den andra handens ovansida som när man drar på en vante.',
         tip: 'Gör rörelsen på båda händerna precis som när du klär på dig!'
       }
     },
@@ -515,46 +647,50 @@
     /* === 2. VARDAGSORD, FAMILJ, KÄNSLOR, DJUR & FÄRGER (28 ÖVNINGAR) === */
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket tecken gör Capy här?',
+      q: 'Vilket hälsningsord tecknas här?',
       a: 'Hej',
+      su: 'hej',
       o: ['Hej', 'Sova', 'Katt', 'Regn'],
-      v: () => capySignSvg('hej'),
+      v: () => personSignSvg('hej'),
       how: {
         t: 'fact',
-        tx: 'Handform & plats: Öppen hand vid pannan/tinningen som vinkar utåt. Mimik: Ett glatt leende!',
+        tx: 'Handform & plats: Öppen flat B-hand vid pannan/tinningen som vinkar utåt. Mimik: Ett glatt leende!',
         tip: 'Kom ihåg ögonkontakt och ett leende när du tecknar HEJ.'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket artighetsord tecknar Capy?',
+      q: 'Vilket artighetsord tecknas från hakan?',
       a: 'Tack',
+      su: 'tack',
       o: ['Tack', 'Nej', 'Häst', 'Bok'],
-      v: () => capySignSvg('tack'),
+      v: () => personSignSvg('tack'),
       how: {
         t: 'fact',
-        tx: 'Handform & plats: Platt hand (handflatan inåt) vid hakan som förs mjukt framåt och nedåt.',
+        tx: 'Handform & plats: Flat B-hand (handflatan inåt) vid hakan som förs mjukt framåt och nedåt.',
         tip: 'Nicka lätt med huvudet samtidigt som du för handen från hakan.'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vad tecknar Capy med en cirkelrörelse på bröstet?',
+      q: 'Vad tecknas med en cirkelrörelse på bröstet?',
       a: 'Förlåt',
+      su: 'förlåt',
       o: ['Förlåt', 'Glad', 'Sol', 'Häst'],
-      v: () => capySignSvg('forlat'),
+      v: () => personSignSvg('forlat'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Handflatan läggs mot bröstet och gör en mjuk cirkelrörelse.',
-        tip: 'Använd ett ångerfullt och vänligt ansiktsuttryck!'
+        tx: 'Handform & plats: Flat handflata läggs mot bröstet och gör en mjuk cirkelrörelse.',
+        tip: 'Använd ett vänligt och ångerfullt ansiktsuttryck!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vad svarar Capy med det här tecknet?',
+      q: 'Vad betyder det här tecknet med knuten hand?',
       a: 'Ja',
+      su: 'ja',
       o: ['Ja', 'Nej', 'Tack', 'Ledsen'],
-      v: () => capySignSvg('ja'),
+      v: () => personSignSvg('ja'),
       how: {
         t: 'fact',
         tx: 'Handform & rörelse: Knuten hand vid axeln som nickar upp och ner – precis som huvudet!',
@@ -563,58 +699,63 @@
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vad betyder det här tecknet?',
+      q: 'Vad betyder det här tecknet med pekfingret?',
       a: 'Nej',
+      su: 'nej',
       o: ['Nej', 'Ja', 'Glad', 'Sol'],
-      v: () => capySignSvg('nej'),
+      v: () => personSignSvg('nej'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Pekfingret rakt upp och vickar från sida till sida.',
+        tx: 'Handform & rörelse: Pekfingret (G-hand) rakt upp och vickar från sida till sida.',
         tip: 'Skaka lätt på huvudet samtidigt – mimiken är en del av grammatiken!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilken familjemedlem tecknar Capy vid kinden?',
+      q: 'Vilken familjemedlem tecknas vid kinden?',
       a: 'Mamma',
+      su: 'mamma',
       o: ['Mamma', 'Pappa', 'Hund', 'Sol'],
-      v: () => capySignSvg('mamma'),
+      v: () => personSignSvg('mamma'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Handen rör sig mjukt vid kinden/hakan.',
-        tip: 'Tänk på en varm kram mot kinden!'
-      }
-    },
-    {
-      cat: 'Vardag & Familj 🏡',
-      q: 'Vilken familjemedlem tecknar Capy vid pannan?',
-      a: 'Pappa',
-      o: ['Pappa', 'Mamma', 'Katt', 'Bok'],
-      v: () => capySignSvg('pappa'),
-      how: {
-        t: 'fact',
-        tx: 'Plats & rörelse: Handen rör sig vid pannan/tinningen.',
+        tx: 'Handform & plats: Flat hand rör sig mjukt vid kinden/hakan.',
         tip: 'Mamma görs vid kinden/hakan och Pappa vid pannan!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vad betyder det här tecknet när händerna möts?',
-      a: 'Kompis / Vän',
-      o: ['Kompis / Vän', 'Sova', 'Regn', 'Häst'],
-      v: () => capySignSvg('kompis'),
+      q: 'Vilken familjemedlem tecknas vid pannan?',
+      a: 'Pappa',
+      su: 'pappa',
+      o: ['Pappa', 'Mamma', 'Katt', 'Bok'],
+      v: () => personSignSvg('pappa'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Händerna krokar i eller håller om varandra framför kroppen.',
-        tip: 'Precis som två vänner som håller hand!'
+        tx: 'Handform & plats: Flat hand rör sig vid pannan/tinningen.',
+        tip: 'Mamma görs vid kinden och Pappa vid pannan!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilken känsla visar Capy?',
+      q: 'Vad betyder det här tecknet när pekfingrarna krokar i varandra?',
+      a: 'Kompis / Vän',
+      su: 'kompis',
+      o: ['Kompis / Vän', 'Sova', 'Regn', 'Häst'],
+      v: () => personSignSvg('kompis'),
+      how: {
+        t: 'fact',
+        tx: 'Handform & rörelse: Båda pekfingrarna krokar i varandra framför kroppen.',
+        tip: 'Precis som två kompisar som hakar i varandra!'
+      }
+    },
+    {
+      cat: 'Vardag & Familj 🏡',
+      q: 'Vilken känsla visas med båda händerna uppåt över bröstet?',
       a: 'Glad',
+      su: 'glad',
       o: ['Glad', 'Ledsen', 'Sova', 'Dricka'],
-      v: () => capySignSvg('glad'),
+      v: () => personSignSvg('glad'),
       how: {
         t: 'fact',
         tx: 'Handform & rörelse: Båda flata händerna förs uppåt över bröstet med ett stort leende.',
@@ -623,46 +764,50 @@
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilken känsla visar Capy här?',
+      q: 'Vilken känsla visas längs kinderna?',
       a: 'Ledsen',
+      su: 'ledsen',
       o: ['Ledsen', 'Glad', 'Hej', 'Hus'],
-      v: () => capySignSvg('ledsen'),
+      v: () => personSignSvg('ledsen'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Fingertopparna förs nedåt längs kinderna som tårar.',
+        tx: 'Handform & plats: Pekfingrarna förs nedåt längs kinderna som tårar.',
         tip: 'Låt ansiktsuttrycket visa att man är ledsen!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vad betyder det här tecknet?',
+      q: 'Vad betyder det här tecknet vid kinden?',
       a: 'Sova',
+      su: 'sova',
       o: ['Sova', 'Äta', 'Katt', 'Bok'],
-      v: () => capySignSvg('sova'),
+      v: () => personSignSvg('sova'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Lägg ihop båda händerna mot kinden och luta huvudet lite åt sidan.',
+        tx: 'Handform & plats: Lägg ihop båda flata händerna mot kinden och luta huvudet lite åt sidan.',
         tip: 'Blunda gärna en sekund så syns det direkt!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket vardagsord tecknar Capy?',
+      q: 'Vilket vardagsord tecknas mot munnen?',
       a: 'Äta',
+      su: 'äta',
       o: ['Äta', 'Dricka', 'Sova', 'Regn'],
-      v: () => capySignSvg('ata'),
+      v: () => personSignSvg('ata'),
       how: {
         t: 'fact',
-        tx: 'Handform & plats: Samlade fingertoppar som förs mot munnen ett par gånger.',
+        tx: 'Handform & plats: Samlade fingertoppar (nyphand) som förs mot munnen ett par gånger.',
         tip: 'Tänk på att du för en bit mat till munnen.'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vad tecknar Capy här?',
+      q: 'Vad tecknas med C-handen mot munnen?',
       a: 'Dricka',
+      su: 'dricka',
       o: ['Dricka', 'Äta', 'Häst', 'Sol'],
-      v: () => capySignSvg('dricka'),
+      v: () => personSignSvg('dricka'),
       how: {
         t: 'fact',
         tx: 'Handform & rörelse: Forma handen som runt ett glas (C-hand) och luta den mot munnen.',
@@ -671,10 +816,11 @@
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vad gör Capy med båda händerna som vickar glatt?',
+      q: 'Vad gör händerna när tumme och lillfinger (Y-hand) vickar glatt?',
       a: 'Leka',
+      su: 'leka',
       o: ['Leka', 'Sova', 'Grön', 'Bok'],
-      v: () => capySignSvg('leka'),
+      v: () => personSignSvg('leka'),
       how: {
         t: 'fact',
         tx: 'Handform & rörelse: Båda händerna i Y-form (tumme och lillfinger ut) vickar fram och tillbaka.',
@@ -683,46 +829,50 @@
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket djur tecknar Capy?',
+      q: 'Vilket djur tecknas med morrhår ut från kinderna?',
       a: 'Katt',
+      su: 'katt',
       o: ['Katt', 'Häst', 'Hund', 'Fisk'],
-      v: () => capySignSvg('katt'),
+      v: () => personSignSvg('katt'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Händerna drar morrhår utåt åt sidorna från kinderna.',
+        tx: 'Handform & plats: Samlade fingertoppar drar morrhår utåt åt sidorna från kinderna.',
         tip: 'Tänk på kattens långa morrhår!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket djur tecknar Capy här?',
+      q: 'Vilket djur visas med två fingrar vid tinningen?',
       a: 'Häst',
+      su: 'häst',
       o: ['Häst', 'Katt', 'Hund', 'Fågel'],
-      v: () => capySignSvg('hast'),
+      v: () => personSignSvg('hast'),
       how: {
         t: 'fact',
-        tx: 'Handform & plats: Pek- och långfinger vid tinningen/örat som vickar som hästöron.',
+        tx: 'Handform & plats: Pek- och långfinger (V-hand) vid tinningen/örat som vickar som hästöron.',
         tip: 'Sätt handen vid sidan av huvudet där hästens öron sitter.'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket djur klappar Capy på benet efter?',
+      q: 'Vilket djur klappar handen på benet efter?',
       a: 'Hund',
+      su: 'hund',
       o: ['Hund', 'Fisk', 'Katt', 'Sol'],
-      v: () => capySignSvg('hund'),
+      v: () => personSignSvg('hund'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Klappa lätt med handen på låret/benet som när man ropar på en hund.',
+        tx: 'Handform & plats: Klappa lätt med flat hand på låret/benet som när man ropar på en hund.',
         tip: 'Precis som när man lockar på en vovve!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket djur visar Capy med en näbb vid munnen?',
+      q: 'Vilket djur visas med en näbb vid munnen?',
       a: 'Fågel',
+      su: 'fågel',
       o: ['Fågel', 'Fisk', 'Häst', 'Bok'],
-      v: () => capySignSvg('fagel'),
+      v: () => personSignSvg('fagel'),
       how: {
         t: 'fact',
         tx: 'Handform & plats: Tumme och pekfinger öppnas och stängs som en fågelnäbb framåt från munnen.',
@@ -731,22 +881,24 @@
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket djur simmar framåt med Capys hand?',
+      q: 'Vilket djur simmar framåt med handen?',
       a: 'Fisk',
+      su: 'fisk',
       o: ['Fisk', 'Fågel', 'Hund', 'Hus'],
-      v: () => capySignSvg('fisk'),
+      v: () => personSignSvg('fisk'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Platt hand med tummen uppåt som slingrar sig framåt som en simmande fisk.',
+        tx: 'Handform & rörelse: Flat hand med tummen uppåt som slingrar sig framåt som en simmande fisk.',
         tip: 'Vicka handen från sida till sida precis som en fiskstjärt!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vad betyder det här tecknet?',
+      q: 'Vad betyder det här tecknet över bröstet?',
       a: 'Hjärta / Älskar',
+      su: 'hjärta',
       o: ['Hjärta / Älskar', 'Bok', 'Hus', 'Regn'],
-      v: () => capySignSvg('hjarta'),
+      v: () => personSignSvg('hjarta'),
       how: {
         t: 'fact',
         tx: 'Plats & rörelse: Händerna formar ett hjärta över bröstet.',
@@ -755,97 +907,105 @@
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket skolord tecknar Capy?',
+      q: 'Vilket skolord tecknas när händerna öppnas som sidor?',
       a: 'Bok',
+      su: 'bok',
       o: ['Bok', 'Hus', 'Sol', 'Tack'],
-      v: () => capySignSvg('bok'),
+      v: () => personSignSvg('bok'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Lägg ihop handflatorna och öppna händerna som en bok.',
+        tx: 'Handform & rörelse: Lägg ihop flata handflator och öppna händerna som en bok.',
         tip: 'Precis som när du slår upp en sagobok!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vad tecknar Capy här?',
+      q: 'Vad tecknas när händerna möts i ett tak?',
       a: 'Hus',
+      su: 'hus',
       o: ['Hus', 'Bok', 'Sol', 'Hej'],
-      v: () => capySignSvg('hus'),
+      v: () => personSignSvg('hus'),
       how: {
         t: 'fact',
-        tx: 'Handform & plats: Fingertopparna möts i en spets som ett hustak.',
+        tx: 'Handform & plats: Flata händer möts i en spets som ett hustak.',
         tip: 'Forma takets spets med båda händerna framför dig.'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket väderord tecknar Capy?',
+      q: 'Vilket väderord tecknas uppe i luften?',
       a: 'Sol',
+      su: 'sol',
       o: ['Sol', 'Regn', 'Hus', 'Sova'],
-      v: () => capySignSvg('sol'),
+      v: () => personSignSvg('sol'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Rita en rund sol i luften och spreta med fingrarna som solstrålar.',
+        tx: 'Handform & rörelse: Rita en rund sol och öppna 5-handen med spretande fingrar som solstrålar.',
         tip: 'Titta lite upp mot solen när du gör tecknet.'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilket väderord visar Capy?',
+      q: 'Vilket väderord visas med fingrar som faller nedåt?',
       a: 'Regn',
+      su: 'regn',
       o: ['Regn', 'Sol', 'Katt', 'Glad'],
-      v: () => capySignSvg('regn'),
+      v: () => personSignSvg('regn'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Båda händerna med spretande fingrar förs nedåt som regndroppar.',
+        tx: 'Handform & rörelse: Båda 5-händerna med spretande fingrar förs nedåt som regndroppar.',
         tip: 'Låt fingrarna vicka lätt på vägen ner.'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilken färg tecknar Capy vid läpparna?',
+      q: 'Vilken färg tecknas med pekfingret vid läpparna?',
       a: 'Röd',
+      su: 'röd',
       o: ['Röd', 'Blå', 'Grön', 'Gul'],
-      v: () => capySignSvg('rod'),
+      v: () => personSignSvg('rod'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Pekfingret rör sig nedåt från underläppen.',
+        tx: 'Handform & plats: Pekfingret (G-hand) rör sig nedåt från underläppen.',
         tip: 'Tänk på att läpparna är röda!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilken färg tecknar Capy ut från kinden?',
+      q: 'Vilken färg tecknas ut från kinden mot himlen?',
       a: 'Blå',
+      su: 'blå',
       o: ['Blå', 'Röd', 'Grön', 'Gul'],
-      v: () => capySignSvg('bla'),
+      v: () => personSignSvg('bla'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Handen förs utåt/uppåt från kinden mot himlens färg.',
+        tx: 'Handform & plats: Flat hand förs utåt/uppåt från kinden mot himlens färg.',
         tip: 'Tänk på den blå himlen!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilken färg tecknar Capy vid kinden?',
+      q: 'Vilken färg tecknas mjukt vid kinden?',
       a: 'Grön',
+      su: 'grön',
       o: ['Grön', 'Röd', 'Blå', 'Gul'],
-      v: () => capySignSvg('gron'),
+      v: () => personSignSvg('gron'),
       how: {
         t: 'fact',
-        tx: 'Plats & rörelse: Handen rör sig mjukt vid kinden som ett grönt blad.',
+        tx: 'Handform & plats: Flat hand rör sig mjukt vid kinden som ett grönt blad.',
         tip: 'Tänk på gröna blad och gräs!'
       }
     },
     {
       cat: 'Vardag & Familj 🏡',
-      q: 'Vilken solig färg tecknar Capy vid sidan av huvudet?',
+      q: 'Vilken solig färg tecknas med Y-hand vid sidan av huvudet?',
       a: 'Gul',
+      su: 'gul',
       o: ['Gul', 'Röd', 'Blå', 'Grön'],
-      v: () => capySignSvg('gul'),
+      v: () => personSignSvg('gul'),
       how: {
         t: 'fact',
-        tx: 'Handform & rörelse: Handen vickar vid sidan av huvudet som solens gula sken.',
+        tx: 'Handform & rörelse: Y-handen (tumme och lillfinger ut) vickar vid sidan av huvudet.',
         tip: 'Tänk på en lysande gul sol!'
       }
     },
@@ -855,6 +1015,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'A',
+      su: 'a',
       o: ['A', 'B', 'S', 'Y'],
       v: () => handSvg('letA'),
       how: { t: 'fact', tx: 'Handform A: Knyt fingrarna och lägg tummen rakt upp utmed pekfingrets sida.', tip: 'Tummen står rakt upp bredvid knogen.' }
@@ -863,6 +1024,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'B',
+      su: 'b',
       o: ['B', 'L', 'V', 'W'],
       v: () => handSvg('letB'),
       how: { t: 'fact', tx: 'Handform B: Alla fyra fingrar tätt ihop rakt upp och tummen invikt över handflatan.', tip: 'En helt platt hand framåt blir bokstaven B.' }
@@ -871,6 +1033,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'C',
+      su: 'c',
       o: ['C', 'O', 'G', 'U'],
       v: () => handSvg('letC'),
       how: { t: 'fact', tx: 'Handform C: Böj fingrarna och tummen så att handen ser ut precis som ett C.', tip: 'Titta på handen från sidan så ser du ett C!' }
@@ -879,6 +1042,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'D',
+      su: 'd',
       o: ['D', 'I', 'L', 'P'],
       v: () => handSvg('letD'),
       how: { t: 'fact', tx: 'Handform D: Pekfingret rakt upp medan tummen och övriga fingrar möts i en ring.', tip: 'Stolpen och magen på ett litet d!' }
@@ -887,6 +1051,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'E',
+      su: 'e',
       o: ['E', 'C', 'M', 'S'],
       v: () => handSvg('letE'),
       how: { t: 'fact', tx: 'Handform E: Böj alla fyra fingrar som en klo/krok in mot tummen.', tip: 'Fingrarna ser ut som de tre strecken på ett E!' }
@@ -895,6 +1060,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'F',
+      su: 'f',
       o: ['F', 'W', 'B', 'K'],
       v: () => handSvg('letF'),
       how: { t: 'fact', tx: 'Handform F: Tumme och pekfinger möts i en ring medan de tre andra fingrarna pekar rakt upp.', tip: 'Ser ut precis som ett OK-tecken!' }
@@ -903,6 +1069,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'G',
+      su: 'g',
       o: ['G', 'H', 'Q', 'Z'],
       v: () => handSvg('letG'),
       how: { t: 'fact', tx: 'Handform G: Pekfingret och tummen pekar rakt ut åt sidan parallellt med varandra.', tip: 'Pekfinger och tumme åt sidan = G!' }
@@ -911,6 +1078,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'H',
+      su: 'h',
       o: ['H', 'G', 'U', 'N'],
       v: () => handSvg('letH'),
       how: { t: 'fact', tx: 'Handform H: Pek- och långfinger pekar rakt ut åt sidan tätt ihop.', tip: 'Två fingrar åt sidan = H (till skillnad från G som har ett)!' }
@@ -919,6 +1087,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'I',
+      su: 'i',
       o: ['I', 'J', 'L', 'Y'],
       v: () => handSvg('letI'),
       how: { t: 'fact', tx: 'Handform I: Sträck bara upp lillfingret rakt upp och håll ner de andra fingrarna.', tip: 'I är litet och smalt – precis som lillfingret!' }
@@ -927,6 +1096,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav ritas med lillfingret i en krok?',
       a: 'J',
+      su: 'j',
       o: ['J', 'I', 'Z', 'Y'],
       v: () => handSvg('letJ'),
       how: { t: 'fact', tx: 'Handform & rörelse J: Börja som I (lillfingret upp) och rita en krok nedåt åt sidan som ett J!', tip: 'I + krok i luften = J!' }
@@ -935,6 +1105,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'K',
+      su: 'k',
       o: ['K', 'P', 'V', 'R'],
       v: () => handSvg('letK'),
       how: { t: 'fact', tx: 'Handform K: Pekfinger uppåt, långfinger snett utåt och tummen emellan dem.', tip: 'Fingrarna bildar benen på bokstaven K!' }
@@ -943,6 +1114,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'L',
+      su: 'l',
       o: ['L', 'I', 'D', 'Y'],
       v: () => handSvg('letL'),
       how: { t: 'fact', tx: 'Handform L: Pekfingret rakt upp och tummen rakt ut åt sidan.', tip: 'Handen bildar ett tydligt L!' }
@@ -951,6 +1123,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav har tre fingrar nedåt över tummen?',
       a: 'M',
+      su: 'm',
       o: ['M', 'N', 'W', 'E'],
       v: () => handSvg('letM'),
       how: { t: 'fact', tx: 'Handform M: Pek-, lång- och ringfinger pekar nedåt över tummen.', tip: 'M har tre ben – därför tre fingrar nedåt!' }
@@ -959,6 +1132,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav har två fingrar nedåt över tummen?',
       a: 'N',
+      su: 'n',
       o: ['N', 'M', 'U', 'H'],
       v: () => handSvg('letN'),
       how: { t: 'fact', tx: 'Handform N: Pek- och långfinger pekar nedåt över tummen.', tip: 'N har två ben – därför två fingrar nedåt (M har tre)!' }
@@ -967,6 +1141,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'O',
+      su: 'o',
       o: ['O', 'Ö', 'C', 'Q'],
       v: () => handSvg('letO'),
       how: { t: 'fact', tx: 'Handform O: Låt fingertopparna möta tummen så att det blir en rund ring.', tip: 'En rund cirkel med fingrarna blir bokstaven O.' }
@@ -975,6 +1150,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav ser ut som ett upp-och-nervänt K?',
       a: 'P',
+      su: 'p',
       o: ['P', 'K', 'Q', 'D'],
       v: () => handSvg('letP'),
       how: { t: 'fact', tx: 'Handform P: Samma handform som K men vänd nedåt så pekfingret pekar rakt ner.', tip: 'Stolpen på P går nedåt!' }
@@ -983,6 +1159,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav pekar nedåt som ett G mot marken?',
       a: 'Q',
+      su: 'q',
       o: ['Q', 'G', 'P', 'O'],
       v: () => handSvg('letQ'),
       how: { t: 'fact', tx: 'Handform Q: Tumme och pekfinger pekar snett nedåt.', tip: 'Som G men riktat nedåt!' }
@@ -991,6 +1168,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav har pek- och långfingret korsade?',
       a: 'R',
+      su: 'r',
       o: ['R', 'U', 'V', 'K'],
       v: () => handSvg('letR'),
       how: { t: 'fact', tx: 'Handform R: Korsa långfingret över pekfingret rakt upp.', tip: 'Korsade fingrar = R!' }
@@ -999,6 +1177,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav är en knuten hand med tummen framför?',
       a: 'S',
+      su: 's',
       o: ['S', 'A', 'E', 'T'],
       v: () => handSvg('letS'),
       how: { t: 'fact', tx: 'Handform S: Knyt handen och lägg tummen tvärs över fingrarnas framsida.', tip: 'Till skillnad från A där tummen står upp på sidan!' }
@@ -1007,6 +1186,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'T',
+      su: 't',
       o: ['T', 'S', 'D', 'F'],
       v: () => handSvg('letT'),
       how: { t: 'fact', tx: 'Handform T: Pekfingret kröks ned mot tummen som tvärstrecket på ett T.', tip: 'Tummen och pekfingret bildar toppen på T!' }
@@ -1015,6 +1195,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'U',
+      su: 'u',
       o: ['U', 'V', 'R', 'H'],
       v: () => handSvg('letU'),
       how: { t: 'fact', tx: 'Handform U: Pek- och långfinger rakt upp tätt ihop.', tip: 'U sitter ihop – till skillnad från V där fingrarna spretar!' }
@@ -1023,6 +1204,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'V',
+      su: 'v',
       o: ['V', 'U', 'W', 'Y'],
       v: () => handSvg('letV'),
       how: { t: 'fact', tx: 'Handform V: Pek- och långfinger rakt upp isär som ett V.', tip: 'Precis som ett seger-V med två fingrar!' }
@@ -1031,6 +1213,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'W',
+      su: 'w',
       o: ['W', 'V', 'M', 'F'],
       v: () => handSvg('letW'),
       how: { t: 'fact', tx: 'Handform W: Pek-, lång- och ringfinger spretar uppåt med tre toppar som ett W.', tip: 'Räkna de tre spetsarna upptill: W!' }
@@ -1039,6 +1222,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav görs med ett krökt pekfinger (krok)?',
       a: 'X',
+      su: 'x',
       o: ['X', 'Z', 'T', 'E'],
       v: () => handSvg('letX'),
       how: { t: 'fact', tx: 'Handform X: Krök pekfingret till en tydlig krok medan övriga fingrar är knutna.', tip: 'Krokfingret = X!' }
@@ -1047,6 +1231,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav i svenska handalfabetet är detta?',
       a: 'Y',
+      su: 'y',
       o: ['Y', 'I', 'L', 'V'],
       v: () => handSvg('letY'),
       how: { t: 'fact', tx: 'Handform Y: Sträck ut tummen åt ena hållet och lillfingret åt andra hållet.', tip: 'Tummen och lillfingret bildar klykan i bokstaven Y.' }
@@ -1055,6 +1240,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken bokstav ritar pekfingret i sicksack i luften?',
       a: 'Z',
+      su: 'z',
       o: ['Z', 'X', 'J', 'G'],
       v: () => handSvg('letZ'),
       how: { t: 'fact', tx: 'Handform & rörelse Z: Pekfingret ritar ett tydligt Z i luften!', tip: 'Följ pilen: höger → snett ner → höger = Z!' }
@@ -1063,6 +1249,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken svensk bokstav har en cirkelrörelse ovanför?',
       a: 'Å',
+      su: 'å',
       o: ['Å', 'Ä', 'Ö', 'A'],
       v: () => handSvg('letAA'),
       how: { t: 'fact', tx: 'Bokstaven Å: Handen gör en liten ringrörelse ovanför – precis som ringen över Å!', tip: 'A + ring i luften = Å!' }
@@ -1071,6 +1258,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken svensk bokstav visas med två prickar ovanför A?',
       a: 'Ä',
+      su: 'ä',
       o: ['Ä', 'Å', 'Ö', 'A'],
       v: () => handSvg('letAE'),
       how: { t: 'fact', tx: 'Bokstaven Ä: Handen i A-form med en dubbel prick-rörelse upptill.', tip: 'A + två prickar = Ä!' }
@@ -1079,6 +1267,7 @@
       cat: 'Handalfabetet A–Ö 🔤',
       q: 'Vilken svensk bokstav visas med två prickar ovanför O?',
       a: 'Ö',
+      su: 'ö',
       o: ['Ö', 'O', 'Å', 'Ä'],
       v: () => handSvg('letOE'),
       how: { t: 'fact', tx: 'Bokstaven Ö: Handen i O-form med en dubbel prick-rörelse upptill.', tip: 'O + två prickar = Ö!' }
@@ -1089,6 +1278,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilken siffra visas på svenskt teckenspråk?',
       a: '1',
+      su: 'en',
       o: ['1', '2', '4', '5'],
       v: () => handSvg('num1'),
       how: { t: 'fact', tx: 'Räkneord 1: Pekfingret rakt upp, tummen håller fast övriga fingrar.', tip: 'Ett finger upp = 1!' }
@@ -1097,6 +1287,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilken siffra visas på svenskt teckenspråk?',
       a: '2',
+      su: 'två',
       o: ['2', '1', '3', '5'],
       v: () => handSvg('num2'),
       how: { t: 'fact', tx: 'Räkneord 2: Pek- och långfinger uppåt.', tip: 'Två fingrar uppe = 2!' }
@@ -1105,6 +1296,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilken siffra visas på svenskt teckenspråk?',
       a: '3',
+      su: 'tre',
       o: ['3', '2', '4', '6'],
       v: () => handSvg('num3'),
       how: { t: 'fact', tx: 'Räkneord 3: Tumme, pekfinger och långfinger utsträckta.', tip: 'Tre fingrar uppe = 3!' }
@@ -1113,6 +1305,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilken siffra visas på svenskt teckenspråk?',
       a: '4',
+      su: 'fyra',
       o: ['4', '3', '5', '7'],
       v: () => handSvg('num4'),
       how: { t: 'fact', tx: 'Räkneord 4: Fyra fingrar rakt upp och tummen invikt över handflatan.', tip: 'Alla fingrar utom tummen = 4!' }
@@ -1121,6 +1314,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilken siffra visas på svenskt teckenspråk?',
       a: '5',
+      su: 'fem',
       o: ['5', '4', '6', '10'],
       v: () => handSvg('num5'),
       how: { t: 'fact', tx: 'Räkneord 5: Alla fem fingrar spretar på en öppen hand.', tip: 'Hela handen öppen = 5!' }
@@ -1129,6 +1323,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal visas här (5 + 1)?',
       a: '6',
+      su: 'sex',
       o: ['6', '5', '7', '16'],
       v: () => multiNumSvg('5 + 1', [{ kind: 'num5' }, { sep: '+', kind: 'num1' }]),
       how: { t: 'fact', tx: 'Tvåhandssiffra 6: Ena handen visar 5 och den andra visar 1.', tip: '5 + 1 = 6!' }
@@ -1137,6 +1332,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal visas här (5 + 2)?',
       a: '7',
+      su: 'sju',
       o: ['7', '6', '8', '17'],
       v: () => multiNumSvg('5 + 2', [{ kind: 'num5' }, { sep: '+', kind: 'num2' }]),
       how: { t: 'fact', tx: 'Tvåhandssiffra 7: Ena handen visar 5 och den andra visar 2.', tip: '5 + 2 = 7!' }
@@ -1145,6 +1341,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal visas här (5 + 3)?',
       a: '8',
+      su: 'åtta',
       o: ['8', '6', '7', '18'],
       v: () => multiNumSvg('5 + 3', [{ kind: 'num5' }, { sep: '+', kind: 'num3' }]),
       how: { t: 'fact', tx: 'Tvåhandssiffra 8: Ena handen visar 5 och den andra visar 3.', tip: '5 + 3 = 8!' }
@@ -1153,6 +1350,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal visas här (5 + 4)?',
       a: '9',
+      su: 'nio',
       o: ['9', '7', '8', '19'],
       v: () => multiNumSvg('5 + 4', [{ kind: 'num5' }, { sep: '+', kind: 'num4' }]),
       how: { t: 'fact', tx: 'Tvåhandssiffra 9: Ena handen visar 5 och den andra visar 4.', tip: '5 + 4 = 9!' }
@@ -1161,6 +1359,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal visas här (5 + 5)?',
       a: '10',
+      su: 'tio',
       o: ['10', '5', '20', '100'],
       v: () => multiNumSvg('5 + 5', [{ kind: 'num5' }, { sep: '+', kind: 'num5' }]),
       how: { t: 'fact', tx: 'Tvåhandssiffra 10: Båda händerna öppna med alla tio fingrar!', tip: '5 + 5 = 10!' }
@@ -1169,6 +1368,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal tecknas med 1 följt av 2?',
       a: '12',
+      su: 'tolv',
       o: ['12', '20', '21', '15'],
       v: () => multiNumSvg('Tiotal + ental', [{ kind: 'num1' }, { sep: '→', kind: 'num2' }]),
       how: { t: 'fact', tx: 'Tal över 10: Man tecknar tiotalet först och entalet direkt efter (1 → 2 = 12).', tip: '1 tiotal och 2 ental = 12!' }
@@ -1177,6 +1377,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal tecknas med 1 följt av 5?',
       a: '15',
+      su: 'femton',
       o: ['15', '50', '51', '12'],
       v: () => multiNumSvg('Tiotal + ental', [{ kind: 'num1' }, { sep: '→', kind: 'num5' }]),
       how: { t: 'fact', tx: 'Talet 15: Först 1 (tiotalet) och direkt efter 5 (entalet).', tip: '1 tiotal och 5 ental = 15!' }
@@ -1185,6 +1386,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal tecknas med 1 följt av 8 (5 + 3)?',
       a: '18',
+      su: 'arton',
       o: ['18', '80', '81', '15'],
       v: () => multiNumSvg('1 → (5 + 3)', [{ kind: 'num1' }, { sep: '→', pair: ['num5', 'num3'] }]),
       how: { t: 'fact', tx: 'Talet 18: Först 1 (tiotalet) och direkt efter 8 (5 + 3).', tip: '1 tiotal och 8 ental = 18!' }
@@ -1193,6 +1395,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket jämnt tiotal visas här (2 följt av 0)?',
       a: '20',
+      su: 'tjugo',
       o: ['20', '12', '30', '200'],
       v: () => multiNumSvg('Jämnt tiotal', [{ kind: 'num2' }, { sep: '→', kind: 'num0' }]),
       how: { t: 'fact', tx: 'Jämna tiotal (20): Visa först 2 och sedan 0 (O-hand) åt sidan.', tip: '2 och 0 blir 20!' }
@@ -1201,6 +1404,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal tecknas med 2 följt av 5?',
       a: '25',
+      su: 'tjugo',
       o: ['25', '52', '20', '15'],
       v: () => multiNumSvg('Tiotal + ental', [{ kind: 'num2' }, { sep: '→', kind: 'num5' }]),
       how: { t: 'fact', tx: 'Talet 25: Visa tiotalet 2 och direkt efter entalet 5.', tip: '2 tiotal och 5 ental = 25!' }
@@ -1209,6 +1413,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket jämnt tiotal visas här (3 följt av 0)?',
       a: '30',
+      su: 'trettio',
       o: ['30', '13', '40', '20'],
       v: () => multiNumSvg('Jämnt tiotal', [{ kind: 'num3' }, { sep: '→', kind: 'num0' }]),
       how: { t: 'fact', tx: 'Jämna tiotal (30): Visa först 3 och sedan 0 åt sidan.', tip: '3 och 0 blir 30!' }
@@ -1217,6 +1422,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal tecknas med 3 följt av 6 (5 + 1)?',
       a: '36',
+      su: 'trettio',
       o: ['36', '63', '30', '46'],
       v: () => multiNumSvg('3 → (5 + 1)', [{ kind: 'num3' }, { sep: '→', pair: ['num5', 'num1'] }]),
       how: { t: 'fact', tx: 'Talet 36: Först tiotalet 3 och sedan entalet 6 (5 + 1).', tip: '3 tiotal och 6 ental = 36!' }
@@ -1225,6 +1431,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket jämnt tiotal visas här (4 följt av 0)?',
       a: '40',
+      su: 'fyrtio',
       o: ['40', '14', '30', '50'],
       v: () => multiNumSvg('Jämnt tiotal', [{ kind: 'num4' }, { sep: '→', kind: 'num0' }]),
       how: { t: 'fact', tx: 'Jämna tiotal (40): Visa först 4 och sedan 0 åt sidan.', tip: '4 och 0 blir 40!' }
@@ -1233,6 +1440,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket jämnt tiotal visas här (5 följt av 0)?',
       a: '50',
+      su: 'femtio',
       o: ['50', '15', '40', '60'],
       v: () => multiNumSvg('Jämnt tiotal', [{ kind: 'num5' }, { sep: '→', kind: 'num0' }]),
       how: { t: 'fact', tx: 'Jämna tiotal (50): Visa först 5 (öppen hand) och sedan 0 åt sidan.', tip: '5 och 0 blir 50!' }
@@ -1241,6 +1449,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket jämnt tiotal visas här: (5 + 1) följt av 0?',
       a: '60',
+      su: 'sextio',
       o: ['60', '16', '50', '70'],
       v: () => multiNumSvg('(5 + 1) → 0', [{ pair: ['num5', 'num1'] }, { sep: '→', kind: 'num0' }]),
       how: { t: 'fact', tx: 'Jämna tiotal (60): Visa först tvåhandssiffran 6 (5 + 1) och sedan 0 åt sidan.', tip: '6 tiotal och 0 ental = 60!' }
@@ -1249,6 +1458,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket jämnt tiotal visas här: (5 + 2) följt av 0?',
       a: '70',
+      su: 'sjuttio',
       o: ['70', '17', '60', '80'],
       v: () => multiNumSvg('(5 + 2) → 0', [{ pair: ['num5', 'num2'] }, { sep: '→', kind: 'num0' }]),
       how: { t: 'fact', tx: 'Jämna tiotal (70): Visa först tvåhandssiffran 7 (5 + 2) och sedan 0 åt sidan.', tip: '7 tiotal och 0 ental = 70!' }
@@ -1257,6 +1467,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal tecknas med 7 (5 + 2) följt av 5?',
       a: '75',
+      su: 'sjuttio',
       o: ['75', '57', '70', '85'],
       v: () => multiNumSvg('(5 + 2) → 5', [{ pair: ['num5', 'num2'] }, { sep: '→', kind: 'num5' }]),
       how: { t: 'fact', tx: 'Talet 75: Visa först 7 (5 + 2) och direkt efter 5.', tip: '7 tiotal och 5 ental = 75!' }
@@ -1265,6 +1476,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket jämnt tiotal visas här: (5 + 3) följt av 0?',
       a: '80',
+      su: 'åttio',
       o: ['80', '18', '70', '90'],
       v: () => multiNumSvg('(5 + 3) → 0', [{ pair: ['num5', 'num3'] }, { sep: '→', kind: 'num0' }]),
       how: { t: 'fact', tx: 'Jämna tiotal (80): Visa först tvåhandssiffran 8 (5 + 3) och sedan 0 åt sidan.', tip: '8 tiotal och 0 ental = 80!' }
@@ -1273,6 +1485,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket jämnt tiotal visas här: (5 + 4) följt av 0?',
       a: '90',
+      su: 'nittio',
       o: ['90', '19', '80', '100'],
       v: () => multiNumSvg('(5 + 4) → 0', [{ pair: ['num5', 'num4'] }, { sep: '→', kind: 'num0' }]),
       how: { t: 'fact', tx: 'Jämna tiotal (90): Visa först tvåhandssiffran 9 (5 + 4) och sedan 0 åt sidan.', tip: '9 tiotal och 0 ental = 90!' }
@@ -1281,6 +1494,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket tal tecknas med 9 (5 + 4) följt av 9 (5 + 4)?',
       a: '99',
+      su: 'nittio',
       o: ['99', '90', '88', '100'],
       v: () => multiNumSvg('(5+4) → (5+4)', [{ pair: ['num5', 'num4'] }, { sep: '→', pair: ['num5', 'num4'] }]),
       how: { t: 'fact', tx: 'Talet 99: Sista talet före hundra – 9 tiotal och 9 ental!', tip: '99 + 1 = 100!' }
@@ -1289,6 +1503,7 @@
       cat: 'Siffror 1–100 🔢',
       q: 'Vilket stort tal visas här (1 → 0 → 0)?',
       a: '100',
+      su: 'hundra',
       o: ['100', '10', '20', '90'],
       v: () => multiNumSvg('1 → 0 → 0', [{ kind: 'num1' }, { sep: '→', kind: 'num0' }, { sep: '→', kind: 'num0' }]),
       how: { t: 'fact', tx: 'Talet 100 (HUNDRA): Man visar 1 följt av två nollor åt sidan.', tip: '1 och två nollor = 100!' }
