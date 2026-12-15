@@ -8,36 +8,31 @@
   function roomLivingSvg() {
     return `
       <svg viewBox="0 0 320 205" width="306" height="196" role="img" aria-label="Vardagsrum med möbler, växt och tekniska prylar" style="display:block;margin:0 auto">
-        <!-- Vägg & golv -->
         <rect x="0" y="0" width="320" height="148" fill="#fef6e4"/>
         <rect x="0" y="148" width="320" height="57" fill="#d4a373"/>
         <line x1="0" y1="148" x2="320" y2="148" stroke="#9c6644" stroke-width="2"/>
 
-        <!-- Fönster & krukväxt -->
+        <!-- Fönster & krukväxt (ej teknik) -->
         <rect x="18" y="18" width="66" height="62" rx="6" fill="#bae6fd" stroke="#7f5539" stroke-width="3"/>
         <line x1="51" y1="18" x2="51" y2="80" stroke="#7f5539" stroke-width="2.5"/>
         <line x1="18" y1="49" x2="84" y2="49" stroke="#7f5539" stroke-width="2.5"/>
-        <!-- Blomma i kruka -->
         <polygon points="34,148 48,148 45,126 37,126" fill="#e07a5f" stroke="#7f5539" stroke-width="1.6"/>
         <path d="M 41 126 Q 30 112 34 102 Q 42 110 41 126 Z" fill="#2a9d8f"/>
         <path d="M 41 126 Q 52 110 48 100 Q 40 108 41 126 Z" fill="#40916c"/>
         <circle cx="41" cy="100" r="6" fill="#f4a261"/>
 
-        <!-- Soffa (möbel) -->
+        <!-- Soffa & matta (ej teknik) -->
         <rect x="64" y="102" width="96" height="32" rx="8" fill="#52796f" stroke="#2f3e46" stroke-width="2"/>
         <rect x="58" y="114" width="14" height="34" rx="5" fill="#354f52" stroke="#2f3e46" stroke-width="2"/>
         <rect x="152" y="114" width="14" height="34" rx="5" fill="#354f52" stroke="#2f3e46" stroke-width="2"/>
         <rect x="70" y="124" width="84" height="22" rx="5" fill="#84a98c" stroke="#2f3e46" stroke-width="1.8"/>
         <rect x="78" y="108" width="22" height="16" rx="4" fill="#ffd166" stroke="#b45309" stroke-width="1.4"/>
-
-        <!-- Matta -->
         <ellipse cx="115" cy="176" rx="54" ry="14" fill="#f28482" stroke="#9d4edd" stroke-width="1.5" opacity=".85"/>
 
-        <!-- Litet soffbord med fjärrkontroll -->
+        <!-- Soffbord med fjärrkontroll -->
         <rect x="86" y="156" width="58" height="8" rx="3" fill="#b08968" stroke="#7f5539" stroke-width="1.6"/>
         <line x1="94" y1="164" x2="94" y2="182" stroke="#7f5539" stroke-width="3"/>
         <line x1="136" y1="164" x2="136" y2="182" stroke="#7f5539" stroke-width="3"/>
-        <!-- Fjärrkontroll -->
         <rect x="105" y="150" width="20" height="6" rx="2" fill="#1e293b"/>
         <circle cx="109" cy="153" r="1.2" fill="#ef4444"/>
         <circle cx="114" cy="153" r="1.1" fill="#38bdf8"/>
@@ -84,17 +79,15 @@
         <!-- Köksbänk & Spis -->
         <rect x="76" y="96" width="132" height="56" fill="#a8dadc" stroke="#457b9d" stroke-width="2"/>
         <rect x="74" y="92" width="136" height="7" rx="2" fill="#64748b"/>
-        <!-- Spis med ugn och plattor -->
         <rect x="84" y="99" width="50" height="53" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
         <rect x="91" y="112" width="36" height="28" rx="3" fill="#1e293b"/>
         <circle cx="93" cy="105" r="2.2" fill="#ef4444"/>
         <circle cx="103" cy="105" r="2.2" fill="#334155"/>
         <circle cx="113" cy="105" r="2.2" fill="#334155"/>
         <circle cx="123" cy="105" r="2.2" fill="#334155"/>
-        <!-- Kastrull på spisen -->
         <rect x="96" y="80" width="24" height="12" rx="2" fill="#475569"/>
 
-        <!-- Brödrost med rostat bröd -->
+        <!-- Brödrost -->
         <rect x="144" y="74" width="28" height="18" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
         <rect x="149" y="66" width="8" height="9" rx="2" fill="#d97706"/>
         <rect x="159" y="66" width="8" height="9" rx="2" fill="#d97706"/>
@@ -103,11 +96,10 @@
         <path d="M 180 92 L 184 70 L 198 70 L 202 92 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/>
         <path d="M 199 74 C 207 74 207 86 200 86" fill="none" stroke="#0369a1" stroke-width="2.4"/>
 
-        <!-- Träbord, stol och fruktskål (ej teknik) -->
+        <!-- Träbord och fruktskål (ej teknik) -->
         <rect x="224" y="122" width="82" height="8" rx="3" fill="#bc6c25" stroke="#603808" stroke-width="1.8"/>
         <line x1="234" y1="130" x2="234" y2="164" stroke="#603808" stroke-width="3.5"/>
         <line x1="296" y1="130" x2="296" y2="164" stroke="#603808" stroke-width="3.5"/>
-        <!-- Fruktskål med äpplen -->
         <path d="M 248 112 Q 265 126 282 112 Z" fill="#f4a261" stroke="#9c6644" stroke-width="1.6"/>
         <circle cx="258" cy="109" r="5.5" fill="#e63946"/>
         <circle cx="270" cy="108" r="5.5" fill="#52b788"/>
@@ -126,7 +118,6 @@
         <rect x="28" y="122" width="114" height="24" rx="4" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.8"/>
         <rect x="16" y="142" width="128" height="14" rx="3" fill="#7f5539"/>
         <rect x="32" y="112" width="26" height="12" rx="5" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <!-- Gosedjursnalle -->
         <circle cx="76" cy="112" r="8" fill="#b08968" stroke="#6f4518" stroke-width="1.5"/>
         <circle cx="70" cy="105" r="3" fill="#b08968"/>
         <circle cx="82" cy="105" r="3" fill="#b08968"/>
@@ -160,11 +151,9 @@
         <rect x="0" y="150" width="320" height="55" fill="#94a3b8"/>
         <line x1="0" y1="150" x2="320" y2="150" stroke="#475569" stroke-width="2"/>
 
-        <!-- Handduk på krok (ej teknik) -->
+        <!-- Handduk & badkar med badanka (ej teknik) -->
         <circle cx="34" cy="48" r="3" fill="#475569"/>
         <rect x="22" y="52" width="24" height="42" rx="4" fill="#ff85ad" stroke="#be185d" stroke-width="1.6"/>
-
-        <!-- Badkar med badanka (ej teknik) -->
         <path d="M 64 114 H 176 L 168 152 H 72 Z" fill="#fff" stroke="#64748b" stroke-width="2.2"/>
         <ellipse cx="112" cy="108" rx="8" ry="6" fill="#facc15" stroke="#ca8a04" stroke-width="1.4"/>
         <circle cx="117" cy="102" r="5" fill="#facc15" stroke="#ca8a04" stroke-width="1.4"/>
@@ -177,10 +166,8 @@
 
         <!-- Hylla med hårtork & eltandborste -->
         <rect x="258" y="96" width="52" height="6" rx="2" fill="#64748b"/>
-        <!-- Hårtork -->
         <rect x="262" y="74" width="22" height="11" rx="4" fill="#ef6f9a" stroke="#9d174d" stroke-width="1.6"/>
         <rect x="268" y="83" width="7" height="12" rx="2" fill="#be185d"/>
-        <!-- Eltandborste -->
         <rect x="295" y="72" width="6" height="23" rx="3" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
         <rect x="295" y="66" width="6" height="6" rx="1.5" fill="#fff"/>
       </svg>`;
@@ -226,11 +213,9 @@
       circuit: `
         <svg viewBox="0 0 280 175" width="268" height="167" role="img" aria-label="Sluten elektrisk krets" style="display:block;margin:0 auto">
           <rect x="54" y="42" width="172" height="96" rx="14" fill="none" stroke="#ef4444" stroke-width="4"/>
-          <!-- Batteri -->
           <rect x="38" y="68" width="32" height="44" rx="5" fill="#334155" stroke="#0f172a" stroke-width="2"/>
           <rect x="47" y="62" width="14" height="6" rx="2" fill="#ffd166"/>
           <text x="54" y="95" text-anchor="middle" font-size="14" font-weight="600" fill="#ffd166">+</text>
-          <!-- Glödlampa -->
           <circle cx="226" cy="90" r="18" fill="#fef08a" stroke="#eab308" stroke-width="2.5"/>
           <rect x="219" y="106" width="14" height="10" rx="2" fill="#64748b"/>
           <text x="140" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="#23403b">Sluten krets → Lampan lyser!</text>
@@ -251,20 +236,57 @@
   }
 
   /* =========================================================
-     3. FRÅGEBANK – TEKNIK (44 ÖVNINGAR ENLIGT LGR22)
+     3. FRÅGEBANK – TEKNIK (42 ÖVNINGAR ENLIGT LGR22)
      ========================================================= */
+  const LIVING_GROUPS = [
+    ['tv', 'tv-apparat', 'tvn', 'tv:n', 'television', 'teve'],
+    ['högtalare', 'högtalaren', 'musikspelare'],
+    ['lampa', 'golvlampa', 'lampan'],
+    ['fjärrkontroll', 'fjärrkontrollen']
+  ];
+  const KITCHEN_GROUPS = [
+    ['kylskåp', 'kylskåpet', 'kyl', 'frys'],
+    ['spis', 'spisen', 'ugn', 'ugnen'],
+    ['brödrost', 'brödrosten'],
+    ['vattenkokare', 'vattenkokaren']
+  ];
+  const BEDROOM_GROUPS = [
+    ['dator', 'bärbar dator', 'laptop', 'datorn'],
+    ['hörlurar', 'hörlurarna', 'headset'],
+    ['väckarklocka', 'väckarklockan', 'klocka', 'klockan']
+  ];
+  const BATHROOM_GROUPS = [
+    ['tvättmaskin', 'tvättmaskinen'],
+    ['hårtork', 'hårtorken', 'hårfön', 'fön'],
+    ['eltandborste', 'eltandborsten', 'tandborste']
+  ];
+
   const TEKNIK_BANK = [
     /* === 1. HITTA TEKNIKEN I RUMMET (SKRIV- & BILDÖVNINGAR) === */
     {
       cat: 'Hitta tekniken i rummet 🏠',
-      q: 'Titta i vardagsrummet! Soffan, mattan och blomman är inte teknik. Skriv vad den stora skärmen på bänken heter:',
+      q: 'Titta i vardagsrummet! Soffan, mattan och blomman är inte teknik. Skriv minst två tekniska saker du ser (t.ex. tv, lampa):',
+      a: 'TV, högtalare, lampa, fjärrkontroll',
+      t: 1,
+      groups: LIVING_GROUPS,
+      minCount: 2,
+      v: () => roomBox(roomLivingSvg()),
+      how: {
+        t: 'fact',
+        tx: 'I vardagsrummet finns fyra tekniska prylar: TV, högtalare, golvlampa och fjärrkontroll. Soffan, mattan och blomman är möbler och växter.',
+        tip: 'Skriv minst två av dem med kommatecken eller ”och” emellan!'
+      }
+    },
+    {
+      cat: 'Hitta tekniken i rummet 🏠',
+      q: 'Titta i vardagsrummet! Skriv vad den stora skärmen på bänken heter:',
       a: 'TV',
       t: 1,
       accept: ['tv', 'tv-apparat', 'tvn', 'tv:n', 'television', 'teve', 'en tv'],
       v: () => roomBox(roomLivingSvg()),
       how: {
         t: 'fact',
-        tx: 'På TV-bänken står en TV (tv-apparat). I vardagsrummet finns fyra tekniska saker: TV, högtalare, lampa och fjärrkontroll.',
+        tx: 'På TV-bänken står en TV (tv-apparat) som visar bild och ljud.',
         tip: 'Skriv ordet TV i rutan!'
       }
     },
@@ -313,6 +335,20 @@
     },
     {
       cat: 'Hitta tekniken i rummet 🏠',
+      q: 'Titta i köket! Bordet och fruktskålen är inte teknik. Skriv minst två tekniska saker du ser på bilden (t.ex. spis, brödrost):',
+      a: 'Kylskåp, spis, brödrost, vattenkokare',
+      t: 1,
+      groups: KITCHEN_GROUPS,
+      minCount: 2,
+      v: () => roomBox(roomKitchenSvg()),
+      how: {
+        t: 'fact',
+        tx: 'I köket finns kylskåp, spis, brödrost och vattenkokare. Träbordet och äpplena i skålen är inte teknik.',
+        tip: 'Skriv två av köksmaskinerna i rutan!'
+      }
+    },
+    {
+      cat: 'Hitta tekniken i rummet 🏠',
       q: 'Titta i köket! Skriv namnet på den röda apparaten på bänken som rostar bröd:',
       a: 'Brödrost',
       t: 1,
@@ -356,6 +392,20 @@
     },
     {
       cat: 'Hitta tekniken i rummet 🏠',
+      q: 'Titta i sovrummet! Sängen, kudden och nallen är inte teknik. Skriv minst två tekniska saker på skrivbordet:',
+      a: 'Dator, hörlurar, väckarklocka',
+      t: 1,
+      groups: BEDROOM_GROUPS,
+      minCount: 2,
+      v: () => roomBox(roomBedroomSvg()),
+      how: {
+        t: 'fact',
+        tx: 'På skrivbordet ligger en bärbar dator, hörlurar och en väckarklocka.',
+        tip: 'Skriv till exempel: dator, hörlurar!'
+      }
+    },
+    {
+      cat: 'Hitta tekniken i rummet 🏠',
       q: 'Titta i sovrummet! På skrivbordet står en teknisk sak med skärm och tangentbord. Skriv vad den heter:',
       a: 'Dator',
       t: 1,
@@ -382,6 +432,20 @@
         t: 'fact',
         tx: 'På skrivbordet finns tre tekniska prylar: dator, hörlurar och väckarklocka. Nallen och kudden är mjuka saker.',
         tip: 'Titta på skrivbordet till höger!'
+      }
+    },
+    {
+      cat: 'Hitta tekniken i rummet 🏠',
+      q: 'Titta i badrummet! Handduken och badankan är inte teknik. Skriv minst två tekniska saker du ser i badrummet:',
+      a: 'Tvättmaskin, hårtork, eltandborste',
+      t: 1,
+      groups: BATHROOM_GROUPS,
+      minCount: 2,
+      v: () => roomBox(roomBathroomSvg()),
+      how: {
+        t: 'fact',
+        tx: 'I badrummet finns tvättmaskin, hårtork och eltandborste.',
+        tip: 'Skriv till exempel: tvättmaskin, hårtork!'
       }
     },
     {
@@ -631,4 +695,280 @@
       }
     },
 
-    /* ===
+    /* === 5. ELEKTRICITET, STYRNING & SENSORER === */
+    {
+      cat: 'El & Styrning 💡',
+      q: 'Vad krävs för att glödlampan på bilden ska lysa?',
+      a: 'En sluten krets utan avbrott',
+      o: [
+        'En sluten krets utan avbrott',
+        'Att en sladd är avklippt',
+        'Bara en glödlampa utan batteri',
+        'Att lampan ligger i vatten'
+      ],
+      v: () => diagramSvg('circuit'),
+      how: {
+        t: 'fact',
+        tx: 'Elektrisk ström måste kunna gå hela vägen runt från batteriet, genom lampan och tillbaka – det kallas en sluten krets.',
+        tip: 'När du trycker på en strömbrytare sluter eller bryter du kretsen!'
+      }
+    },
+    {
+      cat: 'El & Styrning 💡',
+      q: 'Vad gör en strömbrytare (lampknapp) på väggen?',
+      a: 'Öppnar eller sluter den elektriska kretsen',
+      o: [
+        'Öppnar eller sluter den elektriska kretsen',
+        'Tillverkar nya batterier',
+        'Kyler ner sladdarna med vatten',
+        'Byter färg på väggen'
+      ],
+      how: {
+        t: 'fact',
+        tx: 'När strömbrytaren är på sitter metalldelarna ihop (sluten krets). När du släcker bryts kontakten.',
+        tip: 'Samma sak händer när du trycker på en ficklampa!'
+      }
+    },
+    {
+      cat: 'El & Styrning 💡',
+      q: 'Hur vet en utelampa att den ska tändas automatiskt när någon går förbi?',
+      a: 'Den har en rörelsesensor',
+      o: [
+        'Den har en rörelsesensor',
+        'Den har en termometer',
+        'Den lyssnar på musik',
+        'Den har ett förstoringsglas'
+      ],
+      how: {
+        t: 'fact',
+        tx: 'En rörelsesensor känner av förändringar framför lampan och skickar en signal som tänder ljuset.',
+        tip: 'Automatiska dörrar i affären använder också rörelsesensorer!'
+      }
+    },
+    {
+      cat: 'El & Styrning 💡',
+      q: 'Vad kallas delen i ett kylskåp eller element som känner av temperaturen och styr värmen/kylan?',
+      a: 'Termostat',
+      o: ['Termostat', 'Högtalare', 'Kugghjul', 'Kompass'],
+      how: {
+        t: 'fact',
+        tx: 'Termostaten mäter temperaturen och slår på eller av kylningen/värmen så att den håller sig lagom.',
+        tip: 'Ordet termo betyder värme!'
+      }
+    },
+    {
+      cat: 'El & Styrning 💡',
+      q: 'Vilket material leder elektrisk ström bäst i sladdar?',
+      a: 'Metall (t.ex. koppar)',
+      o: ['Metall (t.ex. koppar)', 'Plast', 'Trä', 'Gummi'],
+      how: {
+        t: 'fact',
+        tx: 'Koppar är en metall som leder ström väldigt bra. Runt kopparn sitter plast som isolerar så att vi inte får stötar.',
+        tip: 'Därför är alla elsladdar klädda med plast eller gummi utanpå!'
+      }
+    },
+
+    /* === 6. TEKNIKHISTORIA & SVENSKA UPPFINNINGAR === */
+    {
+      cat: 'Uppfinningar & Historia 🚀',
+      q: 'Vilken svensk uppfinning används för att skruva åt muttrar i olika storlekar?',
+      a: 'Skiftnyckeln',
+      o: ['Skiftnyckeln', 'Osthylven', 'Kompassen', 'Tandborsten'],
+      how: {
+        t: 'fact',
+        tx: 'Johan Petter Johansson uppfann den ställbara skiftnyckeln i Enköping år 1892.',
+        tip: 'Innan skiftnyckeln behövde man bära med sig massor av olika fasta nycklar!'
+      }
+    },
+    {
+      cat: 'Uppfinningar & Historia 🚀',
+      q: 'Vilken viktig säkerhetsuppfinning i bilar utvecklades i Sverige av Nils Bohlin 1959?',
+      a: 'Trepunktsbältet',
+      o: ['Trepunktsbältet', 'Bilradion', 'Vindrutetorkaren', 'Bilhornet'],
+      how: {
+        t: 'fact',
+        tx: 'Trepunktsbältet håller fast både överkroppen och höften och har räddat över en miljon liv.',
+        tip: 'Ta alltid på bilbältet innan bilen rullar!'
+      }
+    },
+    {
+      cat: 'Uppfinningar & Historia 🚀',
+      q: 'Vad använde man ofta för att tvätta kläder innan tvättmaskinen uppfanns?',
+      a: 'Tvättbräda och handkraft',
+      o: [
+        'Tvättbräda och handkraft',
+        'Mikrovågsugn',
+        'Dammsugare',
+        'Brödrost'
+      ],
+      how: {
+        t: 'fact',
+        tx: 'Förr gnuggade man kläderna mot en räfflad tvättbräda i trä eller plåt – ett tungt jobb som tvättmaskinen nu sköter.',
+        tip: 'Teknikutveckling sparar mycket tid och tungt arbete!'
+      }
+    },
+    {
+      cat: 'Uppfinningar & Historia 🚀',
+      q: 'Hur lyste man upp hus på kvällen innan elektriciteten kom till hemmen?',
+      a: 'Stearinljus, fotogenlampor och eldstad',
+      o: [
+        'Stearinljus, fotogenlampor och eldstad',
+        'LED-lampor och ficklampor',
+        'Datorskärmar',
+        'Gatlampor med el'
+      ],
+      how: {
+        t: 'fact',
+        tx: 'Före glödlampan användes eldstäder, talg- och stearinljus samt olje- och fotogenlampor.',
+        tip: 'Med elektriciteten blev ljuset både starkare och säkrare!'
+      }
+    },
+    {
+      cat: 'Uppfinningar & Historia 🚀',
+      q: 'Vad använde man förr för att skicka snabba meddelanden långt bort innan telefonen fanns?',
+      a: 'Telegraf (med morsekod) och brev',
+      o: [
+        'Telegraf (med morsekod) och brev',
+        'SMS och chatt',
+        'Videosamtal',
+        'E-post'
+      ],
+      how: {
+        t: 'fact',
+        tx: 'Telegrafen skickade korta och långa elektriska signaler (morsekod) genom ledningar mellan städer.',
+        tip: 'SOS i morsekod är tre korta, tre långa och tre korta signaler!'
+      }
+    }
+  ];
+
+  /* =========================================================
+     4. NORMALISERING FÖR SKRIV-ÖVNINGAR I TEKNIK
+     ========================================================= */
+  function normTxt(s) {
+    return String(s || '')
+      .trim()
+      .toLowerCase()
+      .replace(/^(en|ett|den|det)\s+/i, '')
+      .replace(/[.!?]+$/g, '');
+  }
+
+  function applySmartAnswerMatch() {
+    if (!activeTeknikItem) return;
+    if (typeof view !== 'undefined' && view !== 'quiz') return;
+    const inp = document.querySelector('#app input');
+    if (!inp) return;
+    const raw = String(inp.value || '').trim();
+    if (!raw) return;
+
+    /* Kontrollera om flera tekniska saker i rummet skrivits in (t.ex. "tv, högtalare") */
+    if (Array.isArray(activeTeknikItem.groups)) {
+      const tokens = raw
+        .toLowerCase()
+        .split(/[,;/+&]+|\boch\b|\bsamt\b|\s+/)
+        .map(w => w.replace(/^(en|ett|den|det)|[.!?]+$/g, '').trim())
+        .filter(Boolean);
+      const matchedGroups = new Set();
+      tokens.forEach(tok => {
+        activeTeknikItem.groups.forEach((grp, gIdx) => {
+          if (grp.some(alias => alias.toLowerCase() === tok)) {
+            matchedGroups.add(gIdx);
+          }
+        });
+      });
+      if (matchedGroups.size >= (activeTeknikItem.minCount || 2)) {
+        inp.value = activeTeknikItem.a;
+        return;
+      }
+    }
+
+    /* Kontrollera enstaka ord med synonymer */
+    if (Array.isArray(activeTeknikItem.accept)) {
+      const typed = normTxt(raw);
+      if (activeTeknikItem.accept.some(ok => normTxt(ok) === typed)) {
+        inp.value = activeTeknikItem.a;
+      }
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') applySmartAnswerMatch();
+  }, true);
+
+  document.addEventListener('submit', () => {
+    applySmartAnswerMatch();
+  }, true);
+
+  document.addEventListener('click', e => {
+    const btn = e.target && e.target.closest && e.target.closest('#app button');
+    if (!btn) return;
+    if (!/tillbaka|läs upp|visa hur/i.test(btn.textContent || '')) {
+      applySmartAnswerMatch();
+    }
+  }, true);
+
+  /* =========================================================
+     5. GENERATOR & REGISTRERING UNDER "UPPTÄCK VÄRLDEN"
+     ========================================================= */
+  function genTeknik() {
+    let idx = Math.floor(Math.random() * TEKNIK_BANK.length);
+    for (let tries = 0; tries < 18; tries++) {
+      if (!recentPool.includes(idx)) break;
+      idx = Math.floor(Math.random() * TEKNIK_BANK.length);
+    }
+    recentPool.push(idx);
+    if (recentPool.length > 18) recentPool.shift();
+
+    const item = TEKNIK_BANK[idx];
+    activeTeknikItem = item;
+    const shufFn = typeof shuf === 'function' ? shuf : (a => a.slice().sort(() => Math.random() - 0.5));
+
+    const out = {
+      badge: '⚙️ ' + (item.cat || 'Teknik'),
+      q: item.q,
+      a: item.a,
+      how: item.how
+    };
+    if (item.v) out.v = item.v();
+    if (item.t) out.t = 1;
+    else if (Array.isArray(item.o)) out.o = shufFn([...item.o]);
+    return out;
+  }
+
+  if (typeof GEN !== 'undefined') {
+    GEN['teknik'] = genTeknik;
+
+    /* Flytta bort rena teknikfrågor från NO så de bara ligger under Teknik */
+    if (typeof GEN['no'] === 'function') {
+      const _origNo = GEN['no'];
+      const techInNoRe = /teknik|hävstång|lutande plan|kugghjul|uppfinning|fackverk|bågbro|hängbro|balkbro|strömbrytare|elektrisk krets|maskin|verktyg|skiftnyckel|blixtlås|broar|konstruktion/i;
+      GEN['no'] = function () {
+        let q = _origNo();
+        for (let i = 0; i < 15; i++) {
+          const txt = ((q && q.q) || '') + ' ' + ((q && q.a) || '');
+          if (!techInNoRe.test(txt)) break;
+          q = _origNo();
+        }
+        return q;
+      };
+    }
+  }
+
+  if (typeof SUBJ !== 'undefined' && !SUBJ.some(x => x[0] === 'teknik')) {
+    SUBJ.push(['teknik', '⚙️ Teknik']);
+  }
+
+  if (typeof CATS !== 'undefined') {
+    const worldCat = CATS.find(c =>
+      /upptäck världen/i.test(c.t || '') ||
+      c.id === 'world' ||
+      c.id === 'discover' ||
+      (Array.isArray(c.keys) && c.keys.includes('no'))
+    );
+    if (worldCat) {
+      if (!worldCat.keys.includes('teknik')) worldCat.keys.push('teknik');
+      if (worldCat.desc && !/teknik/i.test(worldCat.desc)) {
+        worldCat.desc = worldCat.desc.replace(/\.$/, '') + ' samt teknik i vardagen';
+      }
+    }
+  }
+})();
