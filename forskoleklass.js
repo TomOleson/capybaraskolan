@@ -31,7 +31,7 @@
   }
 
   /* =========================================================
-     1. PEDAGOGISKA ILLUSTRATIONER (10-RAM, URTAVLA, FORMER, LÄGESORD)
+     1. PEDAGOGISKA ILLUSTRATIONER (10-RAM, SNABB-ÖGA, BALANSVÅG, KLOCKA)
      ========================================================= */
 
   function tenFrameSvg(count, emoji = '🍎', secondCount = 0, secondEmoji = '🍌', showEmptyHint = false) {
@@ -66,6 +66,53 @@
     `);
   }
 
+  /* Tärningsmönster för subitisering ("Snabb-öga") */
+  function diceDotsSvg(count) {
+    const layouts = {
+      1: [[130, 72]],
+      2: [[98, 44], [162, 100]],
+      3: [[96, 42], [130, 72], [164, 102]],
+      4: [[98, 44], [162, 44], [98, 100], [162, 100]],
+      5: [[98, 44], [162, 44], [130, 72], [98, 100], [162, 100]],
+      6: [[98, 40], [162, 40], [98, 72], [162, 72], [98, 104], [162, 104]]
+    };
+    const pts = layouts[count] || layouts[3];
+    const dots = pts.map(([cx, cy]) =>
+      `<circle cx="${cx}" cy="${cy}" r="11" fill="#ef6f9a" stroke="#9d174d" stroke-width="2.2"/>`
+    ).join('');
+
+    return wrapSvg(`
+      <svg viewBox="0 0 260 144" width="252" height="140" role="img" aria-label="Prickmönster med ${count} prickar" style="display:block;margin:0 auto">
+        <rect x="66" y="14" width="128" height="116" rx="22" fill="#ffffff" stroke="#2f8f83" stroke-width="3.5"/>
+        ${dots}
+      </svg>
+    `);
+  }
+
+  /* Konkret balansvåg för likhetstecknets innebörd (leftA + ? = rightTotal) */
+  function balanceScaleSvg(leftKnown, rightTotal) {
+    const leftEmojis = '🍎'.repeat(leftKnown) + ' ❓';
+    const rightEmojis = '🍎'.repeat(rightTotal);
+    return wrapSvg(`
+      <svg viewBox="0 0 290 156" width="282" height="151" role="img" aria-label="Balansvåg i jämvikt" style="display:block;margin:0 auto">
+        <!-- Fot & pelare -->
+        <polygon points="145,76 124,144 166,144" fill="#2f8f83" stroke="#1e5e56" stroke-width="2"/>
+        <rect x="104" y="140" width="82" height="10" rx="5" fill="#1e5e56"/>
+        <!-- Vågbalk i jämvikt -->
+        <line x1="48" y1="76" x2="242" y2="76" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="145" cy="76" r="7" fill="#ffd166" stroke="#b45309" stroke-width="2"/>
+        <!-- Vänster skål -->
+        <path d="M 16 64 Q 56 80 96 64 Z" fill="#ffd166" stroke="#d97706" stroke-width="2"/>
+        <text x="56" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">${leftEmojis}</text>
+        <text x="56" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#1e4e48">${leftKnown} + ?</text>
+        <!-- Höger skål -->
+        <path d="M 194 64 Q 234 80 274 64 Z" fill="#ffd166" stroke="#d97706" stroke-width="2"/>
+        <text x="234" y="54" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">${rightEmojis}</text>
+        <text x="234" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#1e4e48">${rightTotal} st</text>
+      </svg>
+    `);
+  }
+
   function groupItemsSvg(emoji, total, crossed = 0) {
     const items = [];
     for (let i = 0; i < total; i++) {
@@ -87,7 +134,6 @@
     `);
   }
 
-  /* Analog urtavla med hel timme */
   function analogClockSvg(hour) {
     const cx = 130, cy = 78, r = 64;
     const nums = [];
@@ -105,9 +151,7 @@
       <svg viewBox="0 0 260 156" width="252" height="151" role="img" aria-label="Klocka som visar ${hour}" style="display:block;margin:0 auto">
         <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#2f8f83" stroke-width="4"/>
         ${nums.join('')}
-        <!-- Långa minutvisaren rakt upp på 12 -->
         <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 44}" stroke="#3b82f6" stroke-width="3.5" stroke-linecap="round"/>
-        <!-- Korta timvisaren -->
         <line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round"/>
         <circle cx="${cx}" cy="${cy}" r="5" fill="#1e293b"/>
       </svg>
@@ -366,7 +410,46 @@
     }
   ];
 
-  /* --- 2. FORMER (ERSÄTTER "FORM & BRÅK" UTAN BRÅKRÄKNING) --- */
+  /* --- 2. SNABB-ÖGA (SUBITISERING MED TÄRNINGSPRICKAR 1–6) --- */
+  const F_SNABBOGA = [1, 2, 3, 4, 5, 6].map(n => {
+    const opts = ['1', '2', '3', '4', '5', '6'].filter(x => x !== String(n)).slice(0, 3);
+    opts.push(String(n));
+    return {
+      cat: 'Snabb-öga 🌱 • Subitisering',
+      q: 'Se med snabb-ögat! Hur många prickar är det på tärningen?',
+      a: String(n),
+      o: opts,
+      v: () => diceDotsSvg(n),
+      how: {
+        t: 'fact',
+        tx: `Tärningsmönstret visar ${n} prickar – försök känna igen mönstret direkt utan att peka och räkna en i taget!`,
+        tip: `Det är ${n} prickar!`
+      }
+    };
+  });
+
+  /* --- 3. BALANSVÅGEN (VISUELL JÄMVIKT MED SMÅ TAL 1–10) --- */
+  const F_BALANS = [
+    { left: 2, right: 5, ans: '3', o: ['3', '2', '4', '5'] },
+    { left: 3, right: 5, ans: '2', o: ['2', '1', '3', '4'] },
+    { left: 4, right: 6, ans: '2', o: ['2', '1', '3', '4'] },
+    { left: 3, right: 7, ans: '4', o: ['4', '3', '5', '2'] },
+    { left: 5, right: 8, ans: '3', o: ['3', '2', '4', '5'] },
+    { left: 6, right: 10, ans: '4', o: ['4', '3', '5', '6'] }
+  ].map(b => ({
+    cat: 'Balansvågen 🌱 • Jämvikt',
+    q: `Gör vågen lika tung på båda sidor! Hur många äpplen fattas i vänstra skålen (${b.left} + ? = ${b.right})?`,
+    a: b.ans,
+    o: b.o,
+    v: () => balanceScaleSvg(b.left, b.right),
+    how: {
+      t: 'fact',
+      tx: `För att vågen ska vara i jämvikt måste det vara ${b.right} äpplen på båda sidor. ${b.left} + ${b.ans} = ${b.right}!`,
+      tip: `Räkna från ${b.left} upp till ${b.right}: ${b.ans} stycken!`
+    }
+  }));
+
+  /* --- 4. FORMER (ERSÄTTER "FORM & BRÅK" UTAN BRÅKRÄKNING) --- */
   const F_FORMER = [
     {
       cat: 'Former 🌱 • Geometri',
@@ -434,7 +517,7 @@
     }
   ];
 
-  /* --- 3. KLOCKAN (HEL TIMME MED ANALOG URTAVLA) --- */
+  /* --- 5. KLOCKAN (HEL TIMME MED ANALOG URTAVLA) --- */
   const F_KLOCKAN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => {
     const wrong1 = h === 12 ? 1 : h + 1;
     const wrong2 = h === 1 ? 12 : h - 1;
@@ -453,7 +536,7 @@
     };
   });
 
-  /* --- 4. SVENSKA (BORNHOLMSMODELLEN: RIM, STAVELSER, SPRÅKLJUD & HÖRFÖRSTÅELSE) --- */
+  /* --- 6. SVENSKA (BORNHOLMSMODELLEN: RIM, STAVELSER, SPRÅKLJUD & HÖRFÖRSTÅELSE) --- */
   const F_SVENSKA = [
     {
       cat: 'Svenska 🌱 • Första ljudet',
@@ -590,7 +673,7 @@
     }
   ];
 
-  /* --- 5. NO & NATUR --- */
+  /* --- 7. NO & NATUR --- */
   const F_NO = [
     {
       cat: 'NO & Natur 🌱',
@@ -642,7 +725,7 @@
     }
   ];
 
-  /* --- 6. SO & TRAFIK --- */
+  /* --- 8. SO & TRAFIK --- */
   const F_SO = [
     {
       cat: 'SO & Trafik 🚦',
@@ -681,7 +764,7 @@
     }
   ];
 
-  /* --- 7. TEKNIK --- */
+  /* --- 9. TEKNIK --- */
   const F_TEKNIK = [
     {
       cat: 'Teknik 🌱 • Hitta tekniken',
@@ -724,7 +807,7 @@
     }
   ];
 
-  /* --- 8. ENGELSKA --- */
+  /* --- 10. ENGELSKA --- */
   const F_ENGELSKA = [
     {
       cat: 'Engelska 🌱 • Djur',
@@ -776,7 +859,7 @@
     }
   ];
 
-  /* --- 9. FRANSKA (SNÄLLA NYBÖRJARÖVNINGAR MED BILDSTÖD) --- */
+  /* --- 11. FRANSKA (SNÄLLA NYBÖRJARÖVNINGAR MED BILDSTÖD) --- */
   const F_FRANSKA = [
     {
       cat: 'Franska 🌱 • Hälsa',
@@ -907,9 +990,9 @@
   ];
 
   /* =========================================================
-     3. FILTRERA BORT AVANCERADE ÄMNEN (BRÅK, GÅNGERTABELL, PENGAR, ROBIN)
+     3. FILTRERA BORT AVANCERADE ÄMNEN (ENDAST NÄR S.grade === 'f')
      ========================================================= */
-  const HIDE_IN_F_RE = /robin|läsläxa|laslaxa|gånger|ganger|mult|table|pengar|money|växel|vaxel|grammatik|ordklass/i;
+  const HIDE_IN_F_RE = /robin|läsläxa|laslaxa|gånger|ganger|mult|table|pengar|money|växel|vaxel|grammatik|ordklass|stavning|geografi|historia|religion/i;
 
   function captureOriginals() {
     if (!origCatsSnapshot && typeof CATS !== 'undefined' && Array.isArray(CATS)) {
@@ -982,7 +1065,7 @@
   }
 
   /* =========================================================
-     4. KOPPLA IN FÖRSKOLEKLASS-GENERATORERNA
+     4. KOPPLA IN FÖRSKOLEKLASS-GENERATORERNA (KLASS 2 ORÖRD)
      ========================================================= */
   function buildQuestion(item, defaultBadge) {
     const shufFn = typeof shuf === 'function' ? shuf : (a => a.slice().sort(() => Math.random() - 0.5));
@@ -1000,11 +1083,11 @@
   function wrapGenerator(key, bank, defaultBadge) {
     if (typeof GEN === 'undefined') return;
     const orig = GEN[key];
-    GEN[key] = function () {
+    GEN[key] = function (...args) {
       if (isF()) {
         return buildQuestion(pickFrom(bank, key), defaultBadge);
       }
-      return typeof orig === 'function' ? orig() : buildQuestion(pickFrom(bank, key), defaultBadge);
+      return typeof orig === 'function' ? orig.apply(this, args) : buildQuestion(pickFrom(bank, key), defaultBadge);
     };
   }
 
@@ -1016,34 +1099,56 @@
   wrapGenerator('engelska', F_ENGELSKA, 'Engelska 🌱');
   wrapGenerator('franska', F_FRANSKA, 'Franska 🌱');
 
-  /* Byt ut Form & bråk, Klockan samt ev. direkta länkar till Gångertabellen/Pengar/Robin */
+  /* Dedikerade nycklar för Snabb-öga och Balansvågen i Förskoleklass */
   if (typeof GEN !== 'undefined') {
+    GEN['f_snabb'] = () => buildQuestion(pickFrom(F_SNABBOGA, 'snabb'), 'Snabb-öga 🌱');
+    GEN['f_balans'] = () => buildQuestion(pickFrom(F_BALANS, 'balans'), 'Balansvågen 🌱');
+
     Object.keys(GEN).forEach(k => {
+      if (k === 'f_snabb' || k === 'f_balans') return;
       if (typeof GEN[k] !== 'function') return;
 
       if (/form|shape|geom|brak|bråk/i.test(k)) {
         const origForm = GEN[k];
-        GEN[k] = function () {
+        GEN[k] = function (...args) {
           if (isF()) return buildQuestion(pickFrom(F_FORMER, 'former'), 'Former 🌱');
-          return origForm();
+          return origForm.apply(this, args);
         };
       } else if (/klock|clock|time/i.test(k)) {
         const origClock = GEN[k];
-        GEN[k] = function () {
+        GEN[k] = function (...args) {
           if (isF()) return buildQuestion(pickFrom(F_KLOCKAN, 'klockan'), 'Klockan 🌱');
-          return origClock();
+          return origClock.apply(this, args);
+        };
+      } else if (/snabb|subit|eye/i.test(k)) {
+        const origSnabb = GEN[k];
+        GEN[k] = function (...args) {
+          if (isF()) return buildQuestion(pickFrom(F_SNABBOGA, 'snabb'), 'Snabb-öga 🌱');
+          return origSnabb.apply(this, args);
+        };
+      } else if (/balans|balance|vag/i.test(k)) {
+        const origBalans = GEN[k];
+        GEN[k] = function (...args) {
+          if (isF()) return buildQuestion(pickFrom(F_BALANS, 'balans'), 'Balansvågen 🌱');
+          return origBalans.apply(this, args);
         };
       } else if (/robin|läs|las/i.test(k)) {
         const origRobin = GEN[k];
-        GEN[k] = function () {
+        GEN[k] = function (...args) {
           if (isF()) return buildQuestion(pickFrom(F_SVENSKA, 'svenska'), 'Svenska 🌱');
-          return origRobin();
+          return origRobin.apply(this, args);
         };
       } else if (/gånger|ganger|mult|table|pengar|money|växel|vaxel/i.test(k)) {
         const origAdv = GEN[k];
-        GEN[k] = function () {
+        GEN[k] = function (...args) {
           if (isF()) return buildQuestion(pickFrom(F_MATTE, 'matte'), 'Matte 🌱');
-          return origAdv();
+          return origAdv.apply(this, args);
+        };
+      } else if (/geografi|historia|religion/i.test(k)) {
+        const origSoSub = GEN[k];
+        GEN[k] = function (...args) {
+          if (isF()) return buildQuestion(pickFrom(F_SO, 'so'), 'SO & Trafik 🌱');
+          return origSoSub.apply(this, args);
         };
       }
     });
@@ -1051,18 +1156,34 @@
     /* I Förskoleklass: håll Teckenspråk till bokstäver, vardagsord & tal 1–10 */
     if (typeof GEN['teckensprak'] === 'function') {
       const origSts = GEN['teckensprak'];
-      GEN['teckensprak'] = function () {
-        let q = origSts();
+      GEN['teckensprak'] = function (...args) {
+        let q = origSts.apply(this, args);
         if (isF()) {
           for (let i = 0; i < 16; i++) {
             const numVal = parseInt(String(q && q.a).trim(), 10);
             if (isNaN(numVal) || numVal <= 10) break;
-            q = origSts();
+            q = origSts.apply(this, args);
           }
         }
         return q;
       };
     }
+  }
+
+  /* Om Snabb-öga eller Balansvågen är egna minispelsvyer i Klass 2, dirigera dem till F-klass-quizet när isF() är true */
+  const _origGo = window.go;
+  if (typeof _origGo === 'function') {
+    window.go = function (target, ...rest) {
+      if (isF() && typeof target === 'string') {
+        if (/snabb|subit/i.test(target) && typeof window.start === 'function') {
+          return window.start('f_snabb');
+        }
+        if (/balans|balance/i.test(target) && typeof window.start === 'function') {
+          return window.start('f_balans');
+        }
+      }
+      return _origGo.call(this, target, ...rest);
+    };
   }
 
   /* =========================================================
@@ -1091,7 +1212,6 @@
       }
     });
 
-    /* Byt beskrivningstexten under "Matte & Klockan" i Förskoleklass */
     app.querySelectorAll('.small, p, div').forEach(el => {
       if (el.children.length > 0) return;
       const t = el.textContent || '';
@@ -1127,9 +1247,9 @@
 
   const _fOrigRender = window.render;
   if (typeof _fOrigRender === 'function') {
-    window.render = function () {
+    window.render = function (...args) {
       applyGradeMenus();
-      _fOrigRender();
+      _fOrigRender.apply(this, args);
       syncPreschoolUi();
     };
   }
