@@ -15,6 +15,27 @@ function applyCustomNames(){
   appEl.querySelectorAll('button, b').forEach(el=>{
    if(el.textContent.includes('🐴 Häst'))el.innerHTML=el.innerHTML.replace('🐴 Häst','🐴 Blomman');
    if(el.textContent.includes('Två hamstrar'))el.innerHTML=el.innerHTML.replace('Två hamstrar','Sally & Betty');
+   if(el.tagName==='BUTTON'&&el.textContent.includes('Blomman')){
+    const row=el.parentElement;
+    if(row){
+     row.querySelectorAll('button').forEach(btn=>{
+      const txt=(btn.textContent||'').trim();
+      if(/Capy|Paquito|Blomman/.test(txt)){
+       btn.style.flex='1 1 0';
+       btn.style.minWidth='0';
+       btn.style.paddingLeft='4px';
+       btn.style.paddingRight='4px';
+       btn.style.fontSize='14px';
+       btn.style.whiteSpace='nowrap';
+      }else if(!/[a-zåäö]/i.test(txt)){
+       btn.style.flex='0 0 54px';
+       btn.style.minWidth='54px';
+       btn.style.paddingLeft='4px';
+       btn.style.paddingRight='4px';
+      }
+     });
+    }
+   }
   });
  }
 }
