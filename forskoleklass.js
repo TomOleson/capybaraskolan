@@ -31,10 +31,9 @@
   }
 
   /* =========================================================
-     1. PEDAGOGISKA ILLUSTRATIONER (CRA-MODELLEN, 10-RAM, LÄGESORD)
+     1. PEDAGOGISKA ILLUSTRATIONER (10-RAM, URTAVLA, FORMER, LÄGESORD)
      ========================================================= */
 
-  /* Tioram (5x2) för subitisering, antal & tiokompisar */
   function tenFrameSvg(count, emoji = '🍎', secondCount = 0, secondEmoji = '🍌', showEmptyHint = false) {
     const cells = [];
     for (let i = 0; i < 10; i++) {
@@ -88,7 +87,33 @@
     `);
   }
 
-  /* Lägesord (över, under, framför, bakom, i) – centralt i Hitta matematiken */
+  /* Analog urtavla med hel timme */
+  function analogClockSvg(hour) {
+    const cx = 130, cy = 78, r = 64;
+    const nums = [];
+    for (let n = 1; n <= 12; n++) {
+      const ang = (n * 30 - 90) * Math.PI / 180;
+      const nx = cx + 49 * Math.cos(ang);
+      const ny = cy + 49 * Math.sin(ang) + 5;
+      nums.push(`<text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">${n}</text>`);
+    }
+    const hAng = ((hour % 12) * 30 - 90) * Math.PI / 180;
+    const hx = cx + 31 * Math.cos(hAng);
+    const hy = cy + 31 * Math.sin(hAng);
+
+    return wrapSvg(`
+      <svg viewBox="0 0 260 156" width="252" height="151" role="img" aria-label="Klocka som visar ${hour}" style="display:block;margin:0 auto">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#2f8f83" stroke-width="4"/>
+        ${nums.join('')}
+        <!-- Långa minutvisaren rakt upp på 12 -->
+        <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 44}" stroke="#3b82f6" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Korta timvisaren -->
+        <line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round"/>
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#1e293b"/>
+      </svg>
+    `);
+  }
+
   function positionSvg(pos) {
     const table = `
       <rect x="64" y="88" width="132" height="12" rx="4" fill="#b08968" stroke="#7f5539" stroke-width="2"/>
@@ -101,15 +126,10 @@
     `;
 
     let scene = '';
-    if (pos === 'under') {
-      scene = table + ball(130, 128);
-    } else if (pos === 'over') {
-      scene = table + ball(130, 70);
-    } else if (pos === 'beside') {
-      scene = table + ball(222, 130);
-    } else if (pos === 'behind') {
-      scene = ball(142, 76) + table;
-    }
+    if (pos === 'under') scene = table + ball(130, 128);
+    else if (pos === 'over') scene = table + ball(130, 70);
+    else if (pos === 'beside') scene = table + ball(222, 130);
+    else scene = ball(142, 76) + table;
 
     return wrapSvg(`
       <svg viewBox="0 0 260 158" width="252" height="153" role="img" aria-label="Lägesord med bord och boll" style="display:block;margin:0 auto">
@@ -124,7 +144,8 @@
       circle: `<circle cx="130" cy="72" r="46" fill="#ff85ad" stroke="#be185d" stroke-width="3.5"/>`,
       triangle: `<polygon points="130,22 76,116 184,116" fill="#ffd166" stroke="#b45309" stroke-width="3.5" stroke-linejoin="round"/>`,
       square: `<rect x="84" y="26" width="92" height="92" rx="6" fill="#38bdf8" stroke="#0369a1" stroke-width="3.5"/>`,
-      rectangle: `<rect x="54" y="38" width="152" height="68" rx="6" fill="#4ade80" stroke="#15803d" stroke-width="3.5"/>`
+      rectangle: `<rect x="54" y="38" width="152" height="68" rx="6" fill="#4ade80" stroke="#15803d" stroke-width="3.5"/>`,
+      oval: `<ellipse cx="130" cy="72" rx="66" ry="38" fill="#c084fc" stroke="#6b21a8" stroke-width="3.5"/>`
     };
     return wrapSvg(`
       <svg viewBox="0 0 260 142" width="252" height="138" role="img" aria-label="Geometrisk form" style="display:block;margin:0 auto">
@@ -221,7 +242,7 @@
      2. ÄMNESBANKER FÖR FÖRSKOLEKLASS (LGR22 & SKOLVERKET)
      ========================================================= */
 
-  /* --- 1. MATTE (CRA-MODELLEN, TIORAM, LÄGESORD, FORMER, MÖNSTER) --- */
+  /* --- 1. MATTE (TIORAM, ANTAL, PLUS/MINUS, LÄGESORD & MÖNSTER) --- */
   const F_MATTE = [
     {
       cat: 'Matte 🌱 • Subitisering & Antal',
@@ -229,7 +250,7 @@
       a: '4',
       o: ['4', '3', '5', '6'],
       v: () => tenFrameSvg(4, '🍎'),
-      how: { t: 'fact', tx: 'Översta raden har 5 rutor och här är 1 ruta tom: 5 − 1 = 4 äpplen.', tip: 'Du behöver inte räkna ett i taget – se att det saknas 1 till 5!' }
+      how: { t: 'fact', tx: 'Översta raden har 5 rutor och här är 1 ruta tom: 5 − 1 = 4 äpplen.', tip: 'Se att det saknas 1 till 5!' }
     },
     {
       cat: 'Matte 🌱 • Subitisering & Antal',
@@ -309,7 +330,7 @@
       a: 'Under bordet',
       o: ['Under bordet', 'På (över) bordet', 'Bakom bordet', 'Bredvid bordet'],
       v: () => positionSvg('under'),
-      how: { t: 'fact', tx: 'Bollen ligger på golvet under bordsskivan.', tip: 'Lägesord som under, på, framför och bakom beskriver var saker finns!' }
+      how: { t: 'fact', tx: 'Bollen ligger på golvet under bordsskivan.', tip: 'Lägesord beskriver var saker finns!' }
     },
     {
       cat: 'Matte 🌱 • Lägesord',
@@ -326,38 +347,6 @@
       o: ['Bredvid bordet', 'Under bordet', 'På bordet', 'Inuti bordet'],
       v: () => positionSvg('beside'),
       how: { t: 'fact', tx: 'Bollen ligger vid sidan av – alltså bredvid – bordet.', tip: 'Bredvid = vid sidan av!' }
-    },
-    {
-      cat: 'Matte 🌱 • Geometriska former',
-      q: 'Vad heter den här runda formen som saknar hörn?',
-      a: 'Cirkel',
-      o: ['Cirkel', 'Triangel', 'Kvadrat', 'Rektangel'],
-      v: () => shapeSvg('circle'),
-      how: { t: 'fact', tx: 'En cirkel är helt rund och har inga hörn alls – precis som ett hjul eller en boll!', tip: 'Cirkel = rund!' }
-    },
-    {
-      cat: 'Matte 🌱 • Geometriska former',
-      q: 'Vad heter den här formen som har tre hörn och tre raka sidor?',
-      a: 'Triangel',
-      o: ['Triangel', 'Cirkel', 'Kvadrat', 'Rektangel'],
-      v: () => shapeSvg('triangle'),
-      how: { t: 'fact', tx: 'Tri betyder tre – en triangel har tre hörn och tre sidor.', tip: 'Räkna hörnen: 1, 2, 3 = Triangel!' }
-    },
-    {
-      cat: 'Matte 🌱 • Geometriska former',
-      q: 'Vad heter den här fyrkanten där alla fyra sidor är lika långa?',
-      a: 'Kvadrat',
-      o: ['Kvadrat', 'Triangel', 'Cirkel', 'Rektangel'],
-      v: () => shapeSvg('square'),
-      how: { t: 'fact', tx: 'En kvadrat har fyra hörn och fyra sidor som är exakt lika långa.', tip: 'Kvadrat = fyrkant med lika långa sidor!' }
-    },
-    {
-      cat: 'Matte 🌱 • Geometriska former',
-      q: 'Vad heter den här avlånga fyrkanten (som en dörr eller ett papper)?',
-      a: 'Rektangel',
-      o: ['Rektangel', 'Kvadrat', 'Cirkel', 'Triangel'],
-      v: () => shapeSvg('rectangle'),
-      how: { t: 'fact', tx: 'En rektangel har fyra hörn där två sidor är långa och två sidor är kortare.', tip: 'Lång fyrkant = Rektangel!' }
     },
     {
       cat: 'Matte 🌱 • Mönster & Logik',
@@ -377,7 +366,94 @@
     }
   ];
 
-  /* --- 2. SVENSKA (BORNHOLMSMODELLEN: RIM, STAVELSER, SPRÅKLJUD & HÖRFÖRSTÅELSE) --- */
+  /* --- 2. FORMER (ERSÄTTER "FORM & BRÅK" UTAN BRÅKRÄKNING) --- */
+  const F_FORMER = [
+    {
+      cat: 'Former 🌱 • Geometri',
+      q: 'Vad heter den här runda formen som saknar hörn?',
+      a: 'Cirkel',
+      o: ['Cirkel', 'Triangel', 'Kvadrat', 'Rektangel'],
+      v: () => shapeSvg('circle'),
+      how: { t: 'fact', tx: 'En cirkel är helt rund och har 0 hörn – precis som ett hjul eller en boll!', tip: 'Cirkel = helt rund!' }
+    },
+    {
+      cat: 'Former 🌱 • Geometri',
+      q: 'Vad heter den här formen som har tre hörn och tre raka sidor?',
+      a: 'Triangel',
+      o: ['Triangel', 'Cirkel', 'Kvadrat', 'Rektangel'],
+      v: () => shapeSvg('triangle'),
+      how: { t: 'fact', tx: 'Tri betyder tre – en triangel har tre hörn och tre sidor.', tip: 'Räkna hörnen: 1, 2, 3 = Triangel!' }
+    },
+    {
+      cat: 'Former 🌱 • Geometri',
+      q: 'Vad heter den här fyrkanten där alla fyra sidor är lika långa?',
+      a: 'Kvadrat',
+      o: ['Kvadrat', 'Triangel', 'Cirkel', 'Rektangel'],
+      v: () => shapeSvg('square'),
+      how: { t: 'fact', tx: 'En kvadrat har fyra hörn och fyra sidor som är exakt lika långa.', tip: 'Kvadrat = fyrkant med lika långa sidor!' }
+    },
+    {
+      cat: 'Former 🌱 • Geometri',
+      q: 'Vad heter den här avlånga fyrkanten (som en dörr eller ett papper)?',
+      a: 'Rektangel',
+      o: ['Rektangel', 'Kvadrat', 'Cirkel', 'Triangel'],
+      v: () => shapeSvg('rectangle'),
+      how: { t: 'fact', tx: 'En rektangel har fyra hörn där två sidor är långa och två sidor är kortare.', tip: 'Lång fyrkant = Rektangel!' }
+    },
+    {
+      cat: 'Former 🌱 • Geometri',
+      q: 'Vad heter den här äggformade runda formen?',
+      a: 'Oval',
+      o: ['Oval', 'Kvadrat', 'Triangel', 'Rektangel'],
+      v: () => shapeSvg('oval'),
+      how: { t: 'fact', tx: 'En oval är en utdragen cirkel utan hörn – precis som ett ägg!', tip: 'Oval = äggformad!' }
+    },
+    {
+      cat: 'Former 🌱 • Hörn & Sidor',
+      q: 'Hur många hörn har en triangel?',
+      a: '3 hörn',
+      o: ['3 hörn', '0 hörn', '4 hörn', '5 hörn'],
+      v: () => shapeSvg('triangle'),
+      how: { t: 'fact', tx: 'Peka på spetsarna: 1 upptill och 2 nertill = 3 hörn!', tip: 'Triangel = tre hörn!' }
+    },
+    {
+      cat: 'Former 🌱 • Hörn & Sidor',
+      q: 'Hur många hörn har en kvadrat?',
+      a: '4 hörn',
+      o: ['4 hörn', '3 hörn', '0 hörn', '6 hörn'],
+      v: () => shapeSvg('square'),
+      how: { t: 'fact', tx: 'En kvadrat har 4 hörn och 4 lika långa sidor.', tip: 'Fyrkant = 4 hörn!' }
+    },
+    {
+      cat: 'Former 🌱 • Hörn & Sidor',
+      q: 'Hur många hörn har en cirkel?',
+      a: '0 hörn',
+      o: ['0 hörn', '1 hörn', '3 hörn', '4 hörn'],
+      v: () => shapeSvg('circle'),
+      how: { t: 'fact', tx: 'En cirkel är helt rund och har inga vassa hörn alls (0 hörn).', tip: 'Runt = 0 hörn!' }
+    }
+  ];
+
+  /* --- 3. KLOCKAN (HEL TIMME MED ANALOG URTAVLA) --- */
+  const F_KLOCKAN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => {
+    const wrong1 = h === 12 ? 1 : h + 1;
+    const wrong2 = h === 1 ? 12 : h - 1;
+    const wrong3 = h <= 6 ? h + 6 : h - 6;
+    return {
+      cat: 'Klockan 🌱 • Hel timme',
+      q: 'Titta på den röda timvisaren! Vad är klockan?',
+      a: `Klockan ${h}`,
+      o: [`Klockan ${h}`, `Klockan ${wrong1}`, `Klockan ${wrong2}`, `Klockan ${wrong3}`],
+      v: () => analogClockSvg(h),
+      how: {
+        t: 'fact',
+        tx: `När den långa blå visaren pekar rakt upp på 12 och den korta röda pekar på ${h} är klockan ${h}!`,
+        tip: `Den korta visaren pekar på siffran ${h}!`
+      }
+    };
+  });
+
+  /* --- 4. SVENSKA (BORNHOLMSMODELLEN: RIM, STAVELSER, SPRÅKLJUD & HÖRFÖRSTÅELSE) --- */
   const F_SVENSKA = [
     {
       cat: 'Svenska 🌱 • Första ljudet',
@@ -473,7 +549,7 @@
       a: '2 klapp (ba-nan)',
       o: ['2 klapp (ba-nan)', '1 klapp', '4 klapp', '5 klapp'],
       v: () => pictureCardSvg('🍌', 'BA - NAN'),
-      how: { t: 'fact', tx: 'Klappa händerna för varje del: BA (klapp) – NAN (klapp) = 2 klapp!', tip: 'Prova att klappa händerna samtidigt som du säger ordet!' }
+      how: { t: 'fact', tx: 'Klappa händerna för varje del: BA (klapp) – NAN (klapp) = 2 klapp!', tip: 'Klappa händerna samtidigt som du säger ordet!' }
     },
     {
       cat: 'Svenska 🌱 • Stavelser',
@@ -495,7 +571,7 @@
       q: 'Vilken liten bokstav hör ihop med stora B?',
       a: 'b',
       o: ['b', 'd', 'p', 'q'],
-      how: { t: 'fact', tx: 'Lilla b har magen åt höger – precis som stora B har sina två magar åt höger!', tip: 'Kom ihåg: B och b har magen åt samma håll!' }
+      how: { t: 'fact', tx: 'Lilla b har magen åt höger – precis som stora B har sina två magar åt höger!', tip: 'B och b har magen åt samma håll!' }
     },
     {
       cat: 'Svenska 🌱 • Motsatsord',
@@ -510,11 +586,11 @@
       a: 'Det regnar 🌧️',
       o: ['Det regnar 🌧️', 'Det är strålande sol och badväder 🏖️', 'Det är snöstorm ❄️', 'Det är natt och läggdags 🌙'],
       v: () => pictureCardSvg('☔'),
-      how: { t: 'fact', tx: 'Att kunna räkna ut vad som händer utifrån ledtrådar (gummistövlar och regnjacka) kallas att läsa mellan raderna!', tip: 'Gummistövlar skyddar fötterna mot vattenpölar!' }
+      how: { t: 'fact', tx: 'Gummistövlar och regnjacka använder man när det regnar ute!', tip: 'Gummistövlar skyddar fötterna mot vattenpölar!' }
     }
   ];
 
-  /* --- 3. NO & NATUR (LGR22: ÅRSTIDER, DJUR, VATTEN & SINNEN) --- */
+  /* --- 5. NO & NATUR --- */
   const F_NO = [
     {
       cat: 'NO & Natur 🌱',
@@ -563,18 +639,10 @@
       o: ['Synen 👀', 'Hörseln 👂', 'Lukten 👃', 'Smaken 👅'],
       v: () => pictureCardSvg('🌈'),
       how: { t: 'fact', tx: 'Med ögonen ser vi färger och former – det kallas synen.', tip: 'De fem sinnena är syn, hörsel, lukt, smak och känsel!' }
-    },
-    {
-      cat: 'NO & Natur 🌱',
-      q: 'Vilket djur lägger ägg och har fjädrar och vingar?',
-      a: 'Fågeln 🐦',
-      o: ['Fågeln 🐦', 'Hunden 🐶', 'Katten 🐱', 'Hästen 🐴'],
-      v: () => pictureCardSvg('🐦'),
-      how: { t: 'fact', tx: 'Alla fåglar har fjädrar, näbb, två vingar och lägger ägg.', tip: 'Till exempel talgoxe, skata och and!' }
     }
   ];
 
-  /* --- 4. SO & TRAFIK (LGR22: SKOLVÄG, TRAFIK & KAMRATSKAP) --- */
+  /* --- 6. SO & TRAFIK --- */
   const F_SO = [
     {
       cat: 'SO & Trafik 🚦',
@@ -582,7 +650,7 @@
       a: 'Stanna och vänta 🛑',
       o: ['Stanna och vänta 🛑', 'Spring fort över', 'Cykla rakt ut', 'Blunda och gå'],
       v: () => pictureCardSvg('🚦'),
-      how: { t: 'fact', tx: 'Röd gubbe betyder STOPP – stanna på trottoaren och vänta tills det blir grönt!', tip: 'Rött = Stopp, Grönt = Gå (men titta alltid åt båda hållen ändå)!' }
+      how: { t: 'fact', tx: 'Röd gubbe betyder STOPP – stanna på trottoaren och vänta tills det blir grönt!', tip: 'Rött = Stopp, Grönt = Gå (titta alltid åt båda hållen ändå)!' }
     },
     {
       cat: 'SO & Trafik 🚦',
@@ -610,18 +678,10 @@
         'Knuffas i kön'
       ],
       how: { t: 'fact', tx: 'En bra kompis är snäll, lyssnar och hjälper till om någon är ledsen eller utanför.', tip: 'Alla barn har rätt att känna sig trygga i skolan!' }
-    },
-    {
-      cat: 'SO & Trafik 🚦',
-      q: 'Vem ringer man efter om det börjar brinna någonstans?',
-      a: 'Brandkåren (112) 🚒',
-      o: ['Brandkåren (112) 🚒', 'Busschauffören 🚌', 'Bagaren 🥐', 'Glassbilen 🍦'],
-      v: () => pictureCardSvg('🚒'),
-      how: { t: 'fact', tx: 'Nödnumret 112 går till polis, ambulans och brandkår när det är en riktig nödsituation.', tip: '1-1-2 är lätt att komma ihåg: en mun, en näsa, två ögon!' }
     }
   ];
 
-  /* --- 5. TEKNIK (LGR22: VARDAGSTEKNIK & KONSTRUKTION MED BILDSTÖD) --- */
+  /* --- 7. TEKNIK --- */
   const F_TEKNIK = [
     {
       cat: 'Teknik 🌱 • Hitta tekniken',
@@ -661,35 +721,10 @@
       o: ['En sax ✂️', 'En sked 🥄', 'En pensel 🖌️', 'Ett suddgummi'],
       v: () => pictureCardSvg('✂️'),
       how: { t: 'fact', tx: 'Saxen är ett smart tekniskt verktyg med två vassa blad som möts när du klämmer ihop handtagen.', tip: 'Håll alltid saxen med spetsen nedåt när du går med den!' }
-    },
-    {
-      cat: 'Teknik 🌱 • Vardagsteknik',
-      q: 'Varför har en cykel runda hjul i stället för fyrkantiga?',
-      a: 'För att runda hjul rullar lätt utan att studsa',
-      o: [
-        'För att runda hjul rullar lätt utan att studsa',
-        'För att fyrkantiga hjul är för tunga',
-        'För att runda hjul inte kan bli smutsiga',
-        'För att cykeln ska kunna flyga'
-      ],
-      how: { t: 'fact', tx: 'Ett runt hjul har lika långt från mitten till marken hela tiden och rullar jämnt och lätt!', tip: 'Hjulet är en av världens smartaste uppfinningar!' }
-    },
-    {
-      cat: 'Teknik 🌱 • Vardagsteknik',
-      q: 'Vad gör du när du trycker på strömbrytaren (lampknappen) på väggen?',
-      a: 'Släpper fram ström så lampan lyser 💡',
-      o: [
-        'Släpper fram ström så lampan lyser 💡',
-        'Fyller rummet med vatten',
-        'Öppnar ytterdörren',
-        'Sätter på spisen'
-      ],
-      v: () => pictureCardSvg('💡'),
-      how: { t: 'fact', tx: 'Strömbrytaren öppnar och stänger vägen för elektriciteten till lampan.', tip: 'Släck gärna lampan när du går ut ur ett rum!' }
     }
   ];
 
-  /* --- 6. LEKFULL NYBÖRJARENGELSKA MED BILDSTÖD --- */
+  /* --- 8. ENGELSKA --- */
   const F_ENGELSKA = [
     {
       cat: 'Engelska 🌱 • Djur',
@@ -741,7 +776,7 @@
     }
   ];
 
-  /* --- 7. LEKFULL NYBÖRJARFRANSKA MED BILDSTÖD (UTAN STAVNINGSKRAV) --- */
+  /* --- 9. FRANSKA (SNÄLLA NYBÖRJARÖVNINGAR MED BILDSTÖD) --- */
   const F_FRANSKA = [
     {
       cat: 'Franska 🌱 • Hälsa',
@@ -765,7 +800,7 @@
       a: 'Au revoir 👋',
       o: ['Au revoir 👋', 'Bonjour ☀️', 'Oui 👍', 'Maman ❤️'],
       v: () => pictureCardSvg('👋', 'AU REVOIR'),
-      how: { t: 'fact', tx: 'Au revoir (uttalas å röv-voar) betyder på återseende / hejdå!', tip: 'Au revoir = Hejdå!' }
+      how: { t: 'fact', tx: 'Au revoir (uttalas å röv-voar) betyder hejdå!', tip: 'Au revoir = Hejdå!' }
     },
     {
       cat: 'Franska 🌱 • Vardagsord',
@@ -872,9 +907,9 @@
   ];
 
   /* =========================================================
-     3. DÖLJ ENDAST LÄSLÄXA ROBIN NÄR FÖRSKOLEKLASS ÄR VALT
+     3. FILTRERA BORT AVANCERADE ÄMNEN (BRÅK, GÅNGERTABELL, PENGAR, ROBIN)
      ========================================================= */
-  const HIDE_IN_F_RE = /robin|läsläxa|laslaxa/i;
+  const HIDE_IN_F_RE = /robin|läsläxa|laslaxa|gånger|ganger|mult|table|pengar|money|växel|vaxel|grammatik|ordklass/i;
 
   function captureOriginals() {
     if (!origCatsSnapshot && typeof CATS !== 'undefined' && Array.isArray(CATS)) {
@@ -890,6 +925,18 @@
     }
   }
 
+  function getKeyLabel(k) {
+    if (origSubjSnapshot) {
+      const found = origSubjSnapshot.find(x => x[0] === k);
+      if (found) return found[1];
+    }
+    if (typeof itemMeta === 'function') {
+      const m = itemMeta(k);
+      if (m && m.t) return m.t;
+    }
+    return '';
+  }
+
   function applyGradeMenus() {
     captureOriginals();
     const fMode = isF();
@@ -903,11 +950,13 @@
         if (fMode) {
           c.keys = snap.keys.filter(k => {
             if (HIDE_IN_F_RE.test(k)) return false;
-            const sEntry = origSubjSnapshot && origSubjSnapshot.find(x => x[0] === k);
-            if (sEntry && HIDE_IN_F_RE.test(sEntry[1])) return false;
+            const lbl = getKeyLabel(k);
+            if (lbl && HIDE_IN_F_RE.test(lbl)) return false;
             return true;
           });
-          if (c.id === 'lang') {
+          if (c.id === 'math' || /matte/i.test(c.t || '')) {
+            c.desc = 'Antal, tioramar, klockan, former & snabb-öga';
+          } else if (c.id === 'lang' || /språk/i.test(c.t || '')) {
             c.desc = 'Teckenspråk, engelska och lekfull franska med bildstöd';
           }
         } else {
@@ -923,7 +972,11 @@
         if (fMode) {
           if (HIDE_IN_F_RE.test(pair[0]) || HIDE_IN_F_RE.test(pair[1])) return;
         }
-        SUBJ.push([...pair]);
+        const copy = [...pair];
+        if (fMode && /form\s*&\s*bråk/i.test(copy[1])) {
+          copy[1] = '📐 Former';
+        }
+        SUBJ.push(copy);
       });
     }
   }
@@ -963,14 +1016,34 @@
   wrapGenerator('engelska', F_ENGELSKA, 'Engelska 🌱');
   wrapGenerator('franska', F_FRANSKA, 'Franska 🌱');
 
-  /* Skydd ifall Läsläxa Robin ändå anropas direkt i Förskoleklass */
+  /* Byt ut Form & bråk, Klockan samt ev. direkta länkar till Gångertabellen/Pengar/Robin */
   if (typeof GEN !== 'undefined') {
     Object.keys(GEN).forEach(k => {
-      if (/robin|läs|las/i.test(k) && typeof GEN[k] === 'function') {
+      if (typeof GEN[k] !== 'function') return;
+
+      if (/form|shape|geom|brak|bråk/i.test(k)) {
+        const origForm = GEN[k];
+        GEN[k] = function () {
+          if (isF()) return buildQuestion(pickFrom(F_FORMER, 'former'), 'Former 🌱');
+          return origForm();
+        };
+      } else if (/klock|clock|time/i.test(k)) {
+        const origClock = GEN[k];
+        GEN[k] = function () {
+          if (isF()) return buildQuestion(pickFrom(F_KLOCKAN, 'klockan'), 'Klockan 🌱');
+          return origClock();
+        };
+      } else if (/robin|läs|las/i.test(k)) {
         const origRobin = GEN[k];
         GEN[k] = function () {
           if (isF()) return buildQuestion(pickFrom(F_SVENSKA, 'svenska'), 'Svenska 🌱');
           return origRobin();
+        };
+      } else if (/gånger|ganger|mult|table|pengar|money|växel|vaxel/i.test(k)) {
+        const origAdv = GEN[k];
+        GEN[k] = function () {
+          if (isF()) return buildQuestion(pickFrom(F_MATTE, 'matte'), 'Matte 🌱');
+          return origAdv();
         };
       }
     });
@@ -993,7 +1066,7 @@
   }
 
   /* =========================================================
-     5. UI-ANPASSNING (DÖLJ LÄSLÄXA ROBIN & VISA ÅRSKURS-ETIKETT)
+     5. UI-ANPASSNING (DÖLJ AVANCERADE KNAPPAR & BYT ETIKETT PÅ FORM)
      ========================================================= */
   function syncPreschoolUi() {
     applyGradeMenus();
@@ -1006,8 +1079,28 @@
     app.querySelectorAll('button').forEach(btn => {
       if (btn.closest('#student-grade-card')) return;
       const txt = btn.textContent || '';
+
       if (HIDE_IN_F_RE.test(txt)) {
         btn.style.display = fMode ? 'none' : '';
+      } else if (/form\s*&\s*bråk/i.test(txt) && fMode) {
+        btn.innerHTML = '📐 Former';
+        btn.dataset.fRenamedForm = '1';
+      } else if (btn.dataset.fRenamedForm === '1' && !fMode) {
+        btn.innerHTML = '📐 Form & bråk';
+        delete btn.dataset.fRenamedForm;
+      }
+    });
+
+    /* Byt beskrivningstexten under "Matte & Klockan" i Förskoleklass */
+    app.querySelectorAll('.small, p, div').forEach(el => {
+      if (el.children.length > 0) return;
+      const t = el.textContent || '';
+      if (fMode && /siffror,\s*klockan,\s*pengar,\s*form\s*&\s*gångertabellen/i.test(t)) {
+        el.textContent = 'Antal, tioramar, klockan, former & snabb-öga';
+        el.dataset.fRenamedDesc = '1';
+      } else if (!fMode && el.dataset.fRenamedDesc === '1') {
+        el.textContent = 'Siffror, klockan, pengar, form & gångertabellen';
+        delete el.dataset.fRenamedDesc;
       }
     });
 
@@ -1020,14 +1113,14 @@
     if (!pill) {
       pill = document.createElement('div');
       pill.id = 'grade-active-pill';
-      pill.style.cssText = 'text-align:center;margin:2px 0 6px';
+      pill.style.cssText = 'text-align:center;margin:4px 0 6px';
       const topEl = app.querySelector('.top');
       if (topEl && topEl.nextSibling) {
         app.insertBefore(pill, topEl.nextSibling);
       }
     }
 
-    pill.innerHTML = `<span style="display:inline-block;background:rgba(47,143,131,.15);color:#134e4a;border:1.5px solid var(--acc);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700">🌱 Förskoleklass</span>`;
+    pill.innerHTML = `<span style="display:inline-block;background:#d1fae5;color:#064e3b;border:2px solid #34d399;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15)">🌱 Förskoleklass</span>`;
   }
 
   applyGradeMenus();
