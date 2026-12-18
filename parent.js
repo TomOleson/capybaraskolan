@@ -43,7 +43,7 @@ applyCustomNames();
 setInterval(applyCustomNames,600);
 
 function defaultParentStats(){
- return{stars:0,catchHiFruit:0,catchHiMath:0,snakeHi:0,pirateHi:0,runHi:0,runHiFruit:0,runHiMath:0,mazeLvl:1,av:'capy',worn:{},scene:'winter',stats:{days:{}}};
+ return{stars:0,catchHiFruit:0,catchHiMath:0,snakeHi:0,pirateHi:0,runHi:0,runHiFruit:0,runHiMath:0,mazeLvl:1,av:'capy',worn:{},scene:'winter',mute:false,stats:{days:{}}};
 }
 
 function getParentStats(){
@@ -62,6 +62,21 @@ function saveParentStats(ps){
  }
  if(typeof window.updateParentLeaderboard==='function')window.updateParentLeaderboard(ps);
 }
+
+window.toggleParentMute=function(stayInGame){
+ const ps=getParentStats();
+ ps.mute=!ps.mute;
+ saveParentStats(ps);
+ if(typeof S!=='undefined')S.mute=!!ps.mute;
+ if(!ps.mute){
+  try{if(typeof getAC==='function')getAC();}catch(e){}
+  if(typeof fanfare==='function')fanfare(0);
+ }
+ const btn=document.getElementById('parent-mute-btn');
+ if(btn)btn.textContent=ps.mute?'🔇':'🔊';
+ if(stayInGame)return;
+ if(typeof render==='function')render();
+};
 
 function renderParentStage(ps,size=260){
  if(typeof avStage==='function'&&typeof S!=='undefined'){
@@ -132,6 +147,7 @@ window.resetParentStats=function(){
  fresh.av=cur.av||'capy';
  fresh.worn=cur.worn||{};
  fresh.scene=cur.scene||'winter';
+ fresh.mute=!!cur.mute;
  saveParentStats(fresh);
  pMsg='🔄 Dina tävlingspoäng är nollställda – redo för ny match!';
  if(typeof render==='function')render();
@@ -190,6 +206,7 @@ window.startParentPlay=function(k){
  S.av=ps.av||'capy';
  S.worn=ps.worn?JSON.parse(JSON.stringify(ps.worn)):{};
  S.scene=ps.scene||(childS&&childS.scene)||'winter';
+ S.mute=!!ps.mute;
  S.custom=(childS&&Array.isArray(childS.custom))?JSON.parse(JSON.stringify(childS.custom)):[];
  S.stars=ps.stars||0;
  S.kp=99;
@@ -275,7 +292,8 @@ function syncPlayBanner(){
   else app.prepend(bar);
  }
  const curStars=(typeof S!=='undefined'?S.stars:0)||0;
- bar.innerHTML=`<span>🏆 Tävlingsläge • Dina ⭐: <b>${curStars}</b></span><button style="background:#fff;color:#312e81;font-weight:600;padding:6px 10px;min-height:34px;font-size:13px;border-radius:12px" onclick="exitParentPlay()">Klar</button>`;
+ const muted=typeof S!=='undefined'?!!S.mute:!!getParentStats().mute;
+ bar.innerHTML=`<span style="flex:1;min-width:0">🏆 Tävlingsläge • Dina ⭐: <b>${curStars}</b></span><div style="display:flex;gap:6px;align-items:center"><button id="parent-mute-btn" aria-label="Ljud" style="background:rgba(255,255,255,.22);color:#fff;font-size:16px;padding:6px 10px;min-height:34px;min-width:42px;border-radius:12px;box-shadow:none" onclick="toggleParentMute(true)">${muted?'🔇':'🔊'}</button><button style="background:#fff;color:#312e81;font-weight:600;padding:6px 10px;min-height:34px;font-size:13px;border-radius:12px" onclick="exitParentPlay()">Klar</button></div>`;
 }
 
 function syncParentShopView(){
@@ -538,7 +556,10 @@ function renderParentDashboard(){
    <button style="background:linear-gradient(180deg,#818cf8 0%,#6366f1 100%);color:#fff;font-size:14px;font-weight:600;min-height:40px;box-shadow:0 3px 0 #4338ca" onclick="setParentTab('play')">🏆 Spela &amp; tävla (⭐ ${ps.stars||0})</button>
    <button style="background:var(--soft);font-size:14px;font-weight:600;min-height:40px" onclick="go('shop')">👗 Garderob &amp; Avatar</button>
   </div>
-  <button style="width:100%;margin-top:6px;background:var(--soft);font-size:13px;min-height:36px" onclick="go('sync')">☁️ Profil &amp; Kod (${esc(C().getCode())})</button>
+  <div class="row" style="margin-top:6px">
+   <button style="flex:1;background:var(--soft);font-size:13px;min-height:36px" onclick="go('sync')">☁️ Profil &amp; Kod (${esc(C().getCode())})</button>
+   <button style="flex:0 0 auto;min-width:96px;background:${ps.mute?'var(--soft)':'var(--acc)'};color:${ps.mute?'inherit':'#fff'};font-size:13px;font-weight:600;min-height:36px;padding:6px 12px" onclick="toggleParentMute()">${ps.mute?'🔇 Ljud av':'🔊 Ljud på'}</button>
+  </div>
  </div>
  ${pAdminTab==='play'?renderDuelCatalog(stObj):''}
  ${waitCount||pAdminTab==='social'?window.parentSocialCard():''}
