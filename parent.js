@@ -43,7 +43,7 @@ applyCustomNames();
 setInterval(applyCustomNames,600);
 
 function defaultParentStats(){
- return{stars:0,catchHiFruit:0,catchHiMath:0,snakeHi:0,pirateHi:0,runHi:0,mazeLvl:1,av:'capy',worn:{},scene:'winter',stats:{days:{}}};
+ return{stars:0,catchHiFruit:0,catchHiMath:0,snakeHi:0,pirateHi:0,runHi:0,runHiFruit:0,runHiMath:0,mazeLvl:1,av:'capy',worn:{},scene:'winter',stats:{days:{}}};
 }
 
 function getParentStats(){
@@ -143,9 +143,11 @@ function syncPlayFromS(forceStats){
  let changed=false;
  const starDiff=Number(S.stars||0)-Number(ps.stars||0);
  if(starDiff!==0){ps.stars=Number(S.stars||0);changed=true;}
- ['catchHiFruit','catchHiMath','snakeHi','pirateHi','runHi'].forEach(k=>{
+ ['catchHiFruit','catchHiMath','snakeHi','pirateHi','runHi','runHiFruit','runHiMath'].forEach(k=>{
   if((S[k]||0)>(ps[k]||0)){ps[k]=S[k];changed=true;}
  });
+ const bestRun=Math.max(ps.runHi||0,ps.runHiFruit||0,ps.runHiMath||0);
+ if(bestRun>(ps.runHi||0)){ps.runHi=bestRun;changed=true;}
  if((S.mazeLvl||1)>(ps.mazeLvl||1)){ps.mazeLvl=S.mazeLvl;changed=true;}
  if(changed||forceStats){
   const dKey=C().curDate();
@@ -197,6 +199,8 @@ window.startParentPlay=function(k){
  S.snakeHi=ps.snakeHi||0;
  S.pirateHi=ps.pirateHi||0;
  S.runHi=ps.runHi||0;
+ S.runHiFruit=ps.runHiFruit||0;
+ S.runHiMath=ps.runHiMath||0;
  S.mazeLvl=ps.mazeLvl||1;
  S.day={d:C().curDate(),n:3,done:['matte','svenska','no'],b:1};
  S.unlockedGames=['maze','catch','snake','pirate','run','paint'];
@@ -314,7 +318,8 @@ function renderDuelCatalog(stObj){
   ['⭐ Stjärnor',ps.stars||0,stObj.stars||0],
   ['🎮 Spelpoäng totalt',C().calcGamesTotal(ps),C().calcGamesTotal(stObj)],
   ['🐍 Snake',ps.snakeHi||0,stObj.snakeHi||0],
-  ['🏃 Capy Run',ps.runHi||0,stObj.runHi||0],
+  ['🪽 Flappy Capy (Klassisk)',ps.runHiFruit||0,stObj.runHiFruit||0],
+  ['🪽 Flappy Capy (Matte)',ps.runHiMath||0,stObj.runHiMath||0],
   ['🏴‍☠️ Piratjakt',ps.pirateHi||0,stObj.pirateHi||0],
   ['🍊 Mandarinfångaren',Math.max(ps.catchHiFruit||0,ps.catchHiMath||0),Math.max(stObj.catchHiFruit||0,stObj.catchHiMath||0)],
   ['🐹 Hamsterlabyrinten',`Nivå ${ps.mazeLvl||1}`,`Nivå ${stObj.mazeLvl||1}`]
