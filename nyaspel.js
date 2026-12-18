@@ -663,7 +663,7 @@
      4. 🐎 BLOMMANS HINDERBANA (ENDLESS RUNNER)
      ========================================================= */
   const HR_GROUND = 274, HR_X = 68;
-  let hr = { running: false, started: false, over: false, mode: 'classic', speed: 'slow', score: 0, lives: 3, starsWon: 0, dist: 0, y: HR_GROUND - 22, vy: 0, jumps: 0, obs: [], items: [], sparks: [], spawnT: 0.7, ansT: 1.8, raf: 0, lastT: 0, mathQ: null, endMsg: '' };
+  let hr = { running: false, started: false, over: false, isNewRecord: false, mode: 'classic', speed: 'slow', score: 0, lives: 3, starsWon: 0, dist: 0, y: HR_GROUND - 22, vy: 0, jumps: 0, obs: [], items: [], sparks: [], spawnT: 0.7, ansT: 1.8, raf: 0, lastT: 0, mathQ: null, endMsg: '' };
 
   function getHurHi(m) {
     if (typeof S === 'undefined') return 0;
@@ -692,51 +692,322 @@
   }
   function resetHur() {
     cancelAnimationFrame(hr.raf);
-    hr.running = true; hr.started = false; hr.over = false;
+    hr.running = true; hr.started = false; hr.over = false; hr.isNewRecord = false;
     hr.score = 0; hr.lives = 3; hr.starsWon = 0; hr.dist = 0;
     hr.y = HR_GROUND - 22; hr.vy = 0; hr.jumps = 0;
     hr.obs = []; hr.items = []; hr.sparks = [];
     hr.spawnT = 0.8; hr.ansT = 1.6; hr.lastT = 0; hr.endMsg = '';
     if (hr.mode === 'math') newHurMath();
   }
+  function drawHurBg(ctx, W, H, sc, scrollDist) {
+    const sky = ctx.createLinearGradient(0, 0, 0, HR_GROUND);
+    if (sc === 'space') { sky.addColorStop(0, '#0f172a'); sky.addColorStop(1, '#312e81'); }
+    else if (sc === 'beach') { sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#fef9c3'); }
+    else if (sc === 'winter') { sky.addColorStop(0, '#bae6fd'); sky.addColorStop(1, '#f8fafc'); }
+    else { sky.addColorStop(0, '#7dd3fc'); sky.addColorStop(1, '#dcfce7'); }
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, HR_GROUND);
+
+    if (sc === 'space') {
+      [[34, 42, 2], [96, 68, 1.5], [160, 32, 2.2], [230, 62, 1.8], [284, 44, 2.1], [62, 118, 1.4]].forEach(([sx, sy, sr]) => {
+        ctx.fillStyle = 'rgba(254,240,138,.85)';
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+      });
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,.78)';
+      ctx.beginPath(); ctx.arc(62, 54, 15, 0, Math.PI * 2); ctx.arc(80, 48, 19, 0, Math.PI * 2); ctx.arc(98, 54, 14, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = sc === 'space' ? '#272363' : (sc === 'beach' ? '#06b6d4' : (sc === 'winter' ? '#dbeafe' : '#86efac'));
+    for (let i = 0; i < 4; i++) {
+      const hx = 360 - ((scrollDist * 0.3 + i * 115) % 450);
+      ctx.beginPath(); ctx.arc(hx, HR_GROUND + 16, 54, Math.PI, 0); ctx.fill();
+    }
+    ctx.fillStyle = sc === 'space' ? '#4338ca' : (sc === 'beach' ? '#fde047' : (sc === 'winter' ? '#fff' : '#4ade80'));
+    ctx.fillRect(0, HR_GROUND, W, H - HR_GROUND);
+    ctx.fillStyle = sc === 'space' ? '#312e81' : (sc === 'beach' ? '#facc15' : (sc === 'winter' ? '#cbd5e1' : '#22c55e'));
+    ctx.fillRect(0, HR_GROUND, W, 6);
+  }
   function drawBlomman(ctx, x, y, airborne, dist) {
     ctx.save(); ctx.translate(x, y);
     const legA = airborne ? 0.55 : Math.sin(dist * 0.16) * 0.55;
-    // Svans
     ctx.fillStyle = '#4a2511';
     ctx.beginPath(); ctx.ellipse(-20, -2 + Math.sin(dist * 0.2) * 3, 9, 4.5, -0.35, 0, Math.PI * 2); ctx.fill();
-    // Ben
     ctx.strokeStyle = '#5c2d14'; ctx.lineWidth = 5; ctx.lineCap = 'round';
     [[-10, legA], [8, -legA]].forEach(([lx, a]) => {
       ctx.beginPath(); ctx.moveTo(lx, 6); ctx.lineTo(lx + Math.sin(a) * 10, 21); ctx.stroke();
     });
-    // Kropp
     ctx.fillStyle = '#a85d32'; ctx.strokeStyle = '#4a2511'; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.ellipse(0, 0, 17, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Litet sadeltäcke
     ctx.fillStyle = '#ef6f9a'; rr(ctx, -8, -10, 16, 11, 4); ctx.fill();
-    // Hals + huvud
     ctx.fillStyle = '#a85d32';
     ctx.beginPath(); ctx.ellipse(13, -10, 7.5, 11, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(20, -17, 10, 7.5, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Mule
     ctx.fillStyle = '#eab686';
     ctx.beginPath(); ctx.ellipse(28, -15, 5.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-    // Man & öra
     ctx.fillStyle = '#4a2511';
     ctx.beginPath(); ctx.moveTo(14, -23); ctx.lineTo(17, -30); ctx.lineTo(20, -22); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.ellipse(10, -15, 4.5, 9, 0.25, 0, Math.PI * 2); ctx.fill();
-    // Öga
     ctx.fillStyle = '#1e140c'; ctx.beginPath(); ctx.arc(22, -19, 2, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(22.7, -19.7, 0.8, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+  }
+  function drawMiniCarrot(ctx, x, y, sc = 1, rot = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(sc, sc);
+    ctx.strokeStyle = '#15803d';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -10); ctx.lineTo(-6, -18);
+    ctx.moveTo(0, -10); ctx.lineTo(0, -20);
+    ctx.moveTo(0, -10); ctx.lineTo(6, -18);
+    ctx.stroke();
+    ctx.fillStyle = '#f97316';
+    ctx.strokeStyle = '#c2410c';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-6, -10);
+    ctx.quadraticCurveTo(0, -13, 6, -10);
+    ctx.lineTo(0, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,237,213,.7)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-2, -6); ctx.lineTo(-1, 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawHeart(ctx, x, y, sz, col) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(0, sz * 0.35);
+    ctx.bezierCurveTo(-sz, -sz * 0.2, -sz * 0.65, -sz, 0, -sz * 0.4);
+    ctx.bezierCurveTo(sz * 0.65, -sz, sz, -sz * 0.2, 0, sz * 0.35);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawBlommanEatingScene(ts) {
+    const cv = $('#ns-hur-cv');
+    if (!cv) return;
+    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const sc = typeof S !== 'undefined' ? S.scene : 'meadow';
+    const t = (ts || 0) * 0.001;
+
+    drawHurBg(ctx, W, H, sc, hr.dist);
+
+    // Litet trästaket i bakgrunden
+    ctx.fillStyle = sc === 'space' ? 'rgba(165,180,252,.22)' : 'rgba(146,64,14,.22)';
+    for (let fx = 24; fx < W; fx += 58) ctx.fillRect(fx, HR_GROUND - 48, 8, 48);
+    ctx.fillRect(0, HR_GROUND - 38, W, 6);
+    ctx.fillRect(0, HR_GROUND - 19, W, 6);
+
+    // Tugga-cykel (3.4 sek): böj ner -> hämta morot -> tugga nöjt
+    const cyc = ((ts || 0) % 3400) / 3400;
+    let neckAng = 0.12;
+    let hasCarrot = true;
+    let carrotLen = 1;
+    let isChewing = false;
+    if (cyc < 0.15) {
+      const p = cyc / 0.15;
+      neckAng = 0.12 + p * 0.56;
+      hasCarrot = false;
+    } else if (cyc < 0.26) {
+      const p = (cyc - 0.15) / 0.11;
+      neckAng = 0.68 - p * 0.56;
+      hasCarrot = true;
+      carrotLen = 1;
+    } else {
+      const cp = (cyc - 0.26) / 0.74;
+      neckAng = 0.12 + Math.sin(t * 9.5) * 0.04;
+      hasCarrot = cp < 0.94;
+      carrotLen = Math.max(0.35, 1 - cp * 0.68);
+      isChewing = true;
+    }
+    const jawBob = isChewing ? Math.abs(Math.sin(t * 11)) * 2.8 : 0;
+
+    // Skuggor på marken
+    ctx.fillStyle = 'rgba(0,0,0,.16)';
+    ctx.beginPath(); ctx.ellipse(126, HR_GROUND + 3, 50, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(244, HR_GROUND + 3, 44, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Morotshög framför Blomman
+    drawMiniCarrot(ctx, 224, HR_GROUND - 16, 1.35, -0.58);
+    drawMiniCarrot(ctx, 260, HR_GROUND - 17, 1.35, 0.52);
+    drawMiniCarrot(ctx, 240, HR_GROUND - 22, 1.45, -0.18);
+    drawMiniCarrot(ctx, 250, HR_GROUND - 12, 1.35, 0.85);
+    drawMiniCarrot(ctx, 228, HR_GROUND - 10, 1.35, -0.88);
+    // Liten grästuva framför högen
+    ctx.fillStyle = sc === 'winter' ? '#cbd5e1' : (sc === 'beach' ? '#eab308' : (sc === 'space' ? '#6366f1' : '#16a34a'));
+    ctx.beginPath();
+    ctx.moveTo(205, HR_GROUND + 2); ctx.lineTo(212, HR_GROUND - 10); ctx.lineTo(218, HR_GROUND + 2);
+    ctx.lineTo(268, HR_GROUND + 2); ctx.lineTo(276, HR_GROUND - 9); ctx.lineTo(283, HR_GROUND + 2);
+    ctx.fill();
+
+    // Blomman – svans (viftar glatt!)
+    ctx.save();
+    ctx.translate(86, 206);
+    ctx.rotate(Math.sin(t * 4.5) * 0.16);
+    ctx.fillStyle = '#4a2511';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-24, 6, -26, 36);
+    ctx.quadraticCurveTo(-14, 34, -8, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Ben & hovar
+    ctx.strokeStyle = '#6f3616'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    [[96, 224, 90, HR_GROUND - 3], [111, 226, 113, HR_GROUND - 3], [141, 224, 139, HR_GROUND - 3], [151, 222, 162, HR_GROUND - 3]].forEach(([x1, y1, x2, y2]) => {
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.fillStyle = '#3b1d0c';
+      ctx.beginPath(); ctx.ellipse(x2 + 1, y2 + 2, 6.5, 4, 0, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Kropp
+    ctx.fillStyle = '#a85d32'; ctx.strokeStyle = '#4a2511'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(124, 214, 42, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Rosa sadeltäcke med gul kant
+    ctx.fillStyle = '#ef6f9a'; ctx.strokeStyle = '#be185d'; ctx.lineWidth = 2;
+    rr(ctx, 104, 189, 38, 23, 8); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(107, 207); ctx.lineTo(139, 207); ctx.stroke();
+
+    // Hals, huvud & morot i munnen
+    ctx.save();
+    ctx.translate(150, 208);
+    ctx.rotate(neckAng);
+
+    // Man bakom halsen
+    ctx.fillStyle = '#4a2511';
+    ctx.beginPath();
+    ctx.moveTo(-4, -12);
+    ctx.quadraticCurveTo(6, -34, 24, -42);
+    ctx.lineTo(28, -28);
+    ctx.lineTo(8, -2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hals
+    ctx.fillStyle = '#a85d32'; ctx.strokeStyle = '#4a2511'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(16, -13, 15, 28, 0.56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Öron
+    ctx.fillStyle = '#7c3f1b';
+    ctx.beginPath(); ctx.moveTo(22, -36); ctx.lineTo(25, -54); ctx.lineTo(34, -39); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#a85d32';
+    ctx.beginPath(); ctx.moveTo(29, -37); ctx.lineTo(35, -56); ctx.lineTo(42, -38); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fbcfe8';
+    ctx.beginPath(); ctx.moveTo(32, -38); ctx.lineTo(36, -50); ctx.lineTo(39, -39); ctx.closePath(); ctx.fill();
+
+    // Huvud
+    ctx.fillStyle = '#a85d32'; ctx.strokeStyle = '#4a2511'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(38, -26, 22, 15, 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Lugg + gul stjärnklämma
+    ctx.fillStyle = '#4a2511';
+    ctx.beginPath();
+    ctx.moveTo(30, -40); ctx.quadraticCurveTo(44, -48, 52, -33); ctx.quadraticCurveTo(41, -32, 34, -36);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.arc(41, -39, 4.2, 0, Math.PI * 2); ctx.fill();
+
+    // Ljus mule (guppar när hon tuggar)
+    ctx.fillStyle = '#eab686'; ctx.strokeStyle = '#4a2511'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(57, -19 + jawBob * 0.45, 13, 10 + jawBob * 0.35, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Morot i munnen!
+    if (hasCarrot) {
+      drawMiniCarrot(ctx, 64, -14 + jawBob * 0.5, 0.95 * carrotLen, Math.PI / 2 - 0.18 + Math.sin(t * 11) * 0.06);
+    }
+
+    // Näsborre & leende mun
+    ctx.fillStyle = '#4a2511';
+    ctx.beginPath(); ctx.arc(62, -23, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4a2511'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(52, -14 + jawBob * 0.4); ctx.quadraticCurveTo(58, -11 + jawBob * 0.6, 65, -14 + jawBob * 0.4); ctx.stroke();
+
+    // Rosig kind
+    ctx.fillStyle = 'rgba(239,111,154,.45)';
+    ctx.beginPath(); ctx.ellipse(42, -17, 5.5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Öga (glatt hopknipet när hon tuggar, annars piggt och runt)
+    if (isChewing) {
+      ctx.strokeStyle = '#1e140c'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(41, -26, 4.8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#1e140c'; ctx.beginPath(); ctx.arc(41, -26, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(42, -27.2, 1.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Smulor när hon tuggar
+    if (isChewing && hasCarrot) {
+      for (let i = 0; i < 4; i++) {
+        const pt = ((t * 2.4 + i * 0.25) % 1);
+        const cx = 216 + pt * (14 + i * 6) * (i % 2 === 0 ? 1 : 0.65);
+        const cy = 198 + pt * pt * 34 - pt * 10;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - pt);
+        ctx.fillStyle = i === 3 ? '#22c55e' : '#f97316';
+        ctx.beginPath(); ctx.arc(cx, cy, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Svävande små hjärtan
+    const h1 = (t * 0.55) % 1;
+    const h2 = ((t * 0.55) + 0.5) % 1;
+    ctx.save(); ctx.globalAlpha = Math.sin(h1 * Math.PI);
+    drawHeart(ctx, 186 + Math.sin(t * 3) * 6, 154 - h1 * 34, 8, '#ef6f9a');
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = Math.sin(h2 * Math.PI);
+    drawHeart(ctx, 214 + Math.cos(t * 2.7) * 5, 160 - h2 * 30, 6.5, '#fb7185');
+    ctx.restore();
+
+    // Pratbubbla
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2f8f83'; ctx.lineWidth = 2.4;
+    rr(ctx, 156, 78, 128, 36, 16); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(192, 113); ctx.lineTo(186, 125); ctx.lineTo(205, 113); ctx.closePath();
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = '#2f8f83'; ctx.beginPath(); ctx.moveTo(192, 113); ctx.lineTo(186, 125); ctx.lineTo(205, 113); ctx.stroke();
+    ctx.fillStyle = '#23403b'; ctx.font = '600 15px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(Math.floor(t / 1.7) % 2 === 0 ? 'Mums! 🥕' : 'Knapra, knapra!', 220, 96);
+
+    // Topp-poäng & ev. nytt rekord
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = sc === 'space' ? '#fff' : '#23403b';
+    ctx.font = '600 16px Fredoka, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`Poäng: ${hr.score}`, 10, 22);
+    ctx.textAlign = 'right';
+    ctx.fillText(`🏆 ${Math.max(getHurHi(hr.mode), hr.score)} p`, W - 10, 22);
+    if (hr.isNewRecord) {
+      ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+      rr(ctx, 90, 34, 140, 26, 13); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4a3600'; ctx.font = '600 13px Fredoka, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('👑 NYTT REKORD!', 160, 52);
+    }
+  }
+  function hurOverLoop(ts) {
+    if (!hr.over) return;
+    if (!$('#ns-hur-cv')) return;
+    drawBlommanEatingScene(ts);
+    hr.raf = requestAnimationFrame(hurOverLoop);
   }
   function finishHur() {
     hr.running = false; hr.over = true; cancelAnimationFrame(hr.raf);
     const prev = getHurHi(hr.mode);
     const isNew = hr.score > prev;
+    hr.isNewRecord = isNew && hr.score > 0;
     if (isNew) setHurHi(hr.mode, hr.score);
-    hr.endMsg = (isNew && hr.score > 0 ? '🏆 Nytt rekord! ' : 'Vilket lopp! ') + `Du fick ${hr.score} poäng${hr.starsWon ? ` och ${hr.starsWon} ⭐` : ''}!`;
+    hr.endMsg = (hr.isNewRecord ? '🏆 Nytt rekord! ' : 'Vilket lopp! ') + `Du fick ${hr.score} poäng${hr.starsWon ? ` och ${hr.starsWon} ⭐` : ''}!`;
     gSave();
     if (hr.score >= 60) { gBurst(); gFanfare(1); }
     if (typeof render === 'function') render();
@@ -761,19 +1032,43 @@
       if (hr.spawnT <= 0) {
         const k = gRnd(3);
         const h = k === 1 ? 38 : 28, w = k === 1 ? 18 : 30;
-        hr.obs.push({ x: 350, w, h, kind: k === 0 ? 'hay' : (k === 1 ? 'fence' : 'bush'), passed: false });
-        if (hr.mode === 'classic' && Math.random() < 0.72) {
-          hr.items.push({ x: 350 + (Math.random() < 0.5 ? 0 : 88), y: Math.random() < 0.5 ? 196 : 244, kind: Math.random() < 0.2 ? 'star' : 'carrot' });
+        const obsX = 350;
+        hr.obs.push({ x: obsX, w, h, kind: k === 0 ? 'hay' : (k === 1 ? 'fence' : 'bush'), passed: false });
+        // Lyft upp ev. befintligt lågt föremål / mattesvar så inget hamnar inne i det nya hindret
+        hr.items.forEach(it => {
+          if (it.y > 205 && Math.abs(it.x - obsX) < w * 0.5 + 42) {
+            it.y = Math.min(188, HR_GROUND - h - 46);
+          }
+        });
+        const nextSpawn = (hr.speed === 'slow' ? 1.75 : 1.38) + Math.random() * 0.45;
+        hr.spawnT = nextSpawn;
+
+        if (hr.mode === 'classic' && Math.random() < 0.78) {
+          const itKind = Math.random() < 0.22 ? 'star' : 'carrot';
+          if (Math.random() < 0.5) {
+            // Hög båge rakt över hindret – tas smidigt i hoppet utan att krocka
+            hr.items.push({ x: obsX, y: Math.min(192, HR_GROUND - h - 46), kind: itKind });
+          } else {
+            // Fritt mitt emellan nuvarande och nästa hinder
+            const gapPx = spd * nextSpawn;
+            const offsetX = Math.round(Math.max(84, Math.min(gapPx * 0.5, 170)));
+            const ix = obsX + offsetX;
+            const clearLow = !hr.obs.some(o => Math.abs(o.x - ix) < o.w * 0.5 + 38);
+            hr.items.push({ x: ix, y: (clearLow && Math.random() < 0.65) ? 244 : 196, kind: itKind });
+          }
         }
-        hr.spawnT = (hr.speed === 'slow' ? 1.75 : 1.38) + Math.random() * 0.45;
       }
 
       if (hr.mode === 'math') {
         hr.ansT -= dt;
         if (hr.ansT <= 0 && hr.mathQ) {
           const okTop = Math.random() < 0.5;
-          hr.items.push({ x: 355, y: okTop ? 196 : 246, kind: 'ans', val: hr.mathQ.a, ok: true });
-          hr.items.push({ x: 430, y: okTop ? 246 : 196, kind: 'ans', val: hr.mathQ.wrong, ok: false });
+          const placeAns = (ax, wantLow, val, ok) => {
+            const blocked = wantLow && hr.obs.some(o => Math.abs(o.x - ax) < o.w * 0.5 + 44);
+            hr.items.push({ x: ax, y: (wantLow && !blocked) ? 246 : 184, kind: 'ans', val, ok });
+          };
+          placeAns(355, !okTop, hr.mathQ.a, true);
+          placeAns(430, okTop, hr.mathQ.wrong, false);
           hr.ansT = 3.2;
         }
       }
@@ -781,7 +1076,6 @@
       for (let i = hr.obs.length - 1; i >= 0; i--) {
         const o = hr.obs[i];
         o.x -= spd * dt;
-        // Förlåtande träffbox
         if (Math.abs(o.x - HR_X) < o.w * 0.45 + 11 && hr.y + 18 > HR_GROUND - o.h + 5) {
           gBeep(0); finishHur(); return;
         }
@@ -828,22 +1122,7 @@
 
     const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     const sc = typeof S !== 'undefined' ? S.scene : 'meadow';
-    const sky = ctx.createLinearGradient(0, 0, 0, HR_GROUND);
-    if (sc === 'space') { sky.addColorStop(0, '#0f172a'); sky.addColorStop(1, '#312e81'); }
-    else if (sc === 'beach') { sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#fef9c3'); }
-    else if (sc === 'winter') { sky.addColorStop(0, '#bae6fd'); sky.addColorStop(1, '#f8fafc'); }
-    else { sky.addColorStop(0, '#7dd3fc'); sky.addColorStop(1, '#dcfce7'); }
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, HR_GROUND);
-
-    ctx.fillStyle = sc === 'space' ? '#272363' : (sc === 'winter' ? '#dbeafe' : '#86efac');
-    for (let i = 0; i < 4; i++) {
-      const hx = 360 - ((hr.dist * 0.3 + i * 115) % 450);
-      ctx.beginPath(); ctx.arc(hx, HR_GROUND + 16, 54, Math.PI, 0); ctx.fill();
-    }
-    ctx.fillStyle = sc === 'space' ? '#4338ca' : (sc === 'beach' ? '#fde047' : (sc === 'winter' ? '#fff' : '#4ade80'));
-    ctx.fillRect(0, HR_GROUND, W, H - HR_GROUND);
-    ctx.fillStyle = sc === 'space' ? '#312e81' : (sc === 'beach' ? '#facc15' : (sc === 'winter' ? '#cbd5e1' : '#22c55e'));
-    ctx.fillRect(0, HR_GROUND, W, 6);
+    drawHurBg(ctx, W, H, sc, hr.dist);
 
     hr.obs.forEach(o => {
       if (o.kind === 'hay') {
@@ -879,6 +1158,7 @@
 
     drawBlomman(ctx, HR_X, hr.y, hr.y < HR_GROUND - 24, hr.dist);
 
+    ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = sc === 'space' ? '#fff' : '#23403b';
     ctx.font = '600 16px Fredoka, sans-serif'; ctx.textAlign = 'left';
     ctx.fillText(`Poäng: ${hr.score}`, 10, 22);
@@ -944,6 +1224,7 @@
       window.addEventListener('keydown', onKey);
       cancelAnimationFrame(hr.raf);
       if (hr.running) { hr.lastT = 0; hr.raf = requestAnimationFrame(hurLoop); }
+      else if (hr.over) { drawBlommanEatingScene(0); hr.raf = requestAnimationFrame(hurOverLoop); }
       CLEANUPS.push(() => { hr.running = false; hr.over = false; cancelAnimationFrame(hr.raf); window.removeEventListener('keydown', onKey); });
     }
   };
@@ -1139,11 +1420,9 @@
     grad.addColorStop(0, '#1e3a5f'); grad.addColorStop(1, '#14302c');
     ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
 
-    // Röd farolinje
     ctx.strokeStyle = 'rgba(248,113,113,.55)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
     ctx.beginPath(); ctx.moveTo(0, BB_DANGER); ctx.lineTo(W, BB_DANGER); ctx.stroke(); ctx.setLineDash([]);
 
-    // Sikte med prickar
     if (!bb.shot) {
       let ax = BB_SX, ay = BB_SY, dx = Math.cos(bb.aim), dy = Math.sin(bb.aim);
       ctx.fillStyle = 'rgba(255,255,255,.7)';
