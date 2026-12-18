@@ -58,7 +58,8 @@ function calcWeekStars(stObj){
 }
 function calcGamesTotal(stObj){
  const s=stObj||(typeof S!=='undefined'?S:{});
- return (s.catchHiFruit||0)+(s.catchHiMath||0)+(s.snakeHi||0)+(s.pirateHi||0)+(s.runHi||0)+Math.max(0,((s.mazeLvl||1)-1)*25);
+ const runScore=Math.max((s.runHiFruit||0)+(s.runHiMath||0),s.runHi||0);
+ return (s.catchHiFruit||0)+(s.catchHiMath||0)+(s.snakeHi||0)+(s.pirateHi||0)+runScore+Math.max(0,((s.mazeLvl||1)-1)*25);
 }
 function miniAvSvg(av,worn,size=46){
  if(typeof avSvg!=='function'||typeof S==='undefined')return'<span style="font-size:28px">🦫</span>';
