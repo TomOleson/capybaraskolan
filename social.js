@@ -11,14 +11,22 @@ const pNotify=msg=>{if(typeof window.setParentMsg==='function')window.setParentM
 
 function extractGameFields(stObj){
  const s=stObj||{};
+ const runFruit=s.runHiFruit||0;
+ const runMath=s.runHiMath||0;
  return{
   catchHiFruit:s.catchHiFruit||0,
   catchHiMath:s.catchHiMath||0,
   snakeHi:s.snakeHi||0,
   pirateHi:s.pirateHi||0,
-  runHi:s.runHi||0,
+  runHiFruit:runFruit,
+  runHiMath:runMath,
+  runHi:Math.max(s.runHi||0,runFruit,runMath),
   mazeLvl:s.mazeLvl||1
  };
+}
+
+function needsLbRefresh(cur){
+ return !cur||cur.snakeHi===undefined||cur.runHiFruit===undefined||cur.runHiMath===undefined;
 }
 
 function updateLeaderboardEntry(code,name,stObj){
@@ -70,7 +78,7 @@ function listenLeaderboard(){
   const cCode=C().getActiveChildCode(),stObj=C().getEffectiveChildState();
   if(cCode&&stObj&&!stObj.hideLeaderboard){
    const cur=lbEntries[cCode];
-   if(!cur||cur.snakeHi===undefined){
+   if(needsLbRefresh(cur)){
     const docData=C().getChildDocData();
     const cName=C().getRole()==='child'?C().getDisplayName():((docData&&docData.name)||cCode);
     updateLeaderboardEntry(cCode,cName,stObj);
@@ -78,7 +86,7 @@ function listenLeaderboard(){
   }
   if(C().getRole()==='parent'&&typeof window.getParentPlayerStats==='function'){
    const myPCode=C().getCode(),ps=window.getParentPlayerStats();
-   if(myPCode&&ps&&(!lbEntries[myPCode]||lbEntries[myPCode].snakeHi===undefined))window.updateParentLeaderboard(ps);
+   if(myPCode&&ps&&needsLbRefresh(lbEntries[myPCode]))window.updateParentLeaderboard(ps);
   }
   if(typeof view!=='undefined'&&(view==='leaderboard'||view==='friends')&&typeof render==='function')render();
  },()=>{});
@@ -252,10 +260,10 @@ window.CSYNC_HOOKS.onChildForParent=function(childCode,docData){
  const nm=(docData&&docData.name)||childCode;
  listenChatRoom(childCode+'_chat',`💬 Chat med ${nm}`,childCode);
  const eff=C().getEffectiveChildState();
- if(eff&&!eff.hideLeaderboard&&(!lbEntries[childCode]||lbEntries[childCode].snakeHi===undefined))updateLeaderboardEntry(childCode,nm,eff);
+ if(eff&&!eff.hideLeaderboard&&needsLbRefresh(lbEntries[childCode]))updateLeaderboardEntry(childCode,nm,eff);
 };
 window.CSYNC_HOOKS.onChildSnapshot=function(code){
- if(typeof S!=='undefined'&&!S.hideLeaderboard&&(!lbEntries[code]||lbEntries[code].snakeHi===undefined))updateLeaderboardEntry(code,C().getDisplayName(),S);
+ if(typeof S!=='undefined'&&!S.hideLeaderboard&&needsLbRefresh(lbEntries[code]))updateLeaderboardEntry(code,C().getDisplayName(),S);
 };
 window.CSYNC_HOOKS.onChildPush=updateLeaderboardEntry;
 window.CSYNC_HOOKS.onSendCheer=(target,text)=>sendChatMessage(text,target+'_chat');
@@ -377,7 +385,8 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
     ['catchHiMath','🔢 Räknefångst'],
     ['snakeHi','🐍 Snake'],
     ['pirateHi','🏴‍☠️ Piratjakt'],
-    ['runHi','🏃 Capy Run'],
+    ['runHiFruit','🪽 Flappy Klassisk'],
+    ['runHiMath','🪽 Flappy Matte'],
     ['mazeLvl','🐹 Labyrint']
    ];
 
