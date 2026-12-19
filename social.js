@@ -21,12 +21,20 @@ function extractGameFields(stObj){
   runHiFruit:runFruit,
   runHiMath:runMath,
   runHi:Math.max(s.runHi||0,runFruit,runMath),
-  mazeLvl:s.mazeLvl||1
+  mazeLvl:s.mazeLvl||1,
+  findHi:s.findHi||0,
+  balloonHi:s.balloonHi||0,
+  bandHi:s.bandHi||0,
+  hurdleHi:s.hurdleHi||0,
+  hurdleHiMath:s.hurdleHiMath||0,
+  bubblesHi:s.bubblesHi||0
  };
 }
 
 function needsLbRefresh(cur){
- return !cur||cur.snakeHi===undefined||cur.runHiFruit===undefined||cur.runHiMath===undefined;
+ return !cur||cur.snakeHi===undefined||cur.runHiFruit===undefined||cur.runHiMath===undefined
+  ||cur.findHi===undefined||cur.balloonHi===undefined||cur.bandHi===undefined
+  ||cur.hurdleHi===undefined||cur.hurdleHiMath===undefined||cur.bubblesHi===undefined;
 }
 
 function updateLeaderboardEntry(code,name,stObj){
@@ -361,16 +369,23 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
     const docData=C().getChildDocData();
     const cName=C().getRole()==='child'?C().getDisplayName():((docData&&docData.name)||childCode);
     mergedMap[childCode]=Object.assign({
-     code:childCode,name:cName,role:'child',av:effChild.av||'capy',worn:effChild.worn||{},
-     stars:effChild.stars||0,weekStars:C().calcWeekStars(effChild),gamesTotal:C().calcGamesTotal(effChild)
-    },mergedMap[childCode]||{},extractGameFields(effChild));
+     code:childCode,name:cName,role:'child',av:effChild.av||'capy',worn:effChild.worn||{}
+    },mergedMap[childCode]||{},extractGameFields(effChild),{
+     stars:effChild.stars||0,
+     weekStars:C().calcWeekStars(effChild),
+     gamesTotal:C().calcGamesTotal(effChild)
+    });
    }
    if(C().getRole()==='parent'&&selfCode&&typeof window.getParentPlayerStats==='function'){
     const ps=window.getParentPlayerStats();
     mergedMap[selfCode]=Object.assign({
      code:selfCode,name:C().getDisplayName(),role:'parent',linkedChild:childCode,
-     av:ps.av||'capy',worn:ps.worn||{},stars:ps.stars||0,weekStars:C().calcWeekStars(ps),gamesTotal:C().calcGamesTotal(ps)
-    },mergedMap[selfCode]||{},extractGameFields(ps));
+     av:ps.av||'capy',worn:ps.worn||{}
+    },mergedMap[selfCode]||{},extractGameFields(ps),{
+     stars:ps.stars||0,
+     weekStars:C().calcWeekStars(ps),
+     gamesTotal:C().calcGamesTotal(ps)
+    });
    }
 
    let list=Object.values(mergedMap).filter(x=>x&&x.code);
@@ -383,11 +398,17 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
     ['all','🎮 Totalt'],
     ['catchHiFruit','🍊 Fruktregn'],
     ['catchHiMath','🔢 Räknefångst'],
-    ['snakeHi','🐍 Snake'],
-    ['pirateHi','🏴‍☠️ Piratjakt'],
+    ['snakeHi','🐍 Capy-Snake'],
+    ['pirateHi','🏴‍☠️ Piratjakten'],
     ['runHiFruit','🪽 Flappy Klassisk'],
     ['runHiMath','🪽 Flappy Matte'],
-    ['mazeLvl','🐹 Labyrint']
+    ['mazeLvl','🐹 Hamsterlabyrint'],
+    ['findHi','🔍 Var är saken?'],
+    ['balloonHi','🎈 Ballongsmäll'],
+    ['bandHi','🎵 Capys Band'],
+    ['hurdleHi','🐎 Blomman Klassisk'],
+    ['hurdleHiMath','🐎 Blomman Matte'],
+    ['bubblesHi','🫧 Tiokompis-bubblor']
    ];
 
    const getVal=e=>{
@@ -400,6 +421,8 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
     if(lbCat==='stars')return`${e.stars||0} ⭐`;
     if(lbCat==='week')return`+${e.weekStars||0} ⭐`;
     if(lbGame==='mazeLvl')return`Nivå ${e.mazeLvl||1}`;
+    if(lbGame==='findHi')return`${e.findHi||0} rum`;
+    if(lbGame==='bandHi')return`${e.bandHi||0} i rad`;
     return`${getVal(e)} p`;
    };
 
@@ -442,7 +465,7 @@ if(typeof CUSTOM_VIEWS!=='undefined'){
 
 /* --- FIRANDE AVATAR MED POKAL VID AVSLUTAT MINISPEL --- */
 let lastCelebSig='',celebCooldown=0;
-const GAME_VIEWS=new Set(['catch','snake','pirate','run','maze']);
+const GAME_VIEWS=new Set(['catch','snake','pirate','run','maze','balloon','bubbles']);
 
 function trophySvg(isRecord){
  return`<svg viewBox="0 0 120 130" width="94" height="102" style="display:block;overflow:visible">
