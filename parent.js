@@ -15,9 +15,9 @@ function applyCustomNames(){
   appEl.querySelectorAll('button, b').forEach(el=>{
    if(el.textContent.includes('🐴 Häst'))el.innerHTML=el.innerHTML.replace('🐴 Häst','🐴 Blomman');
    if(el.textContent.includes('Två hamstrar'))el.innerHTML=el.innerHTML.replace('Två hamstrar','Sally & Betty');
-   if(el.tagName==='BUTTON'&&el.textContent.includes('Blomman')){
+   if(el.tagName==='BUTTON'&&el.textContent.includes('🐴 Blomman')){
     const row=el.parentElement;
-    if(row){
+    if(row&&!row.classList.contains('grid')){
      row.querySelectorAll('button').forEach(btn=>{
       const txt=(btn.textContent||'').trim();
       if(/Capy|Paquito|Blomman/.test(txt)){
@@ -43,7 +43,12 @@ applyCustomNames();
 setInterval(applyCustomNames,600);
 
 function defaultParentStats(){
- return{stars:0,catchHiFruit:0,catchHiMath:0,snakeHi:0,pirateHi:0,runHi:0,runHiFruit:0,runHiMath:0,mazeLvl:1,av:'capy',worn:{},scene:'winter',mute:false,stats:{days:{}}};
+ return{
+  stars:0,catchHiFruit:0,catchHiMath:0,snakeHi:0,pirateHi:0,
+  runHi:0,runHiFruit:0,runHiMath:0,mazeLvl:1,
+  findHi:0,balloonHi:0,bandHi:0,hurdleHi:0,hurdleHiMath:0,bubblesHi:0,
+  av:'capy',worn:{},scene:'winter',mute:false,stats:{days:{}}
+ };
 }
 
 function getParentStats(){
@@ -159,7 +164,7 @@ function syncPlayFromS(forceStats){
  let changed=false;
  const starDiff=Number(S.stars||0)-Number(ps.stars||0);
  if(starDiff!==0){ps.stars=Number(S.stars||0);changed=true;}
- ['catchHiFruit','catchHiMath','snakeHi','pirateHi','runHi','runHiFruit','runHiMath'].forEach(k=>{
+ ['catchHiFruit','catchHiMath','snakeHi','pirateHi','runHi','runHiFruit','runHiMath','findHi','balloonHi','bandHi','hurdleHi','hurdleHiMath','bubblesHi'].forEach(k=>{
   if((S[k]||0)>(ps[k]||0)){ps[k]=S[k];changed=true;}
  });
  const bestRun=Math.max(ps.runHi||0,ps.runHiFruit||0,ps.runHiMath||0);
@@ -219,6 +224,12 @@ window.startParentPlay=function(k){
  S.runHiFruit=ps.runHiFruit||0;
  S.runHiMath=ps.runHiMath||0;
  S.mazeLvl=ps.mazeLvl||1;
+ S.findHi=ps.findHi||0;
+ S.balloonHi=ps.balloonHi||0;
+ S.bandHi=ps.bandHi||0;
+ S.hurdleHi=ps.hurdleHi||0;
+ S.hurdleHiMath=ps.hurdleHiMath||0;
+ S.bubblesHi=ps.bubblesHi||0;
  S.day={d:C().curDate(),n:3,done:['matte','svenska','no'],b:1};
  S.unlockedGames=['maze','catch','snake','pirate','run','paint'];
  curCat=null;
@@ -335,12 +346,18 @@ function renderDuelCatalog(stObj){
  const duelRows=[
   ['⭐ Stjärnor',ps.stars||0,stObj.stars||0],
   ['🎮 Spelpoäng totalt',C().calcGamesTotal(ps),C().calcGamesTotal(stObj)],
-  ['🐍 Snake',ps.snakeHi||0,stObj.snakeHi||0],
+  ['🐹 Hamsterlabyrint',`Nivå ${ps.mazeLvl||1}`,`Nivå ${stObj.mazeLvl||1}`],
+  ['🍊 Mandarinfångaren',Math.max(ps.catchHiFruit||0,ps.catchHiMath||0),Math.max(stObj.catchHiFruit||0,stObj.catchHiMath||0)],
+  ['🐍 Capy-Snake',ps.snakeHi||0,stObj.snakeHi||0],
+  ['🏴‍☠️ Piratjakten',ps.pirateHi||0,stObj.pirateHi||0],
   ['🪽 Flappy Capy (Klassisk)',ps.runHiFruit||0,stObj.runHiFruit||0],
   ['🪽 Flappy Capy (Matte)',ps.runHiMath||0,stObj.runHiMath||0],
-  ['🏴‍☠️ Piratjakt',ps.pirateHi||0,stObj.pirateHi||0],
-  ['🍊 Mandarinfångaren',Math.max(ps.catchHiFruit||0,ps.catchHiMath||0),Math.max(stObj.catchHiFruit||0,stObj.catchHiMath||0)],
-  ['🐹 Hamsterlabyrinten',`Nivå ${ps.mazeLvl||1}`,`Nivå ${stObj.mazeLvl||1}`]
+  ['🔍 Var är saken?',`${ps.findHi||0} rum`,`${stObj.findHi||0} rum`],
+  ['🎈 Ballongsmäll',ps.balloonHi||0,stObj.balloonHi||0],
+  ['🎵 Capys Band',`${ps.bandHi||0} i rad`,`${stObj.bandHi||0} i rad`],
+  ['🐎 Blomman (Klassisk)',ps.hurdleHi||0,stObj.hurdleHi||0],
+  ['🐎 Blomman (Matte)',ps.hurdleHiMath||0,stObj.hurdleHiMath||0],
+  ['🫧 Tiokompis-bubblor',ps.bubblesHi||0,stObj.bubblesHi||0]
  ];
 
  const sections=cats.map(c=>{
@@ -352,7 +369,7 @@ function renderDuelCatalog(stObj){
   if(!items.length)return'';
   return`<div style="margin-top:12px;text-align:left">
    <div style="font-weight:600;font-size:16px;margin-bottom:6px;color:var(--acc)">${c.ico} ${esc(c.t)}</div>
-   <div class="grid">${items.map(it=>`<button class="big" style="padding:12px 8px;font-size:16px" onclick="startParentPlay('${esc(it.k)}')">${esc(it.t)}</button>`).join('')}</div>
+   <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${items.map(it=>`<button class="big" style="padding:12px 6px;font-size:15px;min-width:0;overflow-wrap:break-word;line-height:1.2" onclick="startParentPlay('${esc(it.k)}')">${esc(it.t)}</button>`).join('')}</div>
   </div>`;
  }).join('');
 
@@ -377,11 +394,11 @@ function renderDuelCatalog(stObj){
    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;opacity:.8;margin-bottom:4px">
     <span>Gren</span><span>Du (${esc(C().getDisplayName())}) vs ${esc(childName)}</span>
    </div>
-   ${duelRows.map(([lbl,me,kid])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid rgba(128,128,128,.15);font-size:15px"><span>${lbl}</span><span><b>${me}</b> vs <b>${kid}</b></span></div>`).join('')}
+   ${duelRows.map(([lbl,me,kid])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(128,128,128,.15);font-size:14px"><span>${lbl}</span><span style="white-space:nowrap"><b>${me}</b> vs <b>${kid}</b></span></div>`).join('')}
   </div>
   ${customList.length?`<button class="big" style="width:100%;margin-bottom:6px;background:linear-gradient(180deg,#ff85ad 0%,var(--pink) 100%);box-shadow:0 4px 0 #b83b66" onclick="startParentPlay('custom')">📝 Spela barnets läxor (${customList.length} frågor)</button>`:''}
   ${sections}
-  ${extras.length?`<div style="margin-top:12px;text-align:left"><div style="font-weight:600;font-size:16px;margin-bottom:6px;color:var(--acc)">✨ Övrigt innehåll</div><div class="grid">${extras.map(it=>`<button class="big" style="padding:12px 8px;font-size:16px" onclick="startParentPlay('${esc(it.k)}')">${esc(it.t)}</button>`).join('')}</div></div>`:''}
+  ${extras.length?`<div style="margin-top:12px;text-align:left"><div style="font-weight:600;font-size:16px;margin-bottom:6px;color:var(--acc)">✨ Övrigt innehåll</div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${extras.map(it=>`<button class="big" style="padding:12px 6px;font-size:15px;min-width:0;overflow-wrap:break-word;line-height:1.2" onclick="startParentPlay('${esc(it.k)}')">${esc(it.t)}</button>`).join('')}</div></div>`:''}
   <button style="width:100%;margin-top:12px;background:var(--soft);font-size:13px;min-height:36px" onclick="resetParentStats()">🔄 Nollställ mina poäng</button>
  </div>`;
 }
