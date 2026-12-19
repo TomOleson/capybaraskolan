@@ -11,7 +11,7 @@ const firebaseConfig = {
 
 let db=null,unsub=null,unsubChild=null;
 let syncTimer=null,applyingRemote=false,syncStatus='idle',syncMsg='',lastJson='';
-let cloudBackups=[],autoBkChecked=false,setupRole='child';
+let cloudBackups=[],autoBkChecked=false,setupRole='child',gamesTotalMigrated=false;
 let childDocData=null,childCodeActive='';
 
 const CODE_KEY='capy_sync_code';
@@ -21,7 +21,7 @@ const CHILD_KEY='capy_active_child';
 const TS_KEY='capy_sync_ts';
 const CMD_KEY='capy_seen_cmd';
 const CHAT_SEEN_KEY='capy_seen_chat';
-const BUSY_VIEWS=new Set(['quiz','catch','snake','pirate','run','maze','paint','dots','scratch','mem','pause']);
+const BUSY_VIEWS=new Set(['quiz','catch','snake','pirate','run','maze','paint','dots','scratch','mem','find','balloon','band','hurdle','bubbles','pause']);
 
 const safeEsc=typeof esc==='function'?esc:(s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])));
 const cleanCode=raw=>String(raw||'').trim().toLowerCase().replace(/[^a-z0-9åäö_-]/g,'');
@@ -58,8 +58,10 @@ function calcWeekStars(stObj){
 }
 function calcGamesTotal(stObj){
  const s=stObj||(typeof S!=='undefined'?S:{});
- const runScore=Math.max((s.runHiFruit||0)+(s.runHiMath||0),s.runHi||0);
- return (s.catchHiFruit||0)+(s.catchHiMath||0)+(s.snakeHi||0)+(s.pirateHi||0)+runScore+Math.max(0,((s.mazeLvl||1)-1)*25);
+ const runFruit=Number(s.runHiFruit)||0;
+ const runMath=Number(s.runHiMath)||0;
+ const runScore=Math.max(runFruit+runMath,Number(s.runHi)||0);
+ return (Number(s.catchHiFruit)||0)+(Number(s.catchHiMath)||0)+(Number(s.snakeHi)||0)+(Number(s.pirateHi)||0)+runScore+Math.max(0,((Number(s.mazeLvl)||1)-1)*25)+(Number(s.findHi)||0)*25+(Number(s.balloonHi)||0)+(Number(s.bandHi)||0)*15+(Number(s.hurdleHi)||0)+(Number(s.hurdleHiMath)||0)+(Number(s.bubblesHi)||0);
 }
 function miniAvSvg(av,worn,size=46){
  if(typeof avSvg!=='function'||typeof S==='undefined')return'<span style="font-size:28px">🦫</span>';
@@ -96,7 +98,7 @@ function applyAdminActionToObj(targetS,act){
  if(!targetS||!act||!act.type)return false;
  if(act.type==='grant'){
   const st=Number(act.stars)||0,kp=Number(act.kp)||0;
-  if(st>0){targetS.stars=(targetS.stars||0)+st;if(targetS===S&&typeof logBonusStars==='function')logBonusStars(st);}
+  if(st>0){targetS.stars=(targetS.stars||0)+st;if(typeof S!=='undefined'&&targetS===S&&typeof logBonusStars==='function')logBonusStars(st);}
   if(kp>0)targetS.kp=(targetS.kp||0)+kp;
   const parts=[st>0?`+${st} ⭐`:'',kp>0?`+${kp} 🍬`:''].filter(Boolean);
   if(parts.length)(targetS.cl=targetS.cl||[]).push({n:`Bonus från ${act.by||'vuxen'} (${parts.join(', ')})`,d:curDate()});
@@ -118,7 +120,7 @@ function applyAdminActionToObj(targetS,act){
   const idx=targetS.rw.findIndex(r=>r.n===act.name);
   if(idx>=0){
    const r=targetS.rw[idx];
-   if(r.stars>0){targetS.stars=(targetS.stars||0)+r.stars;if(targetS===S&&typeof logBonusStars==='function')logBonusStars(r.stars);}
+   if(r.stars>0){targetS.stars=(targetS.stars||0)+r.stars;if(typeof S!=='undefined'&&targetS===S&&typeof logBonusStars==='function')logBonusStars(r.stars);}
    if(r.kp>0)targetS.kp=(targetS.kp||0)+r.kp;
    (targetS.cl=targetS.cl||[]).push({n:r.n,d:curDate()});
    targetS.rw.splice(idx,1);
@@ -231,6 +233,9 @@ function applyRemoteState(remoteStr,remoteTs){
   applyingRemote=true;
   Object.keys(S).forEach(k=>{delete S[k]});
   Object.assign(S,parsed);
+  if(parsed.grade==='f'||parsed.grade==='2'){
+   try{localStorage.setItem('capy_grade_chosen',parsed.grade);}catch(e){}
+  }
   lastJson=snapshotS();
   localStorage.setItem(TS_KEY,String(remoteTs||Date.now()));
   if(typeof save==='function')save();
@@ -250,7 +255,11 @@ function pushNow(code){
  if(window.CSYNC_HOOKS&&window.CSYNC_HOOKS.onChildPush)window.CSYNC_HOOKS.onChildPush(code,getDisplayName(),S);
  return store.collection('profiles').doc(code).set({
   role:'child',name:getDisplayName(),state:json,stars:S.stars||0,
-  weekStars:calcWeekStars(S),gamesTotal:calcGamesTotal(S),av:S.av||'capy',worn:S.worn||{},updatedAt:now
+  weekStars:calcWeekStars(S),gamesTotal:calcGamesTotal(S),
+  runHiFruit:Number(S.runHiFruit)||0,runHiMath:Number(S.runHiMath)||0,
+  findHi:Number(S.findHi)||0,balloonHi:Number(S.balloonHi)||0,bandHi:Number(S.bandHi)||0,
+  hurdleHi:Number(S.hurdleHi)||0,hurdleHiMath:Number(S.hurdleHiMath)||0,bubblesHi:Number(S.bubblesHi)||0,
+  av:S.av||'capy',worn:S.worn||{},updatedAt:now
  },{merge:true}).then(()=>{syncStatus='ok';syncMsg='Sparat i molnet';updateBadge();})
  .catch(err=>{syncStatus='err';syncMsg='Kunde inte synka: '+err.message;updateBadge();});
 }
@@ -295,7 +304,18 @@ function listenProfile(code){
   if(d.remoteCmd)handleIncomingCmd(d.remoteCmd);
   const localTs=Number(localStorage.getItem(TS_KEY)||0);
   if(d.state&&Number(d.updatedAt||0)>localTs+500)applyRemoteState(d.state,d.updatedAt);
-  else{syncStatus='ok';updateBadge();if(!isBusyView()&&typeof view!=='undefined'&&view==='parent'&&typeof render==='function')render();}
+  else{
+   syncStatus='ok';
+   updateBadge();
+   if(!gamesTotalMigrated&&typeof S!=='undefined'){
+    const hasScores=(S.runHiFruit||0)>0||(S.runHiMath||0)>0||(S.findHi||0)>0||(S.balloonHi||0)>0||(S.bandHi||0)>0||(S.hurdleHi||0)>0||(S.hurdleHiMath||0)>0||(S.bubblesHi||0)>0;
+    if(hasScores&&Number(d.gamesTotal||0)!==calcGamesTotal(S)){
+     gamesTotalMigrated=true;
+     pushNow(code);
+    }
+   }
+   if(!isBusyView()&&typeof view!=='undefined'&&view==='parent'&&typeof render==='function')render();
+  }
   if(window.CSYNC_HOOKS&&window.CSYNC_HOOKS.onChildSnapshot)window.CSYNC_HOOKS.onChildSnapshot(code,d);
   processChildInboxes(code,d);
  },err=>{syncStatus='err';syncMsg='Anslutningsfel: '+err.message;updateBadge();});
@@ -349,7 +369,7 @@ window.connectSyncCode=async function(inputVal,nameVal,childVal){
  if(setupRole==='parent'&&childCode.length<4){syncStatus='err';syncMsg='Skriv in barnets profilkod (t.ex. capy2026).';if(typeof render==='function')render();return;}
  const store=initDb();
  if(!store){syncStatus='err';syncMsg='Molntjänsten laddar fortfarande, prova igen om en sekund.';if(typeof render==='function')render();return;}
- syncStatus='syncing';syncMsg='Kopplar upp...';autoBkChecked=false;if(typeof render==='function')render();
+ syncStatus='syncing';syncMsg='Kopplar upp...';autoBkChecked=false;gamesTotalMigrated=false;if(typeof render==='function')render();
  try{
   localStorage.setItem(CODE_KEY,code);localStorage.setItem(ROLE_KEY,setupRole);localStorage.setItem(NAME_KEY,name);
   if(setupRole==='parent'){
@@ -405,7 +425,7 @@ window.disconnectSync=function(){
  if(unsub){unsub();unsub=null;}
  if(unsubChild){unsubChild();unsubChild=null;}
  [CODE_KEY,ROLE_KEY,NAME_KEY,CHILD_KEY,TS_KEY].forEach(k=>localStorage.removeItem(k));
- cloudBackups=[];childDocData=null;autoBkChecked=false;syncStatus='idle';syncMsg='Bortkopplad från molnet på den här enheten.';
+ cloudBackups=[];childDocData=null;autoBkChecked=false;gamesTotalMigrated=false;syncStatus='idle';syncMsg='Bortkopplad från molnet på den här enheten.';
  if(window.CSYNC_HOOKS&&window.CSYNC_HOOKS.onDisconnect)window.CSYNC_HOOKS.onDisconnect();
  if(typeof render==='function')render();
 };
