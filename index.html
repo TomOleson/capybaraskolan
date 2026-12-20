@@ -26,7 +26,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .nav button{flex:1;padding:8px;font-weight:600}
 .nav .on{background:linear-gradient(180deg,#39a396 0%,var(--acc) 100%);color:#fff;box-shadow:0 3px 0 var(--acc2)}
 .stage{background:var(--soft);border:3px solid rgba(47,143,131,.24);border-radius:26px;text-align:center;padding:8px;margin:8px 0;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(20,48,44,.08),inset 0 2px 8px rgba(255,255,255,.55)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid button{min-width:0;max-width:100%;overflow-wrap:break-word}
 .big{background:linear-gradient(180deg,#39a396 0%,var(--acc) 100%);color:#fff;font-weight:600;border-radius:20px;padding:15px 10px;box-shadow:0 4px 0 var(--acc2)}
 .big:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--acc2)}
 .cat-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px 10px;min-height:92px;text-align:center;line-height:1.2}
@@ -266,7 +267,7 @@ const CATS=[
  {id:'sv',ico:'📖',t:'Svenska & Ord',desc:'Bokstäver, läsförståelse, ordpussel & tunggympa',keys:['svenska','alpha','trace','read','word','pop','tongue']},
  {id:'lang',ico:'🌍',t:'Franska & Engelska',desc:'Glosor med uttal och bildstöd',keys:['franska','engelska']},
  {id:'world',ico:'🌿',t:'Upptäck världen',desc:'Natur, djur, trafik & samhälle',keys:['no','so']},
- {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Labyrint, fångarspel, snake, piratjakt, flygspel & pyssel',keys:['maze','catch','snake','pirate','run','paint','dots','scratch','mem']},
+ {id:'play',ico:'🎮',t:'Lek & Pyssel',desc:'Labyrint, fångarspel, snake, piratjakt, flygspel, hinderbana, bubblor, musik, ballongsmäll, sök & finn och pyssel',keys:['maze','catch','snake','pirate','run','paint','dots','scratch','mem']},
  {id:'mix',ico:'🎲',t:'Blandat',desc:'En mix av alla ämnen',keys:['mix'],direct:'mix'}
 ];
 const playKeys=()=>((CATS.find(c=>c.id==='play')||{}).keys||['maze','catch','snake','pirate','run','paint','dots','scratch','mem']);
@@ -1161,8 +1162,6 @@ function render(){
 <script src="amnen.js?v=15"></script>
 <script src="teckensprak.js?v=6"></script>
 <script src="teknik.js?v=3"></script>
-<script src="grade.js?v=1"></script>
-<script src="forskoleklass.js?v=5"></script>
 <script src="spel.js?v=11"></script>
 <script src="ordspel.js?v=22"></script>
 <script src="robin.js?v=3"></script>
@@ -1172,11 +1171,13 @@ function render(){
 <script src="piratjakt.js?v=4"></script>
 <script src="capyrun.js?v=3"></script>
 <script src="nyaspel.js?v=3"></script>
+<script src="grade.js?v=1"></script>
+<script src="forskoleklass.js?v=5"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="sync.js?v=12"></script>
 <script src="parent.js?v=13"></script>
-<script src="social.js?v=9"></script>
+<script src="social.js?v=10"></script>
 <script src="kidswitch.js?v=1"></script>
 <script>
 try{render()}catch(e){document.getElementById('app').innerHTML='<div style="padding:20px;color:#fff">Fel: '+e.message+'</div>'}
