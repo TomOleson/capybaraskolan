@@ -14,6 +14,7 @@ let syncTimer=null,applyingRemote=false,syncStatus='idle',syncMsg='',lastJson=''
 let cloudBackups=[],autoBkChecked=false,setupRole='child',gamesTotalMigrated=false;
 let childDocData=null,childCodeActive='';
 
+const CS_KEY='cs';
 const CODE_KEY='capy_sync_code';
 const ROLE_KEY='capy_sync_role';
 const NAME_KEY='capy_sync_name';
@@ -21,8 +22,11 @@ const CHILD_KEY='capy_active_child';
 const TS_KEY='capy_sync_ts';
 const CMD_KEY='capy_seen_cmd';
 const CHAT_SEEN_KEY='capy_seen_chat';
+const PARENT_STATS_KEY='capy_parent_stats';
+const GRADE_KEY='capy_grade_chosen';
 const BUSY_VIEWS=new Set(['quiz','catch','snake','pirate','run','maze','paint','dots','scratch','mem','find','balloon','band','hurdle','bubbles','pause']);
 
+const freshState=()=>({stars:0,kp:0,owned:[],worn:{},av:'capy',scene:'winter',custom:[],mstrat:'all',tab:2,unlockedGames:[]});
 const safeEsc=typeof esc==='function'?esc:(s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])));
 const cleanCode=raw=>String(raw||'').trim().toLowerCase().replace(/[^a-z0-9åäö_-]/g,'');
 const getCode=()=>cleanCode(localStorage.getItem(CODE_KEY)||'');
@@ -31,6 +35,19 @@ const getActiveChildCode=()=>getRole()==='child'?getCode():cleanCode(localStorag
 const snapshotS=()=>{try{return typeof S!=='undefined'?JSON.stringify(S):'';}catch(e){return'';}};
 const curDate=()=>typeof today==='function'?today():new Date().toLocaleDateString('sv-SE');
 const isBusyView=()=>typeof view!=='undefined'&&BUSY_VIEWS.has(view);
+
+function resetLocalChildState(){
+ clearTimeout(syncTimer);syncTimer=null;
+ try{localStorage.removeItem(CS_KEY);}catch(e){}
+ try{localStorage.removeItem(GRADE_KEY);}catch(e){}
+ if(typeof S!=='undefined'){
+  applyingRemote=true;
+  Object.keys(S).forEach(k=>{delete S[k];});
+  Object.assign(S,freshState());
+  applyingRemote=false;
+ }
+ lastJson=snapshotS();
+}
 
 function getDisplayName(){
  const stored=(localStorage.getItem(NAME_KEY)||'').trim();
@@ -234,7 +251,7 @@ function applyRemoteState(remoteStr,remoteTs){
   Object.keys(S).forEach(k=>{delete S[k]});
   Object.assign(S,parsed);
   if(parsed.grade==='f'||parsed.grade==='2'){
-   try{localStorage.setItem('capy_grade_chosen',parsed.grade);}catch(e){}
+   try{localStorage.setItem(GRADE_KEY,parsed.grade);}catch(e){}
   }
   lastJson=snapshotS();
   localStorage.setItem(TS_KEY,String(remoteTs||Date.now()));
@@ -260,8 +277,8 @@ function pushNow(code){
   findHi:Number(S.findHi)||0,balloonHi:Number(S.balloonHi)||0,bandHi:Number(S.bandHi)||0,
   hurdleHi:Number(S.hurdleHi)||0,hurdleHiMath:Number(S.hurdleHiMath)||0,bubblesHi:Number(S.bubblesHi)||0,
   av:S.av||'capy',worn:S.worn||{},updatedAt:now
- },{merge:true}).then(()=>{syncStatus='ok';syncMsg='Sparat i molnet';updateBadge();})
- .catch(err=>{syncStatus='err';syncMsg='Kunde inte synka: '+err.message;updateBadge();});
+ },{merge:true}).then(()=>{if(getCode()===code){syncStatus='ok';syncMsg='Sparat i molnet';updateBadge();}})
+ .catch(err=>{if(getCode()===code){syncStatus='err';syncMsg='Kunde inte synka: '+err.message;updateBadge();}});
 }
 function queuePush(){const c=getCode();if(!c||applyingRemote||getRole()!=='child')return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>pushNow(c),700);}
 function checkLocalChange(){const c=getCode();if(!c||applyingRemote||getRole()!=='child')return;const cur=snapshotS();if(cur&&cur!==lastJson){lastJson=cur;queuePush();}}
@@ -369,19 +386,35 @@ window.connectSyncCode=async function(inputVal,nameVal,childVal){
  if(setupRole==='parent'&&childCode.length<4){syncStatus='err';syncMsg='Skriv in barnets profilkod (t.ex. capy2026).';if(typeof render==='function')render();return;}
  const store=initDb();
  if(!store){syncStatus='err';syncMsg='Molntjänsten laddar fortfarande, prova igen om en sekund.';if(typeof render==='function')render();return;}
+ const prevCode=getCode(),prevRole=getRole();
  syncStatus='syncing';syncMsg='Kopplar upp...';autoBkChecked=false;gamesTotalMigrated=false;if(typeof render==='function')render();
  try{
-  localStorage.setItem(CODE_KEY,code);localStorage.setItem(ROLE_KEY,setupRole);localStorage.setItem(NAME_KEY,name);
+  const ref=store.collection('profiles').doc(code),snap=await ref.get();
+  const d=snap.exists?(snap.data()||{}):{};
+  if(prevCode&&prevCode!==code){
+   [TS_KEY,CMD_KEY,CHAT_SEEN_KEY,PARENT_STATS_KEY].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+   resetLocalChildState();
+  }
   if(setupRole==='parent'){
-   localStorage.setItem(CHILD_KEY,childCode);
-   const ref=store.collection('profiles').doc(code),snap=await ref.get();
-   const kids=(snap.exists&&Array.isArray(snap.data().linkedChildren))?snap.data().linkedChildren:[];
+   resetLocalChildState();
+   [TS_KEY,CMD_KEY,CHAT_SEEN_KEY].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+   if(d.playerStats&&typeof d.playerStats==='object'){
+    try{localStorage.setItem(PARENT_STATS_KEY,JSON.stringify(d.playerStats));}catch(e){}
+   }else{
+    try{localStorage.removeItem(PARENT_STATS_KEY);}catch(e){}
+   }
+   localStorage.setItem(CODE_KEY,code);localStorage.setItem(ROLE_KEY,'parent');localStorage.setItem(NAME_KEY,name);localStorage.setItem(CHILD_KEY,childCode);
+   const kids=Array.isArray(d.linkedChildren)?d.linkedChildren:[];
    await ref.set({role:'parent',name,linkedChildren:[...new Set([childCode,...kids])],updatedAt:Date.now()},{merge:true});
    syncStatus='ok';syncMsg=`Kopplad som ${name} (Förälder till ${childCode})!`;listenProfile(code);if(typeof render==='function')render();return;
   }
-  const ref=store.collection('profiles').doc(code),snap=await ref.get();
-  if(snap.exists&&snap.data()&&snap.data().state){
-   const d=snap.data();if(Array.isArray(d.backups))cloudBackups=d.backups;
+  if(prevRole==='parent'){
+   try{localStorage.removeItem(PARENT_STATS_KEY);}catch(e){}
+   resetLocalChildState();
+  }
+  localStorage.setItem(CODE_KEY,code);localStorage.setItem(ROLE_KEY,'child');localStorage.setItem(NAME_KEY,name);
+  if(snap.exists&&d.state){
+   if(Array.isArray(d.backups))cloudBackups=d.backups;
    applyRemoteState(d.state,d.updatedAt);
    if(typeof S!=='undefined'){S.profileName=name;if(typeof save==='function')save();}
    syncMsg='Hämtade profilen ”'+code+'” från molnet!';
@@ -422,11 +455,19 @@ window.forcePullSync=async function(){
 };
 
 window.disconnectSync=function(){
+ const oldCode=getCode(),oldRole=getRole();
+ if(syncTimer&&oldRole==='child'&&oldCode&&!applyingRemote){
+  clearTimeout(syncTimer);syncTimer=null;
+  pushNow(oldCode);
+ }else{
+  clearTimeout(syncTimer);syncTimer=null;
+ }
  if(unsub){unsub();unsub=null;}
  if(unsubChild){unsubChild();unsubChild=null;}
- [CODE_KEY,ROLE_KEY,NAME_KEY,CHILD_KEY,TS_KEY].forEach(k=>localStorage.removeItem(k));
- cloudBackups=[];childDocData=null;autoBkChecked=false;gamesTotalMigrated=false;syncStatus='idle';syncMsg='Bortkopplad från molnet på den här enheten.';
  if(window.CSYNC_HOOKS&&window.CSYNC_HOOKS.onDisconnect)window.CSYNC_HOOKS.onDisconnect();
+ [CODE_KEY,ROLE_KEY,NAME_KEY,CHILD_KEY,TS_KEY,CMD_KEY,CHAT_SEEN_KEY,PARENT_STATS_KEY,GRADE_KEY].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+ resetLocalChildState();
+ cloudBackups=[];childDocData=null;childCodeActive='';autoBkChecked=false;gamesTotalMigrated=false;syncStatus='idle';syncMsg='Bortkopplad från molnet – lokala poäng rensade på den här enheten.';
  if(typeof render==='function')render();
 };
 
