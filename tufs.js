@@ -161,23 +161,43 @@ if(typeof _origAvSvg==='function'){
  };
 }
 
+function matchAvBtn(el,re){
+ if(!el||el.tagName!=='BUTTON')return false;
+ const t=(el.textContent||'').trim();
+ return t.length>0&&t.length<=16&&re.test(t);
+}
 function injectTufsBtn(){
- if(typeof view!=='undefined'&&view!=='home')return;
- const first=document.querySelector('button[onclick*="setAv("]');
- if(!first||!first.parentElement)return;
- const row=first.parentElement;
- if(row.querySelector('button[onclick*="tufs"]'))return;
- row.classList.add('tf-av-grid');
- row.querySelectorAll('button[onclick*="setAv("]').forEach(b=>b.classList.add('tf-av-btn'));
- const muteBtn=row.querySelector('button[aria-label="Ljud"]')||row.querySelector('button[onclick*="mute"]');
- if(muteBtn){row.classList.add('has-mute');muteBtn.classList.add('tf-mute');}
- const btn=document.createElement('button');
- btn.type='button';
- btn.className='tf-av-btn';
- btn.setAttribute('onclick',"setAv('tufs')");
- if(typeof S!=='undefined'&&S.av==='tufs'){btn.style.background='var(--acc)';btn.style.color='#fff';}
- btn.innerHTML=TUFS_ICON+'<span>Tufs</span>';
- if(muteBtn)row.insertBefore(btn,muteBtn);else row.appendChild(btn);
+ if(typeof view!=='undefined'&&view!=='home'&&view!=='shop')return;
+ const app=document.getElementById('app')||document;
+ const rows=Array.from(app.querySelectorAll('div')).filter(d=>{
+  const kids=Array.from(d.children);
+  if(kids.length<3||kids.length>6)return false;
+  return kids.some(k=>matchAvBtn(k,/\bcapy\b/i))
+   &&kids.some(k=>matchAvBtn(k,/\bpaquito\b/i))
+   &&kids.some(k=>matchAvBtn(k,/\b(blomman|häst)\b/i));
+ });
+ rows.forEach(row=>{
+  if(row.querySelector('[data-tufs="1"],button[onclick*="tufs"]'))return;
+  const kids=Array.from(row.children);
+  const capyBtn=kids.find(k=>matchAvBtn(k,/\bcapy\b/i));
+  const avBtns=kids.filter(k=>matchAvBtn(k,/\b(capy|paquito|blomman|häst)\b/i));
+  row.classList.add('tf-av-grid');
+  avBtns.forEach(b=>b.classList.add('tf-av-btn'));
+  const muteBtn=kids.find(k=>k.tagName==='BUTTON'&&(k.getAttribute('aria-label')==='Ljud'||/mute/i.test(k.getAttribute('onclick')||'')||/^[🔊🔇]\s*$/.test((k.textContent||'').trim())));
+  if(muteBtn){row.classList.add('has-mute');muteBtn.classList.add('tf-mute');}
+  const oc=(capyBtn&&capyBtn.getAttribute('onclick'))||'';
+  const tufsOc=/(['"])capy\1/i.test(oc)?oc.replace(/(['"])capy\1/i,'$1tufs$1'):"setAv('tufs')";
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='tf-av-btn';
+  btn.setAttribute('data-tufs','1');
+  btn.setAttribute('onclick',tufsOc);
+  const stageTufs=!!document.querySelector('.stage svg[aria-label="Tufs"]');
+  const homeTufs=(typeof view==='undefined'||view==='home')&&typeof S!=='undefined'&&S.av==='tufs';
+  if(stageTufs||homeTufs){btn.style.background='var(--acc)';btn.style.color='#fff';}
+  btn.innerHTML=TUFS_ICON+'<span>Tufs</span>';
+  if(muteBtn)row.insertBefore(btn,muteBtn);else row.appendChild(btn);
+ });
 }
 
 const _origRender=window.render;
