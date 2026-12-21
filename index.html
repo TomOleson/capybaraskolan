@@ -132,7 +132,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .card{max-width:100%;box-sizing:border-box}
 .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opts.wide{grid-template-columns:1fr}
-.opts button{min-width:0;max-width:100%;padding:12px 10px;font-size:clamp(15px,4.3vw,20px);line-height:1.25;overflow-wrap:break-word;hyphens:auto}</style></head><body><div id="app"></div>
+.opts button{min-width:0;max-width:100%;padding:12px 10px;font-size:clamp(15px,4.3vw,20px);line-height:1.25;overflow-wrap:break-word;hyphens:auto}
+canvas,svg,button,.stage,.sketch,.grid,.nav,.top,.stars,.card:has(canvas),.card:has(.sketch),.card:has(#ns-band-st){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),PIN='70283';
 let S={stars:0,owned:[],worn:{},av:'capy',scene:'winter',custom:[],mstrat:'all',tab:2,unlockedGames:[]};
