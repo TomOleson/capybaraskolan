@@ -4,6 +4,29 @@ const PARENT_STATS_KEY='capy_parent_stats';
 const C=()=>window.CSYNC||{};
 const esc=s=>C().safeEsc?C().safeEsc(s):String(s||'');
 
+const tufsIco=s=>'<svg viewBox="0 0 32 32" width="'+s+'" height="'+s+'" style="flex:0 0 auto;display:block" aria-hidden="true">'
+ +'<circle cx="8" cy="10" r="5.5" fill="#fff8ee" stroke="#b8491e" stroke-width="1.3"/><circle cx="8.5" cy="10.5" r="3.6" fill="#ec6f39"/>'
+ +'<circle cx="24" cy="10" r="5.5" fill="#fff8ee" stroke="#b8491e" stroke-width="1.3"/><circle cx="23.5" cy="10.5" r="3.6" fill="#ec6f39"/>'
+ +'<ellipse cx="16" cy="18" rx="11.5" ry="9.5" fill="#ec6f39" stroke="#b8491e" stroke-width="1.3"/>'
+ +'<ellipse cx="11.5" cy="21" rx="4.5" ry="3.2" fill="#fff8ee"/><ellipse cx="20.5" cy="21" rx="4.5" ry="3.2" fill="#fff8ee"/><ellipse cx="16" cy="21.5" rx="5.2" ry="3.6" fill="#fff8ee"/>'
+ +'<ellipse cx="11.5" cy="14" rx="2.2" ry="1.2" transform="rotate(-14 11.5 14)" fill="#fff8ee"/><ellipse cx="20.5" cy="14" rx="2.2" ry="1.2" transform="rotate(14 20.5 14)" fill="#fff8ee"/>'
+ +'<circle cx="11.5" cy="17.5" r="2.1" fill="#28140b"/><circle cx="12.2" cy="16.8" r=".8" fill="#fff"/>'
+ +'<circle cx="20.5" cy="17.5" r="2.1" fill="#28140b"/><circle cx="21.2" cy="16.8" r=".8" fill="#fff"/>'
+ +'<ellipse cx="16" cy="19.5" rx="1.6" ry="1.1" fill="#28140b"/></svg>';
+
+function miniParentAv(av,worn,size){
+ if(av==='tufs'&&typeof avSvg==='function'&&typeof S!=='undefined'){
+  const oAv=S.av,oW=S.worn;
+  try{
+   S.av='tufs';
+   S.worn=(worn&&typeof worn==='object')?worn:{};
+   return avSvg(size,'');
+  }catch(e){}
+  finally{S.av=oAv;S.worn=oW;}
+ }
+ return C().miniAvSvg?C().miniAvSvg(av,worn,size):'';
+}
+
 function applyCustomNames(){
  if(typeof ITEMS!=='undefined'&&Array.isArray(ITEMS)){
   ITEMS.forEach(it=>{
@@ -17,10 +40,10 @@ function applyCustomNames(){
    if(el.textContent.includes('Två hamstrar'))el.innerHTML=el.innerHTML.replace('Två hamstrar','Sally & Betty');
    if(el.tagName==='BUTTON'&&el.textContent.includes('🐴 Blomman')){
     const row=el.parentElement;
-    if(row&&!row.classList.contains('grid')){
+    if(row&&!row.classList.contains('grid')&&!row.classList.contains('tf-av-grid')&&!row.classList.contains('p-av-grid')){
      row.querySelectorAll('button').forEach(btn=>{
       const txt=(btn.textContent||'').trim();
-      if(/Capy|Paquito|Blomman/.test(txt)){
+      if(/Capy|Paquito|Blomman|Tufs/.test(txt)){
        btn.style.flex='1 1 0';
        btn.style.minWidth='0';
        btn.style.paddingLeft='4px';
@@ -94,7 +117,7 @@ function renderParentStage(ps,size=260){
   }catch(e){}
   finally{S.av=oAv;S.worn=oWorn;S.scene=oSc;}
  }
- return C().miniAvSvg(ps.av,ps.worn,Math.round(size*0.5));
+ return miniParentAv(ps.av,ps.worn,Math.round(size*0.5));
 }
 
 window.setParentAvatar=function(av){
@@ -269,12 +292,14 @@ function renderParentWardrobe(){
   }).join('')}</div>`;
  }).join('');
 
+ const avCur=ps.av||'capy';
  return`<div class="stage">${renderParentStage(ps,280)}<p class="small" style="margin:6px 0 2px">Föräldragarderob – byt figur och prova alla accessoarer fritt!</p></div>
  <div class="sc-bar">${[['winter','❄️ Vinter'],['meadow','🌲 Glänta'],['beach','🏝️ Strand'],['space','🌌 Natt']].map(([k,t])=>`<button class="sc-pill ${sc===k?'on':''}" onclick="setParentScene('${k}')">${t}</button>`).join('')}</div>
- <div class="row">
-  <button style="${(ps.av||'capy')==='capy'?'background:var(--acc);color:#fff':''}" onclick="setParentAvatar('capy')">🦫 Capy</button>
-  <button style="${(ps.av||'capy')==='paquito'?'background:var(--acc);color:#fff':''}" onclick="setParentAvatar('paquito')">🐶 Paquito</button>
-  <button style="${(ps.av||'capy')==='horse'?'background:var(--acc);color:#fff':''}" onclick="setParentAvatar('horse')">🐴 Blomman</button>
+ <div class="p-av-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  <button style="display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;${avCur==='capy'?'background:var(--acc);color:#fff':''}" onclick="setParentAvatar('capy')">🦫 Capy</button>
+  <button style="display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;${avCur==='paquito'?'background:var(--acc);color:#fff':''}" onclick="setParentAvatar('paquito')">🐶 Paquito</button>
+  <button style="display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;${avCur==='horse'?'background:var(--acc);color:#fff':''}" onclick="setParentAvatar('horse')">🐴 Blomman</button>
+  <button data-tufs="1" style="display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;${avCur==='tufs'?'background:var(--acc);color:#fff':''}" onclick="setParentAvatar('tufs')">${tufsIco(22)}<span>Tufs</span></button>
  </div>
  <div class="row" style="margin-top:8px">
   <button style="background:var(--soft);font-size:15px;font-weight:600" onclick="randomParentOutfit()">🎲 Slumpa outfit</button>
@@ -377,6 +402,7 @@ function renderDuelCatalog(stObj){
  if(typeof SUBJ!=='undefined')SUBJ.forEach(([k,t])=>{if(!used.has(k))extras.push({k,t});});
  if(typeof GAMES!=='undefined')GAMES.forEach(g=>{if(!used.has(g.k))extras.push({k:g.k,t:g.t});});
 
+ const avCur=ps.av||'capy';
  return`<div class="card" style="text-align:center;border:2px solid #818cf8">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
    <h2 style="margin:0">🏆 Spela &amp; tävla</h2>
@@ -384,9 +410,12 @@ function renderDuelCatalog(stObj){
   </div>
   <p class="small" style="margin:6px 0">Dina stjärnor och spelrekord sparas på din profil och syns på <b>🏆 Topplista</b>!</p>
   <div style="display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:8px 10px;margin:6px 0 10px">
-   <div>${C().miniAvSvg(ps.av,ps.worn,58)}</div>
-   <div style="flex:1;display:flex;gap:5px;flex-wrap:wrap">
-    ${[['capy','🦫 Capy'],['paquito','🐶 Paquito'],['horse','🐴 Blomman']].map(([k,t])=>`<button style="${(ps.av||'capy')===k?'background:var(--acc);color:#fff':'background:var(--card)'};padding:6px 8px;min-height:34px;font-size:13px;flex:1" onclick="setParentAvatar('${k}')">${t}</button>`).join('')}
+   <div>${miniParentAv(ps.av,ps.worn,58)}</div>
+   <div style="flex:1;min-width:0">
+    <div class="p-av-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px">
+     ${[['capy','🦫 Capy'],['paquito','🐶 Paquito'],['horse','🐴 Blomman']].map(([k,t])=>`<button style="${avCur===k?'background:var(--acc);color:#fff':'background:var(--card)'};padding:6px 6px;min-height:34px;font-size:13px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px" onclick="setParentAvatar('${k}')">${t}</button>`).join('')}
+     <button data-tufs="1" style="${avCur==='tufs'?'background:var(--acc);color:#fff':'background:var(--card)'};padding:6px 6px;min-height:34px;font-size:13px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px" onclick="setParentAvatar('tufs')">${tufsIco(16)}<span>Tufs</span></button>
+    </div>
     <button style="background:var(--sun);color:#4a3600;font-weight:600;padding:6px 10px;min-height:34px;font-size:13px;width:100%" onclick="go('shop')">👗 Prova accessoarer i garderoben</button>
    </div>
   </div>
@@ -556,7 +585,7 @@ function renderParentDashboard(){
 
  return`<div class="card" style="text-align:center">
   <div style="display:flex;align-items:center;gap:12px;text-align:left">
-   <div style="background:var(--soft);border-radius:18px;padding:6px;border:2px solid var(--acc)">${C().miniAvSvg(stObj.av,stObj.worn,74)}</div>
+   <div style="background:var(--soft);border-radius:18px;padding:6px;border:2px solid var(--acc)">${miniParentAv(stObj.av,stObj.worn,74)}</div>
    <div style="flex:1">
     <div class="small" style="font-weight:600;color:var(--acc)">👨‍👩‍👧 Föräldrakontroll • ${esc(C().getDisplayName())}</div>
     <h2 style="margin:2px 0">${esc(childName)} <span class="small">(${esc(childCode)})</span></h2>
