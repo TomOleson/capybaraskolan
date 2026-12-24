@@ -1,4 +1,4 @@
-(function () {
+ (function () {
   const GRADE_STORAGE_KEY = 'capy_grade_chosen';
   const C = () => window.CSYNC || {};
   let onboardingDismissed = false;
