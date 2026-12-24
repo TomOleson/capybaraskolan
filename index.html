@@ -1141,7 +1141,7 @@ function render(){
    ${statsCard()}
    <div class="card"><h2>📋 Snabb-import av veckans läxa</h2><p class="small">Fota matteläxan eller Mamis franskaläxa i chatten, kopiera listan och klistra in den här:</p><textarea id="pbulk" rows="5" placeholder="Franska | Vad betyder “le papillon”? | fjärilen | fjärilen, hunden, katten, fågeln | Uttalas ”pa-pi-jång”! | le papillon"></textarea><button class="big" style="width:100%" onclick="importQ()">Importera frågor</button>${impMsg?`<p class="small" style="font-weight:600;margin:8px 0 0">${impMsg}</p>`:''}</div>
    <div class="card"><h2>Lägg in en enstaka läxa</h2><p class="small">Skriv en fråga och rätt svar.</p>
-   <select id="ps">${['Matte','Svenska','Engelska','Franska','NO','SO','Teknik'].map(s=>`<option>${s}</option>`).join('')}</select>
+   <select id="ps">${['Matte','Svenska','Engelska','Franska','NO','SO','Teknik','Fysik'].map(s=>`<option>${s}</option>`).join('')}</select>
    <input id="pq" placeholder="Fråga, t.ex. Vad heter fjäril på franska?"><input id="pa" placeholder="Rätt svar, t.ex. papillon"><button class="big" style="width:100%" onclick="addQ()">Lägg till</button></div>
    <div class="card"><h2>Sparade läxor (${S.custom.length})</h2>${S.custom.length?S.custom.map((c,i)=>`<div class="item"><span>${esc(c.q)} → <b>${esc(c.a)}</b></span><button onclick="delQ(${i})" aria-label="Ta bort">✕</button></div>`).join('')+`<button style="width:100%;margin-top:8px;background:var(--soft);color:var(--bad);font-weight:600" onclick="clearCustom()">${confirmClear?`⚠️ Tryck igen för att radera alla ${S.custom.length}`:`🗑️ Rensa veckans läxa (${S.custom.length})`}</button>`:'<p class="small">Inga läxor ännu.</p>'}</div>
    ${rwForm()}
@@ -1163,7 +1163,8 @@ function render(){
 <script src="fakta.js?v=7"></script>
 <script src="amnen.js?v=15"></script>
 <script src="teckensprak.js?v=6"></script>
-<script src="teknik.js?v=3"></script>
+<script src="teknik.js?v=4"></script>
+<script src="fysik.js?v=1"></script>
 <script src="spel.js?v=11"></script>
 <script src="ordspel.js?v=22"></script>
 <script src="robin.js?v=3"></script>
@@ -1173,8 +1174,9 @@ function render(){
 <script src="piratjakt.js?v=4"></script>
 <script src="capyrun.js?v=3"></script>
 <script src="nyaspel.js?v=3"></script>
-<script src="grade.js?v=1"></script>
+<script src="grade.js?v=2"></script>
 <script src="forskoleklass.js?v=5"></script>
+<script src="ak3.js?v=1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="sync.js?v=14"></script>
