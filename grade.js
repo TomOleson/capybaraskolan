@@ -1,6 +1,7 @@
- (function () {
+(function () {
   const GRADE_STORAGE_KEY = 'capy_grade_chosen';
   const C = () => window.CSYNC || {};
+  const isValidGrade = g => g === 'f' || g === '2' || g === '3';
   let onboardingDismissed = false;
 
   /* =========================================================
@@ -21,19 +22,17 @@
   function ensureGradeSafety() {
     if (typeof S === 'undefined' || !S) return;
 
-    /* Befintlig spelare utan sparad årskurs -> sätt tyst till Klass 2 */
-    if (!S.grade && hasExistingProgress()) {
+    if (!isValidGrade(S.grade) && hasExistingProgress()) {
       S.grade = '2';
       try { localStorage.setItem(GRADE_STORAGE_KEY, '2'); } catch (e) {}
       if (typeof save === 'function') save();
       return;
     }
 
-    /* Hämta sparad årskurs lokalt om S nollställts */
-    if (!S.grade) {
+    if (!isValidGrade(S.grade)) {
       try {
         const saved = localStorage.getItem(GRADE_STORAGE_KEY);
-        if (saved === 'f' || saved === '2') {
+        if (isValidGrade(saved)) {
           S.grade = saved;
           if (typeof save === 'function') save();
         }
@@ -42,11 +41,11 @@
   }
 
   /* =========================================================
-     2. PUBLIKA HJÄLPFUNKTIONER FÖR ÅRSKURS (F & KLASS 2)
+     2. PUBLIKA HJÄLPFUNKTIONER FÖR ÅRSKURS (F, 2 & 3)
      ========================================================= */
   window.getStudentGrade = function () {
     ensureGradeSafety();
-    if (typeof S !== 'undefined' && S && (S.grade === 'f' || S.grade === '2')) {
+    if (typeof S !== 'undefined' && S && isValidGrade(S.grade)) {
       return S.grade;
     }
     return '2';
@@ -56,8 +55,12 @@
     return window.getStudentGrade() === 'f';
   };
 
+  window.isGrade3 = function () {
+    return window.getStudentGrade() === '3';
+  };
+
   window.setStudentGrade = function (grade, fromOnboarding) {
-    const clean = grade === 'f' ? 'f' : '2';
+    const clean = isValidGrade(grade) ? grade : '2';
     if (typeof S !== 'undefined' && S) {
       S.grade = clean;
       if (typeof save === 'function') save();
@@ -86,14 +89,14 @@
   };
 
   /* =========================================================
-     3. STARTSKÄRM VID NYTT KONTO (FÖRSKOLEKLASS VS KLASS 2)
+     3. STARTSKÄRM VID NYTT KONTO (FÖRSKOLEKLASS, KLASS 2, ÅK 3)
      ========================================================= */
   function shouldShowOnboarding() {
     if (onboardingDismissed) return false;
     if (typeof S === 'undefined' || !S) return false;
     if (typeof C().getRole === 'function' && C().getRole() === 'parent') return false;
     ensureGradeSafety();
-    if (S.grade === 'f' || S.grade === '2') return false;
+    if (isValidGrade(S.grade)) return false;
     return !hasExistingProgress();
   }
 
@@ -132,15 +135,23 @@
           style="width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border-radius:18px;border:2px solid #2f8f83;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);color:#134e4a;cursor:pointer;display:block;box-shadow:0 4px 0 #1e5e56">
           <div style="font-size:19px;font-weight:700;margin-bottom:3px">🌱 Förskoleklass</div>
           <div style="font-size:13.5px;line-height:1.35;opacity:.9">
-            Förberedande skolstart med bokstäver, språkljud, rim, räkna antal, former &amp; vardagsteknik.
+            Förberedande skolstart med bokstäver, språkljud, rim, antal, former, teknik &amp; fysik.
           </div>
         </button>
 
         <button type="button" onclick="setStudentGrade('2', true)"
-          style="width:100%;text-align:left;padding:14px 16px;margin-bottom:12px;border-radius:18px;border:2px solid #6366f1;background:linear-gradient(135deg,#eef2ff 0%,#e0e7ff 100%);color:#1e1b4b;cursor:pointer;display:block;box-shadow:0 4px 0 #4338ca">
+          style="width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border-radius:18px;border:2px solid #6366f1;background:linear-gradient(135deg,#eef2ff 0%,#e0e7ff 100%);color:#1e1b4b;cursor:pointer;display:block;box-shadow:0 4px 0 #4338ca">
           <div style="font-size:19px;font-weight:700;margin-bottom:3px">🚀 Klass 2</div>
           <div style="font-size:13.5px;line-height:1.35;opacity:.9">
-            Hela skolan med matte, läsning, engelska, franska, NO, SO, teknik &amp; teckenspråk.
+            Hela skolan med matte, läsning, engelska, franska, NO, SO, teknik, fysik &amp; teckenspråk.
+          </div>
+        </button>
+
+        <button type="button" onclick="setStudentGrade('3', true)"
+          style="width:100%;text-align:left;padding:14px 16px;margin-bottom:12px;border-radius:18px;border:2px solid #d97706;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);color:#451a03;cursor:pointer;display:block;box-shadow:0 4px 0 #b45309">
+          <div style="font-size:19px;font-weight:700;margin-bottom:3px">⭐ Årskurs 3</div>
+          <div style="font-size:13.5px;line-height:1.35;opacity:.9">
+            Tal upp till 1000, division, exakta minuter, area &amp; bråk, ordklasser, NO/SO, fysik &amp; språk.
           </div>
         </button>
 
@@ -180,19 +191,23 @@
       }
     }
 
+    const btnStyle = active =>
+      `flex:1;min-width:90px;padding:10px 6px;font-size:15px;font-weight:600;${active ? 'background:var(--acc);color:#fff;box-shadow:0 3px 0 var(--acc2)' : 'background:var(--soft)'}`;
+
     box.innerHTML = `
       <h2>🎓 Årskurs &amp; Nivå</h2>
       <p class="small" style="margin:4px 0 10px">
         Styr svårighetsgraden på övningarna (stjärnor, kläder och vänner behålls om du byter):
       </p>
-      <div class="row">
-        <button type="button" onclick="setStudentGrade('f', false)"
-          style="flex:1;padding:10px 8px;font-weight:600;${g === 'f' ? 'background:var(--acc);color:#fff;box-shadow:0 3px 0 var(--acc2)' : 'background:var(--soft)'}">
-          🌱 Förskoleklass ${g === 'f' ? '✓' : ''}
+      <div class="row" style="gap:6px">
+        <button type="button" onclick="setStudentGrade('f', false)" style="${btnStyle(g === 'f')}">
+          🌱 F-klass ${g === 'f' ? '✓' : ''}
         </button>
-        <button type="button" onclick="setStudentGrade('2', false)"
-          style="flex:1;padding:10px 8px;font-weight:600;${g === '2' ? 'background:var(--acc);color:#fff;box-shadow:0 3px 0 var(--acc2)' : 'background:var(--soft)'}">
+        <button type="button" onclick="setStudentGrade('2', false)" style="${btnStyle(g === '2')}">
           🚀 Klass 2 ${g === '2' ? '✓' : ''}
+        </button>
+        <button type="button" onclick="setStudentGrade('3', false)" style="${btnStyle(g === '3')}">
+          ⭐ Åk 3 ${g === '3' ? '✓' : ''}
         </button>
       </div>
     `;
